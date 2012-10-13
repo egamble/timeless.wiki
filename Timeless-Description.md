@@ -157,7 +157,7 @@ second =
 {Seq Obj s && size s >= 2 -> first(rest s)}
 ```
 
-The size function gives the size of the domain of any fn, including seqs and strings. (So acts as a length fn for seqs.)
+The `size` function gives the size of the domain of any fn, including seqs and strings. (So acts as a length function for seqs.)
 
 Unlike Clojure, fns such as `first` and `rest` require seqs of length >= 1. In general, Timeless fns have the smallest domain possible, to allow better well-formedness checking.
 
