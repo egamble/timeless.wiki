@@ -21,7 +21,7 @@ Characters are boxed Unicode code points.
 
 #### Functions
 
-Functions alway have arity one. Higher arity fns are represented by fns returning fns (i.e. currying).
+Functions always have arity one. Higher arity fns are represented by fns returning fns (i.e. currying).
 
 #### Sequences
 
@@ -134,10 +134,8 @@ Each program must define the name `stdout`, e.g. `stdout = <some expression invo
 
 ```
 fact =
-{0 -> 0,
- 1 -> 1,
-
- Int n && n>1 -> n * fact(dec n)
+{0 -> 1,
+ Int n && n>0 -> n * fact(dec n)
 }
 ```
 
