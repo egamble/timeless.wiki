@@ -118,7 +118,7 @@ Parser combinator functions will be pre-defined and will be considered the norma
 
 The parser combinator functions will improve over time, allowing more complicated grammars to be efficiently parsed, while maintaining backward compatibility.
 
-Reduce fns will be available, but parser combinators will be preferred.
+Map and reduce fns will be available, but parser combinators will be preferred.
 
 ## Programs
 
@@ -139,7 +139,7 @@ fact =
 }
 ```
 
-Note that `fact(dec n)` would still be well-formed if the key were `n>=0`, despite `(dec 0)` being out of the domain of fact, because the earlier keys would have prevented `n` from being 0.
+Note that `fact(dec n)` would still be well-formed if the key were `Int n && n>=0`, despite `(dec 0)` being out of the domain of fact, because the earlier key `0` prevents `n` from being 0.
 
 Note that the compiler has to know that `dec` applied to an integer is an integer, to prove well-formedness. This despite `dec` being defined on all numbers.
 
