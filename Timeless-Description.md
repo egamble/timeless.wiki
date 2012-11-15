@@ -53,15 +53,22 @@ Seqs literal syntax is `[<exp>, <exp>, …]`.
 
 #### Functions other than seqs
 
-Function literal syntax is `{<key-expr> -> <val>, …}`.
+Function literal syntax is `{<clause>, …}`.
 
-`<key-expr>` is one of these forms:
+`<clause>` can be `<key> -> <val>`, where <key> is one of these two forms:
 
-1. an assertion, i.e. a boolean-valued expr involving exactly one unbound name
-2. an unbound name by itself, e.g. `x`, which is the same as the assertion `Obj x`
-3. any expression that doesn't involve an unbound name, the value of which is the key.
+1. an assertion, i.e. a boolean-valued expression `<assert>` involving exactly one unbound name, followed optionally by `: <such that>`.
+2. a non-boolean-valued expression `<expr>` involving zero or more unbound names, followed optionally by `: <such that>.`
 
-For forms 1. and 2., when the fn is applied, the unbound name will be bound to the argument. The binding extends only to the associated `<val>`, not the rest of the fn definition.
+`<such that>` is a boolean-valued expression (an assertion) with any number of unbound names.
+
+For form 1, when the fn is applied, the unbound name will be bound to the argument. The allowed arguments for the clause are those for which `<assert>` is defined and has the value `true`, and for which `<such that>` has bindings that make it defined and `true`.
+
+For form 2, the allowed arguments of the clause are all the values of `<key>` for which there exist values for the unbound names such that <key> is defined, and for which `<such that>` has bindings that make it defined and `true`.
+
+Many-to-one fn clauses are rejected by the compiler. E.g. `{+ x y -> x}` is rejected, because each value of `+ x y` produces more than one value of `x`, whereas `{[x] ++ rest -> x + f rest}` is ok.
+
+The bindings for both forms extend only to the associated `<val>` in the clause, not the rest of the fn definition.
 
 Each assertion restricts the allowed values of the unbound name to those objects that allow the assertion to be true. For the assertion `n>1`, only numbers greater than 1 are allowed. This is equivalent to the assertion `Num n && n>1`, but the `Num n` is superfluous.
 
