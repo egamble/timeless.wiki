@@ -31,9 +31,9 @@ Sequences (called "seqs") are functions with domain `0` to `n`, where `n` can be
 
 Strings are seqs of characters.
 
-#### Sets
+#### Set Fns
 
-A "set" in Timeless is a function whose domain is a given set and whose values are all true. Applying a set to an object not in the set gives a "not well-formed" compile error. Sets are primarily useful in assertions.
+A "set fn" in Timeless is a function whose domain is a given set and whose values are all true. Applying a set fn to an object not in the set gives a "not well-formed" compile error. Set fns are primarily useful in assertions.
 
 ## Syntax
 
@@ -45,7 +45,7 @@ Names are alphanumeric plus underscore.
 
 Strings have Java-like syntax.
 
-There is no single-character syntax defined yet. Backslash is undesirable for characters (because it's used for the set difference operator). Maybe single quotes for characters, but it would be nice to reserve those for some other purpose. Single-character syntax isn't really necessary, because `"f" 0` represents the character 'f'.
+There is no single-character syntax defined yet. Backslash is undesirable for characters (because it's used for the relative complement operator). Maybe single quotes for characters, but it would be nice to reserve those for some other purpose. Single-character syntax isn't really necessary, because `"f" 0` represents the character 'f'.
 
 #### Seqs other than strings
 
@@ -71,7 +71,7 @@ The domain contributions from each `<key-expr>` in a fn definition can overlap (
 
 For the purpose of proving that a `<val>` expression is well-formed, the compiler need consider only the objects that actually match the `<key-expr>`. I.e., objects that would match the `<key-expr>`, but also match an earlier `<key-expr>`, are not considered.
 
-To make a catch-all last key, use the first form of `<key-expr>`, i.e. an unbound name by itself, e.g. `x`.
+To make a catch-all last key, use the second form of `<key-expr>`, i.e. an unbound name by itself, e.g. `x`.
 
 Clauses in the fn definition can omit `-> <val>`, in which case the implied value is `true`.
 
@@ -90,13 +90,17 @@ The function-creation syntax can be used to create a local binding of a name (li
 
 #### Infix operators
 
-The infix operators are `+ - ^ * / < > <= >= & | \ && || = /= ++`. Backslash is set difference (relative complement), `|` is union of fns, `&` is intersection of fns, `++` is seq concat.
+The infix operators are `+ - ^ * / < > <= >= & | \ && || = /= ++`.
 
-Each operator can be surrounded by parens (Haskell-style) for use as a first-class function. Logical negation is the function named `not`.
+`|` is union of fns, `&` is intersection of fns, backslash is relative complement of fns, `++` is seq concat.
 
-The infix operators are deliberately not overloaded, e.g. `+` is not seq concat, because resolving the ambiguity in an assertion would make the assertion more complicated.
+Logical negation is the function named `not`, which can be applied to any fn `f`, returning the set fn of all values not in the domain of `f`. `f \ g` is equivalent to `f & not g`.
 
 Note that `{<key1> -> <val1>} | {<key2> -> <val2>}` is equivalent to `{<key1> -> <val1>, <key2> -> <val2>}`.
+
+Each operator can be surrounded by parens (Haskell-style) for use as a first-class function.
+
+The infix operators are deliberately not overloaded, e.g. `+` is not seq concat, because resolving the ambiguity in an assertion would make the assertion more complicated.
 
 #### Negative numbers
 
@@ -106,15 +110,15 @@ Negative number literals must be surrounded by parens, except when preceded by a
 
 Characters following a # on a line are comments.
 
-## Pre-defined Set Names
+## Pre-defined Set Fn Names
 
-Some predefined sets are: `Obj`, `Num`, `Int`, `Bool`, `Char`, `Str`.
+Some predefined set fns are: `Obj`, `Num`, `Int`, `Bool`, `Char`, `Str`.
 
-`Set`, `Seq` take an additional arg. The first arg is a set, e.g. `Set Num x` is true when x is a set of numbers. `Set (Set Int) x` is true when x is a set of sets of integers.
+`Set`, `Seq` take an additional arg. The first arg is a set fn, e.g. `Set Num x` is true when x is a set fn of numbers. `Set (Set Int) x` is true when x is a set fn of set fns of integers.
 
-The set named `Fn` takes two additional args: the domain and co-domain sets, e.g. `Fn Num Bool x` is true when x is a fn from numbers into bools.
+The set fn named `Fn` takes two additional args: the domain and co-domain set fns, e.g. `Fn Num Bool x` is true when x is a fn from numbers into bools.
 
-Generally, set names (and parametrized set fns, e.g. Set and Seq) are capitalized. The name of a set is generally the singular form of the type of elements of the set.
+Generally, set fn names (and parametrized set fns, e.g. Set and Seq) are capitalized. The name of a set fn is generally the singular form of the type of elements of the set.
 
 ## Parser Combinator
 
