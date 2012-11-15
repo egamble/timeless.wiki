@@ -90,11 +90,13 @@ The function-creation syntax can be used to create a local binding of a name (li
 
 #### Infix operators
 
-The infix operators are `+ - ^ * / < > <= >= & | \ && || = /= ++`. Backslash is set difference (relative complement), `|` is union of sets, `&` is intersection of sets, `++` is seq concat.
+The infix operators are `+ - ^ * / < > <= >= & | \ && || = /= ++`. Backslash is set difference (relative complement), `|` is union of fns, `&` is intersection of fns, `++` is seq concat.
 
 Each operator can be surrounded by parens (Haskell-style) for use as a first-class function. Logical negation is the function named `not`.
 
 The infix operators are deliberately not overloaded, e.g. `+` is not seq concat, because resolving the ambiguity in an assertion would make the assertion more complicated.
+
+Note that `{<key1> -> <val1>} | {<key2> -> <val2>}` is equivalent to `{<key1> -> <val1>, <key2> -> <val2>}`.
 
 #### Negative numbers
 
