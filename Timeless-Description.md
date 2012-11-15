@@ -73,6 +73,8 @@ For the purpose of proving that a `<val>` expression is well-formed, the compile
 
 To make a catch-all last key, use the first form of `<key-expr>`, i.e. an unbound name by itself, e.g. `x`.
 
+Clauses in the fn definition can omit `-> <val>`, in which case the implied value is `true`.
+
 #### Empty function
 
 The empty fn is denoted `{}` or `[]` or `""`. `[]` and `""` are theoretically equal to `{}`, but carry the connotation of seq and string.
