@@ -95,15 +95,17 @@ The function-creation syntax can be used to create a local binding of a name (li
 
 The infix operators are `+ - ^ * / < > <= >= & | \ && || = /= ++`.
 
-`|` is union of fns, `&` is intersection of fns, backslash is relative complement of fns, `++` is seq concat.
+`|` is union of fns, `&` is intersection of fns, backslash is relative complement of fns.
 
 Logical negation is the function named `not`, which can be applied to any fn `f`, returning the set fn of all values not in the domain of `f`. `f \ g` is equivalent to `f & not g`.
 
 Note that `{<clause1>} | {<clause2>}` is equivalent to `{<clause1>, <clause2>}`.
 
-Each operator can be surrounded by parens (Haskell-style) for use as a first-class function.
+`++` is seq concat. `++` is not defined when one argument is a non-empty string and the other isn't. This allows the compiler to infer that one side is a string when the other side is known to be a string.
 
 The infix operators are deliberately not overloaded, e.g. `+` is not seq concat, because resolving the ambiguity in an assertion would make the assertion more complicated.
+
+Each operator can be surrounded by parens (Haskell-style) for use as a first-class function.
 
 #### Negative numbers
 
