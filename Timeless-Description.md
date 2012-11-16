@@ -101,9 +101,7 @@ Logical negation is the function named `not`, which can be applied to any fn `f`
 
 Note that `{<clause1>} | {<clause2>}` is equivalent to `{<clause1>, <clause2>}`.
 
-`++` is seq concat. `++` is not defined when one argument is a non-empty string and the other isn't. This allows the compiler to infer that one side is a string when the other side is known to be a string.
-
-The infix operators are deliberately not overloaded, e.g. `+` is not seq concat, because resolving the ambiguity in an assertion would make the assertion more complicated.
+`++` is seq concat. If the compiler has proved that one side of `++` is a string, the compiler is allowed to infer that the other side is also a string. A literal empty string is treated by the compiler as a string for the purpose of type inference, despite that formally `"" = []`.
 
 Each operator can be surrounded by parens (Haskell-style) for use as a first-class function.
 
