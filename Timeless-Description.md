@@ -55,30 +55,26 @@ Seqs literal syntax is `[<exp>, <exp>, …]`.
 
 Function literal syntax is `{<clause>, …}`.
 
-`<clause>` can be `<key> -> <val>`, where <key> is one of these two forms:
+`<clause>` is `<key>` [ `: <such that>` ] [ `-> <val>` ], where `<key>` is one of these two forms:
 
-1. an assertion, i.e. a boolean-valued expression `<assert>` involving exactly one unbound name, followed optionally by `: <such that>`.
-2. a non-boolean-valued expression `<expr>` involving zero or more unbound names, followed optionally by `: <such that>.`
+1. an assertion, i.e. a boolean-valued expression, involving exactly one unbound name
+2. a non-boolean-valued expression involving zero or more unbound names
 
-`<such that>` is a boolean-valued expression (an assertion) with any number of unbound names.
+For form 1, when the fn is applied, the unbound name will be bound to the argument. The allowed arguments for the clause are those for which `<key>` is defined and has the value `true`. E.g., `{Str s -> s ++ "bar"}` can be applied to any string.
 
-For form 1, when the fn is applied, the unbound name will be bound to the argument. The allowed arguments for the clause are those for which `<assert>` is defined and has the value `true`, and for which `<such that>` has bindings that make it defined and `true`.
+For form 2, the allowed arguments of the clause are all the values of `<key>` for which there exist values for the unbound names such that `<key>` is defined. E.g. `{[x] ++ r -> x}` can be applied to any seq.
 
-For form 2, the allowed arguments of the clause are all the values of `<key>` for which there exist values for the unbound names such that <key> is defined, and for which `<such that>` has bindings that make it defined and `true`.
+`<such that>` is an optional boolean-valued expression (an assertion) with any number of unbound names, which additionally restricts the allowed arguments of the clause. E.g. `{Str s : s = [x] ++ r -> x}` can be applied only to strings.
 
-Many-to-one fn clauses are rejected by the compiler. E.g. `{+ x y -> x}` is rejected, because each value of `+ x y` produces more than one value of `x`, whereas `{[x] ++ rest -> x + f rest}` is ok.
+Many-to-one fn clauses are rejected by the compiler. E.g. `{+ x y -> x}` is rejected, because each value of `+ x y` produces more than one value of `x`, whereas `{[x] ++ r -> x}` is ok.
 
-The bindings for both forms extend only to the associated `<val>` in the clause, not the rest of the fn definition.
+The bindings for the unbound names in `<key>` and `<such that>` extend only to the associated `<val>` in the clause, not the rest of the fn definition.
 
-Each assertion restricts the allowed values of the unbound name to those objects that allow the assertion to be true. For the assertion `n>1`, only numbers greater than 1 are allowed. This is equivalent to the assertion `Num n && n>1`, but the `Num n` is superfluous.
+Each assertion restricts the allowed values of the unbound names to those objects that allow the assertion to be true. For the assertion `n>1`, only numbers greater than 1 are allowed. This is equivalent to the assertion `Num n && n>1`, but the `Num n` is superfluous.
 
-A boolean-valued expression with no unbound names can be used as a key without being interpreted as an assertion. (E.g., the literals true and false.)
+The domain contributions from each clause in a fn definition can overlap (i.e., have non-empty intersection). The first clause wins when more than one clause matches an input.
 
-The domain contributions from each `<key-expr>` in a fn definition can overlap (i.e., have non-empty intersection). The first `<key-expr>`/`<val>` wins when more than one `<key-expr>` matches an input.
-
-For the purpose of proving that a `<val>` expression is well-formed, the compiler need consider only the objects that actually match the `<key-expr>`. I.e., objects that would match the `<key-expr>`, but also match an earlier `<key-expr>`, are not considered.
-
-To make a catch-all last key, use the second form of `<key-expr>`, i.e. an unbound name by itself, e.g. `x`.
+For the purpose of proving that a `<val>` expression is well-formed, the compiler need consider only the objects that actually match the `<key>`. I.e., objects that would match the `<key>`, but also match an earlier `<key>`, are not considered.
 
 Clauses in the fn definition can omit `-> <val>`, in which case the implied value is `true`.
 
@@ -103,7 +99,7 @@ The infix operators are `+ - ^ * / < > <= >= & | \ && || = /= ++`.
 
 Logical negation is the function named `not`, which can be applied to any fn `f`, returning the set fn of all values not in the domain of `f`. `f \ g` is equivalent to `f & not g`.
 
-Note that `{<key1> -> <val1>} | {<key2> -> <val2>}` is equivalent to `{<key1> -> <val1>, <key2> -> <val2>}`.
+Note that `{<clause1>} | {<clause2>}` is equivalent to `{<clause1>, <clause2>}`.
 
 Each operator can be surrounded by parens (Haskell-style) for use as a first-class function.
 
@@ -164,6 +160,13 @@ dec =
 ```
 
 #### second
+
+Two equivalent definitions of `second`:
+
+```
+second =
+{[x y] ++ r -> y}
+```
 
 ```
 second =
