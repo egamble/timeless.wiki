@@ -86,11 +86,6 @@ The empty fn is denoted `{}` or `[]` or `""`. `[]` and `""` are theoretically eq
 
 Function application is denoted by adjacency (with intervening whitespace if necessary or desired). Application is left-associative. Parens are only necessary for breaking precedence (so, grouping).
 
-#### Local bindings
-
-The function-creation syntax can be used to create a local binding of a name (like let in Lisp). E.g. to bind the name `foo`, use
-`{foo -> <body>} <value of foo>`.
-
 #### Infix operators
 
 The infix operators are `+ - ^ * / < > <= >= & | \ && || = /= ++`.
