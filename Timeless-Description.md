@@ -108,15 +108,27 @@ Negative number literals must be surrounded by parens, except when preceded by a
 
 Characters following a # on a line are comments.
 
-## Pre-defined Set Fn Names
+## Predefined Names
+
+Predefined names are built-in to the Timeless compiler, i.e. they are not themselves written in Timeless.
 
 Some predefined set fns are: `Obj`, `Num`, `Int`, `Bool`, `Char`, `Str`.
 
-`Set`, `Seq` take an additional arg. The first arg is a set fn, e.g. `Set Num x` is true when x is a set fn of numbers. `Set (Set Int) x` is true when x is a set fn of set fns of integers.
+`Set`, `Seq` are parameterized set fns, i.e. they take an additional arg, which is a set fn, e.g.:
 
-The set fn named `Fn` takes two additional args: the domain and co-domain set fns, e.g. `Fn Num Bool x` is true when x is a fn from numbers into bools.
+* `Set Num x` is true when x is a set fn of numbers
+* `Set (Set Int) x` is true when x is a set fn of set fns of integers
+* `Seq Int x` is true when x is a seq with integer values
+
+The parameterized set fn named `Fn` takes two additional args: the domain and co-domain set fns, e.g. `Fn Num Bool x` is true when x is a fn from numbers into bools.
 
 Generally, set fn names (and parametrized set fns, e.g. Set and Seq) are capitalized. The name of a set fn is generally the singular form of the type of elements of the set.
+
+Other predefined fn names:
+
+* `not` (described above)
+* `size` gives the size of the domain of any fn, including seqs and strings. (Therefore acts as a length function for seqs.)
+* `nth` gives the nth element of a seq. This could have been defined recursively, but is instead predefined to ensure constant time execution.
 
 ## Parser Combinator
 
@@ -136,7 +148,14 @@ Each program must define the name `stdout`, e.g. `stdout = <some expression invo
 
 ## Examples
 
-#### factorial
+```
+Nat = {Int n && n>=0}
+```
+
+```
+dec =
+{Num x -> x-1}
+```
 
 ```
 fact =
@@ -145,16 +164,19 @@ fact =
 }
 ```
 
-Note that `fact(dec n)` would still be well-formed if the key were `Int n && n>=0`, despite `(dec 0)` being out of the domain of fact, because the earlier key `0` prevents `n` from being 0.
+Note that `fact(dec n)` would still be well-formed if the key were `Nat n`, despite `(dec 0)` being out of the domain of fact, because the earlier key `0` prevents `n` from being 0.
 
 Note that the compiler has to know that `dec` applied to an integer is an integer, to prove well-formedness. This despite `dec` being defined on all numbers.
 
 ```
-dec =
-{Num x -> x-1}
+first =
+{[x] ++ r -> x}
 ```
 
-#### second
+```
+rest =
+{[x] ++ r -> r}
+```
 
 Two equivalent definitions of `second`:
 
@@ -168,11 +190,31 @@ second =
 {Seq Obj s && size s >= 2 -> first(rest s)}
 ```
 
-The `size` function gives the size of the domain of any fn, including seqs and strings. (So acts as a length function for seqs.)
-
 Unlike Clojure, fns such as `first` and `rest` require seqs of length >= 1. In general, Timeless fns have the smallest domain possible, to allow better well-formedness checking.
 
-#### implies
+Eventually, the Timeless compiler may be able to infer that `s` is a seq of length >= 1 from the domains of `first` and `rest`, in which case the definition of `second` would become:
+
+```
+second =
+{s -> first(rest s)}
+```
+
+
+```
+cons =
+{x -> {Seq Obj r -> [x] ++ r}}
+```
+
+`nth` is a predefined name for efficiency, but it could have been defined like this:
+
+```
+nth =
+{Seq Obj s ->
+ {0 -> first s,
+  Nat n -> nth (rest s) (n-1)
+ }
+}
+```
 
 ```
 implies =
