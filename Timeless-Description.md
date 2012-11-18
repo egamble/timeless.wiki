@@ -95,6 +95,8 @@ Note that `{<clause1>} | {<clause2>}` is equivalent to `{<clause1>, <clause2>}`.
 
 `++` is seq concat. If the compiler has proved that one side of `++` is a string, the compiler is allowed to infer that the other side is also a string. A literal empty string is treated by the compiler as a string for the purpose of type inference, despite that formally `"" = []`.
 
+`++` can operate on a character (on either side) which is coerced to a string containing just the character.
+
 Each operator can be surrounded by parens (Haskell-style) for use as a first-class function.
 
 #### Negative numbers
