@@ -62,11 +62,12 @@ Function literal syntax is `{<clause>, …}`.
 4. An `=` operation, with an unbound name on one side, and an expression (not necessarily boolean-valued) involving a `<destructuring key>` on the other. Note the precedence of `=` is lower than `++`, so to use `=` inside of `++`, surround with parens.
 
 A `<destructuring key>` is one of these forms:
-1. A single unbound name. This name may be bound to any object, unless further constrained by the `<such that>`. The name may be `_`, indicating that the value will not be directly referenced anywhere else. The unbound name may be used multiple times within the containing expression.
-2. A seq literal, whose elements are `<key>`s. This allows destructuring of seqs.
-3. A `++` operation, both sides of which are `<key>`s. This allows reductions and transformations of seqs with parser combinators.
 
-`<such that>` is an optional boolean-valued expression (an assertion) with any number of unbound names, which additionally restricts the domain of the clause and binds the names within the `<val>` expression. `<destructuring key>`s may be used within the assertion. E.g. `{Str s : s = [x] ++ r -> x}` can be applied only to strings.
+1. A single unbound name. This name may be bound to any object, unless further constrained by the `<such that>`. The name may be `_`, indicating that the value will not be directly referenced anywhere else. The unbound name may be used multiple times within the containing expression.
+2. A seq literal, whose elements are `<key>s`. This allows destructuring of seqs.
+3. A `++` operation, both sides of which are `<key>s`. This allows reductions and transformations of seqs with parser combinators.
+
+`<such that>` is an optional boolean-valued expression (an assertion) with any number of unbound names, which additionally restricts the domain of the clause and binds the names within the `<val>` expression. `<destructuring key>s` may be used within the assertion. E.g. `{Str s : s = [x] ++ r -> x}` can be applied only to strings.
 
 Many-to-one fn clauses are rejected by the compiler. E.g. `{+ x y -> x}` is rejected, because each value of `+ x y` produces more than one value of `x`, whereas `{[x] ++ r -> x}` is ok. Destructuring with `++` is an exception to this rule, because the parser combinator system will select the shortest satisfying seqs for the left side of `++`, even if many satisfying values exist. See the parser combinator examples below.
 
