@@ -2,7 +2,7 @@ Timeless is a side effect-free, functional, strongly-typed language. Syntax and 
 
 Timeless is designed to have very simple and very clean syntax and semantics. One of the guiding principles of Timeless is that the compiler will gradually become more sophisticated over time, while maintaining backward compatibility. This doesn't necessarily mean the language specification will become more complicated, just that the compiler will understand more complicated expressions as the compiler improves.
 
-For example, a fixed property of Timeless is that the compiler must be able to prove that all expressions are well-formed, i.e. in each function application, the range of the argument must be a subset of the domain of the applied function. Some well-formed expressions may be rejected by the compiler initially, but eventually accepted as the compiler improves.
+For example, a fixed property of Timeless is that the compiler must be able to prove that all expressions are well-formed, i.e. in each function application, the range of the argument must be a subset of the domain of the applied function. This should prevent runtime exceptions except for resource depletion. Some well-formed expressions may be rejected by the compiler initially, but eventually accepted as the compiler improves.
 
 ## Data Types
 
@@ -36,7 +36,7 @@ A "set fn" in Timeless is a function whose domain is a given set and whose value
 
 #### Names
 
-Names are alphanumeric plus underscore.
+Names are alphanumeric plus underscore. There is a special name `_` which indicates that the value at that position will not be directly referenced elsewhere. Multiple `_`s in the same expression or clause do not refer to the same value.
 
 #### Strings
 
@@ -52,18 +52,23 @@ Seqs literal syntax is `[<exp>, <exp>, …]`.
 
 Function literal syntax is `{<clause>, …}`.
 
-`<clause>` is `<key>` [ `: <such that>` ] [ `-> <val>` ], where `<key>` is one of these two forms:
+`<clause>` is `<key>` [ `: <such that>` ] [ `-> <val>` ]
 
-1. an assertion, i.e. a boolean-valued expression, involving exactly one unbound name
-2. a non-boolean-valued expression involving zero or more unbound names
+`<key>` is an expression that constrains the domain of the clause, and binds names. The domain may be further constrained by the `<such that>` assertion. `<key>` has one of these forms:
 
-For form 1, when the fn is applied, the unbound name will be bound to the argument. The allowed arguments for the clause are those for which `<key>` is defined and has the value `true`. E.g., `{Str s -> s ++ "bar"}` can be applied to any string.
+1. A `<destructuring key>`.
+2. Any expression with no unbound names. The value of the expression is the sole object in the domain of the clause. The expression may have a boolean value.
+3. An assertion, i.e. a boolean-valued expression, involving a `<destructuring key>`.
+4. An `=` operation, with an unbound name on one side, and an expression (not necessarily boolean-valued) involving a `<destructuring key>` on the other. Note the precedence of `=` is lower than `++`, so to use `=` inside of `++`, surround with parens.
 
-For form 2, the allowed arguments of the clause are all the values of `<key>` for which there exist values for the unbound names such that `<key>` is defined. E.g. `{[x] ++ r -> x}` can be applied to any seq.
+A `<destructuring key>` is one of these forms:
+1. A single unbound name. This name may be bound to any object, unless further constrained by the `<such that>`. The name may be `_`, indicating that the value will not be directly referenced anywhere else. The unbound name may be used multiple times within the containing expression.
+2. A seq literal, whose elements are `<key>`s. This allows destructuring of seqs.
+3. A `++` operation, both sides of which are `<key>`s. This allows reductions and transformations of seqs with parser combinators.
 
-`<such that>` is an optional boolean-valued expression (an assertion) with any number of unbound names, which additionally restricts the allowed arguments of the clause. E.g. `{Str s : s = [x] ++ r -> x}` can be applied only to strings.
+`<such that>` is an optional boolean-valued expression (an assertion) with any number of unbound names, which additionally restricts the domain of the clause and binds the names within the `<val>` expression. `<destructuring key>`s may be used within the assertion. E.g. `{Str s : s = [x] ++ r -> x}` can be applied only to strings.
 
-Many-to-one fn clauses are rejected by the compiler. E.g. `{+ x y -> x}` is rejected, because each value of `+ x y` produces more than one value of `x`, whereas `{[x] ++ r -> x}` is ok.
+Many-to-one fn clauses are rejected by the compiler. E.g. `{+ x y -> x}` is rejected, because each value of `+ x y` produces more than one value of `x`, whereas `{[x] ++ r -> x}` is ok. Destructuring with `++` is an exception to this rule, because the parser combinator system will select the shortest satisfying seqs for the left side of `++`, even if many satisfying values exist. See the parser combinator examples below.
 
 The bindings for the unbound names in `<key>` and `<such that>` extend only to the associated `<val>` in the clause, not the rest of the fn definition.
 
@@ -119,7 +124,7 @@ Some predefined set fns are: `Obj`, `Num`, `Int`, `Bool`, `Char`, `Str`.
 * `Set (Set Int) x` is true when x is a set fn of set fns of integers
 * `Seq Int x` is true when x is a seq with integer values
 
-The parameterized set fn named `Fn` takes two additional args: the domain and co-domain set fns, e.g. `Fn Num Bool x` is true when x is a fn from numbers into bools.
+The parameterized set fn named `Fn` takes two set fn parameters: superset fns of the fn domains and images, e.g. `Fn Num Bool x` is true when x is a fn from numbers into bools.
 
 Generally, set fn names (and parametrized set fns, e.g. Set and Seq) are capitalized. The name of a set fn is generally the singular form of the type of elements of the set.
 
@@ -131,11 +136,14 @@ Other predefined fn names:
 
 ## Parser Combinator
 
-Parser combinator functions will be pre-defined and will be considered the normal facility for transforming sequences, e.g. stdin to stdout. The p.c. functions are still being designed.
+Fn literals with seq-constructing key expressions are implemented with a stack-based parser combinator system. These parser combinators are considered the normal facility for reducing or transforming sequences, e.g. transforming stdin to stdout.
 
-The parser combinator functions will improve over time, allowing more complicated grammars to be efficiently parsed, while maintaining backward compatibility.
+Parser rules may be written more naturally by using embedded equality assertions [TODO: describe embedded assertions above] together with _ [TODO: describe semantics of _].
 
-Map and reduce fns will be available, but parser combinators will be preferred.
+[TODO: examples]
+
+Boolean-valued parser rule fns are typically capitalized, as they are set fns (possibly parameterized).
+
 
 ## Programs
 
@@ -214,6 +222,19 @@ nth =
  }
 }
 ```
+
+```
+map =
+{f ->
+ {[x] ++ r -> [f x] ++ map f r}}
+```
+
+```
+filter =
+{Fn Obj Bool pred ->
+ {[x] ++ r ->
+```
+
 
 ```
 implies =
