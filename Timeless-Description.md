@@ -6,11 +6,15 @@ For example, a fixed property of Timeless is that the compiler must be able to p
 
 ## Data Types
 
-Conceptually, there are only four types of objects: numbers, characters, booleans, and functions (called "fns"). Everything else is made from those four types.
+Conceptually, there are five types of objects: numbers, symbols, characters, booleans, and functions (called "fns"). Everything else is made from those five types.
 
 #### Numbers
 
 Numbers, initially anyway, comprise integers (probably longs or bigints) and floats (probably doubles). For simplicity, it would be preferable if a float and an integer with the same numerical value are considered equal in Timeless. The set of numbers thus (conceptually anyway) includes each numerical value only once.
+
+#### Symbols
+
+Named objects, distinct from strings.
 
 #### Characters
 
@@ -18,7 +22,9 @@ Characters are boxed Unicode code points.
 
 #### Functions
 
-Functions always have arity one. Higher arity fns are represented by fns returning fns (i.e. currying).
+Functions ("fns") always have arity one. Higher arity fns are represented by fns returning fns (i.e. currying).
+
+The domain of a fn is all keys for which the fn defined and does not have the value `false`.
 
 #### Sequences
 
@@ -30,19 +36,35 @@ Strings are seqs of characters.
 
 #### Set Fns
 
-A "set fn" in Timeless is a function whose domain is a given set and whose values are all true. Applying a set fn to an object not in the set gives a "not well-formed" compile error. Set fns are primarily useful in assertions.
+A "set fn" in Timeless is a boolean-valued function whose domain is a given set. The domain of a set fn comprises the keys for which the fn's value is `true`. Set fns are primarily useful in assertions.
+
+## Well-formedness
+
+For each fn application, the compiler will attempt to check whether the range of the argument is a subset of the domain of the fn or operator. There are three outcomes: yes, no and indeterminate. If the outcome is no, a "not well-formed" error is produced. If the outcome is indeterminate (i.e. the compiler can't prove either way) a "can't prove well-formedness" error is produced. Over time the compiler may improve so that fewer expressions have indeterminate outcomes, and in particular more well-formed expressions are accepted.
+
+In some cases the compiler may be able to prove well-formedness without proving that evaluation will halt.
+
+The domain of a fn is all keys for which a fn is defined and for which the value of the fn isn't `false`.
+
+There is an exception to the well-formedness criterion: for nested fn applications of the form `f (g x)`, where the range of `x` is not a subset of the domain of `g`, but the domain of `f` includes the key `false`, no well-formedness error is produced and `g x` produces `false` for values of `x` not in the domain of `g`. This allows assertions such as `Number x && not (Integer x)` to be well-formed.
+
+Binary operator expressions of the form `a op b` are considered to be curried fn applications of the form `((op) a) b` when checking for well-formedness.
 
 ## Syntax
 
 #### Names
 
-Names are alphanumeric plus underscore. There is a special name `_` which indicates that the value at that position will not be directly referenced elsewhere. Multiple `_`s in the same expression or clause do not refer to the same value.
+Names are alphanumeric plus underscore and are case sensitive. There is a special name `_` which indicates that the value at that position will not be directly referenced elsewhere. Multiple `_`s in the same expression or clause do not refer to the same value.
+
+#### Symbols
+
+Same syntax as names, but with a leading single quote.
 
 #### Strings
 
 Strings have Java-like syntax.
 
-There is no single-character syntax defined yet. Backslash is undesirable for characters (because it's used for the relative complement operator). Maybe single quotes for characters, but it would be nice to reserve those for some other purpose. Single-character syntax isn't really necessary, because `"f" 0` represents the character 'f'.
+There is no single-character syntax defined yet. Backslash is undesirable for characters (because it's used for the relative complement operator).  Single-character syntax isn't really necessary, because `"f" 0` represents the character 'f'.
 
 #### Seqs other than strings
 
@@ -54,30 +76,24 @@ Function literal syntax is `{<clause>, …}`.
 
 `<clause>` is `<key>` [ `: <such that>` ] [ `-> <val>` ]
 
-`<key>` is an expression that constrains the domain of the clause, and binds names. The domain may be further constrained by the `<such that>` assertion. `<key>` has one of these forms:
+`<key>` is an expression involving zero or more unbound names. `<such that>` is an assertion (a boolean-valued expression) involving the unbound names in `<key>`. The domain of the clause is all possible values of `<key>` where the unbound names are bound to values that make `<key>` well-formed, and such that the `<such that>` assertion has the value `true`. The scope of the bound names includes the `<val>` expression, which specifies the value of the fn clause when applied to an object in the domain of the clause.
 
-1. A `<destructuring key>`.
-2. Any expression with no unbound names. The value of the expression is the sole object in the domain of the clause. The expression may have a boolean value.
-3. An assertion, i.e. a boolean-valued expression, involving a `<destructuring key>`.
-4. An `=` operation, with an unbound name on one side, and an expression (not necessarily boolean-valued) involving a `<destructuring key>` on the other. Note the precedence of `=` is lower than `++`, so to use `=` inside of `++`, surround with parens.
+The `<such-that>` assertion can involve unbound names that are not in the `<key>` expr, which are bound to values that make the assertion true. For the assertion `n>1`, only numbers greater than 1 are allowed. This is equivalent to the assertion `Num n && n>1`, but the `Num n` is superfluous.
 
-A `<destructuring key>` is one of these forms:
+When a fn is applied, bindings for the unbound names are generally determined by a stack-based parser combinator system. Only one set of bindings for a given key object is found, even if several are possible. E.g. for the key expr `a + b` where `a` and `b` are unbound, only one set of bindings of `a` and `b` will be found for a given sum.
 
-1. A single unbound name. This name may be bound to any object, unless further constrained by the `<such that>`. The name may be `_`, indicating that the value will not be directly referenced anywhere else. The unbound name may be used multiple times within the containing expression.
-2. A seq literal, whose elements are `<key>s`. This allows destructuring of seqs.
-3. A `++` operation, both sides of which are `<key>s`. This allows reductions and transformations of seqs with parser combinators.
+For some `<key>` and `<such that>` expressions, the compiler may be able to prove they are well-formed, but still reject them if a strategy for binding the unbound names can't be devised.
 
-`<such that>` is an optional boolean-valued expression (an assertion) with any number of unbound names, which additionally restricts the domain of the clause and binds the names within the `<val>` expression. `<destructuring key>s` may be used within the assertion. E.g. `{Str s : s = [x] ++ r -> x}` can be applied only to strings.
+Certain assertions which would normally be in the `<such-that>` expr can appear in the `<key>` expr in place of an unbound name. Such assertions must involve exactly one unbound name, except for equality operations, which must have an unbound name on the left side and an expr of one unbound name on the right.
 
-Many-to-one fn clauses are rejected by the compiler. E.g. `{+ x y -> x}` is rejected, because each value of `+ x y` produces more than one value of `x`, whereas `{[x] ++ r -> x}` is ok. Destructuring with `++` is an exception to this rule, because the parser combinator system will select the shortest satisfying seqs for the left side of `++`, even if many satisfying values exist. See the parser combinator examples below.
+Examples:
+
+1. `{n : Integer n -> inc n}` can be written `{Int n -> inc n}`.
+2. `{Int n : i = inc n -> i}` can be written `{Int n && i = inc n -> i}`.
 
 The bindings for the unbound names in `<key>` and `<such that>` extend only to the associated `<val>` in the clause, not the rest of the fn definition.
 
-Each assertion restricts the allowed values of the unbound names to those objects that allow the assertion to be true. For the assertion `n>1`, only numbers greater than 1 are allowed. This is equivalent to the assertion `Num n && n>1`, but the `Num n` is superfluous.
-
 The domain contributions from each clause in a fn definition can overlap (i.e., have non-empty intersection). The first clause wins when more than one clause matches an input.
-
-For the purpose of proving that a `<val>` expression is well-formed, the compiler need consider only the objects that actually match the `<key>`. I.e., objects that would match the `<key>`, but also match an earlier `<key>`, are not considered.
 
 Clauses in the fn definition can omit `-> <val>`, in which case the implied value is `true`.
 
@@ -93,11 +109,7 @@ Function application is denoted by adjacency (with intervening whitespace if nec
 
 The infix operators are `+ - ^ * / < > <= >= & | \ && || = /= ++`.
 
-`|` is union of fns, `&` is intersection of fns, backslash is relative complement of fns.
-
-Logical negation is the function named `not`, which can be applied to any fn `f`, returning the set fn of all values not in the domain of `f`. `f \ g` is equivalent to `f & not g`.
-
-Note that `{<clause1>} | {<clause2>}` is equivalent to `{<clause1>, <clause2>}`.
+`|` is union of fns, `&` is intersection of fns, backslash is relative complement of fns. For all three operators, the values of the fn on the left take precedence over the values of the fn on the right. This precedence rule implies that `{<clause1>} | {<clause2>}` is equivalent to `{<clause1>, <clause2>}`.
 
 `++` is seq concat. If the compiler has proved that one side of `++` is a string, the compiler is allowed to infer that the other side is also a string. A literal empty string is treated by the compiler as a string for the purpose of type inference, despite that formally `"" = []`.
 
@@ -112,6 +124,14 @@ Negative number literals must be surrounded by parens, except when preceded by a
 #### Comments
 
 Characters following a # on a line are comments.
+
+#### Quoting
+
+Expressions consisting only of names, literal strings, literal seqs and literal fns (i.e. no operators or fn applications) can be quoted (with a single quote), in which case the quote distributes over all contained expressions, so that all names become symbols.
+
+A backtick in place of a single quote has the same semantics as backquote in CL, or "syntax-quote" in Clojure. The unquote syntax is the same as Clojure's: `~` to insert the value of an expression, `~@` to splice the value of an expression.
+
+One way to define semantics for quoting fn applications would be to define a new pair type to represent the quoted application. An eval fn could then be defined to evaluate such pairs in the local context. This probably won't be included in the specification of Timeless, because (1) it isn't clear that eval (or macros defined with eval) would be useful in this language, and (2) the substitution property of the language would likely be violated. The substitution property is that the compiler is free to substitute the definition of a name wherever the name is used, due to the side effect-free purity of the language.
 
 ## Predefined Names
 
@@ -131,7 +151,7 @@ Generally, set fn names (and parametrized set fns, e.g. Set and Seq) are capital
 
 Other predefined fn names:
 
-* `not` (described above)
+* `not` is logical negation. `not` can be applied to any value, returning `true` when applied to `false` and `false` when applied to any value other than `false`.
 * `size` gives the size of the domain of any fn, including seqs and strings. (Therefore acts as a length function for seqs.)
 * `nth` gives the nth element of a seq. This could have been defined recursively, but is instead predefined to ensure constant time execution.
 
