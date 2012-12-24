@@ -46,7 +46,7 @@ In some cases the compiler may be able to prove well-formedness without proving 
 
 The domain of a fn is all keys for which a fn is defined and for which the value of the fn isn't `false`.
 
-There is an exception to the well-formedness criterion: for nested fn applications of the form `f (g x)`, where the range of `x` is not a subset of the domain of `g`, but the domain of `f` includes the key `false`, no well-formedness error is produced and `g x` produces `false` for values of `x` not in the domain of `g`. This allows assertions such as `Number x && not (Integer x)` to be well-formed.
+There is an exception to the well-formedness criterion: for nested fn applications of the form `f (g x)`, where the range of `x` is not a subset of the domain of `g`, but the domain of `f` includes the key `false`, no well-formedness error is produced. This allows assertions such as `Number x && not (Integer x)` to be well-formed.
 
 Binary operator expressions of the form `a op b` are considered to be curried fn applications of the form `((op) a) b` when checking for well-formedness.
 
@@ -88,7 +88,7 @@ Certain assertions which would normally be in the `<such-that>` expr can appear 
 
 Examples:
 
-1. `{n : Integer n -> inc n}` can be written `{Int n -> inc n}`.
+1. `{n : Int n -> inc n}` can be written `{Int n -> inc n}`.
 2. `{Int n : i = inc n -> i}` can be written `{Int n && i = inc n -> i}`.
 
 The bindings for the unbound names in `<key>` and `<such that>` extend only to the associated `<val>` in the clause, not the rest of the fn definition.
