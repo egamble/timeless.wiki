@@ -127,7 +127,7 @@ Characters following a # on a line are comments.
 
 #### Quoting
 
-Expressions consisting only of names, literal strings, literal seqs and literal fns (i.e. no operators or fn applications) can be quoted (with a single quote), in which case the quote distributes over all contained expressions, so that all names become symbols.
+Expressions consisting only of names, literal strings, literal seqs and literal fns (i.e. without operators or fn applications) can be quoted (with a single quote), in which case the quote distributes over all contained expressions, so that all names become symbols.
 
 A backtick in place of a single quote has the same semantics as backquote in CL, or "syntax-quote" in Clojure. The unquote syntax is the same as Clojure's: `~` to insert the value of an expression, `~@` to splice the value of an expression.
 
