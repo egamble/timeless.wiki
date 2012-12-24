@@ -46,9 +46,9 @@ In some cases the compiler may be able to prove well-formedness without proving 
 
 The domain of a fn is all keys for which a fn is defined and for which the value of the fn isn't `false`.
 
-There is an exception to the well-formedness criterion: for nested fn applications of the form `f (g x)`, where the range of `x` is not a subset of the domain of `g`, but the domain of `f` includes the key `false`, no well-formedness error is produced. This allows assertions such as `Number x && not (Integer x)` to be well-formed.
+There is an exception to the well-formedness criterion: for nested fn applications of the form `f (g x)`, where the range of `x` is not a subset of the domain of `g`, but the domain of `f` includes the key `false`, no well-formedness error is produced. This allows assertions such as `Num x && not (Int x)` to be well-formed.
 
-Binary operator expressions of the form `a op b` are considered to be curried fn applications of the form `((op) a) b` when checking for well-formedness.
+Binary operator expressions of the form `a <op> b` are considered to be curried fn applications of the form `((<op>) a) b` when checking for well-formedness.
 
 ## Syntax
 
@@ -127,7 +127,7 @@ Characters following a # on a line are comments.
 
 #### Quoting
 
-Expressions consisting only of names, literal strings, literal seqs and literal fns (i.e. without operators or fn applications) can be quoted (with a single quote), in which case the quote distributes over all contained expressions, so that all names become symbols.
+Expressions consisting only of names, literal strings, literal seqs and literal fns (i.e. without operators or fn applications) can be quoted, in which case the quote distributes over all contained expressions, so that all names become symbols.
 
 A backtick in place of a single quote has the same semantics as backquote in CL, or "syntax-quote" in Clojure. The unquote syntax is the same as Clojure's: `~` to insert the value of an expression, `~@` to splice the value of an expression.
 
