@@ -8,6 +8,8 @@ For example, a fixed property of Timeless is that the compiler must be able to p
 
 Conceptually, there are five types of objects: numbers, symbols, characters, booleans, and functions (called "fns"). Everything else is made from those five types.
 
+There may be an additional type, pairs, for use in representing fn applications in a self-hosting compiler for Timeless.
+
 #### Numbers
 
 Numbers, initially anyway, comprise integers (probably longs or bigints) and floats (probably doubles). For simplicity, it would be preferable if a float and an integer with the same numerical value are considered equal in Timeless. The set of numbers thus (conceptually anyway) includes each numerical value only once.
