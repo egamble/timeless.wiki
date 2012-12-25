@@ -127,11 +127,15 @@ Characters following a # on a line are comments.
 
 #### Quoting
 
-Expressions consisting only of names, literal strings, literal seqs and literal fns (i.e. without operators or fn applications) can be quoted, in which case the quote distributes over all contained expressions, so that all names become symbols.
+Expressions consisting only of names, literal strings, literal seqs and literal fns, without operators or fn applications, can be quoted so the quote distributes over all contained expressions and all names become symbols.
 
-A backtick in place of a single quote has the same semantics as backquote in CL, or "syntax-quote" in Clojure. The unquote syntax is the same as Clojure's: `~` to insert the value of an expression, `~@` to splice the value of an expression.
+A backtick in place of a single quote has the same semantics as backquote in CL, or "syntax-quote" in Clojure. The unquote syntax is the same as Clojure's: `~` to insert the value of an expression, `~@` to splice the value of an expression (in seqs).
 
 One way to define semantics for quoting fn applications would be to define a new pair type to represent the quoted application. An eval fn could then be defined to evaluate such pairs in the local context. This probably won't be included in the specification of Timeless, because (1) it isn't clear that eval (or macros defined with eval) would be useful in this language, and (2) the substitution property of the language would likely be violated. The substitution property is that the compiler is free to substitute the definition of a name wherever the name is used, due to the side effect-free purity of the language.
+
+Pairs may be useful even in the absence of eval or macros, for writing a self-hosting parser/compiler for Timeless. The AST for parsed Timeless would represent fn applications with pairs. The literal syntax for pairs would require backquote, to prevent the compiler from compiling the pair as a fn application. E.g. `{\`(~x ~_) -> x}` returns the left element of a pair.
+
+If eval were available, literal seqs, and literal sets that don't involve names or fn applications would be homoiconic. Literal sets with names or fn applications can't be homoiconic because the clauses must be ordered, but could be represented by a pair with the symbol `'fn` on the left and a seq of clauses on the right.
 
 ## Predefined Names
 
