@@ -190,7 +190,7 @@ TODO: add whitespace rule
 ```
 Balanced =
 {Sym_str _,
-"(" ++ Rep_star (Sym_str | Balanced) _ ++ ")"}
+"(" ++ Rep_star Balanced _ ++ ")"}
 ```
 
 `Rep_star` is defined below.
