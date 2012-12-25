@@ -137,7 +137,7 @@ One way to define semantics for quoting fn applications would be to define a new
 
 Pairs may be useful even in the absence of eval or macros, for writing a self-hosting parser/compiler for Timeless. The AST for parsed Timeless would represent fn applications with pairs. The literal syntax for pairs would require backquote, to prevent the compiler from compiling the pair as a fn application. E.g. ``{`(~x ~_) -> x}`` returns the left element of a pair.
 
-If eval were available, literal seqs, and literal sets that don't involve names or fn applications would be homoiconic. Literal sets with names or fn applications can't be homoiconic because the clauses must be ordered, but could be represented by a pair with the symbol `'fn` on the left and a seq of clauses on the right.
+If eval were available, literal seqs, and literal sets that don't involve unquoted names or fn applications would be homoiconic. Literal sets with unquoted names or fn applications can't be homoiconic because the clauses must be ordered, but could be represented by a pair with the symbol `'fn` on the left and a seq of clauses on the right.
 
 ## Predefined Names
 
