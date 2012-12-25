@@ -95,7 +95,7 @@ Examples:
 
 The bindings for the unbound names in `<key>` and `<such that>` extend only to the associated `<val>` in the clause, not the rest of the fn definition.
 
-The domain contributions from each clause in a fn definition can overlap (i.e., have non-empty intersection). The first clause wins when more than one clause matches an input.
+The domain contributions from each clause in a fn definition can overlap (i.e., have non-empty intersection). The first clause wins when more than one clause matches an input. Each clause must be independently well-formed (not just on the part of the domain that doesn't overlap previous clauses). That rule allows this identity to hold: `{<clause1>} | {<clause2>}` is equivalent to `{<clause1>, <clause2>}`.
 
 Clauses in the fn definition can omit `-> <val>`, in which case the implied value is `true`.
 
@@ -197,8 +197,6 @@ fact =
  Int n && n>0 -> n * fact(dec n)
 }
 ```
-
-Note that `fact(dec n)` would still be well-formed if the key were `Nat n`, despite `dec 0` being out of the domain of fact, because the earlier key `0` prevents `n` from being 0.
 
 Note that the compiler has to know that `dec` applied to an integer is an integer, to prove well-formedness. This despite `dec` being defined on all numbers.
 
