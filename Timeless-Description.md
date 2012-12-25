@@ -156,12 +156,14 @@ Other predefined fn names:
 * `not` is logical negation. `not` can be applied to any value, returning `true` when applied to `false` and `false` when applied to any value other than `false`.
 * `size` gives the size of the domain of any fn, including seqs and strings. (Therefore acts as a length function for seqs.)
 * `nth` gives the nth element of a seq. This could have been defined recursively, but is instead predefined to ensure constant time execution.
+* `range s e` gives a seq of the integers from `s` inclusive to `e` exclusive.
+* `char` gives the character with a given Unicode code point.
 
 ## Parser Combinator
 
 Parser combinators are considered the normal facility for reducing or transforming sequences, e.g. transforming stdin to stdout.
 
-Example: a parser combinator recognizer for Lisp s-expressions.
+Example: a parser combinator recognizer for Lisp s-expressions:
 
 ```
 Rep_star =
@@ -176,6 +178,8 @@ Rep_plus =
  {rule _,
   rule _ ++ Rep_plus rule _}}
 ```
+
+TODO: write `Alpha` and `Numeric` using the `char` fn.
 
 ```
 Sym_str =
