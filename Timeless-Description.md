@@ -115,7 +115,7 @@ The infix operators are `+ - ^ * / < > <= >= & | \ && || = /= ++`.
 
 `++` can operate on a character (on either side) which is coerced to a string containing just the character.
 
-Each infix operator can be surrounded by parens (Haskell-style) for use as a first-class function. Infix operators can also be curried on either side, e.g. `(3 -)` is the fn that subtracts its argument from three.
+An infix operator can be surrounded by parens (Haskell-style) for use as a first-class function. Infix operators can also be curried on either side, e.g. `(3 -)` is the fn that subtracts its argument from three.
 
 #### Negative numbers
 
@@ -186,7 +186,7 @@ Sym_str =
 
 ```
 Balanced =
-{Sym _,
+{Sym_str _,
 "(" ++ Rep_star (Sym_str | Balanced) _ ++ ")"}
 ```
 
