@@ -8,8 +8,6 @@ For example, a fixed property of Timeless is that the compiler must be able to p
 
 Conceptually, there are five types of objects: numbers, symbols, characters, booleans, and functions (called "fns"). Everything else is made from those five types.
 
-There may be an additional type, pairs, for use in representing fn applications in a self-hosting compiler for Timeless.
-
 #### Numbers
 
 Numbers, initially anyway, comprise integers (probably longs or bigints) and floats (probably doubles). For simplicity, it would be preferable if a float and an integer with the same numerical value are considered equal in Timeless. The set of numbers thus (conceptually anyway) includes each numerical value only once.
@@ -117,7 +115,7 @@ The infix operators are `+ - ^ * / < > <= >= & | \ && || = /= ++`.
 
 `++` can operate on a character (on either side) which is coerced to a string containing just the character.
 
-Each operator can be surrounded by parens (Haskell-style) for use as a first-class function.
+Each infix operator can be surrounded by parens (Haskell-style) for use as a first-class function. Infix operators can also be curried on either side, e.g. `(3 -)` is the fn that subtracts its argument from three.
 
 #### Negative numbers
 
@@ -135,7 +133,7 @@ A backtick in place of a single quote has the same semantics as backquote in CL,
 
 One way to define semantics for quoting fn applications would be to define a new pair type to represent the quoted application. An eval fn could then be defined to evaluate such pairs in the local context. This probably won't be included in the specification of Timeless, because (1) it isn't clear that eval (or macros defined with eval) would be useful in this language, and (2) the substitution property of the language would likely be violated. The substitution property is that the compiler is free to substitute the definition of a name wherever the name is used, due to the side effect-free purity of the language.
 
-Pairs may be useful even in the absence of eval or macros, for writing a self-hosting parser/compiler for Timeless. The AST for parsed Timeless would represent fn applications with pairs. The literal syntax for pairs would require backquote, to prevent the compiler from compiling the pair as a fn application. E.g. ``{`(~x ~_) -> x}`` returns the left element of a pair.
+The literal syntax for pairs would require backquote, to prevent the compiler from compiling the pair as a fn application. E.g. ``{`(~x ~_) -> x}`` would return the left element of a pair.
 
 If eval were available, literal seqs, and literal sets that don't involve unquoted names or fn applications would be homoiconic. Literal sets with unquoted names or fn applications can't be homoiconic because the clauses must be ordered, but could be represented by a pair with the symbol `'fn` on the left and a seq of clauses on the right.
 
@@ -143,7 +141,7 @@ If eval were available, literal seqs, and literal sets that don't involve unquot
 
 Predefined names are built-in to the Timeless compiler, i.e. they are not themselves written in Timeless.
 
-Some predefined set fns are: `Obj`, `Num`, `Int`, `Bool`, `Char`, `Str`.
+Some predefined set fns are: `Obj`, `Num`, `Int`, `Bool`, `Char`, `Str`, `Sym`.
 
 `Set`, `Seq` are parameterized set fns, i.e. they take an additional arg, which is a set fn, e.g.:
 
@@ -151,7 +149,7 @@ Some predefined set fns are: `Obj`, `Num`, `Int`, `Bool`, `Char`, `Str`.
 * `Set (Set Int) x` is true when x is a set fn of set fns of integers
 * `Seq Int x` is true when x is a seq with integer values
 
-The parameterized set fn named `Fn` takes two set fn parameters: superset fns of the fn domains and images, e.g. `Fn Num Bool x` is true when x is a fn from numbers into bools.
+The parameterized set fn named `Fn` takes two set fn parameters: superset fns of the fn domains and images, e.g. `Fn Num Bool x` is true when x is a fn from some numbers (not necessarily all) into bools.
 
 Generally, set fn names (and parametrized set fns, e.g. Set and Seq) are capitalized. The name of a set fn is generally the singular form of the type of elements of the set.
 
@@ -163,14 +161,36 @@ Other predefined fn names:
 
 ## Parser Combinator
 
-Fn literals with seq-constructing key expressions are implemented with a stack-based parser combinator system. These parser combinators are considered the normal facility for reducing or transforming sequences, e.g. transforming stdin to stdout.
+Parser combinators are considered the normal facility for reducing or transforming sequences, e.g. transforming stdin to stdout.
 
-Parser rules may be written more naturally by using embedded equality assertions [TODO: describe embedded assertions above] together with _ [TODO: describe semantics of _].
+Example: a parser combinator recognizer for Lisp s-expressions.
 
-[TODO: examples]
+```
+Rep_star =
+{Fn (Seq Obj) Bool rule ->
+ {[],
+  rule _ ++ Rep_star rule _}}
+```
+
+```
+Rep_plus =
+{Fn (Seq Obj) Bool rule ->
+ {rule _,
+  rule _ ++ Rep_plus rule _}}
+```
+
+```
+Sym_str =
+{Alpha _ ++ Rep_star (Alpha | Numeric | (= "_")) _}
+```
+
+```
+Balanced =
+{Sym _,
+"(" ++ Rep_star (Sym_str | Balanced) _ ++ ")"}
+```
 
 Boolean-valued parser rule fns are typically capitalized, as they are set fns (possibly parameterized).
-
 
 ## Programs
 
@@ -231,7 +251,6 @@ second =
 {s -> first(rest s)}
 ```
 
-
 ```
 cons =
 {x -> {Seq Obj r -> [x] ++ r}}
@@ -250,16 +269,16 @@ nth =
 
 ```
 map =
-{f ->
+{Fn Obj Objf ->
  {[x] ++ r -> [f x] ++ map f r}}
 ```
 
 ```
 filter =
 {Fn Obj Bool pred ->
- {[x] ++ r ->
+ {[x] ++ r : pred x -> [x] ++ filter pred r,
+  [_] ++ r -> filter pred r}}
 ```
-
 
 ```
 implies =
