@@ -115,11 +115,9 @@ The infix operators are `+ - ^ * / < > <= >= & | \ && || = /= ++`.
 
 `++` can operate on a character (on either side) which is coerced to a string containing just the character.
 
-An infix operator can be surrounded by parens (Haskell-style) for use as a first-class function. Infix operators can also be curried on either side, e.g. `(3 -)` is the fn that subtracts its argument from three.
+An infix operator can be surrounded by parens (Haskell-style) for use as a first-class function. Infix operators can also be curried on either side, e.g. `(3 -)` is the fn that subtracts its argument from three, and `(- 3)` is the fn that subtracts three from its argument. `(3 -)` and `((-) 3)` are equivalent.
 
-#### Negative numbers
-
-Negative number literals must be surrounded by parens, except when preceded by an infix operator.
+As a special case, `(+3)` and `(-3)` represent positive and negative three, rather than curried infix operators. In contrast, `(/3)` is a curried operation.
 
 #### Comments
 
