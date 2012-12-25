@@ -60,11 +60,13 @@ Names are alphanumeric plus underscore and are case sensitive. There is a specia
 
 Same syntax as names, but with a leading single quote.
 
+#### Characters
+
+Characters have Clojure syntax. E.g. `\newline` and `\a`.
+
 #### Strings
 
-Strings have Java-like syntax.
-
-There is no single-character syntax defined yet. Backslash is undesirable for characters (because it's used for the relative complement operator).  Single-character syntax isn't really necessary, because `"f" 0` represents the character 'f'.
+Strings have Java syntax.
 
 #### Seqs other than strings
 
@@ -107,13 +109,15 @@ Function application is denoted by adjacency (with intervening whitespace if nec
 
 #### Infix operators
 
-The infix operators are `+ - ^ * / < > <= >= & | \ && || = /= ++`.
+The infix operators are `+ - ^ * / < > <= >= & | -\ && || = /= ++ .. ...`.
 
-`|` is union of fns, `&` is intersection of fns, backslash is relative complement of fns. For all three operators, the values of the fn on the left take precedence over the values of the fn on the right. This precedence rule implies that `{<clause1>} | {<clause2>}` is equivalent to `{<clause1>, <clause2>}`.
+`|` is union of fns, `&` is intersection of fns, `-\` is relative complement of fns. For all three operators, the values of the fn on the left take precedence over the values of the fn on the right. This precedence rule implies that `{<clause1>} | {<clause2>}` is equivalent to `{<clause1>, <clause2>}`.
 
 `++` is seq concat. If the compiler has proved that one side of `++` is a string, the compiler is allowed to infer that the other side is also a string. A literal empty string is treated by the compiler as a string for the purpose of type inference, despite that formally `"" = []`.
 
-`++` can operate on a character (on either side) which is coerced to a string containing just the character.
+`++` can operate on a literal character (on either side) which is coerced to a string containing just the character.
+
+`..` and `...` generate seqs of integers or characters, inclusive or exclusive of the right-hand value, as in Ruby.
 
 An infix operator can be surrounded by parens (Haskell-style) for use as a first-class function. Infix operators can also be curried on either side, e.g. `(3 -)` is the fn that subtracts its argument from three, and `(- 3)` is the fn that subtracts three from its argument. `(3 -)` and `((-) 3)` are equivalent.
 
@@ -156,35 +160,32 @@ Other predefined fn names:
 * `not` is logical negation. `not` can be applied to any value, returning `true` when applied to `false` and `false` when applied to any value other than `false`.
 * `size` gives the size of the domain of any fn, including seqs and strings. (Therefore acts as a length function for seqs.)
 * `nth` gives the nth element of a seq. This could have been defined recursively, but is instead predefined to ensure constant time execution.
-* `range s e` gives a seq of the integers from `s` inclusive to `e` exclusive.
+* `Dom` or `Cod` make a set fn of the domain or codomain of a fn. Often, the codomain will be the range (the image of the domain) but in some cases the range is difficult to compute, so the codomain is some superset of the range.
 * `char` gives the character with a given Unicode code point.
 
-## Parser Combinator
+## Parser Combinators
 
 Parser combinators are considered the normal facility for reducing or transforming sequences, e.g. transforming stdin to stdout.
 
 Example: a parser combinator recognizer for Lisp s-expressions:
 
 ```
-Rep_star =
-{Fn (Seq Obj) Bool rule ->
- {[],
-  rule _ ++ Rep_star rule _}}
+Alpha = Cod (\a..\z ++ \A..\Z)
+Alphanum = Alpha | Cod (\0..\9 ++ \_)
 ```
 
 ```
-Rep_plus =
-{Fn (Seq Obj) Bool rule ->
- {rule _,
-  rule _ ++ Rep_plus rule _}}
+Alphanum_str =
+{[],
+ [Alphanum _] ++ Alphanum_str _}
 ```
-
-TODO: write `Alpha` and `Numeric` using the `char` fn.
 
 ```
 Sym_str =
-{Alpha _ ++ Rep_star (Alpha | Numeric | (= "_")) _}
+{[Alpha _] ++ Alphanum_str _}
 ```
+
+TODO: add whitespace rule
 
 ```
 Balanced =
@@ -192,7 +193,11 @@ Balanced =
 "(" ++ Rep_star (Sym_str | Balanced) _ ++ ")"}
 ```
 
+`Rep_star` is defined below.
+
 Boolean-valued parser rule fns are typically capitalized, as they are set fns (possibly parameterized).
+
+Timeless doesn't use regular expressions as (1) compile-time well-formedness guarantees for regexs would be difficult, and (2) the parser combinator system is an effective replacement for them.
 
 ## Programs
 
@@ -285,4 +290,18 @@ filter =
 ```
 implies =
 {Bool p -> {Bool q -> not p && q}}
+```
+
+```
+Rep_star =
+{Fn (Seq Obj) Bool rule ->
+ {[],
+  rule _ ++ Rep_star rule _}}
+```
+
+```
+Rep_plus =
+{Fn (Seq Obj) Bool rule ->
+ {rule _,
+  rule _ ++ Rep_plus rule _}}
 ```
