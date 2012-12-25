@@ -198,7 +198,7 @@ fact =
 }
 ```
 
-Note that `fact(dec n)` would still be well-formed if the key were `Nat n`, despite `(dec 0)` being out of the domain of fact, because the earlier key `0` prevents `n` from being 0.
+Note that `fact(dec n)` would still be well-formed if the key were `Nat n`, despite `dec 0` being out of the domain of fact, because the earlier key `0` prevents `n` from being 0.
 
 Note that the compiler has to know that `dec` applied to an integer is an integer, to prove well-formedness. This despite `dec` being defined on all numbers.
 
