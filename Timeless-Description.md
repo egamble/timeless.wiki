@@ -165,7 +165,7 @@ Some predefined sets are: `Obj`, `Num`, `Int`, `Bool`, `Char`, `Str`, `Sym`, `Se
 
 `Fn` is a fn that takes two sets as arguments and returns the set of fns whose domains are subsets of the first argument and images are subsets of the second argument. E.g., `Fn Num Bool` is the set of fns from some numbers (not necessarily all) into bools.
 
-Generally, set names (and fns that return sets, e.g. Set and Seq) are capitalized. The name of a set is generally the singular form of the type of the elements.
+Generally, set names (and fns that return sets, e.g. SetOf and SeqOf) are capitalized. The name of a set is generally the singular form of the type of the elements.
 
 Other predefined fns:
 
