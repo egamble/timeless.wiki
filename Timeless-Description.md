@@ -6,7 +6,7 @@ For example, a fixed property of Timeless is that the compiler must be able to p
 
 ## Data types
 
-Conceptually, there are six types of objects: numbers, characters, booleans, sets, and functions (called "fns"). Everything else is made from those five types.
+Conceptually, there are five types of objects: numbers, characters, booleans, sets, and functions (called "fns"). Everything else is made from those five types.
 
 #### Numbers
 
