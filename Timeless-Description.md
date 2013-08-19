@@ -6,15 +6,11 @@ For example, a fixed property of Timeless is that the compiler must be able to p
 
 ## Data types
 
-Conceptually, there are six types of objects: numbers, symbols, characters, booleans, sets, and functions (called "fns"). Everything else is made from those six types.
+Conceptually, there are six types of objects: numbers, characters, booleans, sets, and functions (called "fns"). Everything else is made from those five types.
 
 #### Numbers
 
 Numbers, initially anyway, comprise integers (probably longs or bigints) and floats (probably doubles). For simplicity, it would be preferable if a float and an integer with the same numerical value are considered equal in Timeless. The set of numbers thus (conceptually anyway) includes each numerical value only once.
-
-#### Symbols
-
-Named objects, distinct from strings.
 
 #### Characters
 
@@ -26,7 +22,7 @@ Characters are boxed Unicode code points.
 
 #### Sets
 
-There are both predefined and user-defined sets. Predefined sets include `Obj`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Bool`, `Char`, `Str`, `Sym`, `Set`, and `Seq`. Sets are primarily useful in assertions.
+There are both predefined and user-defined sets. Predefined sets include `Obj`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Bool`, `Char`, `Str`, `Set`, and `Seq`. Sets are primarily useful in assertions.
 
 Sets are not functions, but can be applied to values in the same way fns are applied, with boolean results. A set can be applied to any value.
 
@@ -52,11 +48,9 @@ Binary operator expressions of the form `a <op> b` are considered to be curried 
 
 ## Names
 
-Names are alphanumeric plus underscore and are case sensitive. There is a special name `_` which indicates that the value at that position will not be directly referenced elsewhere. Multiple `_`s in the same expression or clause do not refer to the same value.
+Names are alphanumeric plus underscore and are case sensitive. Names can't start with a digit.
 
-## Symbols
-
-Same syntax as names, but with a leading single quote.
+There is a special name `_` which indicates that the value at that position will not be directly referenced elsewhere. Multiple `_`s in the same expression or clause do not refer to the same value.
 
 ## Character and string syntax
 
@@ -147,15 +141,11 @@ No if-then-else function is provided, because in many cases the "then" and "else
 
 Characters following a # on a line are comments.
 
-## Quoting
-
-Expressions consisting only of names, literal strings, literal seqs and literal fns, without operators or fn applications, can be prefixed with a single quote character so that all contained names become symbols, similar to Lisp-style quoting.
-
 ## Predefined Sets and Functions
 
 Predefined sets and fns are built-in to the Timeless compiler, i.e. they are not themselves written in Timeless.
 
-Some predefined sets are: `Obj`, `Num`, `Int`, `Bool`, `Char`, `Str`, `Sym`, `Set`, `Seq`.
+Some predefined sets are: `Obj`, `Num`, `Int`, `Bool`, `Char`, `Str`, `Set`, `Seq`.
 
 `SetOf` and `SeqOf` are fns that are applied to a set and return a set. E.g.:
 
