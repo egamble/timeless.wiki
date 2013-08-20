@@ -181,40 +181,42 @@ Timeless doesn't use regular expressions as compile-time well-formedness guarant
 Example: a parser combinator recognizer for Lisp s-expressions:
 
 ```
-Alpha = Cod (\a..\z ++ \A..\Z) ,
-Alphanum = Alpha | Cod (\0..\9) ,
-Whitespace = {\space, \tab, \newline} ,
+Alpha = Cod (\a..\z ++ \A..\Z)
+
+Alphanum = Alpha | Cod (\0..\9)
+
+Whitespace = {\space, \tab, \newline}
 ```
 
 ```
 AlphanumStr =
 {"",
- Alphanum_ : AlphanumStr_} ,
+ Alphanum_ : AlphanumStr_}
 ```
 
 ```
 SymStr =
-{Alpha_ : AlphanumStr_} ,
+{Alpha_ : AlphanumStr_}
 ```
 
 ```
 WhitespaceStr =
  {[Whitespace_],
-  Whitespace_ : WhitespaceStr_} ,
+  Whitespace_ : WhitespaceStr_}
 ```
 
 ```
 Balanced =
  WhitespaceStr |
  SymStr |
- {"(" ++ 'Rep*' Balanced_ ++ ")"} ,
+ {"(" ++ 'Rep*' Balanced_ ++ ")"}
 ```
 
 ```
 'Rep*' =
 {SetOf Seq rule ->
  {[],
-  rule_ ++ 'Rep*' rule_}} ,
+  rule_ ++ 'Rep*' rule_}}
 ```
 
 ```
@@ -243,7 +245,9 @@ For readability, some syntax elements can be replaced by Unicode equivalents:
 
 ## Programs
 
-A program is a comma-separated file of assertions. Generally those assertions have the form `<name> = <expression>`. Assertions are order-independent.
+A program is a file of assertions. Generally those assertions have the form `<name> = <expression>`. Assertions are order-independent.
+
+A blank line (a double newline) which is not in a parenthesized expression, or in a fn, set, or seq literal, serves to separate assertions in a program.
 
 There is a pre-defined name `stdin`, which is bound to a string of indefinite length, potentially infinite. (Treated by the compiler as a lazy sequence.)
 
