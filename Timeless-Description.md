@@ -228,8 +228,8 @@ Characters following a # on a line are comments.
 For readability, some syntax elements can be replaced by Unicode equivalents:
 
 * `->` `→` (U+2192)
-* `&` `∪` (U+2229)
-* `|` `∩` (U+222A)
+* `&` `∩` (U+2229)
+* `|` `∪` (U+222A)
 * `&&` `∧` (U+2227)
 * `||` `∨` (U+2228)
 * `/=` `≠` (U+2260)
