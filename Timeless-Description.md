@@ -245,7 +245,7 @@ For readability, some syntax elements can be replaced by Unicode equivalents:
 
 A program is a file of assertions. Generally those assertions have the form `<name> = <expression>`. Assertions are order-independent.
 
-A blank line (a double newline) which is not in a parenthesized expression, or in a fn, set, or seq literal, serves to separate assertions in a program. Assertions may also be separated by `&&`.
+A blank line (a double newline) which is not in an infix operation, or in a parenthesized expression, or in a fn, set, or seq literal, serves to separate assertions in a program. Assertions may also be separated by `&&`.
 
 There is a pre-defined name `stdin`, which is bound to a string of indefinite length, potentially infinite. (Treated by the compiler as a lazy sequence.)
 
