@@ -48,9 +48,13 @@ Binary operator expressions of the form `a <op> b` are considered to be curried 
 
 ## Names
 
-Names are alphanumeric plus underscore and are case sensitive. Names can't start with a digit.
+Names are alphanumeric and are case sensitive. Names can't start with a digit.
 
 There is a special name `_` which indicates that the value at that position will not be directly referenced elsewhere. Multiple `_`s in the same expression or clause do not refer to the same value.
+
+Since unquoted names (see below) can't contain underscores, a name may be immediately followed by the special underscore name with no intervening whitespace. E.g. `foo_` is equivalent to `foo _`.
+
+Names may contain any characters when surrounded by single quotes. Single quotes and backslashes in a name must be escaped with a preceding backslash. A quoted name may comprise the same characters as an operator with no conflict. E.g., `'+'` is not the same as the operator `+`.
 
 ## Character and string syntax
 
@@ -82,12 +86,13 @@ For some `<key>` and `<such that>` expressions, the compiler may be able to prov
 
 #### Assertions as keys
 
-Some boolean expressions can appear in the `<key>` expr in place of an unbound name. Such expressions are assertions that must involve exactly one unbound name. The unbound name is bound to all values for which the assertion is true.
+Certain boolean-valued expressions can appear in the `<key>` expr in place of an unbound name. Such expressions are assertions of the form `<set exp> <unbound name>` where `<set exp>` is a set-valued expression containing no unbound names. The effect is the same as if the assertion were in the `<such that>` expression.
 
 Examples of assertions as keys:
 
 1. `{Int n -> inc n}`.
 2. `{Int n | i = inc n -> i}`.
+3. `{[Str a, Str b] -> a ++ b}`.
 
 #### Type inference
 
@@ -119,7 +124,9 @@ Sets can be applied as if they are functions, returning booleans.
 
 The infix operators are `+ - * / < > <= >= & | -\ && || = /= : ++ .. ...`.
 
-`|`, `&`, and `-\` are union, intersection, and relative complement of sets. The "such that" delimiter `|` takes precedence over the union operator `|`, so parens may be necessary to indicate that the union operator is intended.
+`&`, `|`, and `-\` are intersection, union, and relative complement of sets. The "such that" delimiter `|` takes precedence over the union operator `|`, so parens may be necessary to indicate that the union operator is intended.
+
+The union operator `|` can also operate on functions. The domain of `f | g` is the union of the domains of `f` and `g`. When the domains of `f` and `g` overlap, the values of `f` take precedence over those of `g`. This implies that `{<clause1>, <clause2>}` is equivalent to `{<clause1>} | {<clause2>}`. Combining functions in this way is particularly useful for writing parser combinators. `|` does not allow a set on one side with a function on the other.
 
 `&&`, `||`, and `not` apply only to booleans.
 
@@ -132,14 +139,6 @@ The infix operators are `+ - * / < > <= >= & | -\ && || = /= : ++ .. ...`.
 An infix operator can be surrounded by parens (Haskell-style) for use as a first-class function. Infix operators can also be curried on either side, e.g. `(3 -)` is the fn that subtracts its argument from three, and `(- 3)` is the fn that subtracts three from its argument. `(3 -)` and `((-) 3)` are equivalent.
 
 As a special case, `(+3)` and `(-3)` represent positive and negative three, rather than curried infix operators. In contrast, `(/3)` is a curried operation.
-
-## No conditionals
-
-No if-then-else function is provided, because in many cases the "then" and "else" expressions can't be simultaneously well-formed.
-
-## Comments
-
-Characters following a # on a line are comments.
 
 ## Predefined Sets and Functions
 
@@ -165,6 +164,10 @@ Other predefined fns:
 * `Dom` or `Cod` return the domain or codomain of a fn. Often, the codomain will be the range (the image of the domain) but in some cases the range is difficult to compute, so the codomain is some superset of the range.
 * `char` gives the character with a given Unicode code point.
 
+## No conditionals
+
+No if-then-else function is provided, because in many cases the "then" and "else" expressions can't be simultaneously well-formed.
+
 ## Parser Combinators
 
 Parser combinators are considered the normal facility for reducing or transforming sequences, e.g. transforming stdin to stdout. Functions or sets defined with `<key>` expressions involving `:` or `++` can do backtracking at runtime via a stack machine.
@@ -185,12 +188,12 @@ Alphanum = Alpha | Cod (\0..\9 ++ \_)
 ```
 AlphanumStr =
 {"",
- Alphanum _ : AlphanumStr _}
+ Alphanum_ : AlphanumStr_}
 ```
 
 ```
 SymStr =
-{Alpha _ : AlphanumStr _}
+{Alpha_ : AlphanumStr_}
 ```
 
 TODO: add whitespace rule
@@ -199,22 +202,39 @@ TODO: add whitespace rule
 Balanced =
  WhitespaceStr |
  SymStr |
- {"(" ++ RepStar Balanced _ ++ ")"}
+ {"(" ++ 'Rep*'Balanced_ ++ ")"}
 ```
 
 ```
-RepStar =
+'Rep*' =
 {SetOf Seq rule ->
  {[],
-  rule _ ++ RepStar rule _}}
+  rule_ ++ 'Rep*'rule_}}
 ```
 
 ```
-RepPlus =
+'Rep+' =
 {SetOf Seq rule ->
- {rule _,
-  rule _ ++ RepPlus rule _}}
+ {rule_,
+  rule_ ++ 'Rep+'rule_}}
 ```
+
+## Comments
+
+Characters following a # on a line are comments.
+
+## Unicode substitutions
+
+For readability, some syntax elements can be replaced by Unicode equivalents:
+
+* `->` `→` (U+2192)
+* `&` `∪` (U+2229)
+* `|` `∩` (U+222A)
+* `&&` `∧` (U+2227)
+* `||` `∨` (U+2228)
+* `/=` `≠` (U+2260)
+* `>=` `≥` (U+2265)
+* `<=` `≤` (U+2264)
 
 ## Programs
 
