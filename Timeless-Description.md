@@ -48,11 +48,9 @@ Binary operator expressions of the form `a <op> b` are considered to be curried 
 
 ## Names
 
-Names are alphanumeric and are case sensitive. Names can't start with a digit.
+Names are alphanumeric plus underscore and are case sensitive. Names can't start with a digit.
 
 There is a special name `_` which indicates that the value at that position will not be directly referenced elsewhere. Multiple `_`s in the same expression or clause do not refer to the same value.
-
-Since unquoted names (see below) can't contain underscores, a name may be immediately followed by the special underscore name with no intervening whitespace. E.g. `foo_` is equivalent to `foo _`.
 
 Names may contain any characters when surrounded by single quotes. Single quotes and backslashes in a name must be escaped with a preceding backslash. A quoted name may comprise the same characters as an operator with no conflict. E.g., `'+'` is not the same as the operator `+`.
 
@@ -189,39 +187,39 @@ Whitespace = {\space, \tab, \newline}
 ```
 AlphanumStr =
 {"",
- Alphanum_ : AlphanumStr_}
+ Alphanum _ : AlphanumStr _}
 ```
 
 ```
 SymStr =
-{Alpha_ : AlphanumStr_}
+{Alpha _ : AlphanumStr _}
 ```
 
 ```
 WhitespaceStr =
- {[Whitespace_],
-  Whitespace_ : WhitespaceStr_}
+ {[Whitespace _],
+  Whitespace _ : WhitespaceStr _}
 ```
 
 ```
 Balanced =
  WhitespaceStr |
  SymStr |
- {"(" ++ 'Rep*' Balanced_ ++ ")"}
+ {"(" ++ 'Rep*' Balanced _ ++ ")"}
 ```
 
 ```
 'Rep*' =
 {SetOf Seq rule ->
  {[],
-  rule_ ++ 'Rep*' rule_}}
+  rule _ ++ 'Rep*' rule _}}
 ```
 
 ```
 'Rep+' =
 {SetOf Seq rule ->
- {rule_,
-  rule_ ++ 'Rep+' rule_}}
+ {rule _,
+  rule _ ++ 'Rep+' rule _}}
 ```
 
 ## Comments
