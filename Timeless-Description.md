@@ -103,7 +103,7 @@ Such type inference makes most simple type assertions unnecessary.
 Examples:
 
 1. `{Bool p -> {Bool q -> not p && q}}` can be written `{p -> {q -> not p && q}}`.
-2. `{Seq Obj s && size s >= 2 -> first (rest s)}` can be written `{s -> first (rest s)}`.
+2. `{Seq Obj s | size s >= 2 -> first (rest s)}` can be written `{s -> first (rest s)}`.
 3. `{Num n | n < 1 -> 0}` can be written `{n < 1 -> 0}`.
 
 ## Set definitions
@@ -181,42 +181,47 @@ Timeless doesn't use regular expressions as compile-time well-formedness guarant
 Example: a parser combinator recognizer for Lisp s-expressions:
 
 ```
-Alpha = Cod (\a..\z ++ \A..\Z)
-Alphanum = Alpha | Cod (\0..\9 ++ \_)
+Alpha = Cod (\a..\z ++ \A..\Z) ,
+Alphanum = Alpha | Cod (\0..\9) ,
+Whitespace = {\space, \tab, \newline} ,
 ```
 
 ```
 AlphanumStr =
 {"",
- Alphanum_ : AlphanumStr_}
+ Alphanum_ : AlphanumStr_} ,
 ```
 
 ```
 SymStr =
-{Alpha_ : AlphanumStr_}
+{Alpha_ : AlphanumStr_} ,
 ```
 
-TODO: add whitespace rule
+```
+WhitespaceStr =
+ {[Whitespace_],
+  Whitespace_ : WhitespaceStr_} ,
+```
 
 ```
 Balanced =
  WhitespaceStr |
  SymStr |
- {"(" ++ 'Rep*'Balanced_ ++ ")"}
+ {"(" ++ 'Rep*' Balanced_ ++ ")"} ,
 ```
 
 ```
 'Rep*' =
 {SetOf Seq rule ->
  {[],
-  rule_ ++ 'Rep*'rule_}}
+  rule_ ++ 'Rep*' rule_}} ,
 ```
 
 ```
 'Rep+' =
 {SetOf Seq rule ->
  {rule_,
-  rule_ ++ 'Rep+'rule_}}
+  rule_ ++ 'Rep+' rule_}}
 ```
 
 ## Comments
