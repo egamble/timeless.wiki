@@ -102,7 +102,7 @@ Examples:
 
 1. `{Bool p -> {Bool q -> not p && q}}` can be written `{p -> {q -> not p && q}}`.
 2. `{Seq Obj s | size s >= 2 -> first (rest s)}` can be written `{s -> first (rest s)}`.
-3. `{Num n | n < 1 -> 0}` can be written `{n < 1 -> 0}`.
+3. `{Num n | n < 1 -> 0}` can be written `{n | n < 1 -> 0}`.
 
 ## Set definitions
 
@@ -224,7 +224,7 @@ Balanced =
 
 ## Comments
 
-Characters following a # on a line are comments.
+Characters following a `#` on a line are comments.
 
 ## Unicode substitutions
 
