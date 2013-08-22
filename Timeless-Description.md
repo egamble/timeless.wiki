@@ -52,11 +52,11 @@ Names are alphanumeric plus underscore and are case sensitive. Names can't start
 
 There is a special name `_` which indicates that the value at that position will not be directly referenced elsewhere. Multiple `_`s in the same expression or clause do not refer to the same value.
 
-Names may contain any characters when surrounded by single quotes. Single quotes and backslashes in a name must be escaped with a preceding backslash. A quoted name may comprise the same characters as an operator with no conflict. E.g., `'+'` is not the same as the operator `+`.
+Names may contain any characters when surrounded by single quotes. Single-quoted names have Java string literal syntax, except that internal single quotes must be escaped with a preceding backslash. A quoted name may comprise the same characters as an operator with no conflict. E.g., `'+'` is not the same as the operator `+`.
 
 ## Character and string syntax
 
-Characters and strings have Clojure syntax.
+Character and string literals have Clojure syntax.
 
 ## Seq syntax
 
