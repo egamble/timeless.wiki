@@ -270,19 +270,19 @@ Note that the compiler has to know that `dec` applied to an integer is an intege
 
 ```
 first =
-{x : r -> x}
+{e : _ -> e}
 ```
 
 ```
 rest =
-{x : r -> r}
+{_ : r -> r}
 ```
 
-Two equivalent definitions of `second`:
+Three equivalent definitions of `second`:
 
 ```
 second =
-{x : y : r -> y}
+{_ : e : _ -> e}
 ```
 
 ```
@@ -304,17 +304,6 @@ second =
 ```
 cons =
 {x -> {r -> [x] ++ r}}
-```
-
-`nth` is a predefined name for efficiency, but it could have been defined like this:
-
-```
-nth =
-{s ->
- {0 -> first s,
-  Nat n -> nth (rest s) (n - 1)
- }
-}
 ```
 
 ```
