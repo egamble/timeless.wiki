@@ -58,9 +58,9 @@ There is no radix specifier; all numbers are decimal.
 
 ## Names
 
-Names are alphanumeric plus underscore and are case sensitive. Names can't start with a digit.
+Names are alphanumeric and are case sensitive. Names can't start with a digit.
 
-There is a special name `_` which indicates that the value at that position will not be directly referenced elsewhere. Multiple `_`s in the same expression or clause do not refer to the same value.
+There is a special name `_` which indicates that the value at that position will not be directly referenced elsewhere. Multiple `_`s in the same expression or clause do not refer to the same value. `_` can be adjacent to another name with no intervening whitespace.
 
 Names may contain any characters (including Unicode characters) when surrounded by single quotes. In quoted names, single quotes and backslashes are escaped with a preceding backslash. A quoted name may comprise the same characters as an operator with no conflict. E.g., `'+'` is not the same as the operator `+`.
 
@@ -198,45 +198,52 @@ Example: a parser combinator recognizer for Lisp s-expressions:
 ```
 Alpha = Cod (\a..\z ++ \A..\Z)          &&
 Alphanum = Alpha | Cod (\0..\9)         &&
-Whitespace = {\space, \tab, \newline}
+WS = {\space, \tab, \newline}
 ```
 
 ```
 AlphanumStr =
 {"",
- Alphanum _ : AlphanumStr _}
+ Alphanum_:AlphanumStr_}
 ```
 
 ```
 SymStr =
-{Alpha _ : AlphanumStr _}
+{Alpha_:AlphanumStr_}
 ```
 
 ```
-WhitespaceStr =
- {[Whitespace _],
-  Whitespace _ : WhitespaceStr _}
+WSStr =
+ {[WS_],
+  WS_:WSStr_}
 ```
 
 ```
-Balanced =
- WhitespaceStr |
+'S-exp' =
+ WSStr |
  SymStr |
- {"(" ++ 'Rep*' Balanced _ ++ ")"}
+ {"(" ++ 'Rep*''S-exp'_ ++ ")"}
 ```
 
 ```
 'Rep*' =
 {SetOf Seq rule ->
  {[],
-  rule _ ++ 'Rep*' rule _}}
+  rule_ ++ 'Rep*'rule_}}
 ```
 
 ```
 'Rep+' =
 {SetOf Seq rule ->
- {rule _,
-  rule _ ++ 'Rep+' rule _}}
+ {rule_,
+  rule_ ++ 'Rep+'rule_}}
+```
+
+```
+stdout =
+ {'S-exp'_ -> "match",
+  _        -> "no match"}
+ stdin
 ```
 
 ## Comments
