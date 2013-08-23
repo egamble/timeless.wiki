@@ -48,7 +48,7 @@ Binary operator expressions of the form `a <op> b` are considered to be curried 
 
 ## UTF-8 encoding
 
-Timeless source code files and input and output streams to Timeless programs are assumed to have UTF-8 encoding.
+Timeless source files, and input and output streams to Timeless programs, have UTF-8 encoding.
 
 ## Names
 
