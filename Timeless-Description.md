@@ -142,7 +142,7 @@ The infix operators are `+ - * / < > <= >= & | -\ && || = /= : ++ .. ...`.
 
 `&`, `|`, and `-\` are intersection, union, and relative complement of sets. The "such that" delimiter `|` takes precedence over the union operator `|`, so parens may be necessary to indicate that the union operator is intended.
 
-The union operator `|` can also operate on functions. The domain of `f | g` is the union of the domains of `f` and `g`. When the domains of `f` and `g` overlap, the values of `f` take precedence over those of `g`. This implies that `{<clause1>, <clause2>}` is equivalent to `{<clause1>} | {<clause2>}`. Combining functions in this way is particularly useful for writing parser combinators. `|` does not allow a set on one side with a function on the other.
+The union operator `|` can also operate on functions. The domain of `f | g` is the union of the domains of `f` and `g`. When the domains of `f` and `g` overlap, the values of `f` take precedence over those of `g`. This implies that `{<clause1>, <clause2>}` is equivalent to `{<clause1>} | {<clause2>}` for both set and function literals. Combining functions in this way is particularly useful for writing parser combinators. `|` does not allow a set on one side with a function on the other.
 
 `&&`, `||`, and `not` apply only to booleans.
 
