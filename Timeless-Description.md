@@ -46,17 +46,27 @@ In some cases the compiler may be able to prove well-formedness without proving 
 
 Binary operator expressions of the form `a <op> b` are considered to be curried fn applications of the form `((<op>) a) b` when checking for well-formedness.
 
+## UTF-8 encoding
+
+Timeless source code files and input and output streams to Timeless programs are assumed to have UTF-8 encoding.
+
 ## Names
 
 Names are alphanumeric plus underscore and are case sensitive. Names can't start with a digit.
 
 There is a special name `_` which indicates that the value at that position will not be directly referenced elsewhere. Multiple `_`s in the same expression or clause do not refer to the same value.
 
-Names may contain any characters when surrounded by single quotes. Single-quoted names have Java string literal syntax, except that internal single quotes must be escaped with a preceding backslash. A quoted name may comprise the same characters as an operator with no conflict. E.g., `'+'` is not the same as the operator `+`.
+Names may contain any characters (including Unicode characters) when surrounded by single quotes. In quoted names, single quotes and backslashes are escaped with a preceding backslash. A quoted name may comprise the same characters as an operator with no conflict. E.g., `'+'` is not the same as the operator `+`.
 
 ## Character and string syntax
 
-Character and string literals have Clojure syntax.
+Character literals consist of a backslash followed by the character itself, for all characters (including Unicode characters) except the following six whitespace characters. `\newline`, `\space`, `\tab`, `\formfeed`, `\backspace`, and `\return` produce the corresponding characters, as in Clojure.
+
+String literals are delimited by double quotes. Any characters, including whitespace and Unicode characters, may be included in a string literal. Within the string literal, double quotes and backslashes are escaped with a preceding backslash.
+
+There is no special syntax for whitespace characters in string literals.
+
+There is no special Unicode escape sequence for either string or character literals because Timeless source files are assumed to have UTF-8 encoding.
 
 ## Seq syntax
 
@@ -241,9 +251,9 @@ For readability, some syntax elements can be replaced by Unicode equivalents:
 
 ## Programs
 
-A program is a file of assertions. Generally those assertions have the form `<name> = <expression>`. Assertions are order-independent.
+A program is a file of top-level assertions. Such assertions are called "top-level" because they aren't part of a set or function literal. Generally the top-level assertions have the form `<name> = <expression>`. Top-level assertions are order-independent.
 
-A blank line (a double newline) which is not in an infix operation, or in a parenthesized expression, or in a fn, set, or seq literal, serves to separate assertions in a program. Assertions may also be separated by `&&`.
+Top-level ssertions are separated by blank lines, i.e. whitespace containing at least two newlines. Blank lines are interpreted by the compiler as separators between top-level assertions whenever doing so would not generate a syntactic error. Blank lines that can't be interpreted as such separators are treated as ordinary whitespace.
 
 There is a pre-defined name `stdin`, which is bound to a string of indefinite length, potentially infinite. (Treated by the compiler as a lazy sequence.)
 
