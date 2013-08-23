@@ -32,7 +32,7 @@ Functions ("fns") always have arity one. Higher arity fns are represented by fns
 
 #### Sequences
 
-Sequences (called "seqs") are functions with domain `0` to `n`, where `n` can be infinity. Strings are seqs of characters. The actual runtime representation of a seq is up to the compiler. We can assume (without knowing the exact representation) that the following functions on seqs run in constant time: `nth` (applying the seq to an integer), `cons` (on the left), `first`, and `rest`.
+Sequences (called "seqs") are functions with domain `0` to `n`, where `n` can be infinity. Strings are seqs of characters. The actual runtime representation of a seq is up to the compiler. We can assume (without knowing the exact representation) that the following functions on seqs run in constant time: `nth` (applying the seq to an integer), cons (written as the infix operator `:`), `first`, and `rest`.
 
 #### Strings
 
