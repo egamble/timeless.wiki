@@ -52,7 +52,7 @@ Timeless source files, and input and output streams to Timeless programs, have U
 
 ## Number syntax
 
-Number literals consist of an optional minus sign (hyphen) followed by decimal digits, followed optionally by a decimal point (period) and more decimal digits.
+Number literals consist of an optional sign followed by decimal digits, followed optionally by a decimal point and more decimal digits.
 
 There is no radix specifier; all numbers are decimal.
 
