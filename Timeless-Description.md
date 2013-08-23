@@ -124,9 +124,11 @@ Examples:
 
 Set literal syntax is the same as function syntax, except that clauses omit `-> <val>`.
 
-## Empty function
+## Empty function and set
 
-The empty fn is denoted `{}` or `[]` or `""`. `[]` and `""` are theoretically equal to `{}`, but carry the connotation of seq and string.
+The empty fn is denoted `nil` or `[]` or `""`. `[]` and `""` are equal to `nil`, but carry the connotation of seq and string for purposes of type inference.
+
+The empty set is denoted `{}`.
 
 ## Function application
 
