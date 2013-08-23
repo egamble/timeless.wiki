@@ -32,7 +32,7 @@ Functions ("fns") always have arity one. Higher arity fns are represented by fns
 
 #### Sequences
 
-Sequences (called "seqs") are functions with domain `0` to `n`, where `n` can be infinity. Strings are seqs of characters. The actual runtime representation of a seq is up to the compiler. We can assume (without knowing the exact representation) that the following functions on seqs run in constant time: `nth` (applying the seq to an integer), cons (written as the infix operator `:`), `first`, and `rest`.
+Sequences (called "seqs") are functions with domain `0` to `n`, where `n` can be infinity. Strings are seqs of characters. The actual runtime representation of a seq is up to the compiler.
 
 #### Strings
 
@@ -176,7 +176,6 @@ Other predefined fns:
 
 * `not` is logical negation. `not` must be applied to a boolean.
 * `size` gives the size of a set or the domain of a fn, including seqs and strings. (Therefore acts as a length function for seqs.)
-* `nth` gives the nth element of a seq. This could have been defined recursively, but is instead predefined to ensure constant time execution.
 * `Dom` or `Cod` return the domain or codomain of a fn. Often, the codomain will be the range (the image of the domain) but in some cases the range is difficult to compute, so the codomain is some superset of the range.
 * `char` gives the character with a given Unicode code point.
 
