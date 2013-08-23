@@ -196,8 +196,8 @@ Timeless doesn't use regular expressions as compile-time well-formedness guarant
 Example: a parser combinator recognizer for Lisp s-expressions:
 
 ```
-Alpha = Cod (\a..\z ++ \A..\Z)  &&
-Alphanum = Alpha | Cod (\0..\9) &&
+Alpha = Cod (\a..\z ++ \A..\Z)          &&
+Alphanum = Alpha | Cod (\0..\9)         &&
 Whitespace = {\space, \tab, \newline}
 ```
 
