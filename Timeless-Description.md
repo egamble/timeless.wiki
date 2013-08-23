@@ -258,9 +258,9 @@ For readability, some syntax elements can be replaced by Unicode equivalents:
 
 ## Programs
 
-A program is a file of top-level assertions. Such assertions are called "top-level" because they aren't part of a set or function literal. Generally the top-level assertions have the form `<name> = <expression>`. Top-level assertions are order-independent.
+A program is a file of top-level assertions (boolean expressions). Such assertions are called "top-level" because they aren't part of a set or function literal. Generally the top-level assertions have the form `<name> = <expression>`. The assertions are order-independent.
 
-Top-level ssertions are separated by blank lines, i.e. whitespace containing at least two newlines. Blank lines are interpreted by the compiler as separators between top-level assertions whenever doing so would not generate a syntactic error. Blank lines that can't be interpreted as such separators are treated as ordinary whitespace.
+Top-level assertions are separated by blank lines, i.e. whitespace containing at least two newlines. Blank lines are interpreted by the compiler as separators between top-level assertions whenever doing so would not generate a syntactic error. Blank lines that can't be interpreted as such separators are treated as ordinary whitespace.
 
 There is a pre-defined name `stdin`, which is bound to a string of indefinite length, potentially infinite. (Treated by the compiler as a lazy sequence.)
 
