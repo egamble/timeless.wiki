@@ -117,7 +117,7 @@ Such type inference makes most simple type assertions unnecessary.
 Examples:
 
 1. `{Bool p -> {Bool q -> not p && q}}` can be written `{p -> {q -> not p && q}}`.
-2. `{SeqOf Obj s | size s >= 2 -> first (rest s)}` can be written `{s -> first (rest s)}`.
+2. `{Seq s | size s >= 2 -> first (rest s)}` can be written `{s -> first (rest s)}`.
 3. `{Num n | n < 1 -> 0}` can be written `{n | n < 1 -> 0}`.
 
 ## Set definitions
