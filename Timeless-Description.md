@@ -50,6 +50,12 @@ Binary operator expressions of the form `a <op> b` are considered to be curried 
 
 Timeless source files, and input and output streams to Timeless programs, have UTF-8 encoding.
 
+## Number syntax
+
+Number literals consist of an optional minus sign (hyphen) followed by decimal digits, followed optionally by a decimal point (period) and more decimal digits.
+
+There is no radix specifier; all numbers are decimal.
+
 ## Names
 
 Names are alphanumeric plus underscore and are case sensitive. Names can't start with a digit.
@@ -57,12 +63,6 @@ Names are alphanumeric plus underscore and are case sensitive. Names can't start
 There is a special name `_` which indicates that the value at that position will not be directly referenced elsewhere. Multiple `_`s in the same expression or clause do not refer to the same value.
 
 Names may contain any characters (including Unicode characters) when surrounded by single quotes. In quoted names, single quotes and backslashes are escaped with a preceding backslash. A quoted name may comprise the same characters as an operator with no conflict. E.g., `'+'` is not the same as the operator `+`.
-
-## Number syntax
-
-Number literals consist of an optional minus sign (hyphen) followed by decimal digits, followed optionally by a decimal point (period) and more decimal digits.
-
-There is no radix specifier; all numbers are decimal.
 
 ## Character and string syntax
 
