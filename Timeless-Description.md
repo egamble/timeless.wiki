@@ -175,7 +175,7 @@ Generally, set names (and fns that return sets, e.g. `SetOf` and `SeqOf`) are ca
 Other predefined fns:
 
 * `not` is logical negation. `not` must be applied to a boolean.
-* `size` gives the size of a set or the domain of a fn, including seqs and strings. (Therefore acts as a length function for seqs.)
+* `size` gives the size of a set or of the domain of a fn, including seqs and strings. (Therefore acts as a length function for seqs.)
 * `Dom` or `Cod` return the domain or codomain of a fn. Often, the codomain will be the range (the image of the domain) but in some cases the range is difficult to compute, so the codomain is some superset of the range.
 * `char` gives the character with a given Unicode code point.
 
