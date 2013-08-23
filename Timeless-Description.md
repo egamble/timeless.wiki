@@ -58,6 +58,12 @@ There is a special name `_` which indicates that the value at that position will
 
 Names may contain any characters (including Unicode characters) when surrounded by single quotes. In quoted names, single quotes and backslashes are escaped with a preceding backslash. A quoted name may comprise the same characters as an operator with no conflict. E.g., `'+'` is not the same as the operator `+`.
 
+## Number syntax
+
+Number literals consist of an optional minus sign (hyphen) followed by decimal digits, followed optionally by a decimal point (period) and more decimal digits.
+
+There is no radix specifier; all numbers are decimal.
+
 ## Character and string syntax
 
 Character literals consist of a backslash followed by the character itself, for all characters (including Unicode characters) except the following six whitespace characters. `\newline`, `\space`, `\tab`, `\formfeed`, `\backspace`, and `\return` produce the corresponding characters, as in Clojure.
