@@ -204,18 +204,18 @@ WS = {\space, \tab, \newline}
 ```
 AlphanumStr =
 {"",
- Alphanum_:AlphanumStr_}
+ Alphanum_ : AlphanumStr_}
 ```
 
 ```
 SymStr =
-{Alpha_:AlphanumStr_}
+{Alpha_ : AlphanumStr_}
 ```
 
 ```
 WSStr =
  {[WS_],
-  WS_:WSStr_}
+  WS_ : WSStr_}
 ```
 
 ```
