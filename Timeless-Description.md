@@ -66,7 +66,7 @@ Names may contain any characters (including Unicode characters) when surrounded 
 
 ## Character and string syntax
 
-Character literals consist of a backslash followed by the character itself, for all characters (including Unicode characters) except the following six whitespace characters. `\newline`, `\space`, `\tab`, `\formfeed`, `\backspace`, and `\return` produce the corresponding characters, as in Clojure.
+Character literals consist of a backslash followed by the character itself for all characters including Unicode characters. Three characters have alternative literal forms: `\newline`, `\space`, and `\tab`.
 
 String literals are delimited by double quotes. Any characters, including whitespace and Unicode characters, may be included in a string literal. Within the string literal, double quotes and backslashes are escaped with a preceding backslash.
 
@@ -196,8 +196,8 @@ Timeless doesn't use regular expressions as compile-time well-formedness guarant
 Example: a parser combinator recognizer for Lisp s-expressions:
 
 ```
-Alpha = Cod (\a..\z ++ \A..\Z)          &&
-Alphanum = Alpha | Cod (\0..\9)         &&
+Alpha = Cod (\a..\z ++ \A..\Z)
+Alphanum = Alpha | Cod (\0..\9)
 WS = {\space, \tab, \newline}
 ```
 
