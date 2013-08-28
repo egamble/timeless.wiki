@@ -54,6 +54,8 @@ Timeless source files, and input and output streams to Timeless programs, have U
 
 Number literals consist of an optional sign followed by decimal digits, followed optionally by a decimal point and more decimal digits.
 
+A sign character immediately preceding a number is interpreted by the compiler as a sign (rather than the subtraction or addition operator) only when the sign character is preceded by `(`, `[`, `{`, `|`, `->` or an infix operator (perhaps with intervening whitespace).
+
 There is no radix specifier; all numbers are decimal.
 
 ## Names
