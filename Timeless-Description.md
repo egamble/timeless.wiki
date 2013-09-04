@@ -60,9 +60,9 @@ There is no radix specifier; all numbers are decimal.
 
 ## Names
 
-Names are alphanumeric and are case sensitive. Names can't start with a digit.
+Names are alphanumeric plus underscore and are case sensitive. Names can't start with a digit.
 
-There is a special name `_` which indicates that the value at that position will not be directly referenced elsewhere. Multiple `_`s in the same expression or clause do not refer to the same value. `_` can be adjacent to another name with no intervening whitespace.
+There is a special name `_` which indicates that the value at that position will not be directly referenced elsewhere. Multiple `_`s in the same expression or clause do not refer to the same value.
 
 Names may contain any characters (including Unicode characters) when surrounded by single quotes. In quoted names, single quotes and backslashes are escaped with a preceding backslash. A quoted name may comprise the same characters as an operator with no conflict. E.g., `'+'` is not the same as the operator `+`.
 
@@ -204,45 +204,45 @@ WS = {\space, \tab, \newline}
 ```
 AlphanumStr =
 {"",
- Alphanum_ : AlphanumStr_}
+ Alphanum _ : AlphanumStr _}
 ```
 
 ```
 SymStr =
-{Alpha_ : AlphanumStr_}
+{Alpha _ : AlphanumStr _}
 ```
 
 ```
 WSStr =
- {[WS_],
-  WS_ : WSStr_}
+ {[WS _],
+  WS _ : WSStr _}
 ```
 
 ```
-'S-exp' =
+S_exp =
  WSStr |
  SymStr |
- {"(" ++ 'Rep*''S-exp'_ ++ ")"}
+ {"(" ++ 'Rep*' S_exp _ ++ ")"}
 ```
 
 ```
 'Rep*' =
 {SetOf Seq rule ->
  {[],
-  rule_ ++ 'Rep*'rule_}}
+  rule _ ++ 'Rep*' rule _}}
 ```
 
 ```
 'Rep+' =
 {SetOf Seq rule ->
- {rule_,
-  rule_ ++ 'Rep+'rule_}}
+ {rule _,
+  rule _ ++ 'Rep+' rule _}}
 ```
 
 ```
 stdout =
- {'S-exp'_ -> "match",
-  _        -> "no match"}
+ {S_exp _ -> "match",
+          -> "no match"}
  stdin
 ```
 
