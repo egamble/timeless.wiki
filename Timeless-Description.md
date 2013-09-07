@@ -90,7 +90,7 @@ Each clause is effectively a separate function definition. The domain contributi
 
 `<key>` is an expression involving zero or more unbound names. Without the optional `<such that>`, the domain of the clause is all possible values of `<key>` where the unbound names are bound to values that make `<key>` well-formed. The scope of the bindings includes the `<val>` expression, which specifies the value of the fn clause when applied to an object in the domain of the clause.
 
-The optional `<such that>` boolean expression is an assertion that restricts the possible values of the unbound names in `<key>`. The `<such that>` assertion may also introduce additional unbound names to be bound in `<val>`.
+The optional `<such that>` boolean expression is an assertion that restricts the possible values of the unbound names in `<key>`. The `<such that>` assertion can contain sub-assertions joined by `&&`. The `<such that>` assertion can bind additional names via sub-assertions of the form `<unbound name> = <expression>`.
 
 The scope of the bindings extend only to the associated `<val>` in the clause, not the rest of the fn definition.
 
@@ -265,7 +265,7 @@ For readability, some syntax elements can be replaced by Unicode equivalents:
 
 ## Programs
 
-A program is a file of assertions (boolean expressions) of the form `<name> = <expression>`. The assertions are order-independent.
+A program is a file of binding assertions of the form `<name> = <expression>`. The bindings are order-independent.
 
 There is a pre-defined name `stdin`, which is bound to a string of indefinite length, potentially infinite. (Treated by the compiler as a lazy sequence.)
 
