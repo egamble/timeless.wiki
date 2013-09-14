@@ -267,7 +267,7 @@ For readability, some syntax elements can be replaced by Unicode equivalents:
 
 ## Programs
 
-A program is a file of binding assertions of the form `<name> = <expression>`. The bindings are order-independent.
+A program is a file of binding assertions of the form `<unbound name> = <expression>`. The bindings are order-independent.
 
 There is a pre-defined name `stdin`, which is bound to a string of indefinite length, potentially infinite. (Treated by the compiler as a lazy sequence.)
 
