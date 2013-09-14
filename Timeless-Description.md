@@ -92,6 +92,8 @@ Each clause is effectively a separate function definition. The domain contributi
 
 The optional `<such that>` boolean expression is an assertion that restricts the possible values of the unbound names in `<key>`. The `<such that>` assertion can contain sub-assertions joined by `&&`. The `<such that>` assertion can bind additional names via sub-assertions of the form `<unbound name> = <expression>`.
 
+Note that shadowing is not possible in Timeless.
+
 The scope of the bindings extend only to the associated `<val>` in the clause, not the rest of the fn definition.
 
 #### Binding strategy
