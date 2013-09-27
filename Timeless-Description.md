@@ -22,7 +22,7 @@ Characters are boxed Unicode code points.
 
 #### Sets
 
-There are both predefined and user-defined sets. Predefined sets include `Obj`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Bool`, `Char`, `Str`, `Set`, and `Seq`. Sets are primarily useful in assertions.
+There are both predefined and user-defined sets. Predefined sets include `Obj`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Bool`, `Char`, `Str`, `Set`, `Seq`, and `Fn`. Sets are primarily useful in assertions.
 
 Sets are not functions, but can be applied to values in the same way fns are applied, with boolean results. A set can be applied to any value.
 
@@ -90,7 +90,7 @@ Each clause is effectively a separate function definition. The domain contributi
 
 `<key>` is an expression involving zero or more unbound names. Without the optional `<such that>`, the domain of the clause is all possible values of `<key>` where the unbound names are bound to values that make `<key>` well-formed. The scope of the bindings includes the `<val>` expression, which specifies the value of the fn clause when applied to an object in the domain of the clause.
 
-The optional `<such that>` boolean expression is an assertion that restricts the possible values of the unbound names in `<key>`. The `<such that>` assertion can contain sub-assertions joined by `&&`. The `<such that>` assertion can bind additional names via sub-assertions of the form `<unbound name> = <expression>`.
+The optional `<such that>` boolean expression is an assertion that restricts the possible values of the unbound names in `<key>`. The `<such that>` assertion can contain sub-assertions joined by `&&`. The `<such that>` assertion can bind additional names via equality sub-assertions containing unbound names.
 
 Note that shadowing is not possible in Timeless.
 
@@ -142,9 +142,11 @@ Sets can be applied as if they are functions, returning booleans.
 
 ## Infix operators
 
-The infix operators are `+ - * / < > <= >= & | -\ && || = /= : ++ .. ...`.
+The infix operators are `+ - * / < > <= >= << >> & | -- && || = /= : ++ .. ...`.
 
-`&`, `|`, and `-\` are intersection, union, and relative complement of sets. The "such that" delimiter `|` takes precedence over the union operator `|`, so parens may be necessary to indicate that the union operator is intended.
+`<<` and `>>` are subset and superset.
+
+`&`, `|`, and `--` are intersection, union, and relative complement of sets. The "such that" delimiter `|` takes precedence over the union operator `|`, so parens may be necessary to indicate that the union operator is intended.
 
 The union operator `|` can also operate on functions. The domain of `f | g` is the union of the domains of `f` and `g`. When the domains of `f` and `g` overlap, the values of `f` take precedence over those of `g`. This implies that `{<clause1>, <clause2>}` is equivalent to `{<clause1>} | {<clause2>}` for both set and function literals. Combining functions in this way is particularly useful for writing parser combinators. `|` does not allow a set on one side with a function on the other.
 
@@ -158,11 +160,21 @@ The union operator `|` can also operate on functions. The domain of `f | g` is t
 
 An infix operator can be surrounded by parens for use as a first-class function. E.g. `(-) foo bar` is equivalent to `foo - bar`.
 
-## Predefined Sets and Functions
+## Predefined sets and functions
 
 Predefined sets and fns are built-in to the Timeless compiler, i.e. they are not themselves written in Timeless.
 
-Some predefined sets are: `Obj`, `Num`, `Int`, `Bool`, `Char`, `Str`, `Set`, `Seq`.
+The predefined sets are: `Obj`, `Num`, `Int`, `Bool`, `Char`, `Str`, `Set`, `Seq`, `Fn`.
+
+The predefined fns are:
+
+* `Dom` returns the domain of a fn.
+* `Cod` returns the codomain of a fn. Often, the codomain will be the range (the image of the domain) but in some cases the range is difficult to compute, so the codomain is some superset of the range.
+* `not` is logical negation. `not` must be applied to a boolean.
+* `size` gives the size of a set or of the domain of a fn, including seqs and strings. (Therefore acts as a length function for seqs.)
+* `char` gives the character with a given Unicode code point.
+
+## Parameterized types
 
 `SetOf` and `SeqOf` are fns that are applied to a set and return a set. E.g.:
 
@@ -170,22 +182,29 @@ Some predefined sets are: `Obj`, `Num`, `Int`, `Bool`, `Char`, `Str`, `Set`, `Se
 * `SetOf (SetOf Int)` is the set of sets of sets of integers
 * `SeqOf Int` is the set of seqs with integer values
 
-`Fn` is a fn that takes two sets as arguments and returns the set of fns whose domains are subsets of the first argument and images are subsets of the second argument. E.g., `Fn Num Bool` is the set of fns from some numbers (not necessarily all) into bools.
+`SetOf` and `SeqOf` are not predefined. They may be defined as:
+
+```
+SetOf = {Set S -> {Set T | T << S}}
+SeqOf = {Set S -> {Seq s | Cod s << S}}
+```
+
+Or more simply (via type inference):
+
+```
+SetOf = {S -> {T | T << S}}
+SeqOf = {S -> {Seq s | Cod s << S}}
+```
+
+## Set naming convention
 
 Generally, set names (and fns that return sets, e.g. `SetOf` and `SeqOf`) are capitalized. The name of a set is generally the singular form of the type of the elements.
-
-Other predefined fns:
-
-* `not` is logical negation. `not` must be applied to a boolean.
-* `size` gives the size of a set or of the domain of a fn, including seqs and strings. (Therefore acts as a length function for seqs.)
-* `Dom` or `Cod` return the domain or codomain of a fn. Often, the codomain will be the range (the image of the domain) but in some cases the range is difficult to compute, so the codomain is some superset of the range.
-* `char` gives the character with a given Unicode code point.
 
 ## No conditionals
 
 No if-then-else function is provided, because in many cases the "then" and "else" expressions can't be simultaneously well-formed.
 
-## Parser Combinators
+## Parser combinators
 
 Parser combinators are considered the normal facility for reducing or transforming sequences, e.g. transforming stdin to stdout. Functions or sets defined with `<key>` expressions involving `:` or `++` can do backtracking at runtime via a stack machine.
 
@@ -258,12 +277,14 @@ For readability, some syntax elements can be replaced by Unicode equivalents:
 
 * `->` `→` (U+2192)
 * `&` `∩` (U+2229)
-* `|` `∪` (U+222A)
+* `|` `∪` (U+222A) (the union operator, not the "such that" delimiter)
 * `&&` `∧` (U+2227)
 * `||` `∨` (U+2228)
 * `/=` `≠` (U+2260)
-* `>=` `≥` (U+2265)
 * `<=` `≤` (U+2264)
+* `>=` `≥` (U+2265)
+* `<<` `⊂` (U+2282)
+* `>>` `⊃` (U+2283)
 
 ## Programs
 
