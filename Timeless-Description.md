@@ -294,7 +294,7 @@ There is a pre-defined name `stdin`, which is bound to a string of indefinite le
 
 Each program must define the name `stdout`, e.g. `stdout = <some expression involving stdin>`.
 
-## Examples
+## More examples
 
 ```
 Nat = {Int n | n >= 0}
