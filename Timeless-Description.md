@@ -90,7 +90,7 @@ Each clause is effectively a separate function definition. The domain contributi
 
 `<key>` is an expression involving zero or more unbound names. Without the optional `<such that>`, the domain of the clause is all possible values of `<key>` where the unbound names are bound to values that make `<key>` well-formed. The scope of the bindings includes the `<val>` expression, which specifies the value of the fn clause when applied to an object in the domain of the clause.
 
-The optional `<such that>` boolean expression is an assertion that restricts the possible values of the unbound names in `<key>`. The `<such that>` assertion can contain sub-assertions joined by `&&`. The `<such that>` assertion can bind additional names via equality sub-assertions containing unbound names.
+The optional `<such that>` boolean expression is an assertion that restricts the possible values of the unbound names in `<key>`. The `<such that>` assertion can contain sub-assertions joined by `&&`. The `<such that>` assertion can bind additional names via equality sub-assertions. To avoid ambiguity, unbound names must appear within the left-hand expression of an equality sub-assertion to be bound.
 
 Note that shadowing is not possible in Timeless.
 
