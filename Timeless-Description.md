@@ -170,7 +170,7 @@ The predefined fns are:
 
 * `Dom` returns the domain of a fn.
 * `Cod` returns the codomain of a fn. Often, the codomain will be the range (the image of the domain) but in some cases the range is difficult to compute, so the codomain is some superset of the range.
-* `Cart` applied to a set-valued fn `f` gives the set of all fns `g` where `Dom g = Dom f` and the values of `g` are members of the corresponding set values of `f`. E.g.:
+* `Cart` applied to a set-valued fn `g` gives the set of all fns `f` where `Dom f = Dom g` and `f x` is a member of `g x` for every `x` in `Dom f`. E.g.:
 
 ```
 Cart [Int, Char] [1, \a] = true
