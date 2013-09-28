@@ -170,6 +170,13 @@ The predefined fns are:
 
 * `Dom` returns the domain of a fn.
 * `Cod` returns the codomain of a fn. Often, the codomain will be the range (the image of the domain) but in some cases the range is difficult to compute, so the codomain is some superset of the range.
+* `Cart` applied to a set-valued fn `f` gives the set of all fns `g` where `Dom g = Dom f` and the values of `g` are members of the corresponding set values of `f`. E.g.:
+
+```
+Cart [Int, Char] [1, \a] = true
+Cart {"foo" -> Int, "bar" -> Char} {"foo" -> 1, "bar" -> \a} = true
+```
+
 * `not` is logical negation. `not` must be applied to a boolean.
 * `size` gives the size of a set or of the domain of a fn, including seqs and strings. (Therefore acts as a length function for seqs.)
 * `char` gives the character with a given Unicode code point.
