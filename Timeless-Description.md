@@ -374,23 +374,25 @@ implies =
 {p -> {q -> not p && q}}
 ```
 
-`Image` applied to a set `S` and a fn `f` returns of `S` under `f`.
+`Image` applied to a set `S` and a fn `f` returns the image of `S` under `f`.
 
 ```
 Image =
-{Fn f -> {Set S -> Cod {S x -> f x}}}
+{Set S -> {Fn f -> Cod {S x -> f x}}}
 ```
 
 `Union` applied to a set of sets returns the union of all the constituent sets. This definition may be beyond the capabilities of the Timeless compiler for some time.
 
 ```
-Union = {SetOf Set S -> Image second {[S T, x] | T x}}
+Union = {SetOf Set S -> Image {[S T, x] | T x}
+                              second}
 ```
 
 `Graph` applied to a fn `g` returns the set of all `[x, g x]` where `x` is a member of the domain of `g`.
 
 ```
-Graph = {g -> Image {x -> [x, g x]} (Dom g)}
+Graph = {g -> Image (Dom g)
+                    {x -> [x, g x]}}
 ```
 
 `FnOf` applied to two sets `D` and `C` returns the set of all fns with domain `D` and whose codomain is a subset of `C`.
@@ -411,7 +413,7 @@ Cart {"foo" -> Int, "bar" -> Char} {"foo" -> 1, "bar" -> \a} = true
 Cart =
 {FnOf Obj Set g ->
  {FnOf (Dom g) Obj f |
-  Graph f << Union (Image {x -> Image {y -> [x, y]}
-                                      (g x)}
-                          (Dom g))}}
+  Graph f << Union (Image (Dom g)
+                          {x -> Image (g x)
+                                      {y -> [x, y]}})}}
 ```
