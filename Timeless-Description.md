@@ -170,13 +170,6 @@ The predefined fns are:
 
 * `Dom` returns the domain of a fn.
 * `Cod` returns the codomain of a fn. Often, the codomain will be the range (the image of the domain) but in some cases the range is difficult to compute, so the codomain is some superset of the range.
-* `Cart` applied to a set-valued fn `g` gives the set of all fns `f` where `Dom f = Dom g` and `f x` is a member of `g x` for every `x` in `Dom f`. E.g.:
-
-```
-Cart [Int, Char] [1, \a] = true
-Cart {"foo" -> Int, "bar" -> Char} {"foo" -> 1, "bar" -> \a} = true
-```
-
 * `not` is logical negation. `not` must be applied to a boolean.
 * `size` gives the size of a set or of the domain of a fn, including seqs and strings. (Therefore acts as a length function for seqs.)
 * `char` gives the character with a given Unicode code point.
@@ -374,4 +367,30 @@ filter =
 ```
 implies =
 {p -> {q -> not p && q}}
+```
+
+`Union` applied to a set of sets returns the union of all the constituent sets.
+
+```
+Union = {S | S << Set -> Cod {[T, x] | S T && T x -> x}}
+```
+
+`Graph` applied to a fn `g` returns the set of all `[x, g x]` where `x` is a member of the domain of `g`.
+
+```
+Graph = {g -> Cod {Dom g x -> [x, g x]}}
+```
+
+`Cart` applied to a set-valued fn `g` gives the set of all fns `f` where `Dom f = Dom g` and `f x` is a member of `g x` for every `x` in `Dom f`. E.g.:
+
+```
+Cart [Int, Char] [1, \a] = true
+Cart {"foo" -> Int, "bar" -> Char} {"foo" -> 1, "bar" -> \a} = true
+```
+
+```
+Cart =
+{g | Cod g << Set ->
+ {f | Dom f = Dom g &&
+      Graph f << Union Cod {Graph g [x, S] -> Cod {S y -> [x, y]}}}}
 ```
