@@ -397,5 +397,5 @@ Cart {"foo" -> Int, "bar" -> Char} {"foo" -> 1, "bar" -> \a} = true
 Cart =
 {g | Cod g << Set ->
  {f | Dom f = Dom g &&
-      Graph f << Union Cod {Graph g [x, S] -> Cod {S y -> [x, y]}}}}
+      Graph f << Union (Cod {Graph g [x, S] -> Cod {S y -> [x, y]}})}}
 ```
