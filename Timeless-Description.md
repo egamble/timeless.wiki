@@ -381,7 +381,7 @@ Image =
 {Fn f -> {Set S -> Cod {S x -> f x}}}
 ```
 
-`Union` applied to a set of sets returns the union of all the constituent sets.
+`Union` applied to a set of sets returns the union of all the constituent sets. This definition may be beyond the capabilities of the Timeless compiler for some time.
 
 ```
 Union = {SetOf Set S -> Image second {[S T, x] | T x}}
@@ -410,7 +410,7 @@ Cart {"foo" -> Int, "bar" -> Char} {"foo" -> 1, "bar" -> \a} = true
 ```
 Cart =
 {FnOf Obj Set g ->
- {FnOf (Dom g) Obj |
+ {FnOf (Dom g) Obj f |
   Graph f << Union (Image {x -> Image {y -> [x, y]}
                                       (g x)}
                           (Dom g))}}
