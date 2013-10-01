@@ -374,16 +374,30 @@ implies =
 {p -> {q -> not p && q}}
 ```
 
+`Image` applied to a set `S` and a fn `f` returns of `S` under `f`.
+
+```
+Image =
+{Fn f -> {Set S -> Cod {S x -> f x}}}
+```
+
 `Union` applied to a set of sets returns the union of all the constituent sets.
 
 ```
-Union = {S | S << Set -> Cod {[T, x] | S T && T x -> x}}
+Union = {SetOf Set S -> Image second {[S T, x] | T x}}
 ```
 
 `Graph` applied to a fn `g` returns the set of all `[x, g x]` where `x` is a member of the domain of `g`.
 
 ```
-Graph = {g -> Cod {Dom g x -> [x, g x]}}
+Graph = {g -> Image {x -> [x, g x]} (Dom g)}
+```
+
+`FnOf` applied to two sets `D` and `C` returns the set of all fns with domain `D` and whose codomain is a subset of `C`.
+
+```
+FnOf =
+{Set D -> {Set C -> {Fn f | Dom f = D && Cod f << C}}}
 ```
 
 `Cart` applied to a set-valued fn `g` gives the set of all fns `f` where `Dom f = Dom g` and `f x` is a member of `g x` for every `x` in `Dom f`. E.g.:
@@ -395,7 +409,9 @@ Cart {"foo" -> Int, "bar" -> Char} {"foo" -> 1, "bar" -> \a} = true
 
 ```
 Cart =
-{g | Cod g << Set ->
- {f | Dom f = Dom g &&
-      Graph f << Union (Cod {Graph g [x, S] -> Cod {S y -> [x, y]}})}}
+{FnOf Obj Set g ->
+ {FnOf (Dom g) Obj |
+  Graph f << Union (Image {x -> Image {y -> [x, y]}
+                                      (g x)}
+                          (Dom g))}}
 ```
