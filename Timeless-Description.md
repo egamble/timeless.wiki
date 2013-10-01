@@ -170,7 +170,6 @@ The predefined fns are:
 
 * `Dom` returns the domain of a fn.
 * `Cod` returns the codomain of a fn. Often, the codomain will be the range (the image of the domain) but in some cases the range is difficult to compute, so the codomain is some superset of the range.
-* `not` is logical negation. `not` must be applied to a boolean.
 * `size` gives the size of a set or of the domain of a fn, including seqs and strings. (Therefore acts as a length function for seqs.)
 * `char` gives the character with a given Unicode code point.
 
@@ -362,6 +361,12 @@ filter =
 {pred ->
  {e : r | pred e -> e : filter pred r,
   _ : r -> filter pred r}}
+```
+
+```
+not =
+{true  -> false,
+ false -> true}
 ```
 
 ```
