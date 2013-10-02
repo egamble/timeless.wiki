@@ -124,6 +124,8 @@ Examples:
 2. `{Seq s | size s >= 2 -> first (rest s)}` can be written `{s -> first (rest s)}`.
 3. `{Num n | n < 1 -> 0}` can be written `{n | n < 1 -> 0}`.
 
+There is a special inference rule for applications used as assertions. In the absence of information to the contrary, the compiler is allowed to infer that the left-hand value is a set, as opposed to a boolean-valued fn.
+
 ## Set definitions
 
 Set literal syntax is the same as function syntax, except that clauses omit `-> <val>`.
@@ -390,6 +392,5 @@ Cart {"foo" -> Int, "bar" -> Char} {"foo" -> 1, "bar" -> \a} = true
 
 ```
 Cart =
-{g | Cod g << Set ->
- {f | Dom g = {x | (g x) (f x)}}}
+{g -> {f | Dom g = {x | (g x) (f x)}}}
 ```
