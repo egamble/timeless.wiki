@@ -124,7 +124,7 @@ Examples:
 2. `{Seq s | size s >= 2 -> first (rest s)}` can be written `{s -> first (rest s)}`.
 3. `{Num n | n < 1 -> 0}` can be written `{n | n < 1 -> 0}`.
 
-There is a special inference rule for applications used as assertions. In the absence of information to the contrary, the compiler is allowed to infer that the left-hand value is a set, as opposed to a boolean-valued fn.
+There are special inference rules for the left-hand side of applications, in the absence of information to the contrary. For an application that could be an assertion (in the `<key>` or `<such that>` of a clause) the compiler is allowed to infer that the left-hand value is a set, as opposed to a boolean-valued fn. For an application in the `<val>` expression of a clause, the compiler is allowed to infer that the left-hand value is a fn.
 
 ## Set definitions
 
@@ -376,11 +376,11 @@ implies =
 {p -> {q -> not p && q}}
 ```
 
-`Image` applied to a set `S` and a fn `f` returns the image of `S` under `f`.
+`Image` applied to a set `S` and a fn `f` returns the image of `S` under `f`. This definition of `Image` makes use of the special inference rules for applications.
 
 ```
 Image =
-{Set S -> {Fn f -> Cod {S x -> f x}}}
+{S -> {f -> Cod {S x -> f x}}}
 ```
 
 `Cart` applied to a set-valued fn `g` gives the set of all fns `f` where `Dom f = Dom g` and `f x` is a member of `g x` for every `x` in `Dom f`. E.g.:
