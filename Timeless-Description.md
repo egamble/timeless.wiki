@@ -391,5 +391,5 @@ Cart {"foo" -> Int, "bar" -> Char} {"foo" -> 1, "bar" -> \a} = true
 ```
 Cart =
 {g | Cod g << Set ->
- {f | Dom f = Dom g && Dom f = {x | (g x) (f x)}}}
+ {f | Dom g = {x | (g x) (f x)}}}
 ```
