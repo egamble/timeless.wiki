@@ -381,27 +381,6 @@ Image =
 {Set S -> {Fn f -> Cod {S x -> f x}}}
 ```
 
-`Union` applied to a set of sets returns the union of all the constituent sets. This definition may be beyond the capabilities of the Timeless compiler for some time.
-
-```
-Union = {SetOf Set S -> Image {[S T, x] | T x}
-                              second}
-```
-
-`Graph` applied to a fn `g` returns the set of all `[x, g x]` where `x` is a member of the domain of `g`.
-
-```
-Graph = {g -> Image (Dom g)
-                    {x -> [x, g x]}}
-```
-
-`FnOf` applied to two sets `D` and `C` returns the set of all fns with domain `D` and whose codomain is a subset of `C`.
-
-```
-FnOf =
-{Set D -> {Set C -> {Fn f | Dom f = D && Cod f << C}}}
-```
-
 `Cart` applied to a set-valued fn `g` gives the set of all fns `f` where `Dom f = Dom g` and `f x` is a member of `g x` for every `x` in `Dom f`. E.g.:
 
 ```
@@ -411,9 +390,6 @@ Cart {"foo" -> Int, "bar" -> Char} {"foo" -> 1, "bar" -> \a} = true
 
 ```
 Cart =
-{FnOf Obj Set g ->
- {FnOf (Dom g) Obj f |
-  Graph f << Union (Image (Dom g)
-                          {x -> Image (g x)
-                                      {y -> [x, y]}})}}
+{g | Cod g << Set ->
+ {f | Dom f = Dom g && Dom f = {x | (g x) (f x)}}}
 ```
