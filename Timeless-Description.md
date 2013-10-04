@@ -106,7 +106,7 @@ For some `<key>` and `<such that>` expressions, the compiler may be able to prov
 
 #### Assertions as keys
 
-As a notational convenience, certain assertions can appear in the `<key>` expr in place of an unbound name. Such assertions are boolean-valued expressions of the form `<set exp> <unbound name>` where `<set exp>` is a set-valued expression containing no unbound names. At compile time, such assertions are replaced in the `<key>` expr with the unbound name, and added as sub-assertions to the `<such that>` expr.
+As a notational convenience, certain assertions can appear in the `<key>` expr in place of an unbound name. Such assertions are expressions of the form `<set exp> <unbound name>` where `<set exp>` is a set-valued expression containing no unbound names. At compile time, such assertions are replaced in the `<key>` expr with the unbound name, and added as sub-assertions to the `<such that>` expr.
 
 Because this facility is only a notational convenience, the compiler is allowed (for this purpose only) to make a simplistic assumption about what exprs are set-valued: a name is assumed to be bound to a set or a set-valued fn if the first character is an upper case letter. This assumption only applies to the specific step of moving assertions from the `<key>` expr to the `<such that>` expr. All other steps in compilation require rigorous type checking.
 
