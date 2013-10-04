@@ -54,7 +54,7 @@ Timeless source files, and input and output streams to Timeless programs, have U
 
 Number literals consist of an optional sign followed by decimal digits, followed optionally by a decimal point and more decimal digits.
 
-A leading sign character is interpreted by the compiler as a sign (rather than the subtraction or addition operator) only when the sign is preceded by `(`, `[`, `{`, `|`, `->`, a comma, or an infix operator (perhaps with intervening whitespace).
+A leading sign character is interpreted by the compiler as a sign (rather than the subtraction or addition operator) only when the sign is preceded by `(`, `[`, `{`, `:`, `->`, a comma, or an infix operator (perhaps with intervening whitespace).
 
 There is no radix specifier; all numbers are decimal.
 
@@ -84,7 +84,7 @@ The literal syntax for seqs (other than strings) is `[<exp>, <exp>, …]`.
 
 Function literal syntax is `{<clause>, …}`.
 
-`<clause>` is `<key> [ | <such that> ] -> <val>`.
+`<clause>` is `<key> [ : <such that> ] -> <val>`.
 
 Each clause is effectively a separate function definition. The domain contributions from each clause can overlap (i.e., have non-empty intersection). The first clause wins when more than one clause matches a value.
 
@@ -109,7 +109,7 @@ Certain boolean-valued expressions can appear in the `<key>` expr in place of an
 Examples of assertions as keys:
 
 1. `{Int n -> inc n}`.
-2. `{Int n | i = inc n -> i}`.
+2. `{Int n : i = inc n -> i}`.
 3. `{[Str a, Str b] -> a ++ b}`.
 
 #### Type inference
@@ -121,10 +121,10 @@ Such type inference makes most simple type assertions unnecessary.
 Examples:
 
 1. `{Bool p -> {Bool q -> not p && q}}` can be written `{p -> {q -> not p && q}}`.
-2. `{Seq s | size s >= 2 -> first (rest s)}` can be written `{s -> first (rest s)}`.
-3. `{Num n | n < 1 -> 0}` can be written `{n | n < 1 -> 0}`.
+2. `{Seq s : size s >= 2 -> first (rest s)}` can be written `{s -> first (rest s)}`.
+3. `{Num n : n < 1 -> 0}` can be written `{n : n < 1 -> 0}`.
 
-There are special inference rules for the left-hand side of applications, in the absence of information to the contrary. For an application that could be an assertion (in the `<key>` or `<such that>` of a clause) the compiler is allowed to infer that the left-hand value is a set, as opposed to a boolean-valued fn. For an application in the `<val>` expression of a clause, the compiler is allowed to infer that the left-hand value is a fn.
+In the absence of information to the contrary, the compiler will infer that the left-hand value of an application is a fn, not a set.
 
 ## Set definitions
 
@@ -148,7 +148,7 @@ The infix operators are `+ - * / < > <= >= << >> & | -- && || = /= : ++ .. ...`.
 
 `<<` and `>>` are subset and superset.
 
-`&`, `|`, and `--` are intersection, union, and relative complement of sets. The "such that" delimiter `|` takes precedence over the union operator `|`, so parens may be necessary to indicate that the union operator is intended.
+`&`, `|`, and `--` are intersection, union, and relative complement of sets.
 
 The union operator `|` can also operate on functions. The domain of `f | g` is the union of the domains of `f` and `g`. When the domains of `f` and `g` overlap, the values of `f` take precedence over those of `g`. This implies that `{<clause1>, <clause2>}` is equivalent to `{<clause1>} | {<clause2>}` for both set and function literals. Combining functions in this way is particularly useful for writing parser combinators. `|` does not allow a set on one side with a function on the other.
 
@@ -156,7 +156,7 @@ The union operator `|` can also operate on functions. The domain of `f | g` is t
 
 `++` is seq concat. If the compiler has proved that one side of `++` is a particular type of seq (such as string), the compiler is allowed to infer that the other side is the same type. A literal empty string is treated by the compiler as a string for the purpose of type inference, despite that formally `"" = []`.
 
-`:` is seq cons, similar to Haskell's cons operator. `:` is right-associative, so `[a, b, c]` is equivalent to `a:b:c:[]`.
+`.` is seq cons. `.` is right-associative, so `[a, b, c]` is equivalent to `a.b.c.[]`.
 
 `..` and `...` generate seqs of integers or characters, inclusive or exclusive of the right-hand value, as in Ruby.
 
@@ -186,15 +186,8 @@ The predefined fns are:
 `SetOf` and `SeqOf` are not predefined. They may be defined as:
 
 ```
-SetOf = {Set S -> {Set T | T << S}}
-SeqOf = {Set S -> {Seq s | Cod s << S}}
-```
-
-Or more simply (via type inference):
-
-```
-SetOf = {S -> {T | T << S}}
-SeqOf = {S -> {Seq s | Cod s << S}}
+SetOf = {S -> {T : T << S}}
+SeqOf = {S -> {Seq s : Cod s << S}}
 ```
 
 ## Set naming convention
@@ -207,7 +200,7 @@ No if-then-else function is provided, because in many cases the "then" and "else
 
 ## Parser combinators
 
-Parser combinators are considered the normal facility for reducing or transforming sequences, e.g. transforming stdin to stdout. Functions or sets defined with `<key>` expressions involving `:` or `++` can do backtracking at runtime via a stack machine.
+Parser combinators are considered the normal facility for reducing or transforming sequences, e.g. transforming stdin to stdout. Functions or sets defined with `<key>` expressions involving `.` or `++` can do backtracking at runtime via a stack machine.
 
 Parser combinators defined as sets can only recognize sequences, whereas parser combinators defined as functions can recognize and reduce or transform sequences.
 
@@ -226,18 +219,18 @@ WS = {\space, \tab, \newline}
 ```
 AlphanumStr =
 {"",
- Alphanum _ : AlphanumStr _}
+ Alphanum _ . AlphanumStr _}
 ```
 
 ```
 SymStr =
-{Alpha _ : AlphanumStr _}
+{Alpha _ . AlphanumStr _}
 ```
 
 ```
 WSStr =
  {[WS _],
-  WS _ : WSStr _}
+  WS _ . WSStr _}
 ```
 
 ```
@@ -278,7 +271,7 @@ For readability, some syntax elements can be replaced by Unicode equivalents:
 
 * `->` `→` (U+2192)
 * `&` `∩` (U+2229)
-* `|` `∪` (U+222A) (the union operator, not the "such that" delimiter)
+* `|` `∪` (U+222A)
 * `&&` `∧` (U+2227)
 * `||` `∨` (U+2228)
 * `/=` `≠` (U+2260)
@@ -298,7 +291,7 @@ Each program must define the name `stdout`, e.g. `stdout = <some expression invo
 ## More examples
 
 ```
-Nat = {Int n | n >= 0}
+Nat = {Int n : n >= 0}
 ```
 
 ```
@@ -308,7 +301,7 @@ dec = {x -> x - 1}
 ```
 fact =
 {0 -> 1,
- Int n | n > 0 -> n * fact (dec n)
+ Int n : n > 0 -> n * fact (dec n)
 }
 ```
 
@@ -316,24 +309,24 @@ Note that the compiler has to know that `dec` applied to an integer is an intege
 
 ```
 first =
-{e : _ -> e}
+{e . _ -> e}
 ```
 
 ```
 rest =
-{_ : r -> r}
+{_ . r -> r}
 ```
 
 Three equivalent definitions of `second`:
 
 ```
 second =
-{_ : e : _ -> e}
+{_ . e . _ -> e}
 ```
 
 ```
 second =
-{s | size s >= 2 -> first (rest s)}
+{s : size s >= 2 -> first (rest s)}
 ```
 
 Unlike Clojure, fns such as `first` and `rest` require seqs of length >= 1. In general, Timeless fns have the smallest domain possible, to allow better well-formedness checking.
@@ -345,7 +338,7 @@ second =
 {s -> first (rest s)}
 ```
 
-`:` is the cons operator, but `cons` could have been defined from `++` as:
+`.` is the cons operator, but `cons` could have been defined from `++` as:
 
 ```
 cons =
@@ -355,14 +348,14 @@ cons =
 ```
 map =
 {f ->
- {e : r -> f e : map f r}}
+ {e . r -> f e . map f r}}
 ```
 
 ```
 filter =
 {pred ->
- {e : r | pred e -> e : filter pred r,
-  _ : r -> filter pred r}}
+ {e . r : pred e -> e . filter pred r,
+  _ . r -> filter pred r}}
 ```
 
 ```
@@ -376,11 +369,11 @@ implies =
 {p -> {q -> not p && q}}
 ```
 
-`Image` applied to a set `S` and a fn `f` returns the image of `S` under `f`. This definition of `Image` makes use of the special inference rules for applications.
+`Image` applied to a set `S` and a fn `f` returns the image of `S` under `f`.
 
 ```
 Image =
-{S -> {f -> Cod {S x -> f x}}}
+{Set S -> {f -> Cod {S x -> f x}}}
 ```
 
 `Cart` applied to a set-valued fn `g` gives the set of all fns `f` where `Dom f = Dom g` and `f x` is a member of `g x` for every `x` in `Dom f`. E.g.:
@@ -392,5 +385,6 @@ Cart {"foo" -> Int, "bar" -> Char} {"foo" -> 1, "bar" -> \a} = true
 
 ```
 Cart =
-{g -> {f | Dom g = {x | (g x) (f x)}}}
+{g : Cod g << Set ->
+ {f : Dom f = Dom g && Dom f = {x : (g x) (f x)}}}
 ```
