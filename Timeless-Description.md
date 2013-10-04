@@ -66,6 +66,8 @@ There is a special name `_` which indicates that the value at that position will
 
 Names may contain any characters (including Unicode characters) when surrounded by single quotes. In quoted names, single quotes and backslashes are escaped with a preceding backslash. A quoted name may comprise the same characters as an operator with no conflict. E.g., `'+'` is not the same as the operator `+`.
 
+Generally, set names (and fns that return sets, e.g. `SetOf` and `SeqOf`) are capitalized. The name of a set is generally the singular form of the type of the elements.
+
 ## Character and string syntax
 
 Character literals consist of a backslash followed by the character itself for all characters including Unicode characters. Three characters have alternative literal forms: `\newline`, `\space`, and `\tab`.
@@ -104,7 +106,9 @@ For some `<key>` and `<such that>` expressions, the compiler may be able to prov
 
 #### Assertions as keys
 
-Certain boolean-valued expressions can appear in the `<key>` expr in place of an unbound name. Such expressions are assertions of the form `<set exp> <unbound name>` where `<set exp>` is a set-valued expression containing no unbound names. The effect is the same as if the assertion were in the `<such that>` expression.
+As a notational convenience, certain assertions can appear in the `<key>` expr in place of an unbound name. Such assertions are boolean-valued expressions of the form `<set exp> <unbound name>` where `<set exp>` is a set-valued expression containing no unbound names. At compile time, such assertions are replaced in the `<key>` expr with the unbound name, and added as sub-assertions to the `<such that>` expr.
+
+Because this facility is only a notational convenience, the compiler is allowed to make a simplistic assumption about what exprs are set-valued for the purpose of moving them to the `<such that>` expr: a name is assumed to be bound to a sets or a set-valued fn if the first character is an upper case letter. This assumption only applies to the specific step of moving assertions from the `<key>` expr to the `<such that>` expr. All other steps in compilation require rigorous type checking.
 
 Examples of assertions as keys:
 
@@ -152,6 +156,8 @@ The infix operators are `+ - * / < > <= >= << >> & | -- && || = /= : ++ .. ...`.
 
 The union operator `|` can also operate on functions. The domain of `f | g` is the union of the domains of `f` and `g`. When the domains of `f` and `g` overlap, the values of `f` take precedence over those of `g`. This implies that `{<clause1>, <clause2>}` is equivalent to `{<clause1>} | {<clause2>}` for both set and function literals. Combining functions in this way is particularly useful for writing parser combinators. `|` does not allow a set on one side with a function on the other.
 
+In the absence of information to the contrary, the compiler will infer that `|` applies to sets, not fns.
+
 `&&`, `||`, and `not` apply only to booleans.
 
 `++` is seq concat. If the compiler has proved that one side of `++` is a particular type of seq (such as string), the compiler is allowed to infer that the other side is the same type. A literal empty string is treated by the compiler as a string for the purpose of type inference, despite that formally `"" = []`.
@@ -168,7 +174,7 @@ Predefined sets and fns are built-in to the Timeless compiler, i.e. they are not
 
 The predefined sets are: `Obj`, `Num`, `Int`, `Bool`, `Char`, `Str`, `Set`, `Seq`, `Fn`.
 
-The predefined fns are:
+Predefined fns include:
 
 * `Dom` returns the domain of a fn.
 * `Cod` returns the codomain of a fn. Often, the codomain will be the range (the image of the domain) but in some cases the range is difficult to compute, so the codomain is some superset of the range.
@@ -183,16 +189,29 @@ The predefined fns are:
 * `SetOf (SetOf Int)` is the set of sets of sets of integers
 * `SeqOf Int` is the set of seqs with integer values
 
-`SetOf` and `SeqOf` are not predefined. They may be defined as:
+`SetOf` and `SeqOf` are predefined, but they could have been defined as:
 
 ```
 SetOf = {S -> {T : T << S}}
 SeqOf = {S -> {Seq s : Cod s << S}}
 ```
 
-## Set naming convention
+## Cartesian product
 
-Generally, set names (and fns that return sets, e.g. `SetOf` and `SeqOf`) are capitalized. The name of a set is generally the singular form of the type of the elements.
+`Cart` applied to a set-valued fn `g` gives the set of all fns `f` where `Dom f = Dom g` and `f x` is a member of `g x` for every `x` in `Dom f`. E.g.:
+
+```
+Cart [Int, Char] [1, \a] = true
+Cart {"foo" -> Int, "bar" -> Char} {"foo" -> 1, "bar" -> \a} = true
+```
+
+`Cart` is predefined, but it could have been defined as:
+
+```
+Cart =
+{g : Cod g << Set ->
+ {f : Dom f = Dom g && Dom f = {x : (g x) (f x)}}}
+```
 
 ## No conditionals
 
@@ -374,17 +393,4 @@ implies =
 ```
 Image =
 {Set S -> {f -> Cod {S x -> f x}}}
-```
-
-`Cart` applied to a set-valued fn `g` gives the set of all fns `f` where `Dom f = Dom g` and `f x` is a member of `g x` for every `x` in `Dom f`. E.g.:
-
-```
-Cart [Int, Char] [1, \a] = true
-Cart {"foo" -> Int, "bar" -> Char} {"foo" -> 1, "bar" -> \a} = true
-```
-
-```
-Cart =
-{g : Cod g << Set ->
- {f : Dom f = Dom g && Dom f = {x : (g x) (f x)}}}
 ```
