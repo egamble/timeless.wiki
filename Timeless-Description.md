@@ -148,7 +148,7 @@ Sets can be applied as if they are functions, returning booleans.
 
 ## Infix operators
 
-The infix operators are `+ - * / < > <= >= << >> & | -- && || = /= : ++ .. ...`.
+The infix operators are `+ - * / < > <= >= << >> & | -- && || = /= ++ . .. ...`.
 
 `<<` and `>>` are subset and superset.
 
