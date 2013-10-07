@@ -198,7 +198,7 @@ not =
 * `SetOf (SetOf Int)` is the set of sets of sets of integers
 * `SeqOf Int` is the set of seqs with integer values
 
-`SetOf` and `SeqOf` are predefined, but they could have been defined as:
+`SetOf` and `SeqOf` are predefined, but could have been defined as:
 
 ```
 SetOf = {S -> {T : T << S}}
@@ -393,7 +393,7 @@ implies =
 {p -> {q -> not p && q}}
 ```
 
-`Image` applied to a set `S` and a fn `f` returns the image of `S` under `f`.
+`Image` applied to a set `S` and a fn `f` returns the image of `S` under `f`:
 
 ```
 Image =
