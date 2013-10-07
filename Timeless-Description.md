@@ -176,12 +176,21 @@ The predefined sets are: `Obj`, `Num`, `Int`, `Bool`, `Char`, `Str`, `Set`, `Seq
 
 Predefined fns include:
 
-* `Dom` returns the domain of a fn.
-* `Cod` returns the codomain of a fn. Often, the codomain will be the range (the image of the domain) but in some cases the range is difficult to compute, so the codomain is some superset of the range.
-* `size` gives the size of a set or of the domain of a fn, including seqs and strings. (Therefore acts as a length function for seqs.)
-* `char` gives the character with a given Unicode code point.
+`Dom` and `Cod` return the domain and codomain of a fn, respectively. Often, the codomain will be the range (the image of the domain) but in some cases the range is difficult to compute, so the codomain is some superset of the range.
 
-## Parameterized types
+`size` gives the size of a set or of the domain of a fn, including seqs and strings. (Therefore acts as a length function for seqs.)
+
+`char` gives the character with a given Unicode code point.
+
+`not` inverts a boolean. `not` is predefined, but could have been defined as:
+
+```
+not =
+{true  -> false,
+ false -> true}
+```
+
+### Parameterized types
 
 `SetOf` and `SeqOf` are fns that are applied to a set and return a set. E.g.:
 
@@ -196,7 +205,7 @@ SetOf = {S -> {T : T << S}}
 SeqOf = {S -> {Seq s : Cod s << S}}
 ```
 
-## Cartesian product
+### Cartesian product
 
 `Cart` applied to a set-valued fn `g` gives the set of all fns `f` where `Dom f = Dom g` and `f x` is a member of `g x` for every `x` in `Dom f`. E.g.:
 
@@ -205,13 +214,15 @@ Cart [Int, Char] [1, \a] = true
 Cart {"foo" -> Int, "bar" -> Char} {"foo" -> 1, "bar" -> \a} = true
 ```
 
-`Cart` is predefined, but it could have been defined as:
+`Cart` is predefined, but could have been defined as:
 
 ```
 Cart =
 {g : Cod g << Set ->
  {f : Dom f = Dom g && Dom f = {x : (g x) (f x)}}}
 ```
+
+This definition is probably too obscure for realistic Timeless compilers to deal with.
 
 ## No conditionals
 
@@ -375,12 +386,6 @@ filter =
 {pred ->
  {e.r : pred e -> e . filter pred r,
   _.r -> filter pred r}}
-```
-
-```
-not =
-{true  -> false,
- false -> true}
 ```
 
 ```
