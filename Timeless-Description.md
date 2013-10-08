@@ -321,6 +321,10 @@ Each program must define the name `stdout`, e.g. `stdout = <some expression invo
 ## More examples
 
 ```
+stdout = "Hello, world!"
+```
+
+```
 Nat = {Int n : n >= 0}
 ```
 
