@@ -4,7 +4,7 @@ Timeless is designed to have very simple and very clean syntax and semantics. On
 
 A fixed property of Timeless is that the compiler must be able to prove that all expressions are well-formed, i.e. in each function application, the range of the argument must be a subset of the domain of the applied function. This should prevent runtime exceptions except for resource depletion. Some well-formed expressions may be rejected by the compiler initially, but eventually accepted as the compiler improves.
 
-Because Timeless is side effect-free and non-strict, the compiler is free to lazily evaluate expressions, and to make any substitutions of an expression for another provably-equivalent expression.
+Because Timeless is side effect-free and non-strict, the compiler is free to lazily evaluate expressions, and to make any substitutions of expressions with other provably-equivalent expressions.
 
 No monad facility is currently planned for Timeless. Consequently, it may be difficult to produce interactive request/response-style programs.
 
