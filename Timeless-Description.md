@@ -48,7 +48,7 @@ For each fn application, the compiler will attempt to check whether the range of
 
 Examples of expressions that are syntactically and semantically correct and well-formed, but not yet accepted by the compiler, include functions with dependent types such as:
 
-`{[a, b] | a < b -> b - a}`
+`{[a, b] : a < b -> b - a}`
 
 In some cases the compiler may be able to prove well-formedness without proving that evaluation will halt.
 
