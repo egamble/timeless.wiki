@@ -46,6 +46,10 @@ Strings are seqs of characters.
 
 For each fn application, the compiler will attempt to check whether the range of the argument is a subset of the domain of the fn or operator. There are three outcomes: yes, no and indeterminate. If the outcome is no, a "not well-formed" error is produced. If the outcome is indeterminate (i.e. the compiler can't prove either way) a "can't prove well-formedness" error is produced. Over time the compiler may improve so that fewer expressions have indeterminate outcomes, and in particular more well-formed expressions are accepted.
 
+Examples of expressions that are syntactically and semantically correct and well-formed, but not yet accepted by the compiler, include functions with dependent types such as:
+
+`{[a, b] | a < b -> b - a}`
+
 In some cases the compiler may be able to prove well-formedness without proving that evaluation will halt.
 
 Binary operator expressions of the form `a <op> b` are considered to be curried fn applications of the form `((<op>) a) b` when checking for well-formedness.
