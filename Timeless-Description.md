@@ -120,9 +120,9 @@ The naming rule that capitalized names are bound only to setish values helps the
 
 Examples of assertions as keys:
 
-1. `{Int n -> inc n}`.
-2. `{Int n : i = inc n -> i}`.
-3. `{[Str a, Str b] -> a ++ b}`.
+1. `{Int n -> inc n}` equivalent to `{n : Int n -> inc n}`
+2. `{Int n : i = inc n -> i}` equivalent to `{n : Int n && i = inc n -> i}`
+3. `{[Str a, Str b] -> a ++ b}` equivalent to `{[a, b] : Str a && Str b -> a ++ b}`
 
 #### Type inference
 
