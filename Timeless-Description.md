@@ -74,7 +74,7 @@ There is a special name `_` which indicates that the value at that position will
 
 Names may contain any characters (including Unicode characters) when surrounded by single quotes. In quoted names, single quotes and backslashes are escaped with a preceding backslash. A quoted name may comprise the same characters as an operator with no conflict. E.g., `'+'` is not the same as the operator `+`.
 
-There is one enforced naming rule. A "setish" value is either a set or a fn whose values are setish. Names can be bound to setish values if and only if they start with an upper case letter. The compiler takes advantage of this rule in recognizing type assertions in `<key>` expressions.
+There is one enforced naming rule. A "setish" value is either a set or a fn whose values are setish. Names can be bound to setish values if and only if they start with an upper case letter. The compiler takes advantage of this rule in recognizing type assertions in `<key>` expressions. Currently the compiler only understands setish fns that have a fixed "arity", i.e. that must be applied a fixed number of times (regardless of the argument values) before returning a set.
 
 ## Character and string syntax
 
