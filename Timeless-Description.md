@@ -74,7 +74,7 @@ There is a special name `_` which indicates that the value at that position will
 
 Names may contain any characters (including Unicode characters) when surrounded by single quotes. In quoted names, single quotes and backslashes are escaped with a preceding backslash. A quoted name may comprise the same characters as an operator with no conflict. E.g., `'+'` is not the same as the operator `+`.
 
-Generally, set names (and fns that return sets, e.g. `SetOf` and `SeqOf`) are capitalized. The name of a set is generally the singular form of the type of the elements.
+There is one strictly enforced naming rule. A "setish" value is either a set or a fn whose values are setish. Names that start with an upper case letter can only be bound to setish values, and names that don't start with an upper case letter can't be bound to setish values. The compiler takes advantage of this rule in type inferencing and in recognizing type assertions in `<key>` expressions.
 
 ## Character and string syntax
 
@@ -116,7 +116,7 @@ For some `<key>` and `<such that>` expressions, the compiler may be able to prov
 
 As a notational convenience, certain assertions can appear in the `<key>` expr in place of an unbound name. Such assertions are expressions of the form `<set exp> <unbound name>` where `<set exp>` is a set-valued expression containing no unbound names. At compile time, such assertions are replaced in the `<key>` expr with the unbound name, and added as sub-assertions to the `<such that>` expr.
 
-Because this facility is only a notational convenience, the compiler is allowed (for this purpose only) to make a simplistic assumption about what exprs are set-valued: a name is assumed to be bound to a set or a set-valued fn if the first character is an upper case letter. This assumption only applies to the specific step of moving assertions from the `<key>` expr to the `<such that>` expr. All other steps in compilation require rigorous type checking.
+The naming rule that capitalized names are bound only to setish values helps the compiler recognize assertions in a `<key>` expr.
 
 Examples of assertions as keys:
 
