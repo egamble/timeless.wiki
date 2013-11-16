@@ -162,9 +162,11 @@ The infix operators are `+ - * / < > <= >= << >> & | -- && || = /= ++ . .. ...`.
 
 `&`, `|`, and `--` are intersection, union, and relative complement of sets.
 
-The union operator `|` can also operate on functions. The domain of `f | g` is the union of the domains of `f` and `g`. When the domains of `f` and `g` overlap, the values of `f` take precedence over those of `g`. This implies that `{<clause1>, <clause2>}` is equivalent to `{<clause1>} | {<clause2>}` for both set and function literals. Combining functions in this way is particularly useful for writing parser combinators. `|` does not allow a set on one side with a function on the other.
+The union operator `|` can also operate on functions. The domain of `f | g` is the union of the domains of `f` and `g`. When the domains of `f` and `g` overlap, the values of `f` take precedence over those of `g`. This implies that `{<clause1>, <clause2>}` is equivalent to `{<clause1>} | {<clause2>}` for both set and function literals. Combining functions in this way is particularly useful for writing parser combinators.
 
-In the absence of information to the contrary, the compiler will infer that `|` applies to sets, not fns.
+`|` can also be used to add missing keys to a fn so that it can be passed to another fn. E.g. if the argument to `f` must be a fn with keys `"foo"` and `"bar"`, then a fn `g` which may be missing keys `"foo"` or `"bar"` can be passed as an argument to `f` with some default values for the missing keys as `f (g | {"foo" -> nil, "bar" -> nil})`.
+
+`|` does not allow a set on one side with a function on the other. In the absence of information to the contrary, the compiler will infer that `|` applies to sets, not fns.
 
 `&&`, `||`, and `not` apply only to booleans.
 
@@ -215,17 +217,17 @@ SeqOf = {S -> {Seq s : Cod s << S}}
 
 ### Cartesian product
 
-`Cart` applied to a set-valued fn `g` gives the set of all fns `f` where `Dom f = Dom g` and `f x` is a member of `g x` for every `x` in `Dom f`. E.g.:
+`X` applied to a set-valued fn `g` gives the Cartesian product of `g`, i.e. the set of all fns `f` where `Dom f = Dom g` and `f x` is a member of `g x` for every `x` in `Dom f`. E.g.:
 
 ```
-Cart [Int, Char] [1, \a] = true
-Cart {"foo" -> Int, "bar" -> Char} {"foo" -> 1, "bar" -> \a} = true
+X [Int, Char] [1, \a] = true
+X {"foo" -> Int, "bar" -> Char} {"foo" -> 1, "bar" -> \a} = true
 ```
 
-`Cart` is predefined, but could have been defined as:
+`X` is predefined, but could have been defined as:
 
 ```
-Cart =
+X =
 {g : Cod g << Set ->
  {f : Dom f = Dom g && Dom f = {x : (g x) (f x)}}}
 ```
