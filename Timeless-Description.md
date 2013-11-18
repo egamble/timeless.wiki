@@ -114,7 +114,7 @@ For some `<key>` and `<such that>` expressions, the compiler may be able to prov
 
 #### Assertions as keys
 
-As a notational convenience, certain assertions can appear in the `<key>` expr in place of an unbound name. Such assertions are expressions of the form `<set exp> <unbound name>` where `<set exp>` is a set-valued expression containing no unbound names. At compile time, such assertions are replaced in the `<key>` expr with the unbound name, and added as sub-assertions to the `<such that>` expr.
+As a notational convenience, certain assertions can appear in the `<key>` expr in place of a name or destructuring pattern. Such assertions are expressions of the form `<set exp> <pattern>` where `<set exp>` is a set-valued expression containing no unbound names and `<pattern>` is a destructuring pattern, i.e. an unbound name or a literal expression containing only destructuring patterns. At compile time, such assertions are replaced in the `<key>` with their `<pattern>`s, and added as sub-assertions to the `<such that>` expr.
 
 The naming rule that capitalized names are bound only to setish values helps the compiler recognize assertions in a `<key>` expr.
 
