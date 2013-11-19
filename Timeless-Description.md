@@ -70,7 +70,7 @@ There is no radix specifier; all numbers are decimal.
 
 Names may contain any characters (including Unicode characters) except whitespace and `[](){}'".,:+-*/<>=&|#`. Any character may be included in a name by escaping with a preceding backslash. Names are case sensitive. Names can't start with a digit. Names can't end with an underscore.
 
-There is a special name `_` which indicates that the value at that position will not be directly referenced elsewhere. Multiple `_`s in the same expression or clause do not refer to the same value. Since names can't end with an underscore, `Int_` is equivalent to `Int _`.
+There is a special name `_` which indicates that the value at that position in a `<key>` expression will not be directly referenced elsewhere. Multiple `_`s in the same expression or clause do not refer to the same value. Since names can't end with an underscore, `Int_` is equivalent to `Int _`.
 
 There is one enforced naming rule. A "setish" value is either a set or a fn whose values are setish. Names can be bound to setish values if and only if they start with an upper case letter. The compiler takes advantage of this rule in recognizing type assertions in `<key>` expressions. Currently the compiler only understands setish fns that have a fixed "arity", i.e. that must be applied a fixed number of times (regardless of the argument values) before returning a set.
 
