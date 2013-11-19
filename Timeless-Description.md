@@ -334,10 +334,14 @@ s_expr =
 ```
 
 ```
+AST = Symbol | VecOf AST
+```
+
+```
 Rule =
 {Fn r :
  Dom r << Str &&
- Cod r << Vec
+ Cod r << AST
 }
 ```
 
