@@ -364,7 +364,11 @@ rep\+ =
 ```
 
 ```
-stdout = rep\* s_expr stdin
+stdout =
+{s : _ = rep\+ s_expr s -> "match",
+ Str_                   -> "no match"
+}
+stdin
 ```
 
 ## More examples
