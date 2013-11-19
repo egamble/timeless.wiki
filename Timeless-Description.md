@@ -339,7 +339,7 @@ AST = Symbol | VecOf AST
 
 ```
 Rule =
-{Fn r :
+{r :
  Dom r << Str &&
  Cod r << AST
 }
