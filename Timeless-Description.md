@@ -26,7 +26,7 @@ Characters are boxed Unicode code points.
 
 #### Sets
 
-There are both predefined and user-defined sets. Predefined sets include `Obj`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Bool`, `Char`, `Str`, `Set`, `Seq`, and `Fn`. Sets are primarily useful in assertions.
+There are both predefined and user-defined sets. Predefined sets include `Obj`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Bool`, `Char`, `Str`, `Set`, `Vec`, and `Fn`. Sets are primarily useful in assertions.
 
 Sets are not functions, but can be applied to values in the same way fns are applied, with boolean results. A set can be applied to any value.
 
