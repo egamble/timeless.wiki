@@ -68,9 +68,9 @@ There is no radix specifier; all numbers are decimal.
 
 ## Names
 
-Names may contain any characters (including Unicode characters) except whitespace and `[](){}'".,:+-*/<>=&|#`. Any character may be included in a name by escaping with a preceding backslash. Names are case sensitive. Names can't start with a digit.
+Names may contain any characters (including Unicode characters) except whitespace and `[](){}'".,:+-*/<>=&|#`. Any character may be included in a name by escaping with a preceding backslash. Names are case sensitive. Names can't start with a digit. Names can't end with an underscore.
 
-There is a special name `_` which indicates that the value at that position will not be directly referenced elsewhere. Multiple `_`s in the same expression or clause do not refer to the same value.
+There is a special name `_` which indicates that the value at that position will not be directly referenced elsewhere. Multiple `_`s in the same expression or clause do not refer to the same value. Since names can't end with an underscore, `Int_` is equivalent to `Int _`.
 
 There is one enforced naming rule. A "setish" value is either a set or a fn whose values are setish. Names can be bound to setish values if and only if they start with an upper case letter. The compiler takes advantage of this rule in recognizing type assertions in `<key>` expressions. Currently the compiler only understands setish fns that have a fixed "arity", i.e. that must be applied a fixed number of times (regardless of the argument values) before returning a set.
 
@@ -86,7 +86,7 @@ There is no special Unicode escape sequence for either string or character liter
 
 ## Vector syntax
 
-The literal syntax for vectors (other than strings) is `[<exp>, <exp>, …]`.
+The literal syntax for vectors (other than strings) is `[<expr>, <expr>, …]`.
 
 ## Function definitions
 
@@ -112,7 +112,7 @@ For some `<key>` and `<such that>` expressions, the compiler may be able to prov
 
 #### Assertions as keys
 
-As a notational convenience, certain assertions can appear in the `<key>` expr. Such assertions are expressions of the form `<set exp> <pattern>` where `<set exp>` is a set-valued expression containing no unbound names and `<pattern>` is a destructuring pattern, i.e. an unbound name or a literal expression containing only destructuring patterns. At compile time, such assertions are replaced in the `<key>` with their patterns, and added as sub-assertions to the `<such that>` expr.
+As a notational convenience, certain assertions can appear in the `<key>` expr. Such assertions are expressions of the form `<set expr> <pattern>` where `<set expr>` is a set-valued expression containing no unbound names and `<pattern>` is a destructuring pattern, i.e. an unbound name or a literal expression containing only destructuring patterns. At compile time, such assertions are replaced in the `<key>` with their patterns, and added as sub-assertions to the `<such that>` expr.
 
 The naming rule that capitalized names are bound only to setish values helps the compiler recognize assertions in a `<key>` expr.
 
@@ -236,69 +236,6 @@ This definition is probably too obscure for realistic Timeless compilers to deal
 
 No if-then-else function is provided, because in many cases the "then" and "else" expressions can't be simultaneously well-formed.
 
-## Parser combinators
-
-Parser combinators are considered the normal facility for reducing or transforming vectors, e.g. transforming stdin to stdout. Functions or sets defined with `<key>` expressions involving `.` or `++` can do backtracking at runtime via a stack machine.
-
-Parser combinators defined as sets can only recognize vectors, whereas parser combinators defined as functions can recognize and reduce or transform vectors.
-
-To ensure well-formedness for parser combinator functions, the initial function or set to be applied to a vector must be defined with a final clause that accepts all vectors from some simply-defined set, such as the set of strings.
-
-Timeless doesn't use regular expressions as compile-time well-formedness guarantees for regexs would be difficult, and the parser combinator system is an effective replacement for them.
-
-Example: a parser combinator recognizer for Lisp s-expressions:
-
-```
-Alpha = Cod('a'..'z' ++ 'A'..'Z')
-Alphanum = Alpha | Cod('0'..'9')
-WS = {'space', 'tab', 'newline'}
-```
-
-```
-AlphanumStr =
-{"",
- (Alphanum _).(AlphanumStr _)}
-```
-
-```
-SymStr =
-{(Alpha _).(AlphanumStr _)}
-```
-
-```
-WSStr =
- {[WS _],
-  (WS _).(WSStr _)}
-```
-
-```
-Sexp =
- WSStr |
- SymStr |
- {"("++(Rep\* Sexp _)++")"}
-```
-
-```
-Rep\* =
-{SetOf Vec Rule ->
- {[],
-  (Rule _)++(Rep\* Rule _)}}
-```
-
-```
-Rep\+ =
-{SetOf Vec Rule ->
- {Rule _,
-  (Rule _)++(Rep\+ Rule _)}}
-```
-
-```
-stdout =
- {Sexp _ -> "match",
-         -> "no match"}
- stdin
-```
-
 ## Comments
 
 Characters following a `#` on a line are comments.
@@ -325,6 +262,127 @@ A program is a file of binding assertions of the form `<unbound name> = <express
 There is a pre-defined name `stdin`, which is bound to a lazy string of indefinite length, potentially infinite.
 
 Each program must define the name `stdout`, e.g. `stdout = <some expression involving stdin>`.
+
+## Parser combinators
+
+Parser combinators are considered the normal facility for reducing or transforming vectors, e.g. transforming stdin to stdout. Functions or sets defined with `<key>` expressions involving `.` or `++` can do backtracking at runtime via a stack machine.
+
+Parser combinators defined as sets can only recognize vectors, whereas parser combinators defined as functions can recognize and reduce or transform vectors.
+
+To ensure well-formedness for parser combinator functions, the initial function or set to be applied to a vector must be defined with a final clause that accepts all vectors from some simply-defined set, such as the set of strings.
+
+Timeless doesn't use regular expressions because compile-time well-formedness guarantees for regexs would be difficult, and the parser combinator system is an effective replacement for them.
+
+Example: a parser combinator recognizer for Lisp s-expressions:
+
+```
+Alpha_char = Cod('a'..'z' ++ 'A'..'Z')
+Alphanum_char = Alpha_char | Cod('0'..'9')
+WS_char = {'space', 'tab', 'newline'}
+```
+
+```
+Alphanum =
+ {"", Alphanum_char_ . Alphanum_}
+```
+
+```
+Symbol =
+ {Alpha_char_ . Alphanum_}
+```
+
+```
+WS =
+ {[WS_char_], WS_char_ . WS_)}
+```
+
+```
+S_expr =
+ WS |
+ Symbol |
+ {"(" ++ Rep\* S_expr_ ++ ")"}
+```
+
+```
+Rule = SetOf Str
+```
+
+```
+Rep\* =
+{Rule R ->
+ {"", R_ ++ Rep\* R_}}
+```
+
+```
+Rep\+ =
+{Rule R ->
+ {R_ ++ Rep\* R_}}
+```
+
+
+```
+stdout =
+ {Rep\+ S_expr_ -> "match",
+  Str_          -> "no match"}
+ stdin
+```
+
+Example: a parser combinator for Lisp s-expressions that builds an AST:
+
+```
+Alpha_char = Cod('a'..'z' ++ 'A'..'Z')
+Alphanum_char = Alpha_char | Cod('0'..'9')
+WS_char = {'space', 'tab', 'newline'}
+```
+
+```
+Alphanum =
+ {"", Alphanum_char_ . Alphanum_}
+```
+
+```
+Symbol =
+ {Alpha_char_ . Alphanum_}
+```
+
+```
+WS =
+ {[WS_char_], WS_char_ . WS_)}
+```
+
+```
+s_expr =
+ {WS_ -> [],
+  Symbol sym -> [sym],
+  "(" ++ body ++ ")" : v = rep\* s_expr body -> [v]}
+```
+
+```
+Rule =
+ {Fn r :
+  Dom r << Str &&
+  Cod r << Vec}
+```
+
+```
+rep\* =
+ {Rule r ->
+  {"" -> []} | repl\+ r
+ }
+```
+
+```
+rep\+ =
+ {Rule r ->
+  {s1 ++ s2 :
+   v1 = r s1 &&
+   v2 = rep\* r s2
+   -> v1 ++ v2}}
+```
+
+```
+stdout = rep\* s_expr stdin
+```
 
 ## More examples
 
