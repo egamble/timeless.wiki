@@ -34,13 +34,13 @@ Sets are not functions, but can be applied to values in the same way fns are app
 
 Functions ("fns") always have arity one. Higher arity fns are represented by fns returning fns (i.e. currying).
 
-#### Sequences
+#### Vectors
 
-Sequences (called "seqs") are functions with domain `0` to `n`, where `n` can be infinity. Strings are seqs of characters. The actual runtime representation of a seq is up to the compiler.
+Vectors are functions with domain `0` to `n`, where `n` can be infinity. Strings are vectors of characters. The actual runtime representation of a vector is up to the compiler.
 
 #### Strings
 
-Strings are seqs of characters.
+Strings are vectors of characters.
 
 ## Well-formedness
 
@@ -48,7 +48,7 @@ For each fn application, the compiler will attempt to check whether the range of
 
 Examples of expressions that are syntactically and semantically correct and well-formed, but not yet accepted by the compiler, include functions with dependent types such as:
 
-`{[a, b] : a < b -> b - a}`
+`{[a, b] : a<b -> b-a}`
 
 In some cases the compiler may be able to prove well-formedness without proving that evaluation will halt.
 
@@ -68,17 +68,15 @@ There is no radix specifier; all numbers are decimal.
 
 ## Names
 
-Names are alphanumeric plus underscore and are case sensitive. Names can't start with a digit.
+Names may contain any characters (including Unicode characters) except whitespace and `[](){}'".,:+-*/<>=&|#`. Any character may be included in a name by escaping with a preceding backslash. Names are case sensitive. Names can't start with a digit.
 
 There is a special name `_` which indicates that the value at that position will not be directly referenced elsewhere. Multiple `_`s in the same expression or clause do not refer to the same value.
-
-Names may contain any characters (including Unicode characters) when surrounded by single quotes. In quoted names, single quotes and backslashes are escaped with a preceding backslash. A quoted name may comprise the same characters as an operator with no conflict. E.g., `'+'` is not the same as the operator `+`.
 
 There is one enforced naming rule. A "setish" value is either a set or a fn whose values are setish. Names can be bound to setish values if and only if they start with an upper case letter. The compiler takes advantage of this rule in recognizing type assertions in `<key>` expressions. Currently the compiler only understands setish fns that have a fixed "arity", i.e. that must be applied a fixed number of times (regardless of the argument values) before returning a set.
 
 ## Character and string syntax
 
-Character literals consist of a backslash followed by the character itself for all characters including Unicode characters. Three characters have alternative literal forms: `\newline`, `\space`, and `\tab`.
+Character literals consist of single quotes surrounding the character itself for all characters including Unicode characters. Three characters have alternative literal forms: `'newline'`, `'space'`, and `'tab'`.
 
 String literals are delimited by double quotes. Any characters, including whitespace and Unicode characters, may be included in a string literal. Within the string literal, double quotes and backslashes are escaped with a preceding backslash.
 
@@ -86,9 +84,9 @@ There is no special syntax for whitespace characters in string literals.
 
 There is no special Unicode escape sequence for either string or character literals because Timeless source files are assumed to have UTF-8 encoding.
 
-## Seq syntax
+## Vector syntax
 
-The literal syntax for seqs (other than strings) is `[<exp>, <exp>, …]`.
+The literal syntax for vectors (other than strings) is `[<exp>, <exp>, …]`.
 
 ## Function definitions
 
@@ -108,7 +106,7 @@ The scope of the bindings extend only to the associated `<val>` in the clause, n
 
 #### Binding strategy
 
-When a fn is applied, only one set of bindings for a given key object is found, even if several are possible. E.g. for the key expr `a + b` where `a` and `b` are unbound, only one set of bindings of `a` and `b` will be found for a given sum. It is unspecified, but deterministic, which set of bindings will be found.
+When a fn is applied, only one set of bindings for a given key object is found, even if several are possible. E.g. for the key expr `a+b` where `a` and `b` are unbound, only one set of bindings of `a` and `b` will be found for a given sum. It is unspecified, but deterministic, which set of bindings will be found.
 
 For some `<key>` and `<such that>` expressions, the compiler may be able to prove they are well-formed, but still reject them if a strategy for binding the unbound names can't be devised.
 
@@ -122,7 +120,7 @@ Examples of assertions as keys:
 
 1. `{Int n -> inc n}` equivalent to `{n : Int n -> inc n}`
 2. `{Int n : i = inc n -> i}` equivalent to `{n : Int n && i = inc n -> i}`
-3. `{[Str a, Str b] -> a ++ b}` equivalent to `{[a, b] : Str a && Str b -> a ++ b}`
+3. `{[Str a, Str b] -> a++b}` equivalent to `{[a, b] : Str a && Str b -> a++b}`
 
 #### Type inference
 
@@ -133,8 +131,8 @@ Such type inference makes most simple type assertions unnecessary.
 Examples:
 
 1. `{Bool p -> {Bool q -> not p && q}}` can be written `{p -> {q -> not p && q}}`.
-2. `{Seq s : size s >= 2 -> first (rest s)}` can be written `{s -> first (rest s)}`.
-3. `{Num n : n < 1 -> 0}` can be written `{n : n < 1 -> 0}`.
+2. `{Vec v : size v >= 2 -> first(rest v)}` can be written `{v -> first(rest v)}`.
+3. `{Num n : n<1 -> 0}` can be written `{n : n<1 -> 0}`.
 
 In the absence of information to the contrary, the compiler will infer that the left-hand value of an application is a fn, not a set.
 
@@ -144,7 +142,7 @@ Set literal syntax is the same as function syntax, except that clauses omit `-> 
 
 ## Empty function and set
 
-The empty fn is denoted `nil` or `[]` or `""`. `[]` and `""` are equal to `nil`, but carry the connotation of seq and string for purposes of type inference.
+The empty fn is denoted `nil` or `[]` or `""`. `[]` and `""` are equal to `nil`, but carry the connotation of vector and string for purposes of type inference.
 
 The empty set is denoted `{}`.
 
@@ -170,11 +168,11 @@ The union operator `|` can also operate on functions. The domain of `f | g` is t
 
 `&&`, `||`, and `not` apply only to booleans.
 
-`++` is seq concat. If the compiler has proved that one side of `++` is a particular type of seq (such as string), the compiler is allowed to infer that the other side is the same type. A literal empty string is treated by the compiler as a string for the purpose of type inference, despite that formally `"" = []`.
+`++` is vector concat. If the compiler has proved that one side of `++` is a particular type of vector (such as string), the compiler is allowed to infer that the other side is the same type. A literal empty string is treated by the compiler as a string for the purpose of type inference, despite that formally `"" = []`.
 
-`.` is seq cons. `.` is right-associative, so `[a, b, c]` is equivalent to `a.b.c.[]`.
+`.` is vector cons. `.` is right-associative, so `[a, b, c]` is equivalent to `a.b.c.[]`.
 
-`..` and `...` generate seqs of integers or characters, inclusive or exclusive of the right-hand value, as in Ruby.
+`..` and `...` generate vectors of integers or characters, inclusive or exclusive of the right-hand value, as in Ruby.
 
 An infix operator can be surrounded by parens for use as a first-class function. E.g. `(-) foo bar` is equivalent to `foo - bar`.
 
@@ -182,13 +180,13 @@ An infix operator can be surrounded by parens for use as a first-class function.
 
 Predefined sets and fns are built-in to the Timeless compiler, i.e. they are not themselves written in Timeless.
 
-The predefined sets are: `Obj`, `Num`, `Int`, `Bool`, `Char`, `Str`, `Set`, `Seq`, `Fn`.
+The predefined sets are: `Obj`, `Num`, `Int`, `Bool`, `Char`, `Str`, `Set`, `Vec`, `Fn`.
 
 Predefined fns include:
 
-`Dom` and `Cod` return the domain and codomain of a fn, respectively. Often, the codomain will be the range (the image of the domain) but in some cases the range is difficult to compute, so the codomain is some superset of the range.
+`Dom` and `Cod` return the domain and codomain of a fn, respectively. Often, the codomain will be the range (the image of the domain) but in some cases the range is difficult to compute, so the codomain is the smallest superset of the range that the compiler can easily figure out. The codomain of `a..b` or `a...b` is the set of numbers from `a` to `b`, inclusive or exclusive. The codomain of a literal vector is exactly the elements of the vector.
 
-`size` gives the size of a set or of the domain of a fn, including seqs and strings. (Therefore acts as a length function for seqs.)
+`size` gives the size of a set or of the domain of a fn, including vectors and strings. (Therefore acts as a length function for vectors.)
 
 `char` gives the character with a given Unicode code point.
 
@@ -202,17 +200,17 @@ not =
 
 ### Parameterized types
 
-`SetOf` and `SeqOf` are fns that are applied to a set and return a set. E.g.:
+`SetOf` and `VecOf` are fns that are applied to a set and return a set. E.g.:
 
 * `SetOf Num` is the set of sets of numbers
 * `SetOf (SetOf Int)` is the set of sets of sets of integers
-* `SeqOf Int` is the set of seqs with integer values
+* `VecOf Int` is the set of vectors with integer values
 
-`SetOf` and `SeqOf` are predefined, but could have been defined as:
+`SetOf` and `VecOf` are predefined, but could have been defined as:
 
 ```
 SetOf = {S -> {T : T << S}}
-SeqOf = {S -> {Seq s : Cod s << S}}
+VecOf = {S -> {Vec v : Cod v << S}}
 ```
 
 ### Cartesian product
@@ -220,8 +218,8 @@ SeqOf = {S -> {Seq s : Cod s << S}}
 `X` applied to a set-valued fn `g` gives the Cartesian product of `g`, i.e. the set of all fns `f` where `Dom f = Dom g` and `f x` is a member of `g x` for every `x` in `Dom f`. E.g.:
 
 ```
-X [Int, Char] [1, \a] = true
-X {"foo" -> Int, "bar" -> Char} {"foo" -> 1, "bar" -> \a} = true
+X[Int, Char] [1, 'a'] = true
+X{"foo" -> Int, "bar" -> Char} {"foo" -> 1, "bar" -> 'a'} = true
 ```
 
 `X` is predefined, but could have been defined as:
@@ -240,64 +238,64 @@ No if-then-else function is provided, because in many cases the "then" and "else
 
 ## Parser combinators
 
-Parser combinators are considered the normal facility for reducing or transforming sequences, e.g. transforming stdin to stdout. Functions or sets defined with `<key>` expressions involving `.` or `++` can do backtracking at runtime via a stack machine.
+Parser combinators are considered the normal facility for reducing or transforming vectors, e.g. transforming stdin to stdout. Functions or sets defined with `<key>` expressions involving `.` or `++` can do backtracking at runtime via a stack machine.
 
-Parser combinators defined as sets can only recognize sequences, whereas parser combinators defined as functions can recognize and reduce or transform sequences.
+Parser combinators defined as sets can only recognize vectors, whereas parser combinators defined as functions can recognize and reduce or transform vectors.
 
-To ensure well-formedness for parser combinator functions, the initial function or set to be applied to a sequence must be defined with a final clause that accepts all sequences from some simply-defined set, such as the set of strings.
+To ensure well-formedness for parser combinator functions, the initial function or set to be applied to a vector must be defined with a final clause that accepts all vectors from some simply-defined set, such as the set of strings.
 
 Timeless doesn't use regular expressions as compile-time well-formedness guarantees for regexs would be difficult, and the parser combinator system is an effective replacement for them.
 
 Example: a parser combinator recognizer for Lisp s-expressions:
 
 ```
-Alpha = Cod (\a..\z ++ \A..\Z)
-Alphanum = Alpha | Cod (\0..\9)
-WS = {\space, \tab, \newline}
+Alpha = Cod('a'..'z' ++ 'A'..'Z')
+Alphanum = Alpha | Cod('0'..'9')
+WS = {'space', 'tab', 'newline'}
 ```
 
 ```
 AlphanumStr =
 {"",
- Alphanum _ . AlphanumStr _}
+ (Alphanum _).(AlphanumStr _)}
 ```
 
 ```
 SymStr =
-{Alpha _ . AlphanumStr _}
+{(Alpha _).(AlphanumStr _)}
 ```
 
 ```
 WSStr =
  {[WS _],
-  WS _ . WSStr _}
+  (WS _).(WSStr _)}
 ```
 
 ```
-S_exp =
+Sexp =
  WSStr |
  SymStr |
- {"(" ++ 'Rep*' S_exp _ ++ ")"}
+ {"("++(Rep\* Sexp _)++")"}
 ```
 
 ```
-'Rep*' =
-{SetOf Seq rule ->
+Rep\* =
+{SetOf Vec Rule ->
  {[],
-  rule _ ++ 'Rep*' rule _}}
+  (Rule _)++(Rep\* Rule _)}}
 ```
 
 ```
-'Rep+' =
-{SetOf Seq rule ->
- {rule _,
-  rule _ ++ 'Rep+' rule _}}
+Rep\+ =
+{SetOf Vec Rule ->
+ {Rule _,
+  (Rule _)++(Rep\+ Rule _)}}
 ```
 
 ```
 stdout =
- {S_exp _ -> "match",
-          -> "no match"}
+ {Sexp _ -> "match",
+         -> "no match"}
  stdin
 ```
 
@@ -324,7 +322,7 @@ For readability, some syntax elements can be replaced by Unicode equivalents:
 
 A program is a file of binding assertions of the form `<unbound name> = <expression>`. The bindings are order-independent.
 
-There is a pre-defined name `stdin`, which is bound to a string of indefinite length, potentially infinite. (Treated by the compiler as a lazy sequence.)
+There is a pre-defined name `stdin`, which is bound to a lazy string of indefinite length, potentially infinite.
 
 Each program must define the name `stdout`, e.g. `stdout = <some expression involving stdin>`.
 
@@ -335,17 +333,17 @@ stdout = "Hello, world!"
 ```
 
 ```
-Nat = {Int n : n >= 0}
+Nat = {Int n : n>=0}
 ```
 
 ```
-dec = {x -> x - 1}
+dec = {x -> x-1}
 ```
 
 ```
 fact =
 {0 -> 1,
- Int n : n > 0 -> n * fact (dec n)
+ Int n : n>0 -> n * fact(dec n)
 }
 ```
 
@@ -370,35 +368,35 @@ second =
 
 ```
 second =
-{s : size s >= 2 -> first (rest s)}
+{s : size s >= 2 -> first(rest s)}
 ```
 
-Unlike Clojure, fns such as `first` and `rest` require seqs of length >= 1. In general, Timeless fns have the smallest domain possible, to allow better well-formedness checking.
+Unlike Clojure, fns such as `first` and `rest` require vectors of length >= 1. In general, Timeless fns have the smallest domain possible, to allow better well-formedness checking.
 
 The Timeless compiler can infer that `s` has length >= 2 from the domains of `first` and `rest`, so the definition of `second` can be simply:
 
 ```
 second =
-{s -> first (rest s)}
+{s -> first(rest s)}
 ```
 
 `.` is the cons operator, but `cons` could have been defined from `++` as:
 
 ```
 cons =
-{x -> {r -> [x] ++ r}}
+{x -> {r -> [x]++r}}
 ```
 
 ```
 map =
 {f ->
- {e.r -> f e . map f r}}
+ {e.r -> (f e).(map f r)}}
 ```
 
 ```
 filter =
 {pred ->
- {e.r : pred e -> e . filter pred r,
+ {e.r : pred e -> e.(filter pred r),
   _.r -> filter pred r}}
 ```
 
