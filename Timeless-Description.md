@@ -279,28 +279,13 @@ Example: a parser combinator recognizer for Lisp s-expressions:
 Alpha_char = Cod('a'..'z' ++ 'A'..'Z')
 Alphanum_char = Alpha_char | Cod('0'..'9')
 WS_char = {'space', 'tab', 'newline'}
+Alphanum = {"", Alphanum_char_ . Alphanum_}
+Symbol = {Alpha_char_ . Alphanum_}
+WS = {[WS_char_], WS_char_ . WS_)}
 ```
 
 ```
-Alphanum =
- {"", Alphanum_char_ . Alphanum_}
-```
-
-```
-Symbol =
- {Alpha_char_ . Alphanum_}
-```
-
-```
-WS =
- {[WS_char_], WS_char_ . WS_)}
-```
-
-```
-S_expr =
- WS |
- Symbol |
- {"(" ++ Rep\* S_expr_ ++ ")"}
+S_expr = WS | Symbol | {"(" ++ Rep\* S_expr_ ++ ")"}
 ```
 
 ```
@@ -310,21 +295,23 @@ Rule = SetOf Str
 ```
 Rep\* =
 {Rule R ->
- {"", R_ ++ Rep\* R_}}
+ {"", R_ ++ Rep\* R_}
+}
 ```
 
 ```
 Rep\+ =
 {Rule R ->
- {R_ ++ Rep\* R_}}
+ {R_ ++ Rep\* R_}
+}
 ```
-
 
 ```
 stdout =
- {Rep\+ S_expr_ -> "match",
-  Str_          -> "no match"}
- stdin
+{Rep\+ S_expr_ -> "match",
+ Str_          -> "no match"
+}
+stdin
 ```
 
 Example: a parser combinator for Lisp s-expressions that builds an AST:
@@ -333,51 +320,43 @@ Example: a parser combinator for Lisp s-expressions that builds an AST:
 Alpha_char = Cod('a'..'z' ++ 'A'..'Z')
 Alphanum_char = Alpha_char | Cod('0'..'9')
 WS_char = {'space', 'tab', 'newline'}
-```
-
-```
-Alphanum =
- {"", Alphanum_char_ . Alphanum_}
-```
-
-```
-Symbol =
- {Alpha_char_ . Alphanum_}
-```
-
-```
-WS =
- {[WS_char_], WS_char_ . WS_)}
+Alphanum = {"", Alphanum_char_ . Alphanum_}
+Symbol = {Alpha_char_ . Alphanum_}
+WS = {[WS_char_], WS_char_ . WS_)}
 ```
 
 ```
 s_expr =
- {WS_ -> [],
-  Symbol sym -> [sym],
-  "(" ++ body ++ ")" : v = rep\* s_expr body -> [v]}
+{WS_ -> [],
+ Symbol sym -> [sym],
+ "(" ++ body ++ ")" : v = rep\* s_expr body -> [v]
+}
 ```
 
 ```
 Rule =
- {Fn r :
-  Dom r << Str &&
-  Cod r << Vec}
+{Fn r :
+ Dom r << Str &&
+ Cod r << Vec
+}
 ```
 
 ```
 rep\* =
- {Rule r ->
-  {"" -> []} | repl\+ r
- }
+{Rule r ->
+ {"" -> []} | rep\+ r
+}
 ```
 
 ```
 rep\+ =
- {Rule r ->
-  {s1 ++ s2 :
-   v1 = r s1 &&
-   v2 = rep\* r s2
-   -> v1 ++ v2}}
+{Rule r ->
+ {s1 ++ s2 :
+  v1 = r s1 &&
+  v2 = rep\* r s2
+  -> v1 ++ v2
+ }
+}
 ```
 
 ```
