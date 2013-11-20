@@ -313,7 +313,6 @@ stdout =
 }
 stdin
 ```
-At compile time, in this definition of `stdout`, the most specific type for the `<key>` of the first clause that can be used to check well-formedness is `Vec` or perhaps `Str`.
 
 #### Example: a parser combinator for Lisp s-expressions that builds an AST:
 
@@ -381,8 +380,6 @@ stdout =
 }
 stdin
 ```
-
-At compile time, in this definition of `stdout`, the most specific type for `s` that can be used to check well-formedness is `s << Vec` or perhaps `s << Str`.
 
 ## More examples
 
