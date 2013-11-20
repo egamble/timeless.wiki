@@ -376,8 +376,8 @@ Type inference makes this equivalent to:
 
 ```
 stdout =
-{Dom(rep\+ s_expr) s -> "match",
- Str_                -> "no match"
+{Dom(rep\+ s_expr)_ -> "match",
+ Str_               -> "no match"
 }
 stdin
 ```
