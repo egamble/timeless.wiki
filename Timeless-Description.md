@@ -269,11 +269,11 @@ Parser combinators are considered the normal facility for reducing or transformi
 
 Parser combinators defined as sets can only recognize vectors, whereas parser combinators defined as functions can recognize and reduce or transform vectors.
 
-To ensure well-formedness for parser combinator functions, the initial function or set to be applied to a vector must be defined with a final clause that accepts all vectors from some simply-defined set, such as the set of strings.
+The type of `<key>` exprs defined with `.` or `++` is not known precisely at compile time. Therefore, to ensure well-formedness, the top-level parser combinator function or set must be defined with a final clause that accepts all vectors from some simply-defined set, such as the set of strings.
 
 Timeless doesn't use regular expressions because compile-time well-formedness guarantees for regexs would be difficult, and the parser combinator system is an effective replacement for them.
 
-Example: a parser combinator recognizer for Lisp s-expressions:
+#### Example: a parser combinator recognizer for Lisp s-expressions:
 
 ```
 Alpha_char = Cod('a'..'z' ++ 'A'..'Z')
@@ -313,8 +313,9 @@ stdout =
 }
 stdin
 ```
+At compile time, in this definition of `stdout`, the most specific type for the `<key>` of the first clause that can be used to check well-formedness is `Vec` or perhaps `Str`.
 
-Example: a parser combinator for Lisp s-expressions that builds an AST:
+#### Example: a parser combinator for Lisp s-expressions that builds an AST:
 
 ```
 Alpha_char = Cod('a'..'z' ++ 'A'..'Z')
@@ -370,6 +371,18 @@ stdout =
 }
 stdin
 ```
+
+Type inference makes this equivalent to:
+
+```
+stdout =
+{Dom(rep\+ s_expr) s -> "match",
+ Str_                -> "no match"
+}
+stdin
+```
+
+At compile time, in this definition of `stdout`, the most specific type for `s` that can be used to check well-formedness is `s << Vec` or perhaps `s << Str`.
 
 ## More examples
 
