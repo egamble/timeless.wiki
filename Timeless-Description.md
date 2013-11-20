@@ -265,15 +265,15 @@ Each program must define the name `stdout`, e.g. `stdout = <some expression invo
 
 ## Parser combinators
 
-Parser combinators are considered the normal facility for reducing or transforming vectors, e.g. transforming stdin to stdout. Functions or sets defined with `<key>` expressions involving `.` or `++` can do backtracking at runtime via a stack machine.
+Parser combinators are considered the normal facility for reducing or transforming vectors, e.g. transforming stdin to stdout. Functions or sets defined with `<key>` expressions involving `.` or `++` recognize matching inputs via backtracking search at runtime.
 
 Parser combinators defined as sets can only recognize vectors, whereas parser combinators defined as functions can recognize and reduce or transform vectors.
 
-The type of `<key>` exprs defined with `.` or `++` is not known precisely at compile time. Therefore, to ensure well-formedness, the top-level parser combinator function or set must be defined with a final clause that accepts all vectors from some simply-defined set, such as the set of strings.
+The type of `<key>` expressions defined with `.` or `++` at compile time is more general than at runtime. At compile time the type used for well-formedness checking (both for callers and callees of the fn or set) is usually known only as `VecOf <some type>`. At runtime, a clause first checks the more general type, dropping to the next clause if the check fails, and then runs the backtracking search (collecting results while searching), dropping to the next clause if the search fails. To ensure that calls to a parser combinator fn are well-formed, it may be necessary for the fn to have a final clause that accepts all vectors of some type. The parser combinator grammar could be designed so that such a catch-all clause is only necessary at the entry point to the grammar, e.g. at the definition of `stdout`.
 
 Timeless doesn't use regular expressions because compile-time well-formedness guarantees for regexs would be difficult, and the parser combinator system is an effective replacement for them.
 
-#### Example: a parser combinator recognizer for Lisp s-expressions:
+#### Example: a parser combinator recognizer for Lisp S-expressions:
 
 ```
 Alpha_char = Cod('a'..'z' ++ 'A'..'Z')
@@ -314,7 +314,7 @@ stdout =
 stdin
 ```
 
-#### Example: a parser combinator for Lisp s-expressions that builds an AST:
+#### Example: a parser combinator for Lisp S-expressions that builds an AST:
 
 ```
 Alpha_char = Cod('a'..'z' ++ 'A'..'Z')
@@ -362,6 +362,8 @@ rep\+ =
  }
 }
 ```
+
+The generated AST is ignored in this example.
 
 ```
 stdout =
