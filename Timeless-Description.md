@@ -391,7 +391,9 @@ rep\* =
 ```
 rep\+ =
 {Rule r ->
- {s1 ++ s2 -> r s1 ++ rep\* r s2}
+ {s1 ++ s2 ->
+  r s1 ++ rep\* r s2
+ }
 }
 ```
 
