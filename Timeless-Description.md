@@ -303,19 +303,21 @@ Parser combinators are considered the normal facility for reducing or transformi
 
 Parser combinators defined as sets can only recognize vectors, whereas parser combinators defined as functions can recognize and reduce or transform vectors.
 
-The type of `<key>` expressions defined with `.` or `++` at compile time is more general than at runtime. At compile time the type used for well-formedness checking (both for callers and callees of the fn or set) is usually known only as `VecOf <some type>`. At runtime, a clause first checks the more general type, dropping to the next clause if the check fails, and then runs the backtracking search (collecting results while searching), dropping to the next clause if the search fails. To ensure that calls to a parser combinator fn are well-formed, it may be necessary for the fn to have a final clause that accepts all vectors of some type. The parser combinator grammar could be designed so that such a catch-all clause is only necessary at the entry point to the grammar, e.g. at the definition of `stdout`.
+The type of `<key>` expressions defined with `.` or `++` is more general at compile time than at runtime. At compile time the type used for well-formedness checking (both for callers and callees of the fn or set) is simply `VecOf <some type>`. At runtime, a clause first checks the more general type, dropping to the next clause if the check fails, and then runs the backtracking search (collecting results while searching), dropping to the next clause if the search fails.
+
+It is often necessary for the top-level fn of a parser combinator grammar, e.g. at the definition of `stdout`, to have a final clause that accepts all vectors of some type to ensure well-formedness.
 
 Timeless doesn't use regular expressions because compile-time well-formedness guarantees for regexs would be difficult, and the parser combinator system is an effective replacement for them.
 
 #### Example: a parser combinator recognizer for Lisp S-expressions:
 
 ```
-Alpha_char = Cod('a'..'z' ++ 'A'..'Z')
+Alpha_char    = Cod('a'..'z' ++ 'A'..'Z')
 Alphanum_char = Alpha_char | Cod('0'..'9')
-WS_char = {'space', 'tab', 'newline'}
-Alphanum = {"", Alphanum_char_ . Alphanum_}
-Symbol = {Alpha_char_ . Alphanum_}
-WS = {[WS_char_], WS_char_ . WS_)}
+WS_char       = {'space', 'tab', 'newline'}
+Alphanum      = {"", Alphanum_char_ . Alphanum_}
+Symbol        = {Alpha_char_ . Alphanum_}
+WS            = {[WS_char_], WS_char_ . WS_)}
 ```
 
 ```
@@ -351,12 +353,12 @@ stdin
 #### Example: a parser combinator for Lisp S-expressions that builds an AST:
 
 ```
-Alpha_char = Cod('a'..'z' ++ 'A'..'Z')
+Alpha_char    = Cod('a'..'z' ++ 'A'..'Z')
 Alphanum_char = Alpha_char | Cod('0'..'9')
-WS_char = {'space', 'tab', 'newline'}
-Alphanum = {"", Alphanum_char_ . Alphanum_}
-Symbol = {Alpha_char_ . Alphanum_}
-WS = {[WS_char_], WS_char_ . WS_)}
+WS_char       = {'space', 'tab', 'newline'}
+Alphanum      = {"", Alphanum_char_ . Alphanum_}
+Symbol        = {Alpha_char_ . Alphanum_}
+WS            = {[WS_char_], WS_char_ . WS_)}
 ```
 
 ```
@@ -389,15 +391,11 @@ rep\* =
 ```
 rep\+ =
 {Rule r ->
- {s1 ++ s2 :
-  v1 = r s1 &&
-  v2 = rep\* r s2
-  -> v1 ++ v2
- }
+ {s1 ++ s2 -> r s1 ++ rep\* r s2}
 }
 ```
 
-The generated AST is ignored in this example.
+The generated AST is ignored in this definition of `stdout`:
 
 ```
 stdout =
@@ -407,7 +405,7 @@ stdout =
 stdin
 ```
 
-Type inference makes this equivalent to:
+which by type inference is equivalent to:
 
 ```
 stdout =
