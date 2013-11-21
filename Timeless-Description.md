@@ -299,11 +299,11 @@ Each program must define the name `stdout`, e.g. `stdout = <some expression invo
 
 ## Parser combinators
 
-Parser combinators are considered the normal facility for reducing or transforming vectors, e.g. transforming stdin to stdout. Functions or sets defined with `<key>` expressions involving `.` or `++` recognize matching inputs via backtracking search at runtime.
+Parser combinators are considered the normal facility for reducing or transforming vectors, e.g. transforming stdin to stdout. Functions or sets defined with `<key>` expressions involving `.` or `++` recognize matching inputs via backtracking search at run time.
 
 Parser combinators defined as sets can only recognize vectors, whereas parser combinators defined as functions can recognize and reduce or transform vectors.
 
-The type of `<key>` expressions defined with `.` or `++` is more general at compile time than at runtime. At compile time the type used for well-formedness checking (both for callers and callees of the fn or set) is simply `VecOf <some type>`. At runtime, a clause first checks the more general type, dropping to the next clause if the check fails, and then runs the backtracking search (collecting results while searching), dropping to the next clause if the search fails.
+The type of `<key>` expressions defined with `.` or `++` is more general at compile time than at run time. At compile time the type used for well-formedness checking (both for callers and callees of the fn or set) is simply `VecOf <some type>`. At run time, a clause first checks the more general type, dropping to the next clause if the check fails, and then runs the backtracking search (collecting results while searching), dropping to the next clause if the search fails.
 
 It is often necessary for the top-level fn of a parser combinator grammar, e.g. at the definition of `stdout`, to have a final clause that accepts all vectors of some type to ensure well-formedness.
 
@@ -365,7 +365,7 @@ WS            = {[WS_char_], WS_char_ . WS_)}
 s_expr =
 {WS_ -> [],
  Symbol sym -> [sym],
- "(" ++ body ++ ")" : v = rep\* s_expr body -> [v]
+ "(" ++ body ++ ")" -> [rep\* s_expr body]
 }
 ```
 
