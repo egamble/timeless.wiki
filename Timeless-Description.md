@@ -118,7 +118,7 @@ The naming rule that capitalized names are bound only to setish values helps the
 
 Examples:
 
-<table border="1">
+<table>
   <tr>
     <th>Assertion as key</th>
     <th>is equivalent to</th>
