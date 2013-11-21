@@ -116,12 +116,30 @@ As a notational convenience, certain assertions can appear in the `<key>` expr. 
 
 The naming rule that capitalized names are bound only to setish values helps the compiler recognize assertions in a `<key>` expr.
 
-Examples of assertions as keys:
+Examples:
 
-1. `{Int n -> inc n}             = {n : Int n -> inc n}`
-2. `{Int n : i = inc n -> i}     = {n : Int n && i = inc n -> i}`
-3. `{[Str a, Str b] -> a++b}     = {[a, b] : Str a && Str b -> a++b}`
-4. `{X[Str, Str] [a, b] -> a++b} = {[a, b] : X[Str, Str] [a, b] -> a++b}`
+<table border="1">
+  <tr>
+    <th>Assertion as key</th>
+    <th>is equivalent to</th>
+  </tr>
+  <tr>
+    <td><code>{Int n -> inc n}</code></td>
+    <td><code>{n : Int n -> inc n}</code></td>
+  </tr>
+  <tr>
+    <td><code>{Int n : i = inc n -> i}</code></td>
+    <td><code>{n : Int n && i = inc n -> i}</code></td>
+  </tr>
+  <tr>
+    <td><code>{[Str a, Str b] -> a++b}</code></td>
+    <td><code>{[a, b] : Str a && Str b -> a++b}</code></td>
+  </tr>
+  <tr>
+    <td><code>{X[Str, Str] [a, b] -> a++b}</code></td>
+    <td><code>{[a, b] : X[Str, Str] [a, b] -> a++b}</code></td>
+  </tr>
+</table>
 
 #### Type inference
 
