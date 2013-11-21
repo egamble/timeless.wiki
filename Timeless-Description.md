@@ -110,7 +110,7 @@ When a fn is applied, only one set of bindings for a given key object is found, 
 
 For some `<key>` and `<such that>` expressions, the compiler may be able to prove they are well-formed, but still reject them if a strategy for binding the unbound names can't be devised.
 
-#### Assertions as keys
+#### Assertions in keys
 
 As a notational convenience, certain assertions can appear in the `<key>` expr. Such assertions are expressions of the form `<set expr> <pattern>` where `<set expr>` is a set-valued expression containing no unbound names and `<pattern>` is a destructuring pattern, i.e. an unbound name or a literal expression containing only destructuring patterns. At compile time, such assertions are replaced in the `<key>` with their patterns, and added as sub-assertions to the `<such that>` expr.
 
@@ -120,7 +120,7 @@ Examples:
 
 <table>
   <tr>
-    <th>Assertion as key</th>
+    <th>function</th>
     <th>is equivalent to</th>
   </tr>
   <tr>
@@ -149,9 +149,24 @@ Such type inference makes most simple type assertions unnecessary.
 
 Examples:
 
-1. `{Bool p -> {Bool q -> not p && q}}` can be written `{p -> {q -> not p && q}}`.
-2. `{Vec v : size v >= 2 -> first(rest v)}` can be written `{v -> first(rest v)}`.
-3. `{Num n : n<1 -> 0}` can be written `{n : n<1 -> 0}`.
+<table>
+  <tr>
+    <th>function</th>
+    <th>is equivalent to</th>
+  </tr>
+  <tr>
+    <td><code>{n : n<1 -> 0}</code></td>
+    <td><code>{Num n : n<1 -> 0}</code></td>
+  </tr>
+  <tr>
+    <td><code>{p -> {q -> not p && q}}</code></td>
+    <td><code>{Bool p -> {Bool q -> not p && q}}</code></td>
+  </tr>
+  <tr>
+    <td><code>{v -> first(rest v)}</code></td>
+    <td><code>{Vec v : size v >= 2 -> first(rest v)}</td>
+  </tr>
+</table>
 
 In the absence of information to the contrary, the compiler will infer that the left-hand value of an application is a fn, not a set.
 
