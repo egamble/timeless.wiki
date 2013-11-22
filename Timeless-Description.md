@@ -98,17 +98,13 @@ Each clause is effectively a separate function definition. The domain contributi
 
 `<key>` is an expression involving zero or more unbound names. Without the optional `<such that>`, the domain of the clause is all possible values of `<key>` where the unbound names are bound to values that make `<key>` well-formed. The scope of the bindings includes the `<val>` expression, which specifies the value of the fn clause when applied to an object in the domain of the clause.
 
-The optional `<such that>` boolean expression is an assertion that restricts the possible values of the unbound names in `<key>`. The `<such that>` assertion can contain sub-assertions joined by `&&`. The `<such that>` assertion can bind additional names via equality sub-assertions. To avoid ambiguity, unbound names must appear within the left-hand expression of an equality sub-assertion to be bound.
+The optional `<such that>` boolean expression is an assertion that restricts the possible values of the unbound names in `<key>`. The `<such that>` assertion can contain sub-assertions joined by `&&`.
 
-Note that shadowing is not possible in Timeless.
+The `<such that>` assertion can bind additional names via equality sub-assertions. Unbound names can appear on the left or the right side of an equality sub-assertion, but not both. The scope of the bindings extends only to the associated `<val>` in the same clause, not the rest of the fn definition.
 
-The scope of the bindings extend only to the associated `<val>` in the clause, not the rest of the fn definition.
+Note that shadowing is not possible in Timeless. Accidental use of bound names can be avoided in an editor if unbound names in `<key>` and `<such that>` expressions are colored.
 
-#### Binding strategy
-
-When a fn is applied, only one set of bindings for a given key object is found, even if several are possible. E.g. for the key expr `a+b` where `a` and `b` are unbound, only one set of bindings of `a` and `b` will be found for a given sum. It is unspecified, but deterministic, which set of bindings will be found.
-
-For some `<key>` and `<such that>` expressions, the compiler may be able to prove they are well-formed, but still reject them if a strategy for binding the unbound names can't be devised.
+Currently, `<key>` or `<such that>` expressions with unbound names that have more than one possible binding for a given key object are disallowed, except for expressions containing `++`. E.g. a key expression of `a+b`, where `a` and `b` are unbound, is disallowed.
 
 #### Assertions in keys
 
@@ -299,11 +295,11 @@ Each program must define the name `stdout`, e.g. `stdout = <some expression invo
 
 ## Parser combinators
 
-Parser combinators are considered the normal facility in Timeless for reducing or transforming vectors, e.g. transforming stdin to stdout. Functions or sets defined with `<key>` expressions involving `++` recognize matching inputs via backtracking search at run time.
+Parser combinators are considered the normal facility in Timeless for reducing or transforming vectors, e.g. transforming stdin to stdout. Functions or sets defined with key expressions involving `++` recognize matching inputs via backtracking search at run time.
 
 Parser combinators defined as sets can only recognize vectors, whereas parser combinators defined as functions can recognize and reduce or transform vectors.
 
-The type of `<key>` expressions defined with `++` is more general at compile time than at run time. At compile time the type used for well-formedness checking (both for callers and callees of the fn or set) is simply `VecOf <some type>`. At run time, a clause first checks the more general type, dropping to the next clause if the check fails, and otherwise runs the backtracking search (collecting results while searching), dropping to the next clause if the search fails.
+The type of key expressions defined with `++` is more general at compile time than at run time. At compile time the type used for well-formedness checking (both for callers and callees of the fn or set) is simply `VecOf <some type>`. At run time, a clause first checks the more general type, dropping to the next clause if the check fails, and otherwise runs the backtracking search (collecting results while searching), dropping to the next clause if the search fails.
 
 It is often necessary for the top-level function of a parser combinator grammar, e.g. at the definition of `stdout`, to have a final clause that accepts all vectors of some type to ensure well-formedness.
 
