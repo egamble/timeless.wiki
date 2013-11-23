@@ -120,8 +120,12 @@ Examples:
 
 <table>
   <tr>
-    <th>function</th>
+    <th>function or set</th>
     <th>is equivalent to</th>
+  </tr>
+  <tr>
+    <td><code>{Int_}</code></td>
+    <td><code>{n : Int n}</code></td>
   </tr>
   <tr>
     <td><code>{Int n -> inc n}</code></td>
