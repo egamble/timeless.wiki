@@ -102,7 +102,7 @@ Each clause is effectively a separate function definition. The domain contributi
 
 The optional `<such that>` boolean expression is an assertion that restricts the possible values of the unbound names in `<key>`. The `<such that>` assertion can contain sub-assertions joined by `&&`.
 
-The `<such that>` assertion can bind additional names via equality sub-assertions. Unbound names can appear on either side of an equality sub-assertion. The compiler will perform a simple (and incomplete) form of unification of such assertions by attempting to order them so that the bindings make sense. For example, `{x : a = {"foo"->b} && x = {"bar"->a} -> b}`, where `a` and `b` are unbound outside of the expression, makes sense only if the second sub-assertion generates a binding for `a`, and the first sub-assertion uses the bound value of `a` to generate a binding for `b`.
+The `<such that>` assertion can bind additional names via equality sub-assertions. Unbound names can appear on either side of an equality sub-assertion. The compiler will perform a simple form of unification of such assertions by attempting to order them so that the bindings make sense. For example, `{x : a = {"foo" -> b} && x = {"bar" -> a} -> b}`, where `a` and `b` are unbound outside of the expression, makes sense only if the second sub-assertion generates a binding for `a`, and the first sub-assertion uses the bound value of `a` to generate a binding for `b`.
 
 The scope of bindings from the `<key>` and `<such that>` expressions extends only to the associated `<val>` in the same clause, not the rest of the fn definition.
 
