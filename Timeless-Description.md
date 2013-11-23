@@ -108,7 +108,7 @@ The scope of bindings from the `<key>` and `<such that>` expressions extends onl
 
 Note that shadowing is not possible in Timeless. Accidental use of bound names can be avoided in an editor if unbound names in `<key>` and `<such that>` expressions are colored.
 
-Currently, `<key>` or `<such that>` expressions with unbound names that have more than one possible binding for a given domain value are disallowed, except for expressions containing `++`. E.g. a key expression of `a+b`, where `a` and `b` are unbound, is disallowed. Eventually such expressions may be allowed via some type of constraint programming system, just as expressions involving `++` are resolved at run time with a [backtracking mechanism](#parser-combinators).
+Currently, `<key>` or `<such that>` expressions with unbound names that have more than one possible binding for a given domain value are disallowed, except for expressions containing `++`. E.g. a key expression of `a+b`, where `a` and `b` are unbound, is disallowed. Eventually such expressions may be allowed via some type of constraint programming system, just as expressions involving `++` are resolved at run time with a [backtracking mechanism](..#parser-combinators).
 
 #### Assertions in keys
 
