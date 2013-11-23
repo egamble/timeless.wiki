@@ -310,16 +310,16 @@ Timeless doesn't use regular expressions because compile-time well-formedness gu
 #### Example: a parser combinator recognizer for Lisp S-expressions:
 
 ```
-Alpha_char    = Cod('a'..'z' ++ 'A'..'Z')
-Alphanum_char = Alpha_char | Cod('0'..'9')
-WS_char       = {'space', 'tab', 'newline'}
-Alphanum      = {"", Alphanum_char_ . Alphanum_}
-Symbol        = {Alpha_char_ . Alphanum_}
-WS            = {[WS_char_], WS_char_ . WS_)}
+AlphaChar     = Cod('a'..'z' ++ 'A'..'Z')
+AlphanumChar  = AlphaChar | Cod('0'..'9')
+WSChar        = {'space', 'tab', 'newline'}
+Alphanum      = {"", AlphanumChar_ . Alphanum_}
+Symbol        = {AlphaChar_ . Alphanum_}
+WS            = {[WSChar_], WSChar_ . WS_)}
 ```
 
 ```
-S_expr = WS | Symbol | {"(" ++ Rep\* S_expr_ ++ ")"}
+S\-expr = WS | Symbol | {"(" ++ Rep\* S\-expr_ ++ ")"}
 ```
 
 ```
@@ -342,8 +342,8 @@ Rep\+ =
 
 ```
 stdout =
-{Rep\+ S_expr_ -> "match",
- Str_          -> "no match"
+{Rep\+ S\-expr_ -> "match",
+ Str_           -> "no match"
 }
 stdin
 ```
@@ -351,19 +351,19 @@ stdin
 #### Example: a parser combinator for Lisp S-expressions that builds an AST:
 
 ```
-Alpha_char    = Cod('a'..'z' ++ 'A'..'Z')
-Alphanum_char = Alpha_char | Cod('0'..'9')
-WS_char       = {'space', 'tab', 'newline'}
-Alphanum      = {"", Alphanum_char_ . Alphanum_}
-Symbol        = {Alpha_char_ . Alphanum_}
-WS            = {[WS_char_], WS_char_ . WS_)}
+AlphaChar     = Cod('a'..'z' ++ 'A'..'Z')
+AlphanumChar  = AlphaChar | Cod('0'..'9')
+WSChar        = {'space', 'tab', 'newline'}
+Alphanum      = {"", AlphanumChar_ . Alphanum_}
+Symbol        = {AlphaChar_ . Alphanum_}
+WS            = {[WSChar_], WSChar_ . WS_)}
 ```
 
 ```
-s_expr =
+s\-expr =
 {WS_ -> [],
  Symbol sym -> [sym],
- "(" ++ body ++ ")" -> [rep\* s_expr body]
+ "(" ++ body ++ ")" -> [rep\* s\-expr body]
 }
 ```
 
@@ -399,8 +399,8 @@ The generated AST is ignored in this definition of `stdout`:
 
 ```
 stdout =
-{s : _ = rep\+ s_expr s -> "match",
- Str_                   -> "no match"
+{s : _ = rep\+ s\-expr s -> "match",
+ Str_                    -> "no match"
 }
 stdin
 ```
@@ -409,8 +409,8 @@ which by type inference is equivalent to:
 
 ```
 stdout =
-{Dom(rep\+ s_expr)_ -> "match",
- Str_               -> "no match"
+{Dom(rep\+ s\-expr)_ -> "match",
+ Str_                -> "no match"
 }
 stdin
 ```
