@@ -50,6 +50,8 @@ Examples of expressions that are syntactically and semantically correct and well
 
 `{[a, b] : a<b -> b-a}`
 
+Eventually such expressions may be allowed via some type of constraint programming system.
+
 In some cases the compiler may be able to prove well-formedness without proving that evaluation will halt.
 
 Binary operator expressions of the form `a <op> b` are considered to be curried fn applications of the form `((<op>) a) b` when checking for well-formedness.
@@ -100,13 +102,13 @@ Each clause is effectively a separate function definition. The domain contributi
 
 The optional `<such that>` boolean expression is an assertion that restricts the possible values of the unbound names in `<key>`. The `<such that>` assertion can contain sub-assertions joined by `&&`.
 
-The `<such that>` assertion can bind additional names via equality sub-assertions. Unbound names can appear on the left or the right side of an equality sub-assertion, but not both.
+The `<such that>` assertion can bind additional names via equality sub-assertions. Unbound names can appear on either side of an equality sub-assertion. The compiler will perform a simple (and incomplete) form of unification of such assertions by attempting to order them so that the bindings make sense. For example, `{x : a = {"foo"->b} && x = {"bar"->a} -> b}`, where `a` and `b` are unbound outside of the expression, makes sense only if the second sub-assertion generates a binding for `a`, and the first sub-assertion uses the bound value of `a` to generate a binding for `b`.
 
 The scope of bindings from the `<key>` and `<such that>` expressions extends only to the associated `<val>` in the same clause, not the rest of the fn definition.
 
 Note that shadowing is not possible in Timeless. Accidental use of bound names can be avoided in an editor if unbound names in `<key>` and `<such that>` expressions are colored.
 
-Currently, `<key>` or `<such that>` expressions with unbound names that have more than one possible binding for a given key object are disallowed, except for expressions containing `++`. E.g. a key expression of `a+b`, where `a` and `b` are unbound, is disallowed.
+Currently, `<key>` or `<such that>` expressions with unbound names that have more than one possible binding for a given domain value are disallowed, except for expressions containing `++`. E.g. a key expression of `a+b`, where `a` and `b` are unbound, is disallowed. Eventually such expressions may be allowed via some type of constraint programming system, just as expressions involving `++` are resolved at run time with a [backtracking mechanism](#parser-combinators).
 
 #### Assertions in keys
 
