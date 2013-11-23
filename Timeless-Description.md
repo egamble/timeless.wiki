@@ -50,7 +50,7 @@ Examples of expressions that are syntactically and semantically correct and well
 
 `{[a, b] : a<b -> b-a}`
 
-Eventually such expressions may be allowed via some type of constraint programming system.
+Eventually such expressions may be allowed via some type of [constraint programming](http://en.wikipedia.org/wiki/Constraint_programming) system.
 
 In some cases the compiler may be able to prove well-formedness without proving that evaluation will halt.
 
@@ -108,7 +108,7 @@ The scope of bindings from the `<key>` and `<such that>` expressions extends onl
 
 Note that shadowing is not possible in Timeless. Accidental use of bound names can be avoided in an editor if unbound names in `<key>` and `<such that>` expressions are colored.
 
-Currently, `<key>` or `<such that>` expressions with unbound names that have more than one possible binding for a given domain value are disallowed, except for expressions containing `++`. E.g. a key expression of `a+b`, where `a` and `b` are unbound, is disallowed. Eventually such expressions may be allowed via some type of constraint programming system, just as expressions involving `++` are resolved at run time with a [backtracking mechanism](Timeless-Description#parser-combinators).
+Currently, `<key>` or `<such that>` expressions with unbound names that have more than one possible binding for a given domain value are disallowed, except for expressions containing `++`. E.g. a key expression of `a+b`, where `a` and `b` are unbound, is disallowed. Eventually such expressions may be allowed via some type of [constraint programming](http://en.wikipedia.org/wiki/Constraint_programming) system, just as expressions involving `++` are resolved at run time with a [backtracking mechanism](Timeless-Description#parser-combinators).
 
 #### Assertions in keys
 
