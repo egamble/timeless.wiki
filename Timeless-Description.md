@@ -112,9 +112,7 @@ Currently, `<key>` or `<such that>` expressions with unbound names that have mor
 
 #### Assertions in keys
 
-As a notational convenience, certain assertions can appear in the `<key>` expr. Such assertions are expressions of the form `<set expr> <pattern>` where `<set expr>` is a set-valued expression containing no unbound names and `<pattern>` is a destructuring pattern, i.e. an unbound name or a literal expression containing only destructuring patterns. At compile time, such assertions are replaced in the `<key>` with their patterns, and added as sub-assertions to the `<such that>` expr.
-
-The naming rule that capitalized names are bound only to setish values helps the compiler recognize assertions in a `<key>` expr.
+As a notational convenience, certain assertions can appear in the `<key>` expr. Such assertions are expressions of the form `<setish name> <expr> ... <expr> <pattern>` where `<setish name>` is a capitalized name (implying its value is [setish](Timeless-Description#names)), the `<expr>` are expressions containing no unbound names, and `<pattern>` is a destructuring pattern, i.e. an unbound name or a literal expression containing only destructuring patterns. At compile time, such assertions are replaced in the `<key>` with their patterns, and added as sub-assertions to the `<such that>` expr.
 
 Examples:
 
