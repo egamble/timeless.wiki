@@ -76,7 +76,7 @@ For readability, names with escaped characters could be displayed in editors wit
 
 There is a special name `_` which indicates that the value at that position in a `<key>` or `<such that>` expression will not be directly referenced elsewhere. Multiple `_`s in the same expression or clause do not refer to the same value. Since names can't end with an underscore, `Int_` is equivalent to `Int _`.
 
-There is one enforced naming rule. A "setish" value is either a set or a fn whose values are setish. Names can be bound to setish values if and only if they start with an upper case letter. The compiler takes advantage of this rule in recognizing type assertions in `<key>` expressions. Currently the compiler only understands setish fns that have a fixed "arity", i.e. that must be applied a fixed number of times (regardless of the argument values) before returning a set.
+There is one enforced naming rule. A "setish" value is either a set or a fn whose values are setish. Names starting with an upper case letter can only be bound to setish values. The compiler takes advantage of this rule in recognizing type assertions in `<key>` expressions. Currently, the compiler only understands setish fns that have a fixed "arity", i.e. that must be applied a fixed number of times (regardless of the argument values) before returning a set.
 
 ## Character and string syntax
 
