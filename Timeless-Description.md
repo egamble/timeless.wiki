@@ -104,7 +104,7 @@ Each clause is effectively a separate function definition. The domain contributi
 
 The optional `<such that>` boolean expression is an assertion that restricts the possible values of the unbound names in `<key>`. The `<such that>` assertion can contain sub-assertions joined by `&&`.
 
-The `<such that>` assertion can bind additional names via equality sub-assertions. Unbound names can appear on either side of an equality sub-assertion. The compiler will perform a simple form of unification of such assertions by attempting to order them so that the bindings make sense. For example, `{x : a = {"foo" -> b} && x = {"bar" -> a} -> b}`, where `a` and `b` are unbound outside of the expression, makes sense only if the second sub-assertion generates a binding for `a`, and the first sub-assertion uses the bound value of `a` to generate a binding for `b`.
+The `<such that>` assertion can bind additional names via either equality (`=`) or definition (`:=`) sub-assertions. Unbound names can appear on either side of an equality sub-assertion. Unbound names can only appear on the left side of a definition sub-assertion. The compiler will perform a simple form of unification of such assertions by attempting to order them so that the bindings make sense. For example, `{x : a = {"foo" -> b} && x = {"bar" -> a} -> b}`, where `a` and `b` are unbound outside of the expression, makes sense only if the second sub-assertion generates a binding for `a`, and the first sub-assertion uses the bound value of `a` to generate a binding for `b`. Use of definition sub-assertions for bindings (instead of equality sub-assertions) is optional.
 
 The scope of bindings from the `<key>` and `<such that>` expressions extends only to the associated `<val>` in the same clause, not the rest of the fn definition.
 
@@ -192,7 +192,7 @@ Sets can be applied as if they are functions, returning booleans.
 
 ## Infix operators
 
-The infix operators are `+ - * / < > <= >= << >> & | -- && || = /= ++ . .. ...`.
+The infix operators are `+ - * / < > <= >= << >> & | -- && || = /= := ++ . .. ...`.
 
 `<<` and `>>` are subset and superset.
 
@@ -213,6 +213,8 @@ The union operator `|` can also operate on functions. The domain of `f | g` is t
 `..` and `...` generate vectors of integers or characters, inclusive or exclusive of the right-hand value, as in Ruby.
 
 An infix operator can be surrounded by parens for use as a first-class function. E.g. `(-) foo bar` is equivalent to `foo - bar`.
+
+The definition operator `:=` can be used in a `<such that>` expression as an alternative to `=` for binding names. Syntax and semantics are the same as for `=`, except that binding patterns are always on the left side, and `:=` is never interpreted as a comparison.
 
 ## Predefined sets and functions
 
@@ -295,7 +297,7 @@ For readability, some syntax elements can be replaced by Unicode equivalents:
 
 ## Programs
 
-A program is a file of binding assertions of the form `<unbound name> = <expression>`. The bindings are order-independent.
+A program is a file of binding assertions of the form `<unbound name> = <expression>` or `<unbound name> := <expression>`. The bindings are order-independent.
 
 There is a pre-defined name `stdin`, which is bound to a lazy string of indefinite length, potentially infinite.
 
