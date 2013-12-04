@@ -114,7 +114,7 @@ Currently, `<key>` or `<such that>` expressions with unbound names that have mor
 
 #### Assertions in keys
 
-As a notational convenience, certain assertions can appear in the `<key>` expr. Such assertions are expressions of the form `<setish name> <expr>+` (with a greedy `+`) where `<setish name>` is capitalized, implying its value is [setish](Timeless-Description#names). At compile time, such assertions are replaced in the `<key>` with their final `<expr>` (with any `_`s replaced by new names), and added as sub-assertions to the `<such that>` expr.
+As a notational convenience, certain assertions can appear in the `<key>` expr. Such assertions are expressions of either the form `<pattern> <- <setish name> <expr>*` or of the form `<setish name> <expr>* <pattern>` (with greedy `*`) where `<setish name>` is capitalized, implying its value is [setish](Timeless-Description#names). At compile time, such assertions are replaced in the `<key>` with `<pattern>` (with any `_`s replaced by new names), and added as sub-assertions to the `<such that>` expr.
 
 Examples:
 
@@ -126,6 +126,10 @@ Examples:
   <tr>
     <td><code>{Int_}</code></td>
     <td><code>{n : Int n}</code></td>
+  </tr>
+  <tr>
+    <td><code>{_ <- Int}</code></td>
+    <td><code>{n : n <- Int}</code></td>
   </tr>
   <tr>
     <td><code>{Int n -> inc n}</code></td>
@@ -192,9 +196,11 @@ Sets can be applied as if they are functions, returning booleans.
 
 ## Infix operators
 
-The infix operators are `+ - * / < > <= >= << >> & | -- && || = /= ++ . .. ...`.
+The infix operators are `+ - * / < > <= >= << >> <- & | -- && || = /= ++ . .. ...`.
 
-`<<` and `>>` are subset and superset.
+`<<` and `>>` are subset-of and superset-of.
+
+`<-` is member-of. `x <- S` is equivalent to `S x`.
 
 `&`, `|`, and `--` are intersection, union, and relative complement of sets.
 
@@ -292,6 +298,7 @@ For readability, some syntax elements can be replaced by Unicode equivalents:
 * `>=` `≥` (U+2265)
 * `<<` `⊂` (U+2282)
 * `>>` `⊃` (U+2283)
+* `<-` `∈` (U+2208)
 
 ## Programs
 
