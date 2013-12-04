@@ -114,7 +114,7 @@ Currently, `<key>` or `<such that>` expressions with unbound names that have mor
 
 #### Assertions in keys
 
-As a notational convenience, certain assertions can appear in the `<key>` expr. Such assertions are expressions of either the form `<pattern> <- <setish name> <expr>*` or of the form `<setish name> <expr>* <pattern>` (with greedy `*`) where `<setish name>` is capitalized, implying its value is [setish](Timeless-Description#names). At compile time, such assertions are replaced in the `<key>` with `<pattern>` (with any `_`s replaced by new names), and added as sub-assertions to the `<such that>` expr.
+As a notational convenience, certain assertions can appear in the `<key>` expr. Such assertions are expressions of the forms `<setish name> <expr>* <pattern>` or `<pattern> <- <setish name> <expr>*` (with greedy `*`) where `<setish name>` is capitalized, implying its value is [setish](Timeless-Description#names). At compile time, such assertions are replaced in the `<key>` with `<pattern>` (with any `_`s replaced by new names), and added as sub-assertions to the `<such that>` expr.
 
 Examples:
 
