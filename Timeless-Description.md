@@ -128,8 +128,8 @@ Examples:
     <td><code>{n : Int n}</code></td>
   </tr>
   <tr>
-    <td><code>{_ <- Int}</code></td>
-    <td><code>{n : n <- Int}</code></td>
+    <td><code>{_ &lt;- Int}</code></td>
+    <td><code>{n : n &lt;- Int}</code></td>
   </tr>
   <tr>
     <td><code>{Int n -> inc n}</code></td>
