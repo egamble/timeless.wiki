@@ -1,8 +1,6 @@
-Timeless is a side effect-free, functional, non-strict, strongly-typed language. Syntax and semantics are inspired by naïve set theory, and by other functional languages including Haskell and Clojure.
+Timeless is a side effect-free, functional, non-strict, dynamically-typed language. Syntax and semantics are inspired by naïve set theory, and by other functional languages including Haskell and Clojure.
 
 Timeless is designed to have very simple and very clean syntax and semantics. One of the guiding principles of Timeless is that the compiler will gradually become more sophisticated over time, while maintaining backward compatibility. This doesn't necessarily mean the language specification will become more complicated, just that the compiler will understand more complicated expressions as the compiler improves.
-
-A fixed property of Timeless is that the compiler must be able to prove that all expressions are well-formed, i.e. in each function application, the range of the argument must be a subset of the domain of the applied function. This should prevent runtime exceptions except for resource depletion. Some well-formed expressions may be rejected by the compiler initially, but eventually accepted as the compiler improves.
 
 Because Timeless is side effect-free and non-strict, the compiler is free to lazily evaluate expressions, and to make any substitutions of expressions with other provably-equivalent expressions.
 
@@ -41,20 +39,6 @@ Vectors are functions with domain `0` to `n`, where `n` can be infinity. Strings
 #### Strings
 
 Strings are vectors of characters.
-
-## Well-formedness
-
-For each fn application, the compiler will attempt to check whether the range of the argument is a subset of the domain of the fn or operator. There are three outcomes: yes, no and indeterminate. If the outcome is no, a "not well-formed" error is produced. If the outcome is indeterminate (i.e. the compiler can't prove either way) a "can't prove well-formedness" error is produced. Over time the compiler may improve so that fewer expressions have indeterminate outcomes, and in particular more well-formed expressions are accepted.
-
-Examples of expressions that are syntactically and semantically correct and well-formed, but not yet accepted by the compiler, include functions with dependent types such as:
-
-`{[a, b] : a<b -> b-a}`
-
-Eventually such expressions may be allowed via some type of [constraint programming](http://en.wikipedia.org/wiki/Constraint_programming) system.
-
-In some cases the compiler may be able to prove well-formedness without proving that evaluation will halt.
-
-Binary operator expressions of the form `a <op> b` are considered to be curried fn applications of the form `((<op>) a) b` when checking for well-formedness.
 
 ## UTF-8 encoding
 
@@ -100,7 +84,9 @@ Function literal syntax is `{<clause>, …}`.
 
 Each clause is effectively a separate function definition. The domain contributions from each clause can overlap (i.e., have non-empty intersection). The first clause wins when more than one clause matches a value.
 
-`<key>` is an expression involving zero or more unbound names. Without the optional `<such that>`, the domain of the clause is all possible values of `<key>` where the unbound names are bound to values that make `<key>` well-formed. The scope of the bindings includes the `<val>` expression, which specifies the value of the fn clause when applied to an object in the domain of the clause.
+`<key>` is an expression involving zero or more unbound names. Without the optional `<such that>`, the domain of the clause is all possible values of `<key>` where the unbound names are bound to values that make `<key>` well-formed. ("Well-formed" means functions are applied only to objects in their domains.) The scope of the bindings includes the `<val>` expression, which specifies the value of the fn clause when applied to an object in the domain of the clause.
+
+Binary operator expressions of the form `a <op> b` are considered to be curried fn applications of the form `((<op>) a) b` when checking for well-formedness.
 
 The optional `<such that>` boolean expression is an assertion that restricts the possible values of the unbound names in `<key>`. The `<such that>` assertion can contain sub-assertions joined by `&&`.
 
@@ -149,11 +135,17 @@ Examples:
   </tr>
 </table>
 
+#### Flow of control
+
+Before interpretation or code generation, the compiler moves the `<key>` and `<val>` expressions into the `<such that>` as equality sub-assertions, and attempts to reorder all the sub-assertions so that names are bound before they are referenced.
+
+At run time, when a function is called control is given to the first clause and proceeds through each sub-assertion in turn. If any assertion is false, or any application is not well-formed, the clause determines that the input value is not in its domain, and yields control to the next clause. If the final clause determines that the input value is not in its domain, the function returns a "not well-formed" message to its caller.
+
+The "not well-formed" messages can propagate all the way to the `stdout` function.
+
 #### Type inference
 
-In some cases, the compiler may be able to infer that additional assertions are needed to restrict the domain of the clause sufficiently to make the `<val>` expression, or any assertions in the `<key>` or `<such that>`, well-formed. In these cases, the necessary assertions are added silently.
-
-Such type inference makes most simple type assertions unnecessary.
+In some cases, the compiler might infer through static type analysis that additional assertions would improve runtime efficiency without changing the program behavior, by checking types so that "not well-formed" messages are avoided. In such cases the assertions are added silently.
 
 Examples:
 
@@ -163,12 +155,8 @@ Examples:
     <th>is equivalent to</th>
   </tr>
   <tr>
-    <td><code>{n : n<1 -> 0}</code></td>
-    <td><code>{Num n : n<1 -> 0}</code></td>
-  </tr>
-  <tr>
     <td><code>{p -> {q -> not p && q}}</code></td>
-    <td><code>{Bool p -> {Bool q -> not p && q}}</code></td>
+    <td><code>{Bool p : Bool p -> {Bool q -> not p && q}}</code></td>
   </tr>
   <tr>
     <td><code>{v -> first(rest v)}</code></td>
@@ -289,16 +277,28 @@ Characters following a `#` on a line are comments.
 For readability, some syntax elements can be replaced by Unicode equivalents:
 
 * `->` `→` (U+2192)
+* `->` `↦` (U+21A6)
+* `->` `⟶` (U+27F6)
+* `->` `⟼` (U+27FC)
+
 * `&` `∩` (U+2229)
 * `|` `∪` (U+222A)
+
 * `&&` `∧` (U+2227)
 * `||` `∨` (U+2228)
+
 * `/=` `≠` (U+2260)
+
 * `<=` `≤` (U+2264)
 * `>=` `≥` (U+2265)
+
 * `<<` `⊂` (U+2282)
+* `<<` `⊆` (U+2286)
 * `>>` `⊃` (U+2283)
+* `>>` `⊇` (U+2287)
+
 * `<-` `∈` (U+2208)
+* `<-` `∊` (U+220A)
 
 ## Programs
 
@@ -314,11 +314,7 @@ Parser combinators are considered the normal facility in Timeless for reducing o
 
 Parser combinators defined as sets can only recognize vectors, whereas parser combinators defined as functions can recognize and reduce or transform vectors.
 
-The type of a key expression defined with `++` is more general at compile time than at run time. At compile time the type used for well-formedness checking (both for callers and callees of the fn or set) is simply `VecOf <some type>`. At run time, a clause first checks the more general type, dropping to the next clause if the check fails, and otherwise runs the backtracking search (collecting results while searching), dropping to the next clause if the search fails.
-
-It is often necessary for the top-level function of a parser combinator grammar, e.g. at the definition of `stdout`, to have a final clause that accepts all vectors of some type to ensure well-formedness.
-
-Timeless doesn't use regular expressions because compile-time well-formedness guarantees for regexs would be difficult, and the parser combinator system is an effective replacement for them.
+The type of a key expression defined with `++` is more general at compile time than at run time. At compile time the type inferred for `++` is simply `VecOf <some type>`. At run time, a clause first checks the more general type, dropping to the next clause if the check fails, and otherwise runs the backtracking search (collecting results while searching), dropping to the next clause if the search fails.
 
 #### Example: a parser combinator recognizer for Lisp S-expressions:
 
