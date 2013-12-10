@@ -137,9 +137,9 @@ Examples:
 
 #### Flow of control
 
-Before interpretation or code generation, the compiler moves the `<key>` and `<val>` expressions into the `<such that>` as equality sub-assertions, and attempts to reorder all the sub-assertions so that names are bound before they are referenced.
+Before code generation, the compiler moves the `<key>` and `<val>` expressions into the `<such that>` as equality sub-assertions, and attempts to reorder all the sub-assertions so that names are bound before they are referenced.
 
-At run time, when a function is called control is given to the first clause and proceeds through each sub-assertion in turn. If any assertion is false, or any application is not well-formed, the clause determines that the input value is not in its domain, and yields control to the next clause. If the final clause determines that the input value is not in its domain, the function returns a "not well-formed" message to its caller.
+At run time, when a function is called, control is given to the first clause and proceeds through each sub-assertion in turn. If any assertion is false, or any application is not well-formed, the clause determines that the input value is not in its domain, and yields control to the next clause. If the final clause determines that the input value is not in its domain, the function returns a "not well-formed" message to its caller.
 
 The "not well-formed" messages can propagate all the way to the `stdout` function.
 
