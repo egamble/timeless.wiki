@@ -88,9 +88,11 @@ Each clause is effectively a separate function definition. The domain contributi
 
 Binary operator expressions of the form `a <op> b` are considered to be curried fn applications of the form `((<op>) a) b` when checking for well-formedness.
 
+Currently, the compiler only allows `<key>` expressions that are "patterns", where a pattern is: a name, a {number, string, char, boolean} literal, a {vector, set, function} literal whose elements are patterns, or `++` or `.` operations whose arguments are patterns. `<key>` expressions may also contain [certain assertions](Timeless-Description#assertions-in-keys).
+
 The optional `<such that>` boolean expression is an assertion that restricts the possible values of the unbound names in `<key>`. The `<such that>` assertion can contain sub-assertions joined by `&&`.
 
-The `<such that>` assertion can bind additional names via equality sub-assertions. Unbound names can appear on either side of an equality sub-assertion. The compiler will perform a simple form of unification of such assertions by attempting to order them so that the bindings make sense. For example, `{x : a = {"foo" -> b} && x = {"bar" -> a} -> b}`, where `a` and `b` are unbound outside of the expression, makes sense only if the second sub-assertion generates a binding for `a`, and the first sub-assertion uses the bound value of `a` to generate a binding for `b`.
+The `<such that>` assertion can bind additional names via equality sub-assertions. Patterns (as defined above) with unbound names can appear on either side of an equality sub-assertion. The compiler will perform a simple form of unification of such assertions by attempting to order them so that the bindings make sense. For example, `{x : a = {"foo" -> b} && x = {"bar" -> a} -> b}`, where `a` and `b` are unbound outside of the expression, makes sense only if the second sub-assertion generates a binding for `a`, and the first sub-assertion uses the bound value of `a` to generate a binding for `b`.
 
 The scope of bindings from the `<key>` and `<such that>` expressions extends only to the associated `<val>` in the same clause, not the rest of the fn definition.
 
@@ -145,7 +147,7 @@ The "not well-formed" messages can propagate all the way to the `stdout` functio
 
 #### Type inference
 
-In some cases, the compiler might infer through static type analysis that additional assertions would improve runtime efficiency without changing the program behavior, by checking types so that "not well-formed" messages are avoided. In such cases the assertions are added silently.
+In some cases, the compiler might infer through static type analysis that additional assertions would improve runtime efficiency without changing the program behavior, by checking types so that "not well-formed" messages are avoided. In such cases the assertions are added silently. An added benefit of such type analysis is that in some cases the compiler may be able to detect and warn when the domain of a clause is empty.
 
 Examples:
 
@@ -268,9 +270,15 @@ This definition is probably too obscure for realistic Timeless compilers to deal
 
 No if-then-else function is provided, because in many cases the "then" and "else" expressions can't be simultaneously well-formed.
 
+## Importing definitions from another file
+
+If `#use` is the first token on a line, what follows must be a path to one or more Timeless source or object files. The path can be either absolute or relative to the folder containing the current file. The path may contain globs. The path must not include a `.tl` extension. Not including the extension makes paths simpler, but also allows the compiler to import either source or object files.
+
+Importing a file brings the imported global (top-level) definitions into the current namespace. If a name `foo` is defined in the current file, it does not affect any name `foo` with local scope in an imported file.
+
 ## Comments
 
-Characters following a `#` on a line are comments.
+Characters following a `#` on a line are comments, except for `#use`.
 
 ## Unicode substitutions
 
@@ -302,7 +310,7 @@ For readability, some syntax elements can be replaced by Unicode equivalents:
 
 ## Programs
 
-A program is a file of binding assertions of the form `<unbound name> = <expression>`. The bindings are order-independent.
+A program is a file of global (top-level) definitions of the form `<unbound name> = <expression>`. The bindings are order-independent.
 
 There is a pre-defined name `stdin`, which is bound to a lazy string of indefinite length, potentially infinite.
 
