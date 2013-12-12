@@ -149,23 +149,6 @@ The "not well-formed" messages can propagate all the way to the `stdout` functio
 
 In some cases, the compiler might infer through static type analysis that additional assertions would improve runtime efficiency without changing the program behavior, by checking types so that "not well-formed" messages are avoided. In such cases the assertions are added silently. An added benefit of such type analysis is that in some cases the compiler may be able to detect and warn when the domain of a clause is empty.
 
-Examples:
-
-<table>
-  <tr>
-    <th>function</th>
-    <th>is equivalent to</th>
-  </tr>
-  <tr>
-    <td><code>{p -> {q -> not p && q}}</code></td>
-    <td><code>{Bool p : Bool p -> {Bool q -> not p && q}}</code></td>
-  </tr>
-  <tr>
-    <td><code>{v -> first(rest v)}</code></td>
-    <td><code>{Vec v : size v >= 2 -> first(rest v)}</td>
-  </tr>
-</table>
-
 In the absence of information to the contrary, the compiler will infer that the left-hand value of an application is a fn, not a set.
 
 ## Set definitions
@@ -203,6 +186,14 @@ The union operator `|` can also operate on functions. The domain of `f | g` is t
 `&&`, `||`, and `not` apply only to booleans.
 
 `++` is vector concat. If the compiler has proved that one side of `++` is a particular type of vector (such as string), the compiler is allowed to infer that the other side is the same type. A literal empty string is treated by the compiler as a string for the purpose of type inference, despite that formally `"" = []`.
+
+`++` is predefined, but `concat` could have been defined from `.` as:
+
+```
+concat =
+{[]     -> {v -> v},
+ [e.v1] -> {v2 -> e.concat v1 v2}}
+```
 
 `.` is vector cons. `.` is right-associative, so `[a, b, c]` is equivalent to `a.b.c.[]`.
 
