@@ -88,7 +88,7 @@ Each clause is effectively a separate function definition. The domain contributi
 
 Binary operator expressions of the form `a <op> b` are considered to be curried fn applications of the form `((<op>) a) b` when checking for well-formedness.
 
-Currently, the compiler only allows `<key>` expressions that are "patterns", where a pattern is: a name, an atomic literal (number, string, char, boolean), a vector literal of patterns, a function literal whose keys are atomic literals and values are patterns, or `++` or `.` operations whose arguments are patterns. `<key>` expressions may also contain [certain assertions](Timeless-Description#assertions-in-keys).
+Currently, the compiler only allows `<key>` expressions that are "patterns", where a pattern is: a name, a constant expression (i.e. with no unbound names), a vector literal of patterns, a function literal whose keys are constant expressions and values are patterns, or `++` or `.` operations whose arguments are patterns. `<key>` expressions may also contain [certain assertions](Timeless-Description#assertions-in-keys).
 
 The optional `<such that>` boolean expression is an assertion that restricts the possible values of the unbound names in `<key>`. The `<such that>` assertion can contain sub-assertions joined by `&&`.
 
