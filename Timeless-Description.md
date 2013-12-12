@@ -194,7 +194,7 @@ The infix operators are `+ - * / < > <= >= << >> <- & | -- && || = /= ++ . .. ..
 
 `&`, `|`, and `--` are intersection, union, and relative complement of sets.
 
-The union operator `|` can also operate on functions. The domain of `f | g` is the union of the domains of `f` and `g`. When the domains of `f` and `g` overlap, the values of `f` take precedence over those of `g`. This implies that `{<clause1>, <clause2>}` is equivalent to `{<clause1>} | {<clause2>}` for both set and function literals. Combining functions in this way is particularly useful for writing parser combinators.
+The union operator `|` can also operate on functions. The domain of `f | g` is the union of the domains of `f` and `g`. When the domains of `f` and `g` overlap, the values of `f` take precedence over those of `g`. This implies that `{<clause1>, <clause2>}` is equivalent to `{<clause1>} | {<clause2>}` for both set and function literals. Combining functions in this way is particularly useful for writing parser rules.
 
 `|` can also be used to add missing keys to a fn so that it can be passed to another fn. E.g. if the argument to `f` must be a fn with keys `"foo"` and `"bar"`, then a fn `g` which may be missing keys `"foo"` or `"bar"` can be passed as an argument to `f` with some default values for the missing keys as `f (g | {"foo" -> nil, "bar" -> nil})`.
 
@@ -316,11 +316,11 @@ Each program must define the name `stdout`, e.g. `stdout = <some expression invo
 
 Parser combinators are considered the normal facility in Timeless for reducing or transforming vectors, e.g. transforming stdin to stdout. Functions or sets defined with key expressions involving `++` recognize matching inputs via backtracking search at run time.
 
-Parser combinators defined as sets can only recognize vectors, whereas parser combinators defined as functions can recognize and reduce or transform vectors.
+Parser rules defined as sets can only recognize vectors, whereas parser rules defined as functions can recognize and reduce or transform vectors.
 
 The type of a key expression defined with `++` is more general at compile time than at run time. At compile time the type inferred for `++` is simply `VecOf <some type>`. At run time, a clause first checks the more general type, dropping to the next clause if the check fails, and otherwise runs the backtracking search (collecting results while searching), dropping to the next clause if the search fails.
 
-#### Example: a parser combinator recognizer for Lisp S-expressions:
+#### Example: a combinatorial parser recognizer for Lisp S-expressions:
 
 ```
 AlphaChar     = Cod('a'..'z' ++ 'A'..'Z')
@@ -361,7 +361,7 @@ stdout =
 stdin
 ```
 
-#### Example: a parser combinator for Lisp S-expressions that builds an AST:
+#### Example: a combinatorial parser for Lisp S-expressions that builds an AST:
 
 ```
 AlphaChar     = Cod('a'..'z' ++ 'A'..'Z')
@@ -428,7 +428,7 @@ stdout =
 stdin
 ```
 
-#### Example: a parser combinator for recognizing strings whose length is composite, where all the characters are the same. Also works for the concatenation of a composite number of repeated strings.
+#### Example: a combinatorial parser for recognizing strings whose length is composite, where all the characters are the same. Also works for the concatenation of a composite number of repeated strings.
 
 ```
 Rep = {s -> {[], s ++ Rep s_}}
