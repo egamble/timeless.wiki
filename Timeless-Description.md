@@ -356,7 +356,7 @@ Rep\+ =
 ```
 stdout =
 {Rep\+ S\-expr_ -> "match",
- Str_           -> "no match"
+ _              -> "no match"
 }
 stdin
 ```
@@ -413,17 +413,34 @@ The generated AST is ignored in this definition of `stdout`:
 ```
 stdout =
 {s : _ = rep\+ s\-expr s -> "match",
- Str_                    -> "no match"
+ _                       -> "no match"
 }
 stdin
 ```
 
-which by type inference is equivalent to:
+which is equivalent to:
 
 ```
 stdout =
 {Dom(rep\+ s\-expr)_ -> "match",
- Str_                -> "no match"
+ _                   -> "no match"
+}
+stdin
+```
+
+#### Example: a parser combinator for recognizing strings whose length is composite, where all the characters are the same. Also works for the concatenation of a composite number of repeated strings.
+
+```
+Rep = {s -> {[], s ++ Rep s_}}
+
+CompositeLength =
+{s ++ s ++ Rep s_ : size s > 1}
+```
+
+```
+stdout =
+{CompositeLength_ -> "composite",
+ _                -> "not composite"
 }
 stdin
 ```
@@ -500,6 +517,17 @@ filter =
 {pred ->
  {e.r : pred e -> e.(filter pred r),
   _.r -> filter pred r}}
+```
+
+```
+identity = {x -> x}
+```
+
+```
+take =
+{0 -> [],
+ n ->
+ {s -> first s ++ take (dec n) (rest s)}}
 ```
 
 ```
