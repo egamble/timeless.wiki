@@ -431,10 +431,18 @@ stdin
 #### Example: a combinatorial parser for recognizing strings whose length is composite, where all the characters are the same. Also works for the concatenation of a composite number of repeated strings.
 
 ```
-Rep = {s -> {[], s ++ Rep s_}}
+Rep\* = {s -> {"", s ++ Rep\* s_}}
+Rep\+ = {s -> {s ++ Rep\* s_}}
 
 CompositeLength =
-{s ++ s ++ Rep s_ : size s > 1}
+{s ++ Rep\+ s_ : size s > 1}
+```
+
+Alternatively,
+
+```
+CompositeLength =
+{s ++ s ++ Rep\* s_ : size s > 1}
 ```
 
 ```
