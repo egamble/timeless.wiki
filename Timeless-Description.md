@@ -159,11 +159,11 @@ The infix operators are `+ - * / < > <= >= << >> <- & | -- && || = /= ++ . .. ..
 
 `<<` and `>>` and `<-` are subset-of, superset-of and member-of.
 
-The right side of `<-` can be either a set or a function. `f <- g`, where `g` is a function, means that `f` is a function with the same domain as `g` and such that `f x <- g x` for all `x` in the domain of `f`.
+The right side of `<-` can be either a set or a fn. If `f <- g`, where `g` is a fn, then `f` is a fn with the same domain as `g` and such that `f x <- g x` for all `x` in the domain of `f`.
 
 `&`, `|`, and `--` are intersection, union, and relative complement of sets.
 
-The union operator `|` can also operate on functions. The domain of `f | g` is the union of the domains of `f` and `g`. When the domains of `f` and `g` overlap, the values of `f` take precedence over those of `g`. This implies that `{<clause1>, <clause2>}` is equivalent to `{<clause1>} | {<clause2>}` for both set and function literals. Combining functions in this way is particularly useful for writing parser rules.
+The union operator `|` can also operate on fns. The domain of `f | g` is the union of the domains of `f` and `g`. When the domains of `f` and `g` overlap, the values of `f` take precedence over those of `g`. This implies that `{<clause1>, <clause2>}` is equivalent to `{<clause1>} | {<clause2>}` for both set and fn literals. Combining fns in this way is particularly useful for writing parser rules.
 
 `|` can also be used to add missing keys to a fn so that it can be passed to another fn. E.g. if the argument to `f` must be a fn with keys `"foo"` and `"bar"`, then a fn `g` which may be missing keys `"foo"` or `"bar"` can be passed as an argument to `f` with some default values for the missing keys as `f (g | {"foo" -> nil, "bar" -> nil})`.
 
@@ -221,7 +221,7 @@ not =
 
 ```
 SetOf = {S -> {T : T << S}}
-VecOf = {S -> {Vec v : Cod v << S}}
+VecOf = {S -> {v <- Vec : Cod v << S}}
 ```
 
 ## Importing definitions from another file
