@@ -26,8 +26,6 @@ Characters are boxed Unicode code points.
 
 There are both predefined and user-defined sets. Predefined sets include `Obj`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Bool`, `Char`, `Str`, `Set`, `Vec`, and `Fn`. Sets are primarily useful in assertions.
 
-Sets are not functions, but can be applied to values in the same way fns are applied, with boolean results. A set can be applied to any value.
-
 #### Functions
 
 Functions ("fns") always have arity one. Higher arity fns are represented by fns returning fns (i.e. currying).
@@ -42,25 +40,21 @@ Strings are vectors of characters.
 
 ## UTF-8 encoding
 
-Timeless source files, and input and output streams to Timeless programs, have UTF-8 encoding.
+Timeless source files, and input and output streams to Timeless programs, have UTF-8 encoding. Some syntactic elements in Timeless have both ASCII and non-ASCII [alternative spellings](Timeless-Description#non-ascii-substitutions).
 
 ## Number syntax
 
 Number literals consist of an optional sign followed by decimal digits, followed optionally by a decimal point and more decimal digits.
 
-A leading sign character is interpreted by the compiler as a sign (rather than the subtraction or addition operator) only when the sign is preceded by `(`, `[`, `{`, `:`, `->`, a comma, or an infix operator (perhaps with intervening whitespace).
+A leading sign character is interpreted by the compiler as a sign (rather than the subtraction or addition operator) only when the sign is preceded by `(`, `[`, `{`, `:`, `->` (or its non-ASCII alternatives), a comma, or an infix operator (perhaps with intervening whitespace).
 
 There is no radix specifier; all numbers are decimal.
 
 ## Names
 
-Names may contain any characters (including Unicode characters) except whitespace and `[](){}'".,:+-*/<>=&|#`. Any character may be included in a name by escaping with a preceding backslash. Names are case sensitive. Names can't start with a digit or end with an underscore, unless escaped with a backslash.
+Names may contain any characters (including Unicode characters) except whitespace and `[](){}'".,:+-*/<>=&|#` and the non-ASCII syntactic elements of Timeless. Any character may be included in a name by escaping with a preceding backslash. Names are case sensitive. Names can't start with a digit unless escaped with a backslash.
 
 For readability, names with escaped characters could be displayed in editors without the backslashes, perhaps colored to distinguish them from other syntax elements.
-
-There is a special name `_` which indicates that the value at that position in a `<key>` or `<such that>` expression will not be directly referenced elsewhere. Multiple `_`s in the same expression or clause do not refer to the same value. Since names can't end with an underscore, `Int_` is equivalent to `Int _`.
-
-There is one enforced naming rule. A "setish" value is either a set or a fn whose values are setish. Names starting with an upper case letter can only be bound to setish values. The compiler takes advantage of this rule in recognizing type assertions in `<key>` expressions. Currently, the compiler only understands setish fns that have a fixed "arity", i.e. that must be applied a fixed number of times (regardless of the argument values) before returning a set.
 
 ## Character and string syntax
 
@@ -80,7 +74,7 @@ The literal syntax for vectors (other than strings) is `[<expr>, <expr>, …]`.
 
 Function literal syntax is `{<clause>, …}`.
 
-`<clause>` is `<key> -> <val>` or `<key> : <such that> -> <val>`.
+`<clause>` is `<key> -> <val>` or `<key> : <such that> -> <val>`. The `->` may be replaced with any of its [non-ASCII alternatives](Timeless-Description#non-ascii-substitutions).
 
 Each clause is effectively a separate function definition. The domain contributions from each clause can overlap (i.e., have non-empty intersection). The first clause wins when more than one clause matches a value.
 
@@ -88,7 +82,7 @@ Each clause is effectively a separate function definition. The domain contributi
 
 Binary operator expressions of the form `a <op> b` are considered to be curried fn applications of the form `((<op>) a) b` when checking for well-formedness.
 
-Currently, the compiler only allows `<key>` expressions that are "patterns", where a pattern is: a name, a constant expression (i.e. with no unbound names), a vector literal of patterns, a function literal whose keys are constant expressions and values are patterns, or `++` or `.` operations whose arguments are patterns. `<key>` expressions may also contain [certain assertions](Timeless-Description#assertions-in-keys).
+The compiler only allows `<key>` expressions that are "patterns", where a pattern is: a name, a constant expression (i.e. with no unbound names), a vector literal of patterns, a function literal whose keys are constant expressions and values are patterns, a `++` or `.` operation whose arguments are patterns, or a membership assertion whose right expression is constant and whose left expression is either a pattern or missing.
 
 The optional `<such that>` boolean expression is an assertion that restricts the possible values of the unbound names in `<key>`. The `<such that>` assertion can contain sub-assertions joined by `&&`.
 
@@ -102,7 +96,7 @@ Currently, `<key>` or `<such that>` expressions with unbound names that have mor
 
 #### Assertions in keys
 
-As a notational convenience, certain assertions can appear in the `<key>` expr. Such assertions are expressions of the forms `<setish name> <expr>* <pattern>` or `<pattern> <- <setish name> <expr>*` (with greedy `*`) where `<setish name>` is capitalized, implying its value is [setish](Timeless-Description#names). At compile time, such assertions are replaced in the `<key>` with `<pattern>` (with any `_`s replaced by new names), and added as sub-assertions to the `<such that>` expr.
+At compile time, membership assertions in `<key>` of the form `[<pattern>] <- <expr>` are replaced in the `<key>` with `<pattern>` (or with a new name if a pattern is missing) and added as sub-assertions to the `<such that>` expr.
 
 Examples:
 
@@ -112,28 +106,24 @@ Examples:
     <th>is equivalent to</th>
   </tr>
   <tr>
-    <td><code>{Int_}</code></td>
-    <td><code>{n : Int n}</code></td>
-  </tr>
-  <tr>
-    <td><code>{_ &lt;- Int}</code></td>
+    <td><code>{&lt;- Int}</code></td>
     <td><code>{n : n &lt;- Int}</code></td>
   </tr>
   <tr>
-    <td><code>{Int n -> inc n}</code></td>
-    <td><code>{n : Int n -> inc n}</code></td>
+    <td><code>{n &lt;- Int -> inc n}</code></td>
+    <td><code>{n : n &lt;- Int -> inc n}</code></td>
   </tr>
   <tr>
-    <td><code>{Int n : i = inc n -> i}</code></td>
-    <td><code>{n : Int n && i = inc n -> i}</code></td>
+    <td><code>{n &lt;- Int : i = inc n -> i}</code></td>
+    <td><code>{n : n &lt;- Int && i = inc n -> i}</code></td>
   </tr>
   <tr>
-    <td><code>{[Str a, Str b] -> a++b}</code></td>
-    <td><code>{[a, b] : Str a && Str b -> a++b}</code></td>
+    <td><code>{[a &lt;- Str, b &lt;- Str] -> a++b}</code></td>
+    <td><code>{[a, b] : a &lt;- Str && b &lt;- Str -> a++b}</code></td>
   </tr>
   <tr>
-    <td><code>{X[Str, Str] [a, b] -> a++b}</code></td>
-    <td><code>{[a, b] : X[Str, Str] [a, b] -> a++b}</code></td>
+    <td><code>{[a, b] &lt;- [Str, Str] -> a++b}</code></td>
+    <td><code>{[a, b] : [a, b] &lt;- [Str, Str] -> a++b}</code></td>
   </tr>
 </table>
 
@@ -147,9 +137,7 @@ The "not well-formed" messages can propagate all the way to the `stdout` functio
 
 #### Type inference
 
-In some cases, the compiler might infer through static type analysis that additional assertions would improve runtime efficiency without changing the program behavior, by checking types so that "not well-formed" messages are avoided. In such cases the assertions are added silently. An added benefit of such type analysis is that in some cases the compiler may be able to detect and warn when the domain of a clause is empty.
-
-In the absence of information to the contrary, the compiler will infer that the left-hand value of an application is a fn, not a set.
+In some cases, the compiler might infer through static type analysis that additional membership assertions would avoid "not well-formed" messages. In such cases the assertions are added silently. An added benefit of such type analysis is that in some cases the compiler may be able to detect and warn when the domain of a clause is empty.
 
 ## Set definitions
 
@@ -165,15 +153,13 @@ The empty set is denoted `{}`.
 
 Function application is denoted by adjacency (with intervening whitespace if necessary or desired). Application is left-associative. Parens are only necessary for breaking precedence (so, grouping).
 
-Sets can be applied as if they are functions, returning booleans.
-
 ## Infix operators
 
 The infix operators are `+ - * / < > <= >= << >> <- & | -- && || = /= ++ . .. ...`.
 
-`<<` and `>>` are subset-of and superset-of.
+`<<` and `>>` and `<-` are subset-of, superset-of and member-of.
 
-`<-` is member-of. `x <- S` is equivalent to `S x`.
+The right side of `<-` can be either a set or a function. `f <- g`, where `g` is a function, means that `f` is a function with the same domain as `g` and such that `f x <- g x` for all `x` in the domain of `f`.
 
 `&`, `|`, and `--` are intersection, union, and relative complement of sets.
 
@@ -238,25 +224,6 @@ SetOf = {S -> {T : T << S}}
 VecOf = {S -> {Vec v : Cod v << S}}
 ```
 
-### Cartesian product
-
-`X` applied to a set-valued fn `g` gives the Cartesian product of `g`, i.e. the set of all fns `f` where `Dom f = Dom g` and `f x` is a member of `g x` for every `x` in `Dom f`. E.g.:
-
-```
-X[Int, Char] [1, 'a'] = true
-X{"foo" -> Int, "bar" -> Char} {"foo" -> 1, "bar" -> 'a'} = true
-```
-
-`X` is predefined, but could have been defined as:
-
-```
-X =
-{g : Cod g << Set ->
- {f : Dom f = Dom g && Dom f = {x : (g x) (f x)}}}
-```
-
-This definition is probably too obscure for realistic Timeless compilers to deal with.
-
 ## Importing definitions from another file
 
 If `#use` is the first token on a line, what follows on the line must be a path to one or more Timeless source or object files. The path can be either absolute or relative to the folder containing the current file. The path may contain globs. The path must not include a `.tl` extension. Not including the extension makes paths simpler, but also allows the compiler to import either source or object files.
@@ -267,31 +234,25 @@ Importing a file brings the imported global (top-level) definitions into the cur
 
 Characters following a `#` on a line are comments, except for `#use`.
 
-## Unicode substitutions
+## non-ASCII substitutions
 
-For readability, some syntax elements can be replaced by Unicode equivalents:
+For readability, some syntax elements can be replaced by non-ASCII equivalents:
 
 * `->` `→` (U+2192)
 * `->` `↦` (U+21A6)
 * `->` `⟶` (U+27F6)
 * `->` `⟼` (U+27FC)
-
 * `&` `∩` (U+2229)
 * `|` `∪` (U+222A)
-
 * `&&` `∧` (U+2227)
 * `||` `∨` (U+2228)
-
 * `/=` `≠` (U+2260)
-
 * `<=` `≤` (U+2264)
 * `>=` `≥` (U+2265)
-
 * `<<` `⊂` (U+2282)
 * `<<` `⊆` (U+2286)
 * `>>` `⊃` (U+2283)
 * `>>` `⊇` (U+2287)
-
 * `<-` `∈` (U+2208)
 * `<-` `∊` (U+220A)
 
@@ -317,13 +278,13 @@ The type of a key expression defined with `++` is more general at compile time t
 AlphaChar     = Cod('a'..'z' ++ 'A'..'Z')
 AlphanumChar  = AlphaChar | Cod('0'..'9')
 WSChar        = {'space', 'tab', 'newline'}
-Alphanum      = {"", AlphanumChar_ . Alphanum_}
-Symbol        = {AlphaChar_ . Alphanum_}
-WS            = {[WSChar_], WSChar_ . WS_)}
+Alphanum      = {"", <-AlphanumChar . <-Alphanum}
+Symbol        = {<-AlphaChar . <-Alphanum}
+WS            = {[<-WSChar], <-WSChar . <-WS)}
 ```
 
 ```
-S\-expr = WS | Symbol | {"(" ++ Rep\* S\-expr_ ++ ")"}
+S\-expr = WS | Symbol | {"(" ++ <- Rep\* S\-expr ++ ")"}
 ```
 
 ```
@@ -332,22 +293,22 @@ Rule = SetOf Str
 
 ```
 Rep\* =
-{Rule R ->
- {"", R_ ++ Rep\* R_}
+{R <- Rule ->
+ {"", <-R ++ <- Rep\* R}
 }
 ```
 
 ```
 Rep\+ =
-{Rule R ->
- {R_ ++ Rep\* R_}
+{R <- Rule ->
+ {<-R ++ <- Rep\* R}
 }
 ```
 
 ```
 stdout =
-{Rep\+ S\-expr_ -> "match",
- _              -> "no match"
+{<- Rep\+ S\-expr -> "match",
+ <-Str            -> "no match"
 }
 stdin
 ```
@@ -358,15 +319,15 @@ stdin
 AlphaChar     = Cod('a'..'z' ++ 'A'..'Z')
 AlphanumChar  = AlphaChar | Cod('0'..'9')
 WSChar        = {'space', 'tab', 'newline'}
-Alphanum      = {"", AlphanumChar_ . Alphanum_}
-Symbol        = {AlphaChar_ . Alphanum_}
-WS            = {[WSChar_], WSChar_ . WS_)}
+Alphanum      = {"", <-AlphanumChar . <-Alphanum}
+Symbol        = {<-AlphaChar . <-Alphanum}
+WS            = {[<-WSChar], <-WSChar . <-WS)}
 ```
 
 ```
 s\-expr =
-{WS_ -> [],
- Symbol sym -> [sym],
+{<-WS -> [],
+ sym <- Symbol -> [sym],
  "(" ++ body ++ ")" -> [rep\* s\-expr body]
 }
 ```
@@ -385,14 +346,14 @@ Rule =
 
 ```
 rep\* =
-{Rule r ->
+{r <- Rule ->
  {"" -> []} | rep\+ r
 }
 ```
 
 ```
 rep\+ =
-{Rule r ->
+{r <- Rule ->
  {s1 ++ s2 ->
   r s1 ++ rep\* r s2
  }
@@ -403,8 +364,8 @@ The generated AST is ignored in this definition of `stdout`:
 
 ```
 stdout =
-{s : _ = rep\+ s\-expr s -> "match",
- _                       -> "no match"
+{s : ast = rep\+ s\-expr s -> "match",
+ <-Str                     -> "no match"
 }
 stdin
 ```
@@ -413,8 +374,8 @@ which is equivalent to:
 
 ```
 stdout =
-{Dom(rep\+ s\-expr)_ -> "match",
- _                   -> "no match"
+{<- Dom(rep\+ s\-expr) -> "match",
+ <-Str                 -> "no match"
 }
 stdin
 ```
@@ -422,24 +383,24 @@ stdin
 #### Example: a combinatorial parser for recognizing strings whose length is composite, where all the characters are the same. Also works for the concatenation of a composite number of repeated strings.
 
 ```
-Rep\* = {s -> {"", s ++ Rep\* s_}}
-Rep\+ = {s -> {s ++ Rep\* s_}}
+Rep\* = {s -> {"", s ++ <- Rep\* s}}
+Rep\+ = {s -> {s ++ <- Rep\* s}}
 
 CompositeLength =
-{s ++ Rep\+ s_ : size s > 1}
+{s ++ <- Rep\+ s : size s > 1}
 ```
 
 Alternatively,
 
 ```
 CompositeLength =
-{s ++ s ++ Rep\* s_ : size s > 1}
+{s ++ s ++ <- Rep\* s : size s > 1}
 ```
 
 ```
 stdout =
-{CompositeLength_ -> "composite",
- _                -> "not composite"
+{<-CompositeLength -> "composite",
+ <-Str             -> "not composite"
 }
 stdin
 ```
@@ -451,7 +412,7 @@ stdout = "Hello, world!"
 ```
 
 ```
-Nat = {Int n : n>=0}
+Nat = {n <- Int : n>=0}
 ```
 
 ```
@@ -461,7 +422,7 @@ dec = {x -> x-1}
 ```
 fact =
 {0 -> 1,
- Int n : n>0 -> n * fact(dec n)
+ n <- Int : n>0 -> n * fact(dec n)
 }
 ```
 
@@ -538,5 +499,5 @@ implies =
 
 ```
 Image =
-{Set S -> {f -> Cod {S x -> f x}}}
+{S <- Set -> {f -> Cod {S x -> f x}}}
 ```
