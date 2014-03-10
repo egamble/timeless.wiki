@@ -177,8 +177,8 @@ The union operator `|` can also operate on fns. The domain of `f | g` is the uni
 
 ```
 concat =
-{[]     -> {v -> v},
- [e.v1] -> {v2 -> e.concat v1 v2}}
+{[]   -> {v -> v},
+ e.v1 -> {v2 -> e.concat v1 v2}}
 ```
 
 `.` is vector cons. `.` is right-associative, so `[a, b, c]` is equivalent to `a.b.c.[]`.
