@@ -430,19 +430,19 @@ Note that the compiler has to know that `dec` applied to an integer is an intege
 
 ```
 first =
-{e._ -> e}
+{e.r -> e}
 ```
 
 ```
 rest =
-{_.r -> r}
+{e.r -> r}
 ```
 
 Three equivalent definitions of `second`:
 
 ```
 second =
-{_.e._ -> e}
+{e1.e2.r -> e2}
 ```
 
 ```
@@ -469,14 +469,27 @@ cons =
 ```
 map =
 {f ->
- {e.r -> (f e).(map f r)}}
+ {e.r -> f e . map f r}}
 ```
 
 ```
 filter =
 {pred ->
- {e.r : pred e -> e.(filter pred r),
-  _.r -> filter pred r}}
+ {[]           -> [],
+  e.r : pred e -> e . filter pred r,
+  e.r          -> filter pred r}}
+```
+
+Alternatively:
+
+```
+filter =
+{pred :
+ f =
+  {[]           -> [],
+   e.r : pred e -> e . f r,
+   e.r          -> f r}
+ -> f}
 ```
 
 ```
