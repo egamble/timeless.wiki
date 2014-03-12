@@ -56,6 +56,8 @@ Names may contain any characters (including Unicode characters) except whitespac
 
 For readability, names with escaped characters could be displayed in editors without the backslashes, perhaps colored to distinguish them from other syntax elements.
 
+By convention, names of sets or fns whose values are sets begin with an upper case letter.
+
 ## Character and string syntax
 
 Character literals consist of single quotes surrounding the character itself for all characters including Unicode characters. Three characters have alternative literal forms: `'newline'`, `'space'`, and `'tab'`.
