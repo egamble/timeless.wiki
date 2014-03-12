@@ -197,7 +197,7 @@ Predefined fns include:
 
 `Dom` and `Cod` return the domain and codomain of a fn, respectively. Often, the codomain will be the range (the image of the domain) but in some cases the range is difficult to compute, so the codomain is the smallest superset of the range that the compiler can easily figure out. The codomain of `a..b` or `a...b` is the set of integers or characters from `a` to `b`, inclusive or exclusive. The codomain of a literal vector is exactly the elements of the vector.
 
-`size` gives the size of a set or of the domain of a fn, including vectors and strings. (Therefore acts as a length function for vectors.)
+`len` gives the cardinality of a set or of the domain of a fn, including vectors and strings. (Therefore acts as a length function for vectors.)
 
 `char` gives the character with a given Unicode code point.
 
@@ -387,14 +387,14 @@ Rep\* = {s -> {"", s ++ <- Rep\* s}}
 Rep\+ = {s -> {s ++ <- Rep\* s}}
 
 CompositeLength =
-{s ++ <- Rep\+ s : size s > 1}
+{s ++ <- Rep\+ s : len s > 1}
 ```
 
 Alternatively,
 
 ```
 CompositeLength =
-{s ++ s ++ <- Rep\* s : size s > 1}
+{s ++ s ++ <- Rep\* s : len s > 1}
 ```
 
 ```
@@ -447,7 +447,7 @@ second =
 
 ```
 second =
-{s : size s >= 2 -> first(rest s)}
+{s : len s >= 2 -> first(rest s)}
 ```
 
 Unlike Clojure, fns such as `first` and `rest` require vectors of length >= 1. In general, Timeless fns have the smallest domain possible, to allow better well-formedness checking.
