@@ -171,6 +171,8 @@ The union operator `|` can also operate on fns. The domain of `f | g` is the uni
 
 `&&`, `||`, and `not` apply only to booleans.
 
+`.` is vector cons. `.` is right-associative, so `[a, b, c]` is equivalent to `a.b.c.[]`.
+
 `++` is vector concat. If the compiler has proved that one side of `++` is a particular type of vector (such as string), the compiler is allowed to infer that the other side is the same type. A literal empty string is treated by the compiler as a string for the purpose of type inference, despite that formally `"" = []`.
 
 `++` is predefined, but `concat` could have been defined from `.` as:
@@ -180,8 +182,6 @@ concat =
 {[]   -> {v -> v},
  e.v1 -> {v2 -> e.concat v1 v2}}
 ```
-
-`.` is vector cons. `.` is right-associative, so `[a, b, c]` is equivalent to `a.b.c.[]`.
 
 `..` and `...` generate vectors of integers or characters, inclusive or exclusive of the right-hand value, as in Ruby.
 
