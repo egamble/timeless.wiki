@@ -26,6 +26,8 @@ Characters are boxed Unicode code points.
 
 There are both predefined and user-defined sets. Predefined sets include `Obj`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Bool`, `Char`, `Str`, `Set`, `Vec`, and `Fn`. Sets are primarily useful in assertions.
 
+Sets are not functions, but can be applied to values in the same way fns are applied, with boolean results. A set can be applied to any value.
+
 #### Functions
 
 Functions ("fns") always have arity one. Higher arity fns are represented by fns returning fns (i.e. currying).
@@ -155,6 +157,8 @@ The empty set is denoted `{}`.
 
 Function application is denoted by adjacency (with intervening whitespace if necessary or desired). Application is left-associative. Parens are only necessary for breaking precedence (so, grouping).
 
+Sets can be applied as if they are functions, returning booleans. A set can be applied to any value.
+
 ## Infix operators
 
 The infix operators are `+ - * / < > <= >= << >> <- & | -- && || = /= ++ . .. ...`.
@@ -162,6 +166,8 @@ The infix operators are `+ - * / < > <= >= << >> <- & | -- && || = /= ++ . .. ..
 `<<` and `>>` and `<-` are subset-of, superset-of and member-of.
 
 The right side of `<-` can be either a set or a fn. If `f <- g`, where `g` is a fn, then `f` is a fn with the same domain as `g` and such that `f x <- g x` for all `x` in the domain of `f`.
+
+`x <- S` is equivalent to `S x` when `S` is a set, but not when `S` is a function.
 
 `&`, `|`, and `--` are intersection, union, and relative complement of sets.
 
@@ -175,7 +181,7 @@ The union operator `|` can also operate on fns. The domain of `f | g` is the uni
 
 `.` is vector cons. `.` is right-associative, so `[a, b, c]` is equivalent to `a.b.c.[]`.
 
-`++` is vector concat. If the compiler has proved that one side of `++` is a particular type of vector (such as string), the compiler is allowed to infer that the other side is the same type. A literal empty string is treated by the compiler as a string for the purpose of type inference, despite that formally `"" = []`.
+`++` is vector concat. `++` is right-associative. If the compiler has proved that one side of `++` is a particular type of vector (such as string), the compiler is allowed to infer that the other side is the same type. A literal empty string is treated by the compiler as a string for the purpose of type inference, despite that formally `"" = []`.
 
 `++` is predefined, but `concat` could have been defined from `.` as:
 
