@@ -78,11 +78,11 @@ Function literal syntax is `{<clause>, …}`.
 
 `<clause>` is `<key> -> <val>` or `<key> : <such that> -> <val>`. The `->` may be replaced with any of its [non-ASCII alternatives](Timeless-Description#non-ascii-substitutions).
 
-When `<key>` is an expression other than a single unbound name, the compiler generates a new name `<new>` and rewrites the clause as either `<new> : <new> = <key> -> <val>` or `<new name> : <new> = <key> && <such that> -> <val>`, depending on whether there is a `<such that>` expression. Because of this rewriting, it suffices hereafter to describe only the semantics of clauses whose `<key>` expression is a single unbound name.
+When `<key>` is an expression other than a single unbound name, the compiler generates a new name `<new>` and rewrites the clause as either `<new> : <new> = <key> -> <val>` or `<new> : <new> = <key> && <such that> -> <val>`, depending on whether there is a `<such that>` expression. Because of this rewriting of clause structure, it suffices hereafter to describe only the semantics of clauses in _normal_ form, i.e. whose `<key>` expression is a single unbound name.
 
 Each clause is effectively a separate function definition. The domain contributions from each clause in a function can overlap (i.e., have non-empty intersection). The first clause wins when more than one clause applies to a value. If a clause fails to apply (i.e. the value is not in the domain of the clause) the next clause is tried. If the final clause fails to apply, the function returns a "fail" message to its caller to indicate that the value is not in the domain of the function. Such "fail" messages can propagate all the way out to the `stdout` expression.
 
-Assuming that `<key>` is a single unbound name, when `<clause>` is applied to a value `x` the `<key>` name in the `<such that>` and `<val>` expressions is bound to the value `x`.
+Assuming that a clause is in normal form, so that `<key>` is a single unbound name, when the clause is applied to a value `x`, the `<key>` name in the `<such that>` and `<val>` expressions is bound to the value `x`.
 
 The `<such that>` assertion is a boolean-valued expression involving zero or more unbound names. If there are one or more sets of bindings (of the unbound names) that make the `<such that>` expression well-formed and true, then one such set of bindings is selected, the names are bound, and the `<val>` expression is evaluated in the context of those bindings and returned. If no such bindings exist, the clause fails. Only one of the possible sets of bindings is used when evaluating the `<val>` expression, because a function has only a single value for a given input value. It is always deterministic which one of the possible sets of bindings is used.
 
@@ -96,7 +96,7 @@ Note that shadowing is not possible in Timeless. Accidental use of bound names c
 
 #### Embedded membership assertions
 
-Assume again that `<key>` is a single unbound name. At compile time, embedded membership assertions, i.e. expressions of the form `[<expr>] <- <set expr>` that are embedded within the `<such that>` expression, are replaced in the `<such that>` with `<expr>` or with a new name if `<expr>` is missing. The `<such that>` expression is then replaced with `<such that> && <expr or new name> <- <set expr>`.
+Given a normalized clause, at compile time any embedded membership assertions, i.e. expressions of the form `[<expr>] <- <set expr>` that are embedded within the `<such that>` expression, are replaced in the `<such that>` with `<expr>` or with a new name if `<expr>` is missing. The `<such that>` expression is then replaced with `<such that> && <expr or new name> <- <set expr>`.
 
 This replacement of embedded membership assertions is not performed if a membership expression is most proximately embedded in a `&&`, `||` or `not` expression. Membership expressions of the form `<set expr> <expr>` and `(<-) <expr> <set expr>` are also not replaced.
 
@@ -131,7 +131,7 @@ Examples:
 
 #### Type inference
 
-Assume again that `<key>` is a single unbound name. The compiler might determine at compile time that a clause is not well-formed (meaning no possible bindings could make the `<such that>` both well-formed and true) but the compiler might also infer through static type analysis that additional membership assertions would avoid a "not well-formed" compile-time error for the clause. In such cases the assertions are added silently to the `<such that>` expression.
+Given a normalized clause, the compiler might determine at compile time that the clause is not well-formed (meaning no possible bindings could make the `<such that>` both well-formed and true) but the compiler might also infer through static type analysis that additional membership assertions would avoid a "not well-formed" compile-time error for the clause. In such cases the assertions are added silently to the `<such that>` expression.
 
 ## Set definitions
 
