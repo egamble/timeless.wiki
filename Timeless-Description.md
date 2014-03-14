@@ -133,7 +133,7 @@ Examples:
 
 We assume again that `<key>` is a single unbound name. The compiler may be able to determine at compile time that a clause is not well-formed, meaning there are no possible bindings of the unbound names in the `<such that>` expression that would make the `<such that>` both well-formed and true.
 
-In some cases, the compiler might infer through static type analysis that additional membership assertions would avoid a "not well-formed" compile time error for a clause. In such cases the assertions are added silently to the `<such that>`.
+In some cases, the compiler might infer through static type analysis that additional membership assertions would avoid a "not well-formed" compile-time error for a clause. In such cases the assertions are added silently to the `<such that>`.
 
 ## Set definitions
 
