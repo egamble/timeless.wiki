@@ -82,7 +82,7 @@ When `<key>` is an expression other than a single unbound name, the compiler gen
 
 Each clause is effectively a separate function definition. The domain contributions from each clause in a function can overlap (i.e., have non-empty intersection). The first clause wins when more than one clause applies to a value. If a clause fails to apply (i.e. the value is not in the domain of the clause) the next clause is tried. If the final clause fails to apply, the function returns a "fail" message to its caller to indicate that the value is not in the domain of the function. Such "fail" messages can propagate all the way out to the `stdout` expression.
 
-We assume that `<key>` is a single unbound name. When `<clause>` is applied to a value `x`, the name `<key>` in the `<such that>` and `<val>` expressions is bound to the value `x`.
+Assuming that `<key>` is a single unbound name, when `<clause>` is applied to a value `x` the `<key>` name in the `<such that>` and `<val>` expressions is bound to the value `x`.
 
 `<such that>` is a boolean-valued expression involving zero or more unbound names. If there are one or more bindings (of the unbound names) that make the `<such that>` expression true and well-formed, then one such binding is selected, the names are bound and the `<val>` expression is evaluated in the context of the bindings and returned. If no such binding exists, the clause fails. Only one of the bindings is used when evaluating the `<val>` expression, because a clause has only a single value for a given input value. It is always deterministic which one of the possible bindings is used.
 
