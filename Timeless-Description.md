@@ -52,7 +52,7 @@ There is no radix specifier; all numbers are decimal.
 
 ## Names
 
-Names may contain any characters (including Unicode characters) except whitespace and `[](){}'".,:+-*/<>=&|#` and the non-ASCII syntactic elements of Timeless. Any character may be included in a name by escaping with a preceding backslash. Names are case sensitive. Names can't start with a digit unless escaped with a backslash.
+Names may contain any characters (including Unicode characters) except whitespace and `[](){}'".,:+-*/<>=&|!#` and the non-ASCII syntactic elements of Timeless. Any character may be included in a name by escaping with a preceding backslash. Names are case sensitive. Names can't start with a digit unless escaped with a backslash.
 
 For readability, names with escaped characters could be displayed in editors without the backslashes, perhaps colored to distinguish them from other syntax elements.
 
@@ -78,27 +78,27 @@ Function literal syntax is `{<clause>, …}`.
 
 `<clause>` is `<key> -> <val>` or `<key> : <such that> -> <val>`. The `->` may be replaced with any of its [non-ASCII alternatives](Timeless-Description#non-ascii-substitutions).
 
-Each clause is effectively a separate function definition. The domain contributions from each clause can overlap (i.e., have non-empty intersection). The first clause wins when more than one clause matches a value.
+When `<key>` is an expression other than a single unbound name, the compiler generates a new name `<new>` and rewrites the clause as either `<new> : <new> = <key> -> <val>` or `<new name> : <new> = <key> && <such that> -> <val>`, depending on whether there is a `<such that>`. Because of this rewrite, it suffices to describe only the semantics of clauses whose `<key>` expression is a single unbound name.
 
-`<key>` is an expression involving zero or more unbound names. Without the optional `<such that>`, the domain of the clause is all possible values of `<key>` where the unbound names are bound to values that make `<key>` well-formed. ("Well-formed" means functions are applied only to objects in their domains.) The scope of the bindings includes the `<val>` expression, which specifies the value of the fn clause when applied to an object in the domain of the clause.
+Each clause is effectively a separate function definition. The domain contributions from each clause in a function can overlap (i.e., have non-empty intersection). The first clause wins when more than one clause applies to a value. If a clause fails to apply to a value, meaning the value is not in the domain of the clause, the next clause is tried. If the final clause fails to apply, the function returns a "fail" message to its caller to indicate that the value is not in the domain of the function. Such "fail" messages can propagate all the way out to the `stdout` expression.
 
-Binary operator expressions of the form `a <op> b` are considered to be curried fn applications of the form `((<op>) a) b` when checking for well-formedness.
+We assume that `<key>` is a single unbound name. When `<clause>` is applied to a value `x`, the name `<key>` in the `<such that>` and `<val>` expressions is bound to the value `x`.
 
-The compiler only allows `<key>` expressions that are "patterns", where a pattern is: a name, a constant expression (i.e. with no unbound names), a vector literal of patterns, a function literal whose keys are constant expressions and values are patterns, a `++` or `.` operation whose arguments are patterns, or a membership assertion whose right expression is constant and whose left expression is either a pattern or missing.
+`<such that>` is a boolean-valued expression involving zero or more unbound names. If there are one or more bindings (of the unbound names) that make the `<such that>` expression true and well-formed, then one such binding is selected, the names are bound and the `<val>` expression is evaluated in the context of the bindings and returned. If no such binding exists, the clause fails. Only one of the bindings is used when evaluating the `<val>` expression, because a clause has only a single value for a given input value. It is always deterministic which one of the possible bindings is used.
 
-The optional `<such that>` boolean expression is an assertion that restricts the possible values of the unbound names in `<key>`. The `<such that>` assertion can contain sub-assertions joined by `&&`.
+Finding a binding (of the unbound names) for which the `<such that>` expression is well-formed and true often requires backtracking through the functions and operators used directly or indirectly in the `<such that>`. Backtracking can be stopped after a successful binding of the unbound names in a given sub-expression by applying the unary "cut" operator `!` to the sub-expression. The `!` operator is written as if it were a function applied to an expression, but it is only a syntactic device to inform the compiler of where a "cut" should be placed.
 
-The `<such that>` assertion can bind additional names via equality sub-assertions. Patterns (as defined above) with unbound names can appear on either side of an equality sub-assertion. The compiler will perform a simple form of unification of such assertions by attempting to order them so that the bindings make sense. For example, `{x : a = {"foo" -> b} && x = {"bar" -> a} -> b}`, where `a` and `b` are unbound outside of the expression, makes sense only if the second sub-assertion generates a binding for `a`, and the first sub-assertion uses the bound value of `a` to generate a binding for `b`.
+In some cases the compiler can determine at compile time that there is no possible binding of the unbound names in a `<such that>` expression that would make the expression both well-formed and true. In such case the compiler will generate a "not well-formed" error.
 
-The scope of bindings from the `<key>` and `<such that>` expressions extends only to the associated `<val>` in the same clause, not the rest of the fn definition.
+The scope of a binding of the unbound names in a `<such that>` expression extends only to the associated `<val>` in the same clause, not the rest of the fn definition.
 
 Note that shadowing is not possible in Timeless. Accidental use of bound names can be avoided in an editor if unbound names in `<key>` and `<such that>` expressions are colored.
 
-Currently, `<key>` or `<such that>` expressions with unbound names that have more than one possible binding for a given domain value are disallowed, except for expressions containing `++`. E.g. a key expression of `a+b`, where `a` and `b` are unbound, is disallowed. Eventually such expressions may be allowed via some type of [constraint programming](http://en.wikipedia.org/wiki/Constraint_programming) system, just as expressions involving `++` are resolved at run time with a [backtracking mechanism](Timeless-Description#parser-combinators).
+#### Embedded membership assertions
 
-#### Assertions in keys
+We assume again that `<key>` is a single unbound name. At compile time, membership assertions embedded within the `<such that>` expression, that have the form `[<expr1>] <- <expr2>`, are replaced in the `<such that>` with `<expr1>` or with a new name `<new>` if `<expr1>` is missing. The `<such that>` expression is then replaced with `<such that> && <expr1 or new> <- <expr2>`.
 
-At compile time, membership assertions in `<key>` of the form `[<pattern>] <- <expr>` are replaced in the `<key>` with `<pattern>` (or with a new name if a pattern is missing) and added as sub-assertions to the `<such that>` expr.
+This replacement of embedded membership assertions is not performed if a membership assertion is most proximately embedded in a `&&`, `||` or `not` expression.
 
 Examples:
 
@@ -129,17 +129,11 @@ Examples:
   </tr>
 </table>
 
-#### Flow of control
-
-Before code generation, the compiler moves the `<key>` and `<val>` expressions into the `<such that>` as equality sub-assertions, and attempts to reorder all the sub-assertions so that names are bound before they are referenced.
-
-At run time, when a function is called, control is given to the first clause and proceeds through each sub-assertion in turn. If any assertion is false, or any application is not well-formed, the clause determines that the input value is not in its domain, and yields control to the next clause. If the final clause determines that the input value is not in its domain, the function returns a "not well-formed" message to its caller.
-
-The "not well-formed" messages can propagate all the way to the `stdout` function.
-
 #### Type inference
 
-In some cases, the compiler might infer through static type analysis that additional membership assertions would avoid "not well-formed" messages. In such cases the assertions are added silently. An added benefit of such type analysis is that in some cases the compiler may be able to detect and warn when the domain of a clause is empty.
+We assume again that `<key>` is a single unbound name. The compiler may be able to determine at compile time that a clause is not well-formed, meaning there is no possible binding of the unbound names in the `<such that>` expression that would make the `<such that>` both well-formed and true.
+
+In some cases, the compiler might infer through static type analysis that additional membership assertions would avoid a "not well-formed" compile time error for a clause. In such cases the assertions are added silently to the `<such that>`.
 
 ## Set definitions
 
@@ -192,6 +186,8 @@ concat =
 `..` and `...` generate vectors of integers or characters, inclusive or exclusive of the right-hand value, as in Ruby.
 
 An infix operator can be surrounded by parens for use as a first-class function. E.g. `(-) foo bar` is equivalent to `foo - bar`.
+
+Infix operator expressions of the form `a <op> b` are considered to be curried fn applications of the form `((<op>) a) b` when checking for well-formedness.
 
 ## Predefined sets and functions
 
