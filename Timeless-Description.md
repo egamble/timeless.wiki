@@ -94,11 +94,11 @@ The scope of bindings of the unbound names in a `<such that>` expression extends
 
 Note that shadowing is not possible in Timeless. Accidental use of bound names can be avoided in an editor if unbound names in `<key>` and `<such that>` expressions are colored.
 
-#### Embedded membership operations
+#### Embedded membership assertions
 
-Assume again that `<key>` is a single unbound name. At compile time, membership operations of the form `[<expr>] <- <set expr>` that are embedded within the `<such that>` expression are replaced in the `<such that>` with `<expr>` or with a new name if `<expr>` is missing. The `<such that>` expression is then replaced with `<such that> && <expr or new name> <- <set expr>`.
+Assume again that `<key>` is a single unbound name. At compile time, embedded membership assertions, i.e. expressions of the form `[<expr>] <- <set expr>` that are embedded within the `<such that>` expression, are replaced in the `<such that>` with `<expr>` or with a new name if `<expr>` is missing. The `<such that>` expression is then replaced with `<such that> && <expr or new name> <- <set expr>`.
 
-This replacement of embedded membership operations is not performed if a membership assertion is most proximately embedded in a `&&`, `||` or `not` expression. Membership operations of the form `<set expr> <expr>` and `(<-) <expr> <set expr>` are also not replaced.
+This replacement of embedded membership assertions is not performed if a membership expression is most proximately embedded in a `&&`, `||` or `not` expression. Membership expressions of the form `<set expr> <expr>` and `(<-) <expr> <set expr>` are also not replaced.
 
 Examples:
 
@@ -131,9 +131,7 @@ Examples:
 
 #### Type inference
 
-Assume again that `<key>` is a single unbound name. The compiler may be able to determine at compile time that a clause is not well-formed, meaning there are no possible bindings of the unbound names in the `<such that>` expression that would make the `<such that>` both well-formed and true.
-
-In some cases, the compiler might infer through static type analysis that additional membership assertions would avoid a "not well-formed" compile-time error for a clause. In such cases the assertions are added silently to the `<such that>`.
+Assume again that `<key>` is a single unbound name. The compiler might determine at compile time that a clause is not well-formed (meaning no possible bindings could make the `<such that>` both well-formed and true) but the compiler might also infer through static type analysis that additional membership assertions would avoid a "not well-formed" compile-time error for the clause. In such cases the assertions are added silently to the `<such that>` expression.
 
 ## Set definitions
 
