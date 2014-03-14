@@ -175,8 +175,8 @@ The union operator `|` can also operate on fns. The domain of `f | g` is the uni
 
 ```
 concat =
-{[]   -> {v -> v},
- e.v1 -> {v2 -> e.concat v1 v2}}
+{[]   -> {v  <- Vec -> v},
+ e.v1 -> {v2 <- Vec -> e.concat v1 v2}}
 ```
 
 `..` and `...` generate vectors of integers or characters, inclusive or exclusive of the right-hand value, as in Ruby.
