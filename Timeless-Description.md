@@ -84,11 +84,13 @@ Each clause is effectively a separate function definition. The domain contributi
 
 Assuming that a clause is in normal form, so that `<key>` is a single unbound name, when the clause is applied to a value `x`, the `<key>` name in the `<such that>` and `<val>` expressions is bound to the value `x`.
 
+An expression is _well-formed_ if for every function application the argument is in the domain of the function.
+
 The `<such that>` assertion is a boolean-valued expression involving zero or more unbound names. If there are one or more sets of bindings (of the unbound names) that make the `<such that>` expression well-formed and true, then one such set of bindings is selected, the names are bound, and the `<val>` expression is evaluated in the context of those bindings and returned. If no such bindings exist, the clause fails. Only one of the possible sets of bindings is used when evaluating the `<val>` expression, because a function has only a single value for a given input value. It is always deterministic which one of the possible sets of bindings is used.
 
 Finding bindings of the unbound names for which the `<such that>` expression is well-formed and true often requires backtracking through the functions and operators used in the `<such that>`. Backtracking can be stopped after a successful binding of the unbound names within a given sub-expression by applying the unary "cut" operator `!` to the sub-expression. The `!` operator is written as if it were a function applied to an expression, but it is only a syntactic device to inform the compiler of where a "cut" should be placed.
 
-In some cases the compiler can determine at compile time that there is no possible binding of the unbound names in a `<such that>` expression that would make the expression both well-formed and true. In such case the compiler will generate a "not well-formed" error.
+In some cases the compiler could determine at compile time (by type checking) that for all inputs there are no possible bindings of the unbound names in a `<such that>` expression that would make the expression both well-formed and true. In such case the compiler will generate a "not well-formed" error.
 
 The scope of bindings of the unbound names in a `<such that>` expression extends only to the associated `<val>` in the same clause, not the rest of the function definition.
 
@@ -129,17 +131,13 @@ Examples:
   </tr>
 </table>
 
-#### Type inference
-
-Given a normalized clause, the compiler might determine at compile time that the clause is not well-formed (meaning no possible bindings could make the `<such that>` both well-formed and true) but the compiler might also infer through static type analysis that additional membership assertions would avoid a "not well-formed" compile-time error for the clause. In such cases the assertions are added silently to the `<such that>` expression.
-
 ## Set definitions
 
 Set literal syntax is the same as function syntax, except that clauses omit `-> <val>`.
 
 ## Empty function and set
 
-The empty fn is denoted `nil` or `[]` or `""`. `[]` and `""` are equal to `nil`, but carry the connotation of vector and string for purposes of type inference.
+The empty fn is denoted `nil` or `[]` or `""`. `[]` and `""` are equal to `nil`, but carry the connotation of vector and string for purposes of type checking.
 
 The empty set is denoted `{}`.
 
@@ -171,7 +169,7 @@ The union operator `|` can also operate on fns. The domain of `f | g` is the uni
 
 `.` is vector cons. `.` is right-associative, so `[a, b, c]` is equivalent to `a.b.c.[]`.
 
-`++` is vector concat. `++` is right-associative. If the compiler has proved that one side of `++` is a particular type of vector (such as string), the compiler is allowed to infer that the other side is the same type. A literal empty string is treated by the compiler as a string for the purpose of type inference, despite that formally `"" = []`.
+`++` is vector concat. `++` is right-associative. If the compiler has proved that one side of `++` is a string, the compiler is allowed to infer that the other side is also a string. A literal empty string is treated by the compiler as a string for the purpose of this type inference, despite that formally `"" = []`.
 
 `++` is predefined, but `concat` could have been defined from `.` as:
 
@@ -270,7 +268,7 @@ Parser combinators are considered the normal facility in Timeless for reducing o
 
 Parser rules defined as sets can only recognize vectors, whereas parser rules defined as functions can recognize and reduce or transform vectors.
 
-The type of a key expression defined with `++` is more general at compile time than at run time. At compile time the type inferred for `++` is simply `VecOf <some type>`. At run time, a clause first checks the more general type, dropping to the next clause if the check fails, and otherwise runs the backtracking search (collecting results while searching), dropping to the next clause if the search fails.
+The type of a `<key>` or `<such that>` expression defined with `++` is more general at compile time than at run time. At compile time the type inferred for `++` is simply `VecOf <some type>`. At run time, backtracking search determines whether such a clause succeeds.
 
 #### Example: a combinatorial parser recognizer for Lisp S-expressions:
 
