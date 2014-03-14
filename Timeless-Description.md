@@ -84,9 +84,9 @@ Each clause is effectively a separate function definition. The domain contributi
 
 Assuming that `<key>` is a single unbound name, when `<clause>` is applied to a value `x` the `<key>` name in the `<such that>` and `<val>` expressions is bound to the value `x`.
 
-`<such that>` is a boolean-valued expression involving zero or more unbound names. If there are one or more sets of bindings (of the unbound names) that make the `<such that>` expression true and well-formed, then one such set of bindings is selected, the names are bound, and the `<val>` expression is evaluated in the context of those bindings and returned. If no such bindings exist, the clause fails. Only one of the possible sets of bindings is used when evaluating the `<val>` expression, because a function has only a single value for a given input value. It is always deterministic which one of the possible sets of bindings is used.
+`<such that>` is a boolean-valued expression involving zero or more unbound names. If there are one or more sets of bindings (of the unbound names) that make the `<such that>` expression well-formed and true, then one such set of bindings is selected, the names are bound, and the `<val>` expression is evaluated in the context of those bindings and returned. If no such bindings exist, the clause fails. Only one of the possible sets of bindings is used when evaluating the `<val>` expression, because a function has only a single value for a given input value. It is always deterministic which one of the possible sets of bindings is used.
 
-Finding bindings of the unbound names for which the `<such that>` expression is true and well-formed often requires backtracking through the functions and operators used in the `<such that>`. Backtracking can be stopped after a successful binding of the unbound names within a given sub-expression by applying the unary "cut" operator `!` to the sub-expression. The `!` operator is written as if it were a function applied to an expression, but it is only a syntactic device to inform the compiler of where a "cut" should be placed.
+Finding bindings of the unbound names for which the `<such that>` expression is well-formed and true often requires backtracking through the functions and operators used in the `<such that>`. Backtracking can be stopped after a successful binding of the unbound names within a given sub-expression by applying the unary "cut" operator `!` to the sub-expression. The `!` operator is written as if it were a function applied to an expression, but it is only a syntactic device to inform the compiler of where a "cut" should be placed.
 
 In some cases the compiler can determine at compile time that there is no possible binding of the unbound names in a `<such that>` expression that would make the expression both well-formed and true. In such case the compiler will generate a "not well-formed" error.
 
@@ -131,7 +131,7 @@ Examples:
 
 #### Type inference
 
-We assume again that `<key>` is a single unbound name. The compiler may be able to determine at compile time that a clause is not well-formed, meaning there is no possible binding of the unbound names in the `<such that>` expression that would make the `<such that>` both well-formed and true.
+We assume again that `<key>` is a single unbound name. The compiler may be able to determine at compile time that a clause is not well-formed, meaning there are no possible bindings of the unbound names in the `<such that>` expression that would make the `<such that>` both well-formed and true.
 
 In some cases, the compiler might infer through static type analysis that additional membership assertions would avoid a "not well-formed" compile time error for a clause. In such cases the assertions are added silently to the `<such that>`.
 
