@@ -264,7 +264,7 @@ Each program must define the name `stdout`, e.g. `stdout = <some expression invo
 
 ## Parser combinators
 
-Parser combinators are considered the normal facility in Timeless for reducing or transforming vectors, e.g. transforming stdin to stdout. Functions or sets defined with key expressions involving `++` recognize matching inputs via backtracking search at run time.
+Parser combinators are considered the normal facility in Timeless for reducing or transforming vectors, e.g. transforming stdin to stdout. Functions or sets defined with `<key>` or `<such that>` expressions involving `++` recognize matching inputs via backtracking search at run time.
 
 Parser rules defined as sets can only recognize vectors, whereas parser rules defined as functions can recognize and reduce or transform vectors.
 
