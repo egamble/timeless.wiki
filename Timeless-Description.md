@@ -30,6 +30,12 @@ Sets are not functions, but can be applied to values in the same way fns are app
 
 Functions ("fns") always have arity one. Higher arity fns are represented by fns returning fns (i.e. currying).
 
+Functions in Timeless normally have only one result value for each value in their domains, but it is possible for Timeless functions to be multi-valued. In a strict sense, such "functions" are actually relations or predicates. An example of such a multi-valued fn is:
+
+`
+{a ++ b -> a}
+`
+
 #### Vectors
 
 Vectors are functions with domain `0` to `n`, where `n` can be infinity. Strings are vectors of characters. The actual runtime representation of a vector is up to the compiler.
@@ -78,19 +84,28 @@ Function literal syntax is `{<clause>, …}`.
 
 `<clause>` is `<key> -> <val>` or `<key> : <such that> -> <val>`. The `->` may be replaced with any of its [non-ASCII alternatives](Timeless-Description#non-ascii-substitutions).
 
-When `<key>` is an expression other than a single unbound name, the compiler generates a new name `<new>` and rewrites the clause as either `<new> : <new> = <key> -> <val>` or `<new> : <new> = <key> && <such that> -> <val>`, depending on whether there is a `<such that>` expression. Because of this rewriting of clause structure, it suffices hereafter to describe only the semantics of clauses in _normal_ form, i.e. whose `<key>` expression is a single unbound name.
+`<such that>` is a boolean-value expression.
 
-Each clause is effectively a separate function definition. The domain contributions from each clause in a function can overlap (i.e., have non-empty intersection). The first clause wins when more than one clause applies to a value. If a clause fails to apply (i.e. the value is not in the domain of the clause) the next clause is tried. If the final clause fails to apply, the function returns a "fail" message to its caller to indicate that the value is not in the domain of the function. Such "fail" messages can propagate all the way out to the `stdout` expression.
+The compiler puts each clause into _normal_ form by generating new names `<key name>` and `<val name>` and rewriting the clause as either
 
-Assuming that a clause is in normal form, so that `<key>` is a single unbound name, when the clause is applied to a value `x`, the `<key>` name in the `<such that>` and `<val>` expressions is bound to the value `x`.
+`<key name> : <key name> = <key> && <val name> = <val> -> <val name>` or
+`<key name> : <key name> = <key> && <val name> = <val> && <such that> -> <val name>`
 
-An expression is _well-formed_ if for every function application the argument is in the domain of the function.
+depending on whether there is a `<such that>` expression. Because of this rewriting of clause structure, it suffices hereafter to describe only the semantics of clauses in normal form, i.e. whose `<key>` expression is a single unbound name.
 
-The `<such that>` assertion is a boolean-valued expression involving zero or more unbound names. If there are one or more sets of bindings (of the unbound names) that make the `<such that>` expression well-formed and true, then one such set of bindings is selected, the names are bound, and the `<val>` expression is evaluated in the context of those bindings and returned. If no such bindings exist, the clause fails. Only one of the possible sets of bindings is used when evaluating the `<val>` expression, because a function has only a single value for a given input value. It is always deterministic which one of the possible sets of bindings is used.
+When a clause in normal form is applied to a value `v`, the name `<key>` in the `<such that>` expression is bound to the value `v`.
+
+An expression is _well-formed_ if for every function application in the expression the argument is in the domain of the function.
+
+Each clause is effectively a separate function definition. The domain of a clause is all those key values for which the unbound names in `<such that>` have at least one set of bindings that make the `<such that>` expression both well-formed and true.
+
+`<val>` can have multiple values for a given key value.
+
+The domain contributions from each clause in a function can overlap (i.e., have non-empty intersection). The first clause wins when more than one clause applies to a value. If a clause fails to apply (i.e. the value is not in the domain of the clause) the next clause is tried. If the final clause fails to apply, the function returns a "fail" message to its caller to indicate that the value is not in the domain of the function. Such "fail" messages can propagate all the way out to the `stdout` expression.
 
 Finding bindings of the unbound names for which the `<such that>` expression is well-formed and true often requires backtracking through the functions and operators used in the `<such that>`. Backtracking can be stopped after a successful binding of the unbound names within a given sub-expression by applying the unary "cut" operator `!` to the sub-expression. The `!` operator is written as if it were a function applied to an expression, but it is only a syntactic device to inform the compiler of where a "cut" should be placed.
 
-In some cases the compiler could determine at compile time (by type checking) that for all inputs there are no possible bindings of the unbound names in a `<such that>` expression that would make the expression both well-formed and true. In such case the compiler will generate a "not well-formed" error.
+In some cases the compiler can determine at compile time (by type checking) that the domain of a clause is empty. In such a case the compiler will generate a "not well-formed" error.
 
 The scope of bindings of the unbound names in a `<such that>` expression extends only to the associated `<val>` in the same clause, not the rest of the function definition.
 
@@ -98,7 +113,7 @@ Note that shadowing is not possible in Timeless. Accidental use of bound names c
 
 #### Embedded membership assertions
 
-Given a normalized clause, at compile time any embedded membership assertions, i.e. expressions of the form `[<expr>] <- <set expr>` that are embedded within the `<such that>` expression, are replaced in the `<such that>` with `<expr>` or with a new name if `<expr>` is missing. The `<such that>` expression is then replaced with `<such that> && <expr or new name> <- <set expr>`.
+Given a normalized clause, at compile time any embedded membership assertions, i.e. expressions of the form `[<expr>] <- <set expr>` embedded within the `<such that>` expression, are replaced in the `<such that>` with `<expr>` or with a new name if `<expr>` is missing. The `<such that>` expression is then replaced with `<such that> && <expr or new name> <- <set expr>`.
 
 This replacement of embedded membership assertions is not performed if a membership expression is most proximately embedded in a `&&`, `||` or `not` expression. Membership expressions of the form `<set expr> <expr>` and `(<-) <expr> <set expr>` are also not replaced.
 
@@ -260,7 +275,7 @@ A program is a file of global (top-level) definitions of the form `<unbound name
 
 There is a pre-defined name `stdin`, which is bound to a lazy string of indefinite length, potentially infinite.
 
-Each program must define the name `stdout`, e.g. `stdout = <some expression involving stdin>`.
+Each program must define the name `stdout`, e.g. `stdout = <some expression involving stdin>`. There is an implicit cut operator `!` applied to the definition of `stdout`, so that `stdout` has only a single value.
 
 ## Parser combinators
 
