@@ -84,22 +84,19 @@ Function literal syntax is `{<clause>, …}`.
 
 `<clause>` is `<key> -> <val>` or `<key> : <such that> -> <val>`. The `->` may be replaced with any of its [non-ASCII alternatives](Timeless-Description#non-ascii-substitutions).
 
-`<such that>` is a boolean-value expression.
+`<such that>` is a boolean-value expression. A missing `<such that>` is `true`.
 
-The compiler puts each clause into _normal_ form by generating new names `<key name>` and `<val name>` and rewriting the clause as either
+The compiler puts each clause into _normal_ form by generating new names `<key name>` and `<val name>` and rewriting the clause as
 
-`<key name> : <key name> = <key> && <val name> = <val> -> <val name>` or
-`<key name> : <key name> = <key> && <val name> = <val> && <such that> -> <val name>`
+`<key name> : <key name> = <key> && <val name> = <val> && <such that> -> <val name>`.
 
-depending on whether there is a `<such that>` expression. Because of this rewriting of clause structure, it suffices hereafter to describe only the semantics of clauses in normal form, i.e. whose `<key>` expression is a single unbound name.
+Because of this rewriting of clause structure, it suffices hereafter to describe only the semantics of clauses in normal form, i.e. whose `<key>` and `<val>` expressions are single unbound names.
 
 When a clause in normal form is applied to a value `v`, the name `<key>` in the `<such that>` expression is bound to the value `v`.
 
 An expression is _well-formed_ if for every function application in the expression the argument is in the domain of the function.
 
-Each clause is effectively a separate function definition. The domain of a clause is all those key values for which the unbound names in `<such that>` have at least one set of bindings that make the `<such that>` expression both well-formed and true.
-
-`<val>` can have multiple values for a given key value.
+Each clause is effectively a separate function definition. The domain of a clause is all those argument values for which the unbound names in `<such that>` have at least one set of bindings that make the `<such that>` expression both well-formed and true. The domain of a function is the union of the domains of the clauses of the function.
 
 The domain contributions from each clause in a function can overlap (i.e., have non-empty intersection). The first clause wins when more than one clause applies to a value. If a clause fails to apply (i.e. the value is not in the domain of the clause) the next clause is tried. If the final clause fails to apply, the function returns a "fail" message to its caller to indicate that the value is not in the domain of the function. Such "fail" messages can propagate all the way out to the `stdout` expression.
 
@@ -109,7 +106,9 @@ In some cases the compiler can determine at compile time (by type checking) that
 
 The scope of bindings of the unbound names in a `<such that>` expression extends only to the associated `<val>` in the same clause, not the rest of the function definition.
 
-Note that shadowing is not possible in Timeless. Accidental use of bound names can be avoided in an editor if unbound names in `<key>` and `<such that>` expressions are colored.
+`<val>` can have multiple values for a given key value.
+
+Note that shadowing is not possible in Timeless. Accidental use of bound names can be avoided in an editor if unbound names are highlighted in some way.
 
 #### Embedded membership assertions
 
