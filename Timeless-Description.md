@@ -58,7 +58,7 @@ There is no radix specifier; all numbers are decimal.
 
 ## Names
 
-Names may contain any characters (including Unicode characters) except whitespace and `[](){}'".,:+-*/<>=&|!#` and the non-ASCII syntactic elements of Timeless. Any character may be included in a name by escaping with a preceding backslash. Names are case sensitive. Names can't start with a digit unless escaped with a backslash.
+Names may contain any characters (including Unicode characters) except whitespace and `[](){}'".,:+-*/<>=&|!#\` and the non-ASCII syntactic elements of Timeless. Any character may be included in a name by escaping with a preceding backslash. Names are case sensitive. Names can't start with a digit unless escaped with a backslash.
 
 For readability, names with escaped characters could be displayed in editors without the backslashes, perhaps colored to distinguish them from other syntax elements.
 
