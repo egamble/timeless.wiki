@@ -62,6 +62,8 @@ Names may contain any characters (including Unicode characters) except whitespac
 
 For readability, names with escaped characters could be displayed in editors without the backslashes, perhaps colored to distinguish them from other syntax elements.
 
+There is a special name `_` which indicates that the value at that position in an expression will not be directly referenced elsewhere. Multiple `_`s do not refer to the same value.
+
 By convention, names of sets or fns whose values are sets begin with an upper case letter.
 
 ## Character and string syntax
