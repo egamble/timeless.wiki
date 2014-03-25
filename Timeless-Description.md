@@ -187,9 +187,9 @@ The union operator `|` can also operate on fns. The domain of `f | g` is the uni
 
 `&&`, `||`, and `not` apply only to booleans.
 
-`.` is cons for vectors or string. `.` is right-associative, so `[a, b, c]` is equivalent to `a.b.c.[]`. If the right side of `.` is a string, the left side must be a character.
+`.` is cons for vectors or strings. `.` is right-associative, so `[a, b, c]` is equivalent to `a.b.c.[]`. If the right side of `.` is a string, the left side must be a character.
 
-`++` is vector or string concat. `++` is right-associative. If one side of `++` is a string, the other must be also.
+`++` is concat for vectors or strings. `++` is right-associative. If one side of `++` is a string, the other must be also.
 
 `++` is predefined, but `concat` could have been defined from `.` as:
 
