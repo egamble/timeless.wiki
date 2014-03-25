@@ -215,7 +215,7 @@ Predefined fns include:
 
 `Dom` and `Cod` return the domain and codomain of a fn, respectively. Often, the codomain will be the range (the image of the domain) but in some cases the range is difficult to compute, so the codomain is the smallest superset of the range that the compiler can easily figure out. The codomain of `a..b` or `a...b` is the set of integers or characters from `a` to `b`, inclusive or exclusive. The codomain of a literal vector is exactly the elements of the vector.
 
-`len` gives the length of a string or vector, or the cardinality of a set or of the domain of a fn.
+`len` gives the length of a vector or string, or the cardinality of a set or of the domain of a fn.
 
 `intToChar` converts a Unicode code point to a character, or vice-versa via an equality assertion.
 
