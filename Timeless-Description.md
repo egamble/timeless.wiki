@@ -6,19 +6,19 @@ No monad facility is currently planned for Timeless. Consequently, it may be dif
 
 ## Data types
 
-Conceptually, there are five types of objects: numbers, characters, booleans, sets, and functions (called "fns"). Everything else is made from those five types.
+There are six types of objects: numbers, booleans, characters, sets, functions (called "fns"), and strings.
 
 #### Numbers
 
 Numbers, initially anyway, comprise integers (probably longs or bigints) and floats (probably doubles). For simplicity, it would be preferable if a float and an integer with the same numerical value are considered equal in Timeless. The set of numbers thus (conceptually anyway) includes each numerical value only once.
 
-#### Characters
-
-Characters are boxed Unicode code points.
-
 #### Booleans
 
 `true` and `false`, distinct from all other objects.
+
+#### Characters
+
+Characters are boxed Unicode code points.
 
 #### Sets
 
@@ -38,11 +38,11 @@ Functions in Timeless normally have only one result value for each value in thei
 
 #### Vectors
 
-Vectors are functions with domain `0` to `n`, where `n` can be infinity. Strings are vectors of characters. The actual runtime representation of a vector is up to the compiler.
+Vectors are functions with domain `0` to `n`, where `n` can be infinity. The actual runtime representation of a vector is up to the compiler.
 
 #### Strings
 
-Strings are vectors of characters.
+Strings are essentially boxed vectors of characters. Strings are not vectors, but can be applied to integers as if they were vectors.
 
 ## UTF-8 encoding
 
@@ -78,7 +78,7 @@ There is no special Unicode escape sequence for either string or character liter
 
 ## Vector syntax
 
-The literal syntax for vectors (other than strings) is `[<expr>, <expr>, …]`.
+The literal syntax for vectors is `[<expr>, <expr>, …]`.
 
 ## Function definitions
 
@@ -112,11 +112,13 @@ The scope of bindings of the unbound names in a `<such that>` expression extends
 
 Note that shadowing is not possible in Timeless. Accidental use of bound names can be avoided in an editor if unbound names are highlighted in some way.
 
-#### Embedded membership assertions
+#### Embedded assertions
 
-Given a normalized clause, at compile time any embedded membership assertions, i.e. expressions of the form `[<expr>] <- <set expr>` embedded within the `<such that>` expression, are replaced in the `<such that>` with `<expr>` or with a new name if `<expr>` is missing. The `<such that>` expression is then replaced with `<such that> && <expr or new name> <- <set expr>`.
+Given a normalized clause, at compile time any embedded membership or equality assertions, i.e. expressions of the form `<expr1> <op> <expr2>` embedded within the `<such that>` expression (where `<op>` is `<-` or `=`), are replaced in the `<such that>` with `<expr1>`. The `<such that>` expression is then replaced with `<such that> && <expr1> <op> <expr2>`.
 
-This replacement of embedded membership assertions is not performed if a membership expression is most proximately embedded in a `&&`, `||` or `not` expression. Membership expressions of the form `<set expr> <expr>` and `(<-) <expr> <set expr>` are also not replaced.
+When `<op>` is `<-`, the left side can be missing, in which case a name is generated before the replacements.
+
+This replacement of embedded membership or equality assertions is not performed if an assertion is most proximately embedded in a `&&`, `||` or `not` expression. Assertions of the form `(<op>) <expr1> <expr2>` are also not replaced. Membership expressions of the form `<set expr> <expr>` are also not replaced.
 
 Examples:
 
@@ -153,7 +155,7 @@ Set literal syntax is the same as function syntax, except that clauses omit `-> 
 
 ## Empty function and set
 
-The empty fn is denoted `nil` or `[]` or `""`. `[]` and `""` are equal to `nil`, but carry the connotation of vector and string for purposes of type checking.
+The empty fn is denoted `nil` or `[]`. `[]` is equal to `nil` but carries the connotation of vector for purposes of type checking.
 
 The empty set is denoted `{}`.
 
@@ -161,7 +163,9 @@ The empty set is denoted `{}`.
 
 Function application is denoted by adjacency (with intervening whitespace if necessary or desired). Application is left-associative. Parens are only necessary for breaking precedence (so, grouping).
 
-Sets can be applied as if they are functions, returning booleans. A set can be applied to any value.
+Sets can be applied as if they were functions, returning booleans. A set can be applied to any value.
+
+Strings can be applied to integers as if they were vectors of characters. 
 
 ## Infix operators
 
@@ -183,16 +187,16 @@ The union operator `|` can also operate on fns. The domain of `f | g` is the uni
 
 `&&`, `||`, and `not` apply only to booleans.
 
-`.` is vector cons. `.` is right-associative, so `[a, b, c]` is equivalent to `a.b.c.[]`.
+`.` is cons for vectors or string. `.` is right-associative, so `[a, b, c]` is equivalent to `a.b.c.[]`. If the right side of `.` is a string, the left side must be a character.
 
-`++` is vector concat. `++` is right-associative. If the compiler has proved that one side of `++` is a string, the compiler is allowed to infer that the other side is also a string. A literal empty string is treated by the compiler as a string for the purpose of this type inference, despite that formally `"" = []`.
+`++` is vector or string concat. `++` is right-associative. If one side of `++` is a string, the other must be also.
 
 `++` is predefined, but `concat` could have been defined from `.` as:
 
 ```
 concat =
-{[]   -> {v  <- Vec -> v},
- e.v1 -> {v2 <- Vec -> e.concat v1 v2}}
+{<- {[],""} -> {v  <- Vec | Str -> v},
+ e.v1       -> {v2 <- Vec | Str -> e.concat v1 v2}}
 ```
 
 `..` and `...` generate vectors of integers or characters, inclusive or exclusive of the right-hand value, as in Ruby.
@@ -211,9 +215,11 @@ Predefined fns include:
 
 `Dom` and `Cod` return the domain and codomain of a fn, respectively. Often, the codomain will be the range (the image of the domain) but in some cases the range is difficult to compute, so the codomain is the smallest superset of the range that the compiler can easily figure out. The codomain of `a..b` or `a...b` is the set of integers or characters from `a` to `b`, inclusive or exclusive. The codomain of a literal vector is exactly the elements of the vector.
 
-`len` gives the cardinality of a set or of the domain of a fn, including vectors and strings. (Therefore acts as a length function for vectors.)
+`len` gives the length of a string or vector, or the cardinality of a set or of the domain of a fn.
 
-`char` gives the character with a given Unicode code point.
+`intToChar` converts a Unicode code point to a character, or vice-versa via an equality assertion.
+
+`vecToStr` converts a vector of characters to a string, or vice-versa via an equality assertion.
 
 `not` inverts a boolean. `not` is predefined, but could have been defined as:
 
