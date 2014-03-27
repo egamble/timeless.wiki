@@ -38,7 +38,7 @@ Functions in Timeless normally have only one result value for each value in thei
 
 #### Vectors
 
-Vectors are similar to functions with domain `0` to `n` (where `n` can be infinity), although vectors are distinct from fns. Vectors can be applied in the same way as fns. `Dom` and `Cod` apply to vectors in the same way they apply to fns.
+Vectors are similar to fns with domain `0` to `n` (where `n` can be infinity), although vectors are distinct from fns. Vectors can be applied in the same way as fns. `Dom` and `Cod` apply to vectors in the same way they apply to fns.
 
 The predefined fn `vecToFn` can convert a vector to a fn, or vice-versa via an equality assertion.
 
