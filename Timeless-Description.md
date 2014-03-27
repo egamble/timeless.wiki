@@ -483,11 +483,27 @@ second =
 {s -> first(rest s)}
 ```
 
+```
+intToChar =
+{n = charToInt c -> c}
+```
+
+```
+vecToStr =
+{v = strToVec s -> s}
+```
+
+```
+FnToVec =
+{f = vecToFn v -> v}
+```
+
 `.` is the cons operator, but `cons` could have been defined from `++` as:
 
 ```
 cons =
-{x -> {r -> [x]++r}}
+{e -> {r <- Vec -> [e] ++ r,
+       r <- Str -> vecToStr [e] ++ r}}
 ```
 
 ```
