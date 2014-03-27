@@ -6,7 +6,7 @@ No monad facility is currently planned for Timeless. Consequently, it may be dif
 
 ## Data types
 
-There are six types of objects: numbers, booleans, characters, sets, functions (called "fns"), and strings.
+There are seven types of objects: numbers, booleans, characters, sets, functions (called "fns"), vectors, and strings.
 
 #### Numbers
 
@@ -18,11 +18,11 @@ Numbers, initially anyway, comprise integers (probably longs or bigints) and flo
 
 #### Characters
 
-Characters are boxed Unicode code points.
+Characters are boxed Unicode code points. The predefined fn `charToInt` can convert a character to a code point integer, or vice-versa via an equality assertion.
 
 #### Sets
 
-There are both predefined and user-defined sets. Predefined sets include `Obj`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Bool`, `Char`, `Str`, `Set`, `Vec`, and `Fn`. Sets are primarily useful in assertions.
+There are both predefined and user-defined sets. Predefined sets include `Obj`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Vec`, and `Str`. Sets are primarily useful in assertions.
 
 Sets are not functions, but can be applied to values in the same way fns are applied, with boolean results. A set can be applied to any value.
 
@@ -38,11 +38,15 @@ Functions in Timeless normally have only one result value for each value in thei
 
 #### Vectors
 
-Vectors are functions with domain `0` to `n`, where `n` can be infinity. The actual runtime representation of a vector is up to the compiler.
+Vectors are similar to functions with domain `0` to `n` (where `n` can be infinity), although vectors are distinct from fns. Vectors can be applied in the same way as fns. `Dom` and `Cod` apply to vectors in the same way they apply to fns.
+
+The predefined fn `vecToFn` can convert a vector to a fn, or vice-versa via an equality assertion.
 
 #### Strings
 
-Strings are essentially boxed vectors of characters. Strings are not vectors, but can be applied to integers as if they were vectors.
+Strings are similar to vectors of characters, although strings are distinct from vectors (and from fns). Strings can be applied in the same way as vectors or fns. `Dom` and `Cod` apply to strings in the same way they apply to fns.
+
+The predefined fn `strToVec` can convert a string to a vector, or vice-versa via an equality assertion.
 
 ## UTF-8 encoding
 
@@ -114,9 +118,9 @@ Note that shadowing is not possible in Timeless. Accidental use of bound names c
 
 #### Embedded assertions
 
-Given a normalized clause, at compile time any embedded membership or equality assertions, i.e. expressions of the form `<expr1> <op> <expr2>` embedded within the `<such that>` expression (where `<op>` is `<-` or `=`), are replaced in the `<such that>` with `<expr1>`. The `<such that>` expression is then replaced with `<such that> && <expr1> <op> <expr2>`.
+Given a normalized clause, an embedded membership or equality assertion is an expression of the form `<expr1> <op> <expr2>`, where `<op>` is `<-` or `=`, embedded within the `<such that>` expression. At compile time, such an assertion is replaced in the `<such that>` with `<expr1>`. The `<such that>` expression is then replaced with `<such that> && <expr1> <op> <expr2>`.
 
-When `<op>` is `<-`, the left side can be missing, in which case a name is generated before the replacements.
+When `<op>` is `<-`, the left side can be missing, in which case a name is generated and inserted on the left side before the replacements are done.
 
 This replacement of embedded membership or equality assertions is not performed if an assertion is most proximately embedded in a `&&`, `||` or `not` expression. Assertions of the form `(<op>) <expr1> <expr2>` are also not replaced. Membership expressions of the form `<set expr> <expr>` are also not replaced.
 
@@ -155,9 +159,7 @@ Set literal syntax is the same as function syntax, except that clauses omit `-> 
 
 ## Empty function and set
 
-The empty fn is denoted `nil` or `[]`. `[]` is equal to `nil` but carries the connotation of vector for purposes of type checking.
-
-The empty set is denoted `{}`.
+The empty fn is denoted `nil`. The empty set is denoted `{}`.
 
 ## Function application
 
@@ -165,7 +167,7 @@ Function application is denoted by adjacency (with intervening whitespace if nec
 
 Sets can be applied as if they were functions, returning booleans. A set can be applied to any value.
 
-Strings can be applied to integers as if they were vectors of characters. 
+Vectors and strings can also be applied as if they were functions.
 
 ## Infix operators
 
@@ -173,7 +175,7 @@ The infix operators are `+ - * / < > <= >= << >> <- & | -- && || = /= ++ . .. ..
 
 `<<` and `>>` and `<-` are subset-of, superset-of and member-of.
 
-The right side of `<-` can be either a set or a fn. If `f <- g`, where `g` is a fn, then `f` is a fn with the same domain as `g` and such that `f x <- g x` for all `x` in the domain of `f`.
+The right side of `<-` can be a set, a fn, or a vector. If `f <- g`, where `g` is a fn or vector, then `f` is a fn or vector with the same domain as `g` and such that `f x <- g x` for all `x` in the domain of `f`.
 
 `x <- S` is equivalent to `S x` when `S` is a set, but not when `S` is a function.
 
@@ -211,17 +213,17 @@ Infix operator expressions of the form `a <op> b` are considered to be curried f
 
 Predefined sets and fns are built-in to the Timeless compiler, i.e. they are not themselves written in Timeless.
 
-The predefined sets are: `Obj`, `Num`, `Int`, `Bool`, `Char`, `Str`, `Set`, `Vec`, `Fn`.
+The predefined sets are: `Obj`, `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Vec`, `Str`.
 
 Predefined fns include:
 
-`Dom` and `Cod` return the domain and codomain of a fn, respectively. Often, the codomain will be the range (the image of the domain) but in some cases the range is difficult to compute, so the codomain is the smallest superset of the range that the compiler can easily figure out. The codomain of `a..b` or `a...b` is the set of integers or characters from `a` to `b`, inclusive or exclusive. The codomain of a literal vector is exactly the elements of the vector.
+`Dom` and `Cod` return the domain and codomain of a fn, vector, or string. Often, the codomain will be the range (the image of the domain) but in some cases the range is difficult to compute, so the codomain is the smallest superset of the range that the compiler can easily figure out. The codomain of `a..b` or `a...b` is the set of integers or characters from `a` to `b`, inclusive or exclusive. The codomain of a literal vector or string is exactly the elements of the vector or string.
 
 `len` gives the length of a vector or string, or the cardinality of a set or of the domain of a fn.
 
-`intToChar` converts a Unicode code point to a character, or vice-versa via an equality assertion.
-
-`vecToStr` converts a vector of characters to a string, or vice-versa via an equality assertion.
+`charToInt` converts a character to an Unicode code point integer, or vice-versa via an equality assertion.
+`strToVec` converts a string to a vector of characters, or vice-versa.
+`vecToFn` converts a a vector to a fn with domain from `0` to `n`, or vice-versa.
 
 `not` inverts a boolean. `not` is predefined, but could have been defined as:
 
@@ -292,7 +294,7 @@ Parser combinators are considered the normal facility in Timeless for reducing o
 
 Parser rules defined as sets can only recognize vectors, whereas parser rules defined as functions can recognize and reduce or transform vectors.
 
-The type of a `<key>` or `<such that>` expression defined with `++` is more general at compile time than at run time. At compile time the type inferred for `++` is simply `VecOf <some type>`. At run time, backtracking search determines whether such a clause succeeds.
+The type of a `<key>` or `<such that>` expression defined with `++` is more general at compile time than at run time. At compile time the type inferred for `++` is just `Str` or `VecOf <some type>`. At run time, backtracking search determines whether such a clause succeeds.
 
 #### Example: a combinatorial parser recognizer for Lisp S-expressions:
 
@@ -302,7 +304,7 @@ AlphanumChar  = AlphaChar | Cod('0'..'9')
 WSChar        = {'space', 'tab', 'newline'}
 Alphanum      = {"", <-AlphanumChar . <-Alphanum}
 Symbol        = {<-AlphaChar . <-Alphanum}
-WS            = {[<-WSChar], <-WSChar . <-WS)}
+WS            = {<-WSChar . "", <-WSChar . <-WS)}
 ```
 
 ```
@@ -343,7 +345,7 @@ AlphanumChar  = AlphaChar | Cod('0'..'9')
 WSChar        = {'space', 'tab', 'newline'}
 Alphanum      = {"", <-AlphanumChar . <-Alphanum}
 Symbol        = {<-AlphaChar . <-Alphanum}
-WS            = {[<-WSChar], <-WSChar . <-WS)}
+WS            = {<-WSChar . "", <-WSChar . <-WS)}
 ```
 
 ```
@@ -472,7 +474,7 @@ second =
 {s : len s >= 2 -> first(rest s)}
 ```
 
-Unlike Clojure, fns such as `first` and `rest` require vectors of length >= 1. In general, Timeless fns have the smallest domain possible, to allow better well-formedness checking.
+Unlike Clojure, fns such as `first` and `rest` require vectors or strings of length >= 1. In general, Timeless fns have the smallest domain possible, to allow better well-formedness checking.
 
 The Timeless compiler can infer that `s` has length >= 2 from the domains of `first` and `rest`, so the definition of `second` can be simply:
 
