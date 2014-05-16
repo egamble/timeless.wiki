@@ -2,7 +2,7 @@
 
 - The parser should insert a "_" name as the first argument of prefix <- .
 
-- Need several TL programs with their corresponding swipl programs.
+- Need to write several TL programs with their corresponding swipl programs.
 
 - If the value of stdout is constructed with a++b, then a is output before b is generated. If b fails to generate, then a message is output on stderr.
 
