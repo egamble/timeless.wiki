@@ -33,7 +33,7 @@ Functions ("fns") always have arity one. Higher arity fns are represented by fns
 Functions in Timeless normally have only one result value for each value in their domains, but it is possible for Timeless functions to be multi-valued. In a strict sense, such "functions" are actually relations or predicates. An example of such a multi-valued fn is:
 
 `
-{a ++ b -> a}
+{a ++ b → a}
 `
 
 #### Vectors
@@ -136,20 +136,20 @@ Examples:
     <td><code>{n : n &lt;- Int}</code></td>
   </tr>
   <tr>
-    <td><code>{n &lt;- Int -> inc n}</code></td>
-    <td><code>{n : n &lt;- Int -> inc n}</code></td>
+    <td><code>{n &lt;- Int → inc n}</code></td>
+    <td><code>{n : n &lt;- Int → inc n}</code></td>
   </tr>
   <tr>
-    <td><code>{n &lt;- Int : i = inc n -> i}</code></td>
-    <td><code>{n : n &lt;- Int && i = inc n -> i}</code></td>
+    <td><code>{n &lt;- Int : i = inc n → i}</code></td>
+    <td><code>{n : n &lt;- Int && i = inc n → i}</code></td>
   </tr>
   <tr>
-    <td><code>{[a &lt;- Str, b &lt;- Str] -> a++b}</code></td>
-    <td><code>{[a, b] : a &lt;- Str && b &lt;- Str -> a++b}</code></td>
+    <td><code>{[a &lt;- Str, b &lt;- Str] → a++b}</code></td>
+    <td><code>{[a, b] : a &lt;- Str && b &lt;- Str → a++b}</code></td>
   </tr>
   <tr>
-    <td><code>{[a, b] &lt;- [Str, Str] -> a++b}</code></td>
-    <td><code>{[a, b] : [a, b] &lt;- [Str, Str] -> a++b}</code></td>
+    <td><code>{[a, b] &lt;- [Str, Str] → a++b}</code></td>
+    <td><code>{[a, b] : [a, b] &lt;- [Str, Str] → a++b}</code></td>
   </tr>
 </table>
 
@@ -171,7 +171,7 @@ Vectors and strings can also be applied as if they were functions.
 
 ## Infix operators
 
-The infix operators are `+ - * / < > <= >= << >> <- & | -- && || = /= ++ . .. ...`.
+The infix operators are `+ - * / < > <= >= << >> <- & | -- && || = /= ++ . .. ...`, and their [non-ASCII alternatives](Timeless-Description#non-ascii-substitutions).
 
 `<<` and `>>` and `<-` are subset-of, superset-of and member-of.
 
@@ -183,7 +183,7 @@ The right side of `<-` can be a set, a fn, or a vector. If `f <- g`, where `g` i
 
 The union operator `|` can also operate on fns. The domain of `f | g` is the union of the domains of `f` and `g`. When the domains of `f` and `g` overlap, the values of `f` take precedence over those of `g`. This implies that `{<clause1>, <clause2>}` is equivalent to `{<clause1>} | {<clause2>}` for both set and fn literals. Combining fns in this way is particularly useful for writing parser rules.
 
-`|` can also be used to add missing keys to a fn so that it can be passed to another fn. E.g. if the argument to `f` must be a fn with keys `"foo"` and `"bar"`, then a fn `g` which may be missing keys `"foo"` or `"bar"` can be passed as an argument to `f` with some default values for the missing keys as `f (g | {"foo" -> nil, "bar" -> nil})`.
+`|` can also be used to add missing keys to a fn so that it can be passed to another fn. E.g. if the argument to `f` must be a fn with keys `"foo"` and `"bar"`, then a fn `g` which may be missing keys `"foo"` or `"bar"` can be passed as an argument to `f` with some default values for the missing keys as `f (g | {"foo" → nil, "bar" → nil})`.
 
 `|` does not allow a set on one side with a function on the other. In the absence of information to the contrary, the compiler will infer that `|` applies to sets, not fns.
 
@@ -197,10 +197,10 @@ The union operator `|` can also operate on fns. The domain of `f | g` is the uni
 
 ```
 concat =
-{[] -> {v <- Vec -> v},
- "" -> {s <- Str -> s},
- e.v1 <- Vec -> {v2 <- Vec -> e.concat v1 v2},
- e.s1 <- Str -> {s2 <- Str -> e.concat s1 s2}}
+{[] → {v∈Vec → v},
+ "" → {s∈Str → s},
+ e.v1 ∈ Vec → {v2∈Vec → e.concat v1 v2},
+ e.s1 ∈ Str → {s2∈Str → e.concat s1 s2}}
 ```
 
 `..` and `...` generate vectors of integers or characters, inclusive or exclusive of the right-hand value, as in Ruby.
@@ -229,8 +229,8 @@ Predefined fns include:
 
 ```
 not =
-{true  -> false,
- false -> true}
+{true  → false,
+ false → true}
 ```
 
 ### Parameterized types
@@ -244,8 +244,8 @@ not =
 `SetOf` and `VecOf` are predefined, but could have been defined as:
 
 ```
-SetOf = {S -> {T : T << S}}
-VecOf = {S -> {v <- Vec : Cod v << S}}
+SetOf = {S → {T : T ⊂ S}}
+VecOf = {S → {v∈Vec : Cod v ⊂ S}}
 ```
 
 ## Importing definitions from another file
@@ -302,13 +302,13 @@ The type of a `<key>` or `<such that>` expression defined with `++` is more gene
 AlphaChar     = Cod('a'..'z' ++ 'A'..'Z')
 AlphanumChar  = AlphaChar | Cod('0'..'9')
 WSChar        = {'space', 'tab', 'newline'}
-Alphanum      = {"", <-AlphanumChar . <-Alphanum}
-Symbol        = {<-AlphaChar . <-Alphanum}
-WS            = {<-WSChar . "", <-WSChar . <-WS)}
+Alphanum      = {"", ∈AlphanumChar . ∈Alphanum}
+Symbol        = {∈AlphaChar . ∈Alphanum}
+WS            = {∈WSChar . "", ∈WSChar . ∈WS)}
 ```
 
 ```
-S\-expr = WS | Symbol | {"(" ++ <- Rep\* S\-expr ++ ")"}
+S\-expr = WS | Symbol | {"(" ++ ∈ Rep\* S\-expr ++ ")"}
 ```
 
 ```
@@ -317,22 +317,22 @@ Rule = SetOf Str
 
 ```
 Rep\* =
-{R <- Rule ->
- {"", <-R ++ <- Rep\* R}
+{R∈Rule →
+ {"", ∈R ++ ∈ Rep\* R}
 }
 ```
 
 ```
 Rep\+ =
-{R <- Rule ->
- {<-R ++ <- Rep\* R}
+{R∈Rule →
+ {∈R ++ ∈ Rep\* R}
 }
 ```
 
 ```
 stdout =
-{<- Rep\+ S\-expr -> "match",
- <-Str            -> "no match"
+{∈ Rep\+ S\-expr → "match",
+ ∈Str            → "no match"
 }
 stdin
 ```
@@ -343,16 +343,16 @@ stdin
 AlphaChar     = Cod('a'..'z' ++ 'A'..'Z')
 AlphanumChar  = AlphaChar | Cod('0'..'9')
 WSChar        = {'space', 'tab', 'newline'}
-Alphanum      = {"", <-AlphanumChar . <-Alphanum}
-Symbol        = {<-AlphaChar . <-Alphanum}
-WS            = {<-WSChar . "", <-WSChar . <-WS)}
+Alphanum      = {"", ∈AlphanumChar . ∈Alphanum}
+Symbol        = {∈AlphaChar . ∈Alphanum}
+WS            = {∈WSChar . "", ∈WSChar . ∈WS)}
 ```
 
 ```
 s\-expr =
-{<-WS -> [],
- sym <- Symbol -> [sym],
- "(" ++ body ++ ")" -> [rep\* s\-expr body]
+{∈WS → [],
+ sym∈Symbol → [sym],
+ "(" ++ body ++ ")" → [rep\* s\-expr body]
 }
 ```
 
@@ -363,22 +363,22 @@ AST = Symbol | VecOf AST
 ```
 Rule =
 {r :
- Dom r << Str &&
- Cod r << AST
+ Dom r ⊂ Str &&
+ Cod r ⊂ AST
 }
 ```
 
 ```
 rep\* =
-{r <- Rule ->
- {"" -> []} | rep\+ r
+{r∈Rule →
+ {"" → []} | rep\+ r
 }
 ```
 
 ```
 rep\+ =
-{r <- Rule ->
- {s1 ++ s2 ->
+{r∈Rule →
+ {s1 ++ s2 →
   r s1 ++ rep\* r s2
  }
 }
@@ -388,8 +388,8 @@ The generated AST is ignored in this definition of `stdout`:
 
 ```
 stdout =
-{s : ast = rep\+ s\-expr s -> "match",
- <-Str                     -> "no match"
+{s : ast = rep\+ s\-expr s → "match",
+ ∈Str                      → "no match"
 }
 stdin
 ```
@@ -398,8 +398,8 @@ which is equivalent to:
 
 ```
 stdout =
-{<- Dom(rep\+ s\-expr) -> "match",
- <-Str                 -> "no match"
+{∈Dom(rep\+ s\-expr) → "match",
+ ∈Str                 → "no match"
 }
 stdin
 ```
@@ -407,24 +407,24 @@ stdin
 #### Example: a combinatorial parser for recognizing strings whose length is composite, where all the characters are the same. Also works for the concatenation of a composite number of repeated strings.
 
 ```
-Rep\* = {s -> {"", s ++ <- Rep\* s}}
-Rep\+ = {s -> {s ++ <- Rep\* s}}
+Rep\* = {s → {"", s ++ ∈ Rep\* s}}
+Rep\+ = {s → {s ++ ∈ Rep\* s}}
 
 CompositeLength =
-{s ++ <- Rep\+ s : len s > 1}
+{s ++ ∈ Rep\+ s : len s > 1}
 ```
 
 Alternatively,
 
 ```
 CompositeLength =
-{s ++ s ++ <- Rep\* s : len s > 1}
+{s ++ s ++ ∈ Rep\* s : len s > 1}
 ```
 
 ```
 stdout =
-{<-CompositeLength -> "composite",
- <-Str             -> "not composite"
+{∈CompositeLength → "composite",
+ ∈Str             → "not composite"
 }
 stdin
 ```
@@ -436,17 +436,17 @@ stdout = "Hello, world!"
 ```
 
 ```
-Nat = {n <- Int : n>=0}
+Nat = {n∈Int : n>=0}
 ```
 
 ```
-dec = {x -> x-1}
+dec = {x → x-1}
 ```
 
 ```
 fact =
-{0 -> 1,
- n <- Int : n>0 -> n * fact(dec n)
+{0 → 1,
+ n∈Int : n>0 → n * fact(dec n)
 }
 ```
 
@@ -454,24 +454,24 @@ Note that the compiler has to know that `dec` applied to an integer is an intege
 
 ```
 first =
-{e.r -> e}
+{e.r → e}
 ```
 
 ```
 rest =
-{e.r -> r}
+{e.r → r}
 ```
 
 Three equivalent definitions of `second`:
 
 ```
 second =
-{e1.e2.r -> e2}
+{e1.e2.r → e2}
 ```
 
 ```
 second =
-{s : len s >= 2 -> first(rest s)}
+{s : len s >= 2 → first(rest s)}
 ```
 
 Unlike Clojure, fns such as `first` and `rest` require vectors or strings of length >= 1. In general, Timeless fns have the smallest domain possible, to allow better well-formedness checking.
@@ -480,44 +480,44 @@ The Timeless compiler can infer that `s` has length >= 2 from the domains of `fi
 
 ```
 second =
-{s -> first(rest s)}
+{s → first(rest s)}
 ```
 
 ```
 intToChar =
-{n = charToInt c -> c}
+{n = charToInt c → c}
 ```
 
 ```
 vecToStr =
-{v = strToVec s -> s}
+{v = strToVec s → s}
 ```
 
 ```
 FnToVec =
-{f = vecToFn v -> v}
+{f = vecToFn v → v}
 ```
 
 `.` is the cons operator, but `cons` could have been defined from `++` as:
 
 ```
 cons =
-{e -> {r <- Vec -> [e] ++ r,
-       r <- Str -> vecToStr [e] ++ r}}
+{e → {r∈Vec → [e] ++ r,
+      r∈Str → vecToStr [e] ++ r}}
 ```
 
 ```
 map =
-{f ->
- {e.r -> f e . map f r}}
+{f →
+ {e.r → f e.map f r}}
 ```
 
 ```
 filter =
-{pred ->
- {[]           -> [],
-  e.r : pred e -> e . filter pred r,
-  e.r          -> filter pred r}}
+{pred →
+ {[]           → [],
+  e.r : pred e → e.filter pred r,
+  e.r          → filter pred r}}
 ```
 
 Alternatively:
@@ -526,31 +526,31 @@ Alternatively:
 filter =
 {pred :
  f =
-  {[]           -> [],
-   e.r : pred e -> e . f r,
-   e.r          -> f r}
- -> f}
+  {[]           → [],
+   e.r : pred e → e.f r,
+   e.r          → f r}
+ → f}
 ```
 
 ```
-identity = {x -> x}
+identity = {x → x}
 ```
 
 ```
 take =
-{0 -> [],
- n ->
- {s -> first s ++ take (dec n) (rest s)}}
+{0 → [],
+ n →
+ {s → first s ++ take (dec n) (rest s)}}
 ```
 
 ```
 implies =
-{p -> {q -> not p && q}}
+{p → {q → not p && q}}
 ```
 
 `Image` applied to a set `S` and a fn `f` returns the image of `S` under `f`:
 
 ```
 Image =
-{S <- Set -> {f -> Cod {S x -> f x}}}
+{S∈Set → {f → Cod {S x → f x}}}
 ```
