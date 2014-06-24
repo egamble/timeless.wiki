@@ -132,24 +132,24 @@ Examples:
     <th>is equivalent to</th>
   </tr>
   <tr>
-    <td><code>{&lt;- Int}</code></td>
-    <td><code>{n : n &lt;- Int}</code></td>
+    <td><code>{∈Int}</code></td>
+    <td><code>{n : n∈Int}</code></td>
   </tr>
   <tr>
-    <td><code>{n &lt;- Int → inc n}</code></td>
-    <td><code>{n : n &lt;- Int → inc n}</code></td>
+    <td><code>{n∈Int → inc n}</code></td>
+    <td><code>{n : n∈Int → inc n}</code></td>
   </tr>
   <tr>
-    <td><code>{n &lt;- Int : i = inc n → i}</code></td>
-    <td><code>{n : n &lt;- Int && i = inc n → i}</code></td>
+    <td><code>{n∈Int : i = inc n → i}</code></td>
+    <td><code>{n : n∈Int ∧ i = inc n → i}</code></td>
   </tr>
   <tr>
-    <td><code>{[a &lt;- Str, b &lt;- Str] → a++b}</code></td>
-    <td><code>{[a, b] : a &lt;- Str && b &lt;- Str → a++b}</code></td>
+    <td><code>{[a∈Str, b∈Str] → a++b}</code></td>
+    <td><code>{[a, b] : a∈Str ∧ b∈Str → a++b}</code></td>
   </tr>
   <tr>
-    <td><code>{[a, b] &lt;- [Str, Str] → a++b}</code></td>
-    <td><code>{[a, b] : [a, b] &lt;- [Str, Str] → a++b}</code></td>
+    <td><code>{[a, b] ∈ [Str, Str] → a++b}</code></td>
+    <td><code>{[a, b] : [a, b] ∈ [Str, Str] → a++b}</code></td>
   </tr>
 </table>
 
@@ -363,7 +363,7 @@ AST = Symbol | VecOf AST
 ```
 Rule =
 {r :
- Dom r ⊂ Str &&
+ Dom r ⊂ Str ∧
  Cod r ⊂ AST
 }
 ```
@@ -545,7 +545,7 @@ take =
 
 ```
 implies =
-{p → {q → not p && q}}
+{p → {q → not p ∧ q}}
 ```
 
 `Image` applied to a set `S` and a fn `f` returns the image of `S` under `f`:
