@@ -300,7 +300,7 @@ The type of a `<key>` or `<such that>` expression defined with `++` is more gene
 
 ```
 AlphaChar     = Cod('a'..'z' ++ 'A'..'Z')
-AlphanumChar  = AlphaChar | Cod('0'..'9')
+AlphanumChar  = AlphaChar ∪ Cod('0'..'9')
 WSChar        = {'space', 'tab', 'newline'}
 Alphanum      = {"", ∈AlphanumChar . ∈Alphanum}
 Symbol        = {∈AlphaChar . ∈Alphanum}
@@ -308,7 +308,7 @@ WS            = {∈WSChar . "", ∈WSChar . ∈WS)}
 ```
 
 ```
-S\-expr = WS | Symbol | {"(" ++ ∈ Rep\* S\-expr ++ ")"}
+S\-expr = WS ∪ Symbol ∪ {"(" ++ ∈ Rep\* S\-expr ++ ")"}
 ```
 
 ```
@@ -341,7 +341,7 @@ stdin
 
 ```
 AlphaChar     = Cod('a'..'z' ++ 'A'..'Z')
-AlphanumChar  = AlphaChar | Cod('0'..'9')
+AlphanumChar  = AlphaChar ∪ Cod('0'..'9')
 WSChar        = {'space', 'tab', 'newline'}
 Alphanum      = {"", ∈AlphanumChar . ∈Alphanum}
 Symbol        = {∈AlphaChar . ∈Alphanum}
@@ -357,7 +357,7 @@ s\-expr =
 ```
 
 ```
-AST = Symbol | VecOf AST
+AST = Symbol ∪ VecOf AST
 ```
 
 ```
@@ -371,7 +371,7 @@ Rule =
 ```
 rep\* =
 {r ∈ Rule →
- {"" → []} | rep\+ r
+ {"" → []} ∪ rep\+ r
 }
 ```
 
