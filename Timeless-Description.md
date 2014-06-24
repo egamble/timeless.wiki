@@ -317,14 +317,14 @@ Rule = SetOf Str
 
 ```
 Rep\* =
-{R∈Rule →
+{R ∈ Rule →
  {"", ∈R ++ ∈ Rep\* R}
 }
 ```
 
 ```
 Rep\+ =
-{R∈Rule →
+{R ∈ Rule →
  {∈R ++ ∈ Rep\* R}
 }
 ```
