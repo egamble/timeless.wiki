@@ -399,7 +399,7 @@ which is equivalent to:
 ```
 stdout =
 {∈Dom(rep\+ s\-expr) → "match",
- ∈Str                 → "no match"
+ ∈Str                → "no match"
 }
 stdin
 ```
