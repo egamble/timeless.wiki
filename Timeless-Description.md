@@ -133,19 +133,19 @@ Examples:
   </tr>
   <tr>
     <td><code>{∈Int}</code></td>
-    <td><code>{n : n∈Int}</code></td>
+    <td><code>{n : n ∈ Int}</code></td>
   </tr>
   <tr>
-    <td><code>{n∈Int → inc n}</code></td>
-    <td><code>{n : n∈Int → inc n}</code></td>
+    <td><code>{n ∈ Int → inc n}</code></td>
+    <td><code>{n : n ∈ Int → inc n}</code></td>
   </tr>
   <tr>
-    <td><code>{n∈Int : i = inc n → i}</code></td>
-    <td><code>{n : n∈Int ∧ i = inc n → i}</code></td>
+    <td><code>{n ∈ Int : i = inc n → i}</code></td>
+    <td><code>{n : n ∈ Int ∧ i = inc n → i}</code></td>
   </tr>
   <tr>
-    <td><code>{[a∈Str, b∈Str] → a++b}</code></td>
-    <td><code>{[a, b] : a∈Str ∧ b∈Str → a++b}</code></td>
+    <td><code>{[a ∈ Str, b ∈ Str] → a++b}</code></td>
+    <td><code>{[a, b] : a ∈ Str ∧ b ∈ Str → a++b}</code></td>
   </tr>
   <tr>
     <td><code>{[a, b] ∈ [Str, Str] → a++b}</code></td>
@@ -197,10 +197,10 @@ The union operator `|` can also operate on fns. The domain of `f | g` is the uni
 
 ```
 concat =
-{[] → {v∈Vec → v},
- "" → {s∈Str → s},
- e.v1 ∈ Vec → {v2∈Vec → e.concat v1 v2},
- e.s1 ∈ Str → {s2∈Str → e.concat s1 s2}}
+{[] → {v ∈ Vec → v},
+ "" → {s ∈ Str → s},
+ e.v1 ∈ Vec → {v2 ∈ Vec → e.concat v1 v2},
+ e.s1 ∈ Str → {s2 ∈ Str → e.concat s1 s2}}
 ```
 
 `..` and `...` generate vectors of integers or characters, inclusive or exclusive of the right-hand value, as in Ruby.
@@ -245,7 +245,7 @@ not =
 
 ```
 SetOf = {S → {T : T ⊂ S}}
-VecOf = {S → {v∈Vec : Cod v ⊂ S}}
+VecOf = {S → {v ∈ Vec : Cod v ⊂ S}}
 ```
 
 ## Importing definitions from another file
@@ -351,7 +351,7 @@ WS            = {∈WSChar . "", ∈WSChar . ∈WS)}
 ```
 s\-expr =
 {∈WS → [],
- sym∈Symbol → [sym],
+ sym ∈ Symbol → [sym],
  "(" ++ body ++ ")" → [rep\* s\-expr body]
 }
 ```
@@ -370,14 +370,14 @@ Rule =
 
 ```
 rep\* =
-{r∈Rule →
+{r ∈ Rule →
  {"" → []} | rep\+ r
 }
 ```
 
 ```
 rep\+ =
-{r∈Rule →
+{r ∈ Rule →
  {s1 ++ s2 →
   r s1 ++ rep\* r s2
  }
@@ -436,7 +436,7 @@ stdout = "Hello, world!"
 ```
 
 ```
-Nat = {n∈Int : n>=0}
+Nat = {n ∈ Int : n>=0}
 ```
 
 ```
@@ -446,7 +446,7 @@ dec = {x → x-1}
 ```
 fact =
 {0 → 1,
- n∈Int : n>0 → n * fact(dec n)
+ n ∈ Int : n>0 → n * fact(dec n)
 }
 ```
 
@@ -502,8 +502,8 @@ FnToVec =
 
 ```
 cons =
-{e → {r∈Vec → [e] ++ r,
-      r∈Str → vecToStr [e] ++ r}}
+{e → {r ∈ Vec → [e] ++ r,
+      r ∈ Str → vecToStr [e] ++ r}}
 ```
 
 ```
@@ -552,5 +552,5 @@ implies =
 
 ```
 Image =
-{S∈Set → {f → Cod {S x → f x}}}
+{S ∈ Set → {f → Cod {S x → f x}}}
 ```
