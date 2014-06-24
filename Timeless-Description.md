@@ -308,7 +308,7 @@ WS            = {∈WSChar . "", ∈WSChar . ∈WS)}
 ```
 
 ```
-S\-expr = WS ∪ Symbol ∪ {"(" ++ ∈ Rep\* S\-expr ++ ")"}
+S–expr = WS ∪ Symbol ∪ {"(" ++ ∈ Rep\* S–expr ++ ")"}
 ```
 
 ```
@@ -331,8 +331,8 @@ Rep\+ =
 
 ```
 stdout =
-{∈ Rep\+ S\-expr → "match",
- ∈Str            → "no match"
+{∈ Rep\+ S–expr → "match",
+ ∈Str           → "no match"
 }
 stdin
 ```
@@ -349,10 +349,10 @@ WS            = {∈WSChar . "", ∈WSChar . ∈WS)}
 ```
 
 ```
-s\-expr =
+s–expr =
 {∈WS → [],
  sym ∈ Symbol → [sym],
- "(" ++ body ++ ")" → [rep\* s\-expr body]
+ "(" ++ body ++ ")" → [rep\* s–expr body]
 }
 ```
 
@@ -388,8 +388,8 @@ The generated AST is ignored in this definition of `stdout`:
 
 ```
 stdout =
-{s : ast = rep\+ s\-expr s → "match",
- ∈Str                      → "no match"
+{s : ast = rep\+ s–expr s → "match",
+ ∈Str                     → "no match"
 }
 stdin
 ```
@@ -398,8 +398,8 @@ which is equivalent to:
 
 ```
 stdout =
-{∈Dom(rep\+ s\-expr) → "match",
- ∈Str                → "no match"
+{∈Dom(rep\+ s–expr) → "match",
+ ∈Str               → "no match"
 }
 stdin
 ```
