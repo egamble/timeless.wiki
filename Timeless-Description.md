@@ -62,17 +62,13 @@ There is no radix specifier; all numbers are decimal.
 
 ## Names
 
-Names may contain any characters (including Unicode characters) except whitespace and `[](){}'".,:+-*/<>=&|!#\` and the non-ASCII syntactic elements of Timeless. Any character may be included in a name by escaping with a preceding backslash. Names are case sensitive. Names can't start with a digit unless escaped with a backslash.
-
-For readability, names with escaped characters could be displayed in editors without the backslashes, perhaps colored to distinguish them from other syntax elements.
-
-There is a special name `_` which indicates that the value at that position in an expression will not be directly referenced elsewhere. Multiple `_`s do not refer to the same value.
+Names may contain any characters (including Unicode characters) except whitespace and `[](){}".,:+-*/<>=&|#\` and the non-ASCII syntactic elements of Timeless. Names are case sensitive. Names can't start with a digit.
 
 By convention, names of sets or fns whose values are sets begin with an upper case letter.
 
 ## Character and string syntax
 
-Character literals consist of single quotes surrounding the character itself for all characters including Unicode characters. Three characters have alternative literal forms: `'newline'`, `'space'`, and `'tab'`.
+Character literals consist of a backslash preceding the character itself for all characters including Unicode characters. Three characters have alternative literal forms: `\newline`, `\space`, and `\tab`.
 
 String literals are delimited by double quotes. Any characters, including whitespace and Unicode characters, may be included in a string literal. Within the string literal, double quotes and backslashes are escaped with a preceding backslash.
 
@@ -106,7 +102,7 @@ Each clause is effectively a separate function definition. The domain of a claus
 
 The domain contributions from each clause in a function can overlap (i.e., have non-empty intersection). The first clause wins when more than one clause applies to a value. If a clause fails to apply (i.e. the value is not in the domain of the clause) the next clause is tried. If the final clause fails to apply, the function returns a "fail" message to its caller to indicate that the value is not in the domain of the function. Such "fail" messages can propagate all the way out to the `stdout` expression.
 
-Finding bindings of the unbound names for which the `<such that>` expression is well-formed and true often requires backtracking through the functions and operators used in the `<such that>`. Backtracking can be stopped after a successful binding of the unbound names within a given sub-expression by applying the unary "cut" operator `!` to the sub-expression. The `!` operator is written as if it were a function applied to an expression, but it is only a syntactic device to inform the compiler of where a "cut" should be placed.
+Finding bindings of the unbound names for which the `<such that>` expression is well-formed and true often requires backtracking through the functions and operators used in the `<such that>`. There is no _cut_ operator, because it is planned that the compiler will learn to better order the search through alternative clauses as the program repeatedly runs.
 
 In some cases the compiler can determine at compile time (by type checking) that the domain of a clause is empty. In such a case the compiler will generate a "not well-formed" error.
 
@@ -286,7 +282,9 @@ A program is a file of global (top-level) definitions of the form `<unbound name
 
 There is a pre-defined name `stdin`, which is bound to a lazy string of indefinite length, potentially infinite.
 
-Each program must define the name `stdout`, e.g. `stdout = <some expression involving stdin>`. There is an implicit cut operator `!` applied to the definition of `stdout`, so that `stdout` has only a single value.
+Each program must define the name `stdout`, e.g. `stdout = <some expression involving stdin>`. Only one string is output to `stdout`, even if there is more than one value of the `stdout` expression.
+
+The compiler will arrange to output intermediate results to `stdout` at appropriate times. Regardless of what intermediate results have already been output, if the program reaches a point where there is no well-formed expression to evaluate, the program stops and errors. 
 
 ## Parser combinators
 
@@ -298,12 +296,12 @@ The type of a `<key>` or `<such that>` expression defined with `++` is more gene
 
 #### Example: a combinatorial parser recognizer for Lisp S-expressions:
 
-The `'–'` in `S–expr` is U+2013 rather than a hyphen.
+The `–` in `S–expr` is U+2013 rather than a hyphen.
 
 ```
-AlphaChar     = Cod('a'..'z' ++ 'A'..'Z')
-AlphanumChar  = AlphaChar ∪ Cod('0'..'9')
-WSChar        = {'space', 'tab', 'newline'}
+AlphaChar     = Cod(\a..\z ++ \A..\Z)
+AlphanumChar  = AlphaChar ∪ Cod(\0..\9)
+WSChar        = {\space, \tab, \newline}
 Alphanum      = {"", ∈ AlphanumChar . ∈ Alphanum}
 Symbol        = {∈ AlphaChar . ∈ Alphanum}
 WS            = {∈ WSChar . "", ∈ WSChar . ∈ WS)}
@@ -342,9 +340,9 @@ stdin
 #### Example: a combinatorial parser for Lisp S-expressions that builds an AST:
 
 ```
-AlphaChar     = Cod('a'..'z' ++ 'A'..'Z')
-AlphanumChar  = AlphaChar ∪ Cod('0'..'9')
-WSChar        = {'space', 'tab', 'newline'}
+AlphaChar     = Cod(\a..\z ++ \A..\Z)
+AlphanumChar  = AlphaChar ∪ Cod(\0..\9)
+WSChar        = {\space, \tab, \newline}
 Alphanum      = {"", ∈ AlphanumChar . ∈ Alphanum}
 Symbol        = {∈ AlphaChar . ∈ Alphanum}
 WS            = {∈ WSChar . "", ∈ WSChar . ∈ WS)}
