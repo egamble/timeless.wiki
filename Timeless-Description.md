@@ -132,7 +132,7 @@ Examples:
     <th>is equivalent to</th>
   </tr>
   <tr>
-    <td><code>{∈Int}</code></td>
+    <td><code>{∈ Int}</code></td>
     <td><code>{n : n ∈ Int}</code></td>
   </tr>
   <tr>
@@ -304,9 +304,9 @@ The `'–'` in `S–expr` is U+2013 rather than a hyphen.
 AlphaChar     = Cod('a'..'z' ++ 'A'..'Z')
 AlphanumChar  = AlphaChar ∪ Cod('0'..'9')
 WSChar        = {'space', 'tab', 'newline'}
-Alphanum      = {"", ∈AlphanumChar . ∈Alphanum}
-Symbol        = {∈AlphaChar . ∈Alphanum}
-WS            = {∈WSChar . "", ∈WSChar . ∈WS)}
+Alphanum      = {"", ∈ AlphanumChar . ∈ Alphanum}
+Symbol        = {∈ AlphaChar . ∈ Alphanum}
+WS            = {∈ WSChar . "", ∈ WSChar . ∈ WS)}
 ```
 
 ```
@@ -327,14 +327,14 @@ Rep⊛ =
 ```
 Rep⊕ =
 {R ∈ Rule →
- {∈R ++ ∈ Rep⊛ R}
+ {∈ R ++ ∈ Rep⊛ R}
 }
 ```
 
 ```
 stdout =
 {∈ Rep⊕ S–expr → "match",
- ∈Str          → "no match"
+ ∈ Str          → "no match"
 }
 stdin
 ```
@@ -345,14 +345,14 @@ stdin
 AlphaChar     = Cod('a'..'z' ++ 'A'..'Z')
 AlphanumChar  = AlphaChar ∪ Cod('0'..'9')
 WSChar        = {'space', 'tab', 'newline'}
-Alphanum      = {"", ∈AlphanumChar . ∈Alphanum}
-Symbol        = {∈AlphaChar . ∈Alphanum}
-WS            = {∈WSChar . "", ∈WSChar . ∈WS)}
+Alphanum      = {"", ∈ AlphanumChar . ∈ Alphanum}
+Symbol        = {∈ AlphaChar . ∈ Alphanum}
+WS            = {∈ WSChar . "", ∈ WSChar . ∈ WS)}
 ```
 
 ```
 s–expr =
-{∈WS → [],
+{∈ WS → [],
  sym ∈ Symbol → [sym],
  "(" ++ body ++ ")" → [rep⊛ s–expr body]
 }
@@ -391,7 +391,7 @@ The generated AST is ignored in this definition of `stdout`:
 ```
 stdout =
 {s : ast = rep⊕ s–expr s → "match",
- ∈Str                    → "no match"
+ ∈ Str                    → "no match"
 }
 stdin
 ```
@@ -400,8 +400,8 @@ which is equivalent to:
 
 ```
 stdout =
-{∈Dom(rep⊕ s–expr) → "match",
- ∈Str              → "no match"
+{∈ Dom(rep⊕ s–expr) → "match",
+ ∈ Str              → "no match"
 }
 stdin
 ```
@@ -425,8 +425,8 @@ CompositeLength =
 
 ```
 stdout =
-{∈CompositeLength → "composite",
- ∈Str             → "not composite"
+{∈ CompositeLength → "composite",
+ ∈ Str             → "not composite"
 }
 stdin
 ```
