@@ -373,7 +373,7 @@ Rule =
 ```
 rep⊛ =
 {r ∈ Rule →
- {"" → []} | rep⊛ r
+ {"" → []} | rep⊕ r
 }
 ```
 
@@ -409,18 +409,18 @@ stdin
 #### Example: a combinatorial parser for recognizing strings whose length is composite, where all the characters are the same. Also works for the concatenation of a composite number of repeated strings.
 
 ```
-Rep\* = {s → {"", s ++ ∈ Rep\* s}}
-Rep\+ = {s → {s ++ ∈ Rep\* s}}
+Rep⊛ = {s → {"", ∈ Rep⊕ s}}
+Rep⊕ = {s → {s ++ ∈ Rep⊛ s}}
 
 CompositeLength =
-{s ++ ∈ Rep\+ s : len s > 1}
+{s ++ ∈ Rep⊕ s : len s > 1}
 ```
 
 Alternatively,
 
 ```
 CompositeLength =
-{s ++ s ++ ∈ Rep\* s : len s > 1}
+{s ++ s ++ ∈ Rep⊛ s : len s > 1}
 ```
 
 ```
