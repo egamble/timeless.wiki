@@ -132,24 +132,24 @@ Examples:
     <th>is equivalent to</th>
   </tr>
   <tr>
-    <td><code>{∈Int}</code></td>
-    <td><code>{n : n ∈ Int}</code></td>
+    <td><code>{∊Int}</code></td>
+    <td><code>{n : n ∊ Int}</code></td>
   </tr>
   <tr>
-    <td><code>{n ∈ Int → inc n}</code></td>
-    <td><code>{n : n ∈ Int → inc n}</code></td>
+    <td><code>{n ∊ Int → inc n}</code></td>
+    <td><code>{n : n ∊ Int → inc n}</code></td>
   </tr>
   <tr>
-    <td><code>{n ∈ Int : i = inc n → i}</code></td>
-    <td><code>{n : n ∈ Int ∧ i = inc n → i}</code></td>
+    <td><code>{n ∊ Int : i = inc n → i}</code></td>
+    <td><code>{n : n ∊ Int ∧ i = inc n → i}</code></td>
   </tr>
   <tr>
-    <td><code>{[a ∈ Str, b ∈ Str] → a++b}</code></td>
-    <td><code>{[a, b] : a ∈ Str ∧ b ∈ Str → a++b}</code></td>
+    <td><code>{[a ∊ Str, b ∊ Str] → a++b}</code></td>
+    <td><code>{[a, b] : a ∊ Str ∧ b ∊ Str → a++b}</code></td>
   </tr>
   <tr>
-    <td><code>{[a, b] ∈ [Str, Str] → a++b}</code></td>
-    <td><code>{[a, b] : [a, b] ∈ [Str, Str] → a++b}</code></td>
+    <td><code>{[a, b] ∊ [Str, Str] → a++b}</code></td>
+    <td><code>{[a, b] : [a, b] ∊ [Str, Str] → a++b}</code></td>
   </tr>
 </table>
 
@@ -197,10 +197,10 @@ The union operator `|` can also operate on fns. The domain of `f | g` is the uni
 
 ```
 concat =
-{[] → {v ∈ Vec → v},
- "" → {s ∈ Str → s},
- e.v1 ∈ Vec → {v2 ∈ Vec → e.concat v1 v2},
- e.s1 ∈ Str → {s2 ∈ Str → e.concat s1 s2}}
+{[] → {v ∊ Vec → v},
+ "" → {s ∊ Str → s},
+ e.v1 ∊ Vec → {v2 ∊ Vec → e.concat v1 v2},
+ e.s1 ∊ Str → {s2 ∊ Str → e.concat s1 s2}}
 ```
 
 `..` and `...` generate vectors of integers or characters, inclusive or exclusive of the right-hand value, as in Ruby.
@@ -245,7 +245,7 @@ not =
 
 ```
 SetOf = {S → {T : T ⊂ S}}
-VecOf = {S → {v ∈ Vec : Cod v ⊂ S}}
+VecOf = {S → {v ∊ Vec : Cod v ⊂ S}}
 ```
 
 ## Importing definitions from another file
@@ -304,13 +304,13 @@ The `'–'` in `S–expr` is U+2013 rather than a hyphen.
 AlphaChar     = Cod('a'..'z' ++ 'A'..'Z')
 AlphanumChar  = AlphaChar ∪ Cod('0'..'9')
 WSChar        = {'space', 'tab', 'newline'}
-Alphanum      = {"", ∈AlphanumChar . ∈Alphanum}
-Symbol        = {∈AlphaChar . ∈Alphanum}
-WS            = {∈WSChar . "", ∈WSChar . ∈WS)}
+Alphanum      = {"", ∊AlphanumChar . ∊Alphanum}
+Symbol        = {∊AlphaChar . ∊Alphanum}
+WS            = {∊WSChar . "", ∊WSChar . ∊WS)}
 ```
 
 ```
-S–expr = WS ∪ Symbol ∪ {"(" ++ ∈ Rep⊛ S–expr ++ ")"}
+S–expr = WS ∪ Symbol ∪ {"(" ++ ∊ Rep⊛ S–expr ++ ")"}
 ```
 
 ```
@@ -319,22 +319,22 @@ Rule = SetOf Str
 
 ```
 Rep⊛ =
-{R ∈ Rule →
- {"", ∈ Rep⊕ R}
+{R ∊ Rule →
+ {"", ∊ Rep⊕ R}
 }
 ```
 
 ```
 Rep⊕ =
-{R ∈ Rule →
- {∈R ++ ∈ Rep⊛ R}
+{R ∊ Rule →
+ {∊R ++ ∊ Rep⊛ R}
 }
 ```
 
 ```
 stdout =
-{∈ Rep⊕ S–expr → "match",
- ∈Str          → "no match"
+{∊ Rep⊕ S–expr → "match",
+ ∊Str          → "no match"
 }
 stdin
 ```
@@ -345,15 +345,15 @@ stdin
 AlphaChar     = Cod('a'..'z' ++ 'A'..'Z')
 AlphanumChar  = AlphaChar ∪ Cod('0'..'9')
 WSChar        = {'space', 'tab', 'newline'}
-Alphanum      = {"", ∈AlphanumChar . ∈Alphanum}
-Symbol        = {∈AlphaChar . ∈Alphanum}
-WS            = {∈WSChar . "", ∈WSChar . ∈WS)}
+Alphanum      = {"", ∊AlphanumChar . ∊Alphanum}
+Symbol        = {∊AlphaChar . ∊Alphanum}
+WS            = {∊WSChar . "", ∊WSChar . ∊WS)}
 ```
 
 ```
 s–expr =
-{∈WS → [],
- sym ∈ Symbol → [sym],
+{∊WS → [],
+ sym ∊ Symbol → [sym],
  "(" ++ body ++ ")" → [rep⊛ s–expr body]
 }
 ```
@@ -372,14 +372,14 @@ Rule =
 
 ```
 rep⊛ =
-{r ∈ Rule →
+{r ∊ Rule →
  {"" → []} | rep⊕ r
 }
 ```
 
 ```
 rep⊕ =
-{r ∈ Rule →
+{r ∊ Rule →
  {s1 ++ s2 →
   r s1 ++ rep⊛ r s2
  }
@@ -391,7 +391,7 @@ The generated AST is ignored in this definition of `stdout`:
 ```
 stdout =
 {s : ast = rep⊕ s–expr s → "match",
- ∈Str                    → "no match"
+ ∊Str                    → "no match"
 }
 stdin
 ```
@@ -400,8 +400,8 @@ which is equivalent to:
 
 ```
 stdout =
-{∈Dom(rep⊕ s–expr) → "match",
- ∈Str              → "no match"
+{∊Dom(rep⊕ s–expr) → "match",
+ ∊Str              → "no match"
 }
 stdin
 ```
@@ -409,24 +409,24 @@ stdin
 #### Example: a combinatorial parser for recognizing strings whose length is composite, where all the characters are the same. Also works for the concatenation of a composite number of repeated strings.
 
 ```
-Rep⊛ = {s → {"", ∈ Rep⊕ s}}
-Rep⊕ = {s → {s ++ ∈ Rep⊛ s}}
+Rep⊛ = {s → {"", ∊ Rep⊕ s}}
+Rep⊕ = {s → {s ++ ∊ Rep⊛ s}}
 
 CompositeLength =
-{s ++ ∈ Rep⊕ s : len s > 1}
+{s ++ ∊ Rep⊕ s : len s > 1}
 ```
 
 Alternatively,
 
 ```
 CompositeLength =
-{s ++ s ++ ∈ Rep⊛ s : len s > 1}
+{s ++ s ++ ∊ Rep⊛ s : len s > 1}
 ```
 
 ```
 stdout =
-{∈CompositeLength → "composite",
- ∈Str             → "not composite"
+{∊CompositeLength → "composite",
+ ∊Str             → "not composite"
 }
 stdin
 ```
@@ -438,7 +438,7 @@ stdout = "Hello, world!"
 ```
 
 ```
-Nat = {n ∈ Int : n>=0}
+Nat = {n ∊ Int : n>=0}
 ```
 
 ```
@@ -448,7 +448,7 @@ dec = {x → x-1}
 ```
 fact =
 {0 → 1,
- n ∈ Int : n>0 → n * fact(dec n)
+ n ∊ Int : n>0 → n * fact(dec n)
 }
 ```
 
@@ -504,8 +504,8 @@ FnToVec =
 
 ```
 cons =
-{e → {r ∈ Vec → [e] ++ r,
-      r ∈ Str → vecToStr [e] ++ r}}
+{e → {r ∊ Vec → [e] ++ r,
+      r ∊ Str → vecToStr [e] ++ r}}
 ```
 
 ```
@@ -554,5 +554,5 @@ implies =
 
 ```
 Image =
-{S ∈ Set → {f → Cod {S x → f x}}}
+{S ∊ Set → {f → Cod {S x → f x}}}
 ```
