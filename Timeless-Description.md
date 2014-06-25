@@ -334,7 +334,7 @@ Rep⊕ =
 ```
 stdout =
 {∈ Rep⊕ S–expr → "match",
- ∈Str            → "no match"
+ ∈Str          → "no match"
 }
 stdin
 ```
