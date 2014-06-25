@@ -334,7 +334,7 @@ Rep⊕ =
 ```
 stdout =
 {∈ Rep⊕ S–expr → "match",
- ∈ Str          → "no match"
+ ∈ Str         → "no match"
 }
 stdin
 ```
@@ -391,7 +391,7 @@ The generated AST is ignored in this definition of `stdout`:
 ```
 stdout =
 {s : ast = rep⊕ s–expr s → "match",
- ∈ Str                    → "no match"
+ ∈ Str                   → "no match"
 }
 stdin
 ```
