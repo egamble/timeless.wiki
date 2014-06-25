@@ -298,6 +298,8 @@ The type of a `<key>` or `<such that>` expression defined with `++` is more gene
 
 #### Example: a combinatorial parser recognizer for Lisp S-expressions:
 
+The `'–'` in `S–expr` is U+2013 rather than a hyphen.
+
 ```
 AlphaChar     = Cod('a'..'z' ++ 'A'..'Z')
 AlphanumChar  = AlphaChar ∪ Cod('0'..'9')
@@ -308,7 +310,7 @@ WS            = {∈WSChar . "", ∈WSChar . ∈WS)}
 ```
 
 ```
-S–expr = WS ∪ Symbol ∪ {"(" ++ ∈ Rep\* S–expr ++ ")"}
+S–expr = WS ∪ Symbol ∪ {"(" ++ ∈ Rep⊛ S–expr ++ ")"}
 ```
 
 ```
@@ -316,22 +318,22 @@ Rule = SetOf Str
 ```
 
 ```
-Rep\* =
+Rep⊛ =
 {R ∈ Rule →
- {"", ∈R ++ ∈ Rep\* R}
+ {"", ∈ Rep⊕ R}
 }
 ```
 
 ```
-Rep\+ =
+Rep⊕ =
 {R ∈ Rule →
- {∈R ++ ∈ Rep\* R}
+ {∈R ++ ∈ Rep⊛ R}
 }
 ```
 
 ```
 stdout =
-{∈ Rep\+ S–expr → "match",
+{∈ Rep⊕ S–expr → "match",
  ∈Str           → "no match"
 }
 stdin
@@ -352,7 +354,7 @@ WS            = {∈WSChar . "", ∈WSChar . ∈WS)}
 s–expr =
 {∈WS → [],
  sym ∈ Symbol → [sym],
- "(" ++ body ++ ")" → [rep\* s–expr body]
+ "(" ++ body ++ ")" → [rep⊛ s–expr body]
 }
 ```
 
@@ -369,17 +371,17 @@ Rule =
 ```
 
 ```
-rep\* =
+rep⊛ =
 {r ∈ Rule →
- {"" → []} | rep\+ r
+ {"" → []} | rep⊛ r
 }
 ```
 
 ```
-rep\+ =
+rep⊕ =
 {r ∈ Rule →
  {s1 ++ s2 →
-  r s1 ++ rep\* r s2
+  r s1 ++ rep⊛ r s2
  }
 }
 ```
@@ -388,8 +390,8 @@ The generated AST is ignored in this definition of `stdout`:
 
 ```
 stdout =
-{s : ast = rep\+ s–expr s → "match",
- ∈Str                     → "no match"
+{s : ast = rep⊕ s–expr s → "match",
+ ∈Str                    → "no match"
 }
 stdin
 ```
@@ -398,8 +400,8 @@ which is equivalent to:
 
 ```
 stdout =
-{∈Dom(rep\+ s–expr) → "match",
- ∈Str               → "no match"
+{∈Dom(rep⊕ s–expr) → "match",
+ ∈Str              → "no match"
 }
 stdin
 ```
