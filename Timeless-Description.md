@@ -438,7 +438,7 @@ stdout = "Hello, world!"
 ```
 
 ```
-Nat = {n ∈ Int : n>=0}
+Nat = {n ∈ Int : n ≥ 0}
 ```
 
 ```
@@ -473,12 +473,12 @@ second =
 
 ```
 second =
-{s : len s >= 2 → first(rest s)}
+{s : len s ≥ 2 → first(rest s)}
 ```
 
-Unlike Clojure, fns such as `first` and `rest` require vectors or strings of length >= 1. In general, Timeless fns have the smallest domain possible, to allow better well-formedness checking.
+Unlike Clojure, fns such as `first` and `rest` require vectors or strings of length ≥ 1. In general, Timeless fns have the smallest domain possible, to allow better well-formedness checking.
 
-The Timeless compiler can infer that `s` has length >= 2 from the domains of `first` and `rest`, so the definition of `second` can be simply:
+The Timeless compiler can infer that `s` has length ≥ 2 from the domains of `first` and `rest`, so the definition of `second` can be simply:
 
 ```
 second =
