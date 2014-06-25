@@ -448,7 +448,7 @@ dec = {x → x-1}
 ```
 fact =
 {0 → 1,
- n ∈ Int : n>0 → n * fact(dec n)
+ n ∈ Int : n > 0 → n * fact(dec n)
 }
 ```
 
