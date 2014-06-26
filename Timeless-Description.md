@@ -199,6 +199,20 @@ concat =
  e.s1 ∈ Str → {s2 ∈ Str → e.concat s1 s2}}
 ```
 
+or as:
+
+```
+concat =
+{v1 ∈ Vec →
+ {v2 ∈ Vec →
+  {[] → v2,
+   e.r → e.concat r v2} v1},
+ s1 ∈ Str →
+ {s2 ∈ Str →
+  {[] → s2,
+   e.r → e.concat r s2} s1}}
+```
+
 `..` and `...` generate vectors of integers or characters, inclusive or exclusive of the right-hand value, as in Ruby.
 
 An infix operator can be surrounded by parens for use as a first-class function. E.g. `(-) foo bar` is equivalent to `foo - bar`.
