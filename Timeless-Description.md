@@ -209,7 +209,7 @@ concat =
    e.r → e.concat r v2} v1},
  s1 ∈ Str →
  {s2 ∈ Str →
-  {[] → s2,
+  {"" → s2,
    e.r → e.concat r s2} s1}}
 ```
 
