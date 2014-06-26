@@ -296,8 +296,6 @@ The type of a `<key>` or `<such that>` expression defined with `++` is more gene
 
 #### Example: a combinatorial parser recognizer for Lisp S-expressions:
 
-The `–` in `S–exp` is U+2013 rather than a hyphen.
-
 ```
 AlphaChar     = Cod(\a..\z ++ \A..\Z)
 AlphanumChar  = AlphaChar ∪ Cod(\0..\9)
@@ -308,7 +306,7 @@ WS            = {∈ WSChar . "", ∈ WSChar . ∈ WS)}
 ```
 
 ```
-S–exp = WS ∪ Symbol ∪ {"(" ++ ∈ Rep⊛ S–exp ++ ")"}
+S_exp = WS ∪ Symbol ∪ {"(" ++ ∈ Rep⊛ S_exp ++ ")"}
 ```
 
 ```
@@ -331,7 +329,7 @@ Rep⊕ =
 
 ```
 stdout =
-{∈ Rep⊕ S–exp → "match",
+{∈ Rep⊕ S_exp → "match",
  ∈ Str        → "no match"
 }
 stdin
@@ -349,10 +347,10 @@ WS            = {∈ WSChar . "", ∈ WSChar . ∈ WS)}
 ```
 
 ```
-s–exp =
+s_exp =
 {∈ WS → [],
  sym ∈ Symbol → [sym],
- "(" ++ body ++ ")" → [rep⊛ s–exp body]
+ "(" ++ body ++ ")" → [rep⊛ s_exp body]
 }
 ```
 
@@ -388,7 +386,7 @@ The generated AST is ignored in this definition of `stdout`:
 
 ```
 stdout =
-{s : ast = rep⊕ s–exp s → "match",
+{s : ast = rep⊕ s_exp s → "match",
  ∈ Str                  → "no match"
 }
 stdin
@@ -398,7 +396,7 @@ which is equivalent to:
 
 ```
 stdout =
-{∈ Dom(rep⊕ s–exp) → "match",
+{∈ Dom(rep⊕ s_exp) → "match",
  ∈ Str             → "no match"
 }
 stdin
