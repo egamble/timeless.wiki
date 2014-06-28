@@ -2,8 +2,6 @@ Timeless is a functional, side effect-free, [non-strict](http://en.wikipedia.org
 
 Because Timeless is side effect-free and non-strict, the compiler is free to lazily evaluate expressions, and to make any substitutions of expressions with other provably-equivalent expressions.
 
-No monad facility is currently planned for Timeless. Consequently, it may be difficult to produce interactive request/response-style programs.
-
 ## Data types
 
 There are seven types of objects: numbers, booleans, characters, sets, functions (called "fns"), vectors, and strings.
