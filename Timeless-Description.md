@@ -114,7 +114,7 @@ Note that shadowing is not possible in Timeless. Accidental use of bound names c
 
 #### Embedded assertions
 
-Given a normalized clause, an embedded membership or equality assertion is an expression of the form `<expr1> <op> <expr2>`, where `<op>` is `<-` or `=`, embedded within the `<such that>` expression. At compile time, such an assertion is replaced in the `<such that>` with `<expr1>`. The `<such that>` expression is then replaced with `<such that> && <expr1> <op> <expr2>`.
+Given a normalized clause, an embedded membership or equality assertion is an expression of the form `<expr1> <op> <expr2>`, where `<op>` is `<-` or `=`, embedded within the `<such that>` expression. At compile time, such an assertion is replaced in the `<such that>` with a generated name `<name>`. The `<such that>` expression is then replaced with `<such that> && <name> = <expr1> && <name> <op> <expr2>`.
 
 When `<op>` is `<-`, the left side can be missing, in which case a name is generated and inserted on the left side before the replacements are done.
 
