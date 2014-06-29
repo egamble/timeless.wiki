@@ -2,8 +2,6 @@ Timeless is a functional, side effect-free, [non-strict](http://en.wikipedia.org
 
 Because Timeless is side effect-free and non-strict, the compiler is free to lazily evaluate expressions, and to make any substitutions of expressions with other provably-equivalent expressions.
 
-No monad facility is currently planned for Timeless. Consequently, it may be difficult to produce interactive request/response-style programs.
-
 ## Data types
 
 There are seven types of objects: numbers, booleans, characters, sets, functions (called "fns"), vectors, and strings.
@@ -114,7 +112,7 @@ Note that shadowing is not possible in Timeless. Accidental use of bound names c
 
 #### Embedded assertions
 
-Given a normalized clause, an embedded membership or equality assertion is an expression of the form `<expr1> <op> <expr2>`, where `<op>` is `<-` or `=`, embedded within the `<such that>` expression. At compile time, such an assertion is replaced in the `<such that>` with `<expr1>`. The `<such that>` expression is then replaced with `<such that> && <expr1> <op> <expr2>`.
+Given a normalized clause, an embedded membership or equality assertion is an expression of the form `<expr1> <op> <expr2>`, where `<op>` is `<-` or `=`, embedded within the `<such that>` expression. At compile time, such an assertion is replaced in the `<such that>` with a generated name `<name>`. The `<such that>` expression is then replaced with `<such that> && <name> = <expr1> && <name> <op> <expr2>`.
 
 When `<op>` is `<-`, the left side can be missing, in which case a name is generated and inserted on the left side before the replacements are done.
 
