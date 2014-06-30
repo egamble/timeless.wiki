@@ -54,7 +54,7 @@ Timeless source files, and input and output streams to Timeless programs, have U
 
 Number literals consist of an optional sign followed by decimal digits, followed optionally by a decimal point and more decimal digits.
 
-A leading sign character is interpreted by the compiler as a sign (rather than the subtraction or addition operator) only when the sign is preceded by `(`, `[`, `{`, `:`, `->` (or its non-ASCII alternatives), a comma, or an infix operator (perhaps with intervening whitespace).
+A leading sign character is interpreted by the compiler as a sign (rather than the subtraction or addition operator) only when the sign is not preceded by a fully-formed expression (perhaps with intervening whitespace).
 
 There is no radix specifier; all numbers are decimal.
 
@@ -112,11 +112,11 @@ Note that shadowing is not possible in Timeless. Accidental use of bound names c
 
 #### Embedded assertions
 
-Given a normalized clause, an embedded membership or equality assertion is an expression of the form `<expr1> <op> <expr2>`, where `<op>` is `<-` or `=`, embedded within the `<such that>` expression. At compile time, such an assertion is replaced in the `<such that>` with a generated name `<name>`. The `<such that>` expression is then replaced with `<such that> && <name> = <expr1> && <name> <op> <expr2>`.
+Given a normalized clause, an _embedded_ membership or equality assertion is an expression of the form `<expr1> <op> <expr2>`, where `<op>` is `<-` or `=`, within the `<such that>` expression, not the entire `<such that>`, and not an argument of a `&&`, `||` or `not`. Assertions of the form `(<op>) <expr1> <expr2>` are not considered embedded. Membership expressions of the form `<set expr> <expr>` are also not considered embedded.
+
+At compile time, an embedded assertion is replaced in the `<such that>` with a generated name `<name>`. The `<such that>` expression is then replaced with `<such that> && <name> = <expr1> && <name> <op> <expr2>`.
 
 When `<op>` is `<-`, the left side can be missing, in which case a name is generated and inserted on the left side before the replacements are done.
-
-This replacement of embedded membership or equality assertions is not performed if an assertion is most proximately embedded in a `&&`, `||` or `not` expression. Assertions of the form `(<op>) <expr1> <expr2>` are also not replaced. Membership expressions of the form `<set expr> <expr>` are also not replaced.
 
 Examples:
 
