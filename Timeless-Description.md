@@ -54,7 +54,7 @@ Timeless source files, and input and output streams to Timeless programs, have U
 
 Number literals consist of an optional sign followed by decimal digits, followed optionally by a decimal point and more decimal digits.
 
-A leading sign character is interpreted by the compiler as a sign (rather than the subtraction or addition operator) only when the sign is not preceded by a fully-formed expression (perhaps with intervening whitespace).
+A leading sign character is interpreted by the compiler as a sign only when the character can't be parsed as an infix addition or subtraction operator.
 
 There is no radix specifier; all numbers are decimal.
 
