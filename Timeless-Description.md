@@ -169,9 +169,13 @@ The infix operators are `+ - * / < > <= >= << >> <- & | -- && || = /= ++ . .. ..
 
 `<<` and `>>` and `<-` are subset-of, superset-of and member-of.
 
-The right side of `<-` can be a set, a fn, or a vector. If `f <- g`, where `g` is a fn or vector, then `f` is a fn or vector with the same domain as `g` and such that `f x <- g x` for all `x` in the domain of `f`.
+The right side of `<-` can be a set, a fn, or a vector.
+
+If `f <- g`, where `g` is a fn or vector, then `f` is a fn or vector with the same domain as `g` and such that `f x <- g x` for all `x` in the domain of `f`. This enables assertions such as `[n, s] <- [Int, Str]`.
 
 `x <- S` is equivalent to `S x` when `S` is a set, but not when `S` is a function.
+
+The comparison operators `= /= < > <= >= << >> <-` can be chained. For example, `a <= b = c < d` is equivalent to `a <= b && b = c && c < d`.
 
 `&`, `|`, and `--` are intersection, union, and relative complement of sets.
 
@@ -185,7 +189,7 @@ The union operator `|` can also operate on fns. The domain of `f | g` is the uni
 
 `.` is cons for vectors or strings. `.` is right-associative, so `[a, b, c]` is equivalent to `a.b.c.[]`. If the right side of `.` is a string, the left side must be a character.
 
-`++` is concat for vectors or strings. `++` is right-associative. If one side of `++` is a string, the other must be also.
+`++` is concat for vectors or strings. If one side of `++` is a string, the other must be also.
 
 `++` is predefined, but `concat` could have been defined from `.` as:
 

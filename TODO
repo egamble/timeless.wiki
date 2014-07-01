@@ -1,4 +1,1 @@
 - Parse prefix <- .
-
-- a123 parses as a applied to 123 rather than a name
-- a+123 parses as a applied to 123 rather than an addition operation
