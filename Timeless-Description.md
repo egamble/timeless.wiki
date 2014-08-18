@@ -60,7 +60,7 @@ There is no radix specifier; all numbers are decimal.
 
 ## Names
 
-Names may contain any characters (including Unicode characters) except whitespace and `[](){}".,:+-*/<>=&|#\` and the non-ASCII syntactic elements of Timeless. Names are case sensitive. Names can't start with a digit.
+Names are composed of non-whitespace Unicode characters. Except when preceded by an underscore, these characters are not allowed in names: `[](){}".,:+-*/<>=&|#\` and the non-ASCII syntactic elements of Timeless. Names are case sensitive. Names can't start with a digit.
 
 By convention, names of sets or fns whose values are sets begin with an upper case letter.
 
@@ -322,7 +322,7 @@ WS            = {∈ WSChar . "", ∈ WSChar . ∈ WS)}
 ```
 
 ```
-S_exp = WS ∪ Symbol ∪ {"(" ++ ∈ Rep⊛ S_exp ++ ")"}
+S_exp = WS ∪ Symbol ∪ {"(" ++ ∈ Rep_* S_exp ++ ")"}
 ```
 
 ```
@@ -330,23 +330,23 @@ Rule = SetOf Str
 ```
 
 ```
-Rep⊛ =
+Rep_* =
 {R ∈ Rule →
- {"", ∈ Rep⊕ R}
+ {"", ∈ Rep_+ R}
 }
 ```
 
 ```
-Rep⊕ =
+Rep_+ =
 {R ∈ Rule →
- {∈ R ++ ∈ Rep⊛ R}
+ {∈ R ++ ∈ Rep_* R}
 }
 ```
 
 ```
 stdout =
-{∈ Rep⊕ S_exp → "match",
- ∈ Str        → "no match"
+{∈ Rep_+ S_exp → "match",
+ ∈ Str         → "no match"
 }
 stdin
 ```
@@ -366,7 +366,7 @@ WS            = {∈ WSChar . "", ∈ WSChar . ∈ WS)}
 s_exp =
 {∈ WS → [],
  sym ∈ Symbol → [sym],
- "(" ++ body ++ ")" → [rep⊛ s_exp body]
+ "(" ++ body ++ ")" → [rep_* s_exp body]
 }
 ```
 
@@ -383,17 +383,17 @@ Rule =
 ```
 
 ```
-rep⊛ =
+rep_* =
 {r ∈ Rule →
- {"" → []} | rep⊕ r
+ {"" → []} | rep_+ r
 }
 ```
 
 ```
-rep⊕ =
+rep_+ =
 {r ∈ Rule →
  {s1 ++ s2 →
-  r s1 ++ rep⊛ r s2
+  r s1 ++ rep_* r s2
  }
 }
 ```
@@ -402,8 +402,8 @@ The generated AST is ignored in this definition of `stdout`:
 
 ```
 stdout =
-{s : ast = rep⊕ s_exp s → "match",
- ∈ Str                  → "no match"
+{s : ast = rep_+ s_exp s → "match",
+ ∈ Str                   → "no match"
 }
 stdin
 ```
@@ -412,8 +412,8 @@ which is equivalent to:
 
 ```
 stdout =
-{∈ Dom(rep⊕ s_exp) → "match",
- ∈ Str             → "no match"
+{∈ Dom(rep_+ s_exp) → "match",
+ ∈ Str              → "no match"
 }
 stdin
 ```
@@ -421,18 +421,18 @@ stdin
 #### Example: a combinatorial parser for recognizing strings whose length is composite, where all the characters are the same. Also works for the concatenation of a composite number of repeated strings.
 
 ```
-Rep⊛ = {s → {"", ∈ Rep⊕ s}}
-Rep⊕ = {s → {s ++ ∈ Rep⊛ s}}
+Rep_* = {s → {"",   Rep_+ s}}
+Rep_+ = {s → {s ++  Rep_* s}}
 
 CompositeLength =
-{s ++ ∈ Rep⊕ s : len s > 1}
+{s ++ ∈ Rep_+ s : len s > 1}
 ```
 
 Alternatively,
 
 ```
 CompositeLength =
-{s ++ s ++ ∈ Rep⊛ s : len s > 1}
+{s ++ s ++ ∈ Rep_* s : len s > 1}
 ```
 
 ```
