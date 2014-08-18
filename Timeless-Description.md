@@ -22,8 +22,6 @@ Characters are boxed Unicode code points. The predefined fn `charToInt` can conv
 
 There are both predefined and user-defined sets. Predefined sets include `Obj`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Vec`, and `Str`. Sets are primarily useful in assertions.
 
-Sets are not functions, but can be applied to values in the same way fns are applied, with boolean results. A set can be applied to any value.
-
 #### Functions
 
 Functions ("fns") always have arity one. Higher arity fns are represented by fns returning fns (i.e. currying).
@@ -36,13 +34,13 @@ Functions in Timeless normally have only one result value for each value in thei
 
 #### Vectors
 
-Vectors are similar to fns with domain `0` to `n` (where `n` can be infinity), although vectors are distinct from fns. Vectors can be applied in the same way as fns. `Dom` and `Cod` apply to vectors in the same way they apply to fns.
+Vectors are similar to fns with domain `0` to `n` (where `n` can be infinity), although vectors are distinct from fns. Vectors can be applied in the same way as fns. `Dom` and `Img` apply to vectors in the same way they apply to fns.
 
 The predefined fn `vecToFn` can convert a vector to a fn, or vice-versa via an equality assertion.
 
 #### Strings
 
-Strings are similar to vectors of characters, although strings are distinct from vectors (and from fns). Strings can be applied in the same way as vectors or fns. `Dom` and `Cod` apply to strings in the same way they apply to fns.
+Strings are similar to vectors of characters, although strings are distinct from vectors (and from fns). Strings can be applied in the same way as vectors or fns. `Dom` and `Img` apply to strings in the same way they apply to fns.
 
 The predefined fn `strToVec` can convert a string to a vector, or vice-versa via an equality assertion.
 
@@ -60,7 +58,7 @@ There is no radix specifier; all numbers are decimal.
 
 ## Names
 
-Names are composed of non-whitespace Unicode characters. Except when preceded by an underscore, these characters are not allowed in names: `[](){}".,:+-*/<>=&|#\` and the non-ASCII syntactic elements of Timeless. Names are case sensitive. Names can't start with a digit.
+Names are composed of any non-whitespace Unicode characters except `[](){}".,:+-*/<>=&|#\` and the non-ASCII syntactic elements of Timeless. Names are case sensitive. Names can't start with a digit.
 
 By convention, names of sets or fns whose values are sets begin with an upper case letter.
 
@@ -112,7 +110,7 @@ Note that shadowing is not possible in Timeless. Accidental use of bound names c
 
 #### Embedded assertions
 
-Given a normalized clause, an _embedded_ membership or equality assertion is an expression of the form `<expr1> <op> <expr2>`, where `<op>` is `<-` or `=`, within the `<such that>` expression, not the entire `<such that>`, and not an argument of a `&&`, `||` or `not`. Assertions of the form `(<op>) <expr1> <expr2>` are not considered embedded. Membership expressions of the form `<set expr> <expr>` are also not considered embedded.
+Given a normalized clause, an _embedded_ membership or equality assertion is an expression of the form `<expr1> <op> <expr2>`, where `<op>` is `<-` or `=`, within the `<such that>` expression, not the entire `<such that>`, and not an argument of a `&&`, `||` or `not`. Assertions of the form `(<op>) <expr1> <expr2>` are not considered embedded.
 
 At compile time, an embedded assertion is replaced in the `<such that>` with a generated name `<name>`. The `<such that>` expression is then replaced with `<such that> && <name> = <expr1> && <name> <op> <expr2>`.
 
@@ -159,8 +157,6 @@ The empty fn is denoted `nil`. The empty set is denoted `{}`.
 
 Function application is denoted by adjacency (with intervening whitespace if necessary or desired). Application is left-associative. Parens are only necessary for breaking precedence (so, grouping).
 
-Sets can be applied as if they were functions, returning booleans. A set can be applied to any value.
-
 Vectors and strings can also be applied as if they were functions.
 
 ## Infix operators
@@ -172,8 +168,6 @@ The infix operators are `+ - * / < > <= >= << >> <- & | -- && || = /= ++ . .. ..
 The right side of `<-` can be a set, a fn, or a vector.
 
 If `f <- g`, where `g` is a fn or vector, then `f` is a fn or vector with the same domain as `g` and such that `f x <- g x` for all `x` in the domain of `f`. This enables assertions such as `[n, s] <- [Int, Str]`.
-
-`x <- S` is equivalent to `S x` when `S` is a set, but not when `S` is a function.
 
 The comparison operators `= /= < > <= >= << >> <-` can be chained. For example, `a <= b = c < d` is equivalent to `a <= b && b = c && c < d`.
 
@@ -229,7 +223,11 @@ The predefined sets are: `Obj`, `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Vec`
 
 Predefined fns include:
 
-`Dom` and `Cod` return the domain and codomain of a fn, vector, or string. Often, the codomain will be the range (the image of the domain) but in some cases the range is difficult to compute, so the codomain is the smallest superset of the range that the compiler can easily figure out. The codomain of `a..b` or `a...b` is the set of integers or characters from `a` to `b`, inclusive or exclusive. The codomain of a literal vector or string is exactly the elements of the vector or string.
+`Dom` returns the domain of a fn. `Img` returns the image of a fn, meaning the image of the domain through the fn. The compiler will not always be able to figure out the image of a fn.
+
+`Dom` and `Img` can be applied to vectors and strings, with implicit conversion to fns.
+
+The image of `a..b` or `a...b` is the set of integers or characters from `a` to `b`, inclusive or exclusive. The image of a literal vector or string is exactly the elements of the vector or string.
 
 `len` gives the length of a vector or string, or the cardinality of a set or of the domain of a fn.
 
@@ -257,7 +255,7 @@ not =
 
 ```
 SetOf = {S → {T : T ⊂ S}}
-VecOf = {S → {v ∈ Vec : Cod v ⊂ S}}
+VecOf = {S → {v ∈ Vec : Img v ⊂ S}}
 ```
 
 ## Importing definitions from another file
@@ -313,40 +311,36 @@ The type of a `<key>` or `<such that>` expression defined with `++` is more gene
 #### Example: a combinatorial parser recognizer for Lisp S-expressions:
 
 ```
-AlphaChar     = Cod(\a..\z ++ \A..\Z)
-AlphanumChar  = AlphaChar ∪ Cod(\0..\9)
-WSChar        = {\space, \tab, \newline}
-Alphanum      = {"", ∈ AlphanumChar . ∈ Alphanum}
-Symbol        = {∈ AlphaChar . ∈ Alphanum}
-WS            = {∈ WSChar . "", ∈ WSChar . ∈ WS)}
+Alpha_char     = Img(\a..\z ++ \A..\Z)
+Alphanum_char  = Alpha_char ∪ Img(\0..\9)
+WS_char        = {\space, \tab, \newline}
+Alphanum_str   = {"", ∈ Alphanum_char . ∈ Alphanum_str}
+Symbol         = {∈ Alpha_char . ∈ Alphanum_str}
+WS_str         = {∈ WS_char . "", ∈ WS_char . ∈ WS_str)}
 ```
 
 ```
-S_exp = WS ∪ Symbol ∪ {"(" ++ ∈ Rep_* S_exp ++ ")"}
+S_exp = WS_str ∪ Symbol ∪ {"(" ++ ∈ Rep_star S_exp ++ ")"}
 ```
 
 ```
-Rule = SetOf Str
-```
-
-```
-Rep_* =
-{R ∈ Rule →
- {"", ∈ Rep_+ R}
+Rep_star =
+{S ∈ SetOf Str →
+ {"", ∈ Rep_plus S}
 }
 ```
 
 ```
-Rep_+ =
-{R ∈ Rule →
- {∈ R ++ ∈ Rep_* R}
+Rep_plus =
+{S ∈ SetOf Str →
+ {∈ S ++ ∈ Rep_star S}
 }
 ```
 
 ```
 stdout =
-{∈ Rep_+ S_exp → "match",
- ∈ Str         → "no match"
+{∈ Rep_plus S_exp → "match",
+ ∈ Str            → "no match"
 }
 stdin
 ```
@@ -354,19 +348,19 @@ stdin
 #### Example: a combinatorial parser for Lisp S-expressions that builds an AST:
 
 ```
-AlphaChar     = Cod(\a..\z ++ \A..\Z)
-AlphanumChar  = AlphaChar ∪ Cod(\0..\9)
-WSChar        = {\space, \tab, \newline}
-Alphanum      = {"", ∈ AlphanumChar . ∈ Alphanum}
-Symbol        = {∈ AlphaChar . ∈ Alphanum}
-WS            = {∈ WSChar . "", ∈ WSChar . ∈ WS)}
+Alpha_char     = Img(\a..\z ++ \A..\Z)
+Alphanum_char  = Alpha_char ∪ Img(\0..\9)
+WS_char        = {\space, \tab, \newline}
+Alphanum_str   = {"", ∈ Alphanum_char . ∈ Alphanum_str}
+Symbol         = {∈ Alpha_char . ∈ Alphanum_str}
+WS_str         = {∈ WS_char . "", ∈ WS_char . ∈ WS_str)}
 ```
 
 ```
 s_exp =
-{∈ WS → [],
+{∈ WS_str → [],
  sym ∈ Symbol → [sym],
- "(" ++ body ++ ")" → [rep_* s_exp body]
+ "(" ++ body ++ ")" → [rep_star s_exp body]
 }
 ```
 
@@ -375,25 +369,25 @@ AST = Symbol ∪ VecOf AST
 ```
 
 ```
-Rule =
+Parse_rule =
 {r :
  Dom r ⊂ Str ∧
- Cod r ⊂ AST
+ Img r ⊂ AST
 }
 ```
 
 ```
-rep_* =
-{r ∈ Rule →
- {"" → []} | rep_+ r
+rep_star =
+{r ∈ Parse_rule →
+ {"" → []} | rep_plus r
 }
 ```
 
 ```
-rep_+ =
-{r ∈ Rule →
+rep_plus =
+{r ∈ Parse_rule →
  {s1 ++ s2 →
-  r s1 ++ rep_* r s2
+  r s1 ++ rep_star r s2
  }
 }
 ```
@@ -402,8 +396,8 @@ The generated AST is ignored in this definition of `stdout`:
 
 ```
 stdout =
-{s : ast = rep_+ s_exp s → "match",
- ∈ Str                   → "no match"
+{s : ast = rep_plus s_exp s → "match",
+ ∈ Str                      → "no match"
 }
 stdin
 ```
@@ -412,8 +406,8 @@ which is equivalent to:
 
 ```
 stdout =
-{∈ Dom(rep_+ s_exp) → "match",
- ∈ Str              → "no match"
+{∈ Dom(rep_plus s_exp) → "match",
+ ∈ Str                 → "no match"
 }
 stdin
 ```
@@ -421,24 +415,24 @@ stdin
 #### Example: a combinatorial parser for recognizing strings whose length is composite, where all the characters are the same. Also works for the concatenation of a composite number of repeated strings.
 
 ```
-Rep_* = {s → {"",   Rep_+ s}}
-Rep_+ = {s → {s ++  Rep_* s}}
+Rep_star = {s → {"",   Rep_plus s}}
+Rep_plus = {s → {s ++  Rep_star s}}
 
-CompositeLength =
-{s ++ ∈ Rep_+ s : len s > 1}
+Composite_length =
+{s ++ ∈ Rep_plus s : len s > 1}
 ```
 
 Alternatively,
 
 ```
-CompositeLength =
-{s ++ s ++ ∈ Rep_* s : len s > 1}
+Composite_length =
+{s ++ s ++ ∈ Rep_star s : len s > 1}
 ```
 
 ```
 stdout =
-{∈ CompositeLength → "composite",
- ∈ Str             → "not composite"
+{∈ Composite_length → "composite",
+ ∈ Str              → "not composite"
 }
 stdin
 ```
@@ -562,9 +556,9 @@ implies =
 {p → {q → not p ∧ q}}
 ```
 
-`Image` applied to a set `S` and a fn `f` returns the image of `S` under `f`:
+`ImgOf` applied to a set `S` and a fn `f` returns the image of `S` under `f`:
 
 ```
-Image =
-{S ∈ Set → {f → Cod {S x → f x}}}
+ImgOf =
+{S ∈ Set → {f → Img {x ∈ S → f x}}}
 ```
