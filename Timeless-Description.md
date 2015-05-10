@@ -118,9 +118,9 @@ Note that shadowing is not possible in Timeless. Accidental use of bound names c
 
 #### Embedded assertions
 
-Given a normalized clause, an _embedded_ membership or equality assertion is an expression of the form `<expr1> <op> <expr2>`, where `<op>` is `<-` or `=`, within the `<guard>` expression, not the entire `<guard>`, and not an argument of a `&&`, `||` or `not`. Assertions of the form `(<op>) <expr1> <expr2>` are not considered embedded.
+An _embedded_ membership or equality assertion is an expression of the form `<expr1> <op> <expr2>`, where `<op>` is `<-` or `=`, within the pattern or guard expression, not the entire guard expression, and not an argument of a `&&`, `||` or `not`. Assertions of the form `(<op>) <expr1> <expr2>` are not considered embedded.
 
-At compile time, an embedded assertion is replaced in the `<guard>` with a generated name `<name>`. The `<guard>` expression is then replaced with `<guard> && <name> = <expr1> && <name> <op> <expr2>`.
+At compile time, after clause normalization as described above, an embedded assertion is replaced in the guard expression with a generated name `<name>`. The `<guard>` expression is then replaced with `<guard> && <name> = <expr1> && <name> <op> <expr2>`.
 
 When `<op>` is `<-`, the left side can be missing, in which case a name is generated and inserted on the left side before the replacements are done.
 
@@ -140,7 +140,7 @@ Examples:
     <td><code>{n | n ∈ Int → inc n}</code></td>
   </tr>
   <tr>
-    <td><code>{n ∈ Int : i = inc n → i}</code></td>
+    <td><code>{n ∈ Int | i = inc n → i}</code></td>
     <td><code>{n | n ∈ Int ∧ i = inc n → i}</code></td>
   </tr>
   <tr>
