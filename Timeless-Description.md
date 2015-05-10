@@ -241,7 +241,7 @@ Partial fns can be also be made from infix operators, as in Haskell, by surround
 
 Infix operator expressions of the form `a <op> b` are considered to be curried fn applications of the form `(<op>) a b` when checking for well-formedness.
 
-A function-valued expression can be surrounded by backquotes for use as an infix operator. Thus `<fn expr> a b` is equivalent to `a`\``<fn expr>`\``b`.
+A function-valued expression can be surrounded by backquotes for use as an infix operator. Thus `<fn expr> a b` is equivalent to ``a `<fn expr>` b``.
 
 ## Predefined sets and functions
 
