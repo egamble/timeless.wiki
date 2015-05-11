@@ -161,7 +161,7 @@ Set literal syntax is the same as function syntax, except that clauses omit `-> 
 
 The empty fn is denoted `nil`. The empty set is denoted `{}`.
 
-The literal empty sequence `[]` and literal empty strings `''` and `""` are technically equal to the empty fn `nil`, but the compiler is allowed to infer type information from literal empty sequences and strings.
+The literal empty sequence `[]` and literal empty strings `''` and `""` are technically equal to the empty fn `nil`. Nonetheless, the compiler considers `[]` a sequence and `''` and `""` as strings for purposes of type inference.
 
 ## Function application
 
