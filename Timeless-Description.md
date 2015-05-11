@@ -42,7 +42,7 @@ Strings are sequences of characters. Strings can be applied in the same way as o
 
 #### Tuples
 
-Tuples are an alternative to sequences for containing multiple objects in a given order. Tuples are not functions and can't be applied. There are no singleton tuples. 
+Tuples are an alternative to sequences for containing multiple objects in a given order. Tuples are not functions and can't be applied. There are no singleton or empty tuples. 
 
 ## UTF-8 encoding
 
@@ -82,7 +82,7 @@ The literal syntax for sequences is `[<expr>, <expr>, …]`.
 
 ## Tuple syntax
 
-The literal syntax for tuples is `(<expr>, <expr>, …)`. There are no singleton tuples, i.e. `(<expr>)` is not a tuple.
+The literal syntax for tuples is `(<expr>, <expr>, …)`. There are no singleton or empty tuples, thus `(<expr>)` is not a tuple and `()` is not legal syntax.
 
 ## Function definitions
 
@@ -161,6 +161,8 @@ Set literal syntax is the same as function syntax, except that clauses omit `-> 
 
 The empty fn is denoted `nil`. The empty set is denoted `{}`.
 
+The literal empty sequence `[]` and literal empty strings `''` and `""` are technically equal to the empty fn `nil`, but the compiler is allowed to infer type information from literal empty sequences and strings.
+
 ## Function application
 
 Function application is denoted by adjacency (with intervening whitespace if necessary or desired). Application is left-associative. Parens are only necessary for breaking precedence (so, grouping).
@@ -181,9 +183,9 @@ The comparison operators `= /= < > <= >= << >> <-` can be chained. For example, 
 
 The right side of `<-` can be a set, fn or tuple.
 
-If `f <- g`, where `g` is a fn, then `f` is a fn with the same domain as `g` and such that `f x <- g x` for all `x` in the domain of `f`. This enables assertions such as `[n, s] <- [Int, Str]`.
+If `f <- g`, where `g` is a fn, then `f` is a fn with the same domain as `g` and such that `f x <- g x` for all `x` in the domain of `f`. This enables assertions such as `[n, s] <- [Int, Str]` and `x <- {'foo' → Int}`.
 
-The right side of `<-` can also be a tuple, with a similar meaning to a fn, to enable assertions such as `(n, s) <- (Int, Str)`.
+The right side of `<-` can also be a tuple of sets, which is interpreted as a Cartesian product of sets, to enable assertions such as `(n, s) <- (Int, Str)` and `x <- {'point' → (Num, Num)}`.
 
 ### Set- and fn-combining operators
 
