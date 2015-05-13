@@ -269,7 +269,7 @@ The image of `a..b` or `a...b` is the set of integers or characters from `a` to 
 
 `charToInt` converts a character to an Unicode code point integer, or vice-versa via an equality assertion.
 
-`¬` inverts a boolean. `¬` is predefined, but could have been defined as:
+`¬` inverts a boolean. `¬` is predefined, but `not` could have been defined as:
 
 ```
 not =
