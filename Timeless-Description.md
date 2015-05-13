@@ -92,6 +92,8 @@ Function literal syntax is `{<clause>, …}`.
 
 `<clause>` is `<pattern> ↦ <val>` or `<pattern> | <guard> ↦ <val>`.
 
+The character `⟼` is an alternative to `↦`.
+
 `<guard>` is a boolean-value expression. A missing guard expression is `true`.
 
 The compiler puts each clause into _normal_ form by generating new names `<pattern name>` and `<val name>` and rewriting the clause as
@@ -120,11 +122,11 @@ Note that shadowing is not possible in Timeless. Accidental use of bound names c
 
 #### Embedded assertions
 
-An _embedded_ membership or equality assertion is an expression of the form `<expr1> <op> <expr2>`, where `<op>` is `∈` or `=`, within the pattern or guard expression, not the entire guard expression, and not an argument of a `∧`, `∨` or `¬`. Assertions of the form `(<op>) <expr1> <expr2>` are not considered embedded.
+An _embedded_ membership or equality assertion is an expression of the form `<expr1> <op> <expr2>`, where `<op>` is `∈` or `⊂` or `=`, within the pattern or guard expression, not the entire guard expression, and not an argument of a `∧`, `∨` or `¬`. Assertions of the form `(<op>) <expr1> <expr2>` are not considered embedded.
 
 At compile time, after clause normalization as described above, an embedded assertion is replaced in the guard expression with a generated name `<name>`. The `<guard>` expression is then replaced with `<guard> ∧ <name> = <expr1> ∧ <name> <op> <expr2>`.
 
-When `<op>` is `∈`, the left side can be missing, in which case a name is generated and inserted on the left side before the replacements are done.
+When `<op>` is `∈` or `⊂`, the left side can be missing, in which case a name is generated and inserted on the left side before the replacements are done.
 
 Examples:
 
@@ -290,7 +292,9 @@ Characters following a `#` on a line are comments, except for `#use`.
 For reference, the Unicode code points of all the non-ASCII characters in Timeless syntax are given below.
 
 * `↦` (U+21A6)
+* `⟼` (U+27FC)
 * `→` (U+2192)
+* `⟶` (U+27F6)
 * `⇸` (U+21F8)
 * `∘` (U+2218)
 * `∩` (U+2229)
@@ -345,7 +349,7 @@ Parser combinators are considered the normal facility in Timeless for reducing o
 
 Parser rules defined as sets can only recognize sequences, whereas parser rules defined as functions can recognize and reduce or transform sequences.
 
-The type of a pattern or guard expression defined with `++` is more general at compile time than at run time. At compile time the type inferred for `++` is just `Str` or `SeqOf <some type>`. At run time, backtracking search determines whether such a clause succeeds.
+The type of a pattern or guard expression defined with `++` is more general at compile time than at run time. At compile time the type inferred for `++` is just string or sequence. At run time, backtracking search determines whether such a clause succeeds.
 
 #### Example: a combinatorial parser recognizer for Lisp S-expressions:
 
@@ -354,10 +358,10 @@ Alpha_char     = Img(\a..\z ++ \A..\Z)
 Alpha_num_char = Alpha_char ∪ Img(\0..\9)
 WS_char        = {\space, \tab, \newline}
 Alpha_num_str  = {'',
-                  ∈ Alpha_num_char : ∈ Alpha_num_str}
-Symbol         = {∈ Alpha_char : ∈ Alpha_num_str}
-WS_str         = {∈ WS_char : '',
-                  ∈ WS_char : ∈ WS_str)}
+                  ∈Alpha_num_char : ∈Alpha_num_str}
+Symbol         = {∈Alpha_char : ∈Alpha_num_str}
+WS_str         = {∈WS_char : '',
+                  ∈WS_char : ∈WS_str)}
 ```
 
 ```
@@ -368,7 +372,7 @@ S_exp = WS_str ∪
 
 ```
 Rep_star =
-{S ∈ SetOf Str ↦
+{S ⊂ Str ⟼
  {'',
   ∈ Rep_plus S}
 }
@@ -376,15 +380,15 @@ Rep_star =
 
 ```
 Rep_plus =
-{S ∈ SetOf Str ↦
+{S ⊂ Str ⟼
  {∈ S ++ ∈ Rep_star S}
 }
 ```
 
 ```
 stdout =
-{∈ Rep_plus S_exp ↦ "match",
- ∈ Str            ↦ "no match"
+{∈ Rep_plus S_exp ⟼ "match",
+ ∈ Str            ⟼ "no match"
 }
 stdin
 ```
@@ -396,22 +400,22 @@ Alpha_char     = Img(\a..\z ++ \A..\Z)
 Alpha_num_char = Alpha_char ∪ Img(\0..\9)
 WS_char        = {\space, \tab, \newline}
 Alpha_num_str  = {'',
-                  ∈ Alpha_num_char : ∈ Alpha_num_str}
-Symbol         = {∈ Alpha_char : ∈ Alpha_num_str}
-WS_str         = {∈ WS_char : '',
-                  ∈ WS_char : ∈ WS_str)}
+                  ∈Alpha_num_char : ∈Alpha_num_str}
+Symbol         = {∈Alpha_char : ∈Alpha_num_str}
+WS_str         = {∈WS_char : '',
+                  ∈WS_char : ∈WS_str)}
 ```
 
 ```
 s_exp =
-{∈ WS_str ↦ [],
- sym ∈ Symbol ↦ [sym],
- '(' ++ body ++ ')' ↦ [rep_star s_exp body]
+{∈ WS_str ⟼ [],
+ sym ∈ Symbol ⟼ [sym],
+ '(' ++ body ++ ')' ⟼ [rep_star s_exp body]
 }
 ```
 
 ```
-AST = Symbol ∪ SeqOf AST
+AST = Symbol ∪ {s ∈ Seq | Img s ⊂ AST}
 ```
 
 ```
@@ -424,15 +428,15 @@ Parse_rule =
 
 ```
 rep_star =
-{r ∈ Parse_rule ↦
- {'' ↦ []} ∪ rep_plus r
+{r ∈ Parse_rule ⟼
+ {'' ⟼ []} ∪ rep_plus r
 }
 ```
 
 ```
 rep_plus =
-{r ∈ Parse_rule ↦
- {s1 ++ s2 ↦
+{r ∈ Parse_rule ⟼
+ {s1 ++ s2 ⟼
   r s1 ++ rep_star r s2
  }
 }
@@ -442,8 +446,8 @@ The generated AST is ignored in this definition of `stdout`:
 
 ```
 stdout =
-{s | ast = rep_plus s_exp s ↦ "match",
- ∈ Str                      ↦ "no match"
+{s | ast = rep_plus s_exp s ⟼ "match",
+ ∈ Str                      ⟼ "no match"
 }
 stdin
 ```
@@ -452,8 +456,8 @@ which is equivalent to:
 
 ```
 stdout =
-{∈ Dom(rep_plus s_exp) ↦ "match",
- ∈ Str                 ↦ "no match"
+{∈ Dom(rep_plus s_exp) ⟼ "match",
+ ∈ Str                 ⟼ "no match"
 }
 stdin
 ```
@@ -477,8 +481,8 @@ Composite_length =
 
 ```
 stdout =
-{∈ Composite_length ↦ "composite",
- ∈ Str              ↦ "not composite"
+{∈ Composite_length ⟼ "composite",
+ ∈ Str              ⟼ "not composite"
 }
 stdin
 ```
