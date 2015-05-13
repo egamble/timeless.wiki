@@ -148,8 +148,12 @@ Examples:
     <td><code>{n | n ∈ Int ∧ i = inc n ↦ i}</code></td>
   </tr>
   <tr>
-    <td><code>{[a ∈ Str, b ∈ Str] ↦ a++b}</code></td>
-    <td><code>{[a, b] | a ∈ Str ∧ b ∈ Str ↦ a++b}</code></td>
+    <td><code>{(a ∈ Str, b ∈ Str) ↦ a++b}</code></td>
+    <td><code>{(a, b) | a ∈ Str ∧ b ∈ Str ↦ a++b}</code></td>
+  </tr>
+  <tr>
+    <td><code>{(a, b) ∈ (Str, Str) ↦ a++b}</code></td>
+    <td><code>{(a, b) | (a, b) ∈ (Str, Str) ↦ a++b}</code></td>
   </tr>
   <tr>
     <td><code>{[a, b] ∈ [Str, Str] ↦ a++b}</code></td>
