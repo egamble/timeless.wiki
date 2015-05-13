@@ -315,7 +315,9 @@ For reference, the Unicode code points of all the non-ASCII characters in Timele
 ASCII equivalents of the non-ASCII characters of Timeless syntax are defined below. These are not recognized by the Timeless compiler, but could be recognized, for example, by a Timeless-specific editor mode, or by a preprocessor, and translated into the correct non-ASCII syntax.
 
 * `↦` `=>`
+* `⟼` (none)
 * `→` `->`
+* `⟶` (none)
 * `⇸` `+>`
 * `∘` `.`
 * `∩` `&`
@@ -329,7 +331,7 @@ ASCII equivalents of the non-ASCII characters of Timeless syntax are defined bel
 * `⊂` `<<`
 * `⊃` `>>`
 * `∈` `<-`
-* `∊`
+* `∊` (none)
 
 When `|` can be parsed as either a union operator or a guard delimiter in a clause, an editor or preprocessor can prefer the guard delimiter interpretation, because a union expression can always be made unambiguous by surrounding it with parens.
 
@@ -358,10 +360,10 @@ Alpha_char     = Img(\a..\z ++ \A..\Z)
 Alpha_num_char = Alpha_char ∪ Img(\0..\9)
 WS_char        = {\space, \tab, \newline}
 Alpha_num_str  = {'',
-                  ∈Alpha_num_char : ∈Alpha_num_str}
-Symbol         = {∈Alpha_char : ∈Alpha_num_str}
-WS_str         = {∈WS_char : '',
-                  ∈WS_char : ∈WS_str)}
+                  ∊Alpha_num_char : ∊Alpha_num_str}
+Symbol         = {∊Alpha_char : ∊Alpha_num_str}
+WS_str         = {∊WS_char : '',
+                  ∊WS_char : ∊WS_str)}
 ```
 
 ```
@@ -400,10 +402,10 @@ Alpha_char     = Img(\a..\z ++ \A..\Z)
 Alpha_num_char = Alpha_char ∪ Img(\0..\9)
 WS_char        = {\space, \tab, \newline}
 Alpha_num_str  = {'',
-                  ∈Alpha_num_char : ∈Alpha_num_str}
-Symbol         = {∈Alpha_char : ∈Alpha_num_str}
-WS_str         = {∈WS_char : '',
-                  ∈WS_char : ∈WS_str)}
+                  ∊Alpha_num_char : ∊Alpha_num_str}
+Symbol         = {∊Alpha_char : ∊Alpha_num_str}
+WS_str         = {∊WS_char : '',
+                  ∊WS_char : ∊WS_str)}
 ```
 
 ```
@@ -464,12 +466,14 @@ stdin
 
 #### Example: a combinatorial parser for recognizing strings whose length is composite, where all the characters are the same. Also works for the concatenation of a composite number of repeated strings.
 
+
 ```
-Rep_star = {s ↦ {'',   Rep_plus s}}
-Rep_plus = {s ↦ {s ++  Rep_star s}}
+Rep_star = {s ⟼ {'',   Rep_plus s}}
+Rep_plus = {s ⟼ {s ++  Rep_star s}}
 
 Composite_length =
 {s ++ ∈ Rep_plus s | len s > 1}
+
 ```
 
 Alternatively,
