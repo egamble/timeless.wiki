@@ -10,6 +10,8 @@ There are six fundamental types of objects: numbers, booleans, characters, sets,
 
 Numbers, initially anyway, comprise integers (probably longs or bigints) and floats (probably doubles). For simplicity, it would be preferable if a float and an integer with the same numerical value are considered equal in Timeless. The set of numbers thus (conceptually anyway) includes each numerical value only once.
 
+There is a numeric value `inf` representing the cardinality of infinite sets. In Timeless all infinite sets are considered to have the same cardinality. E.g. `len Obj = inf`. `inf` is greater than all other numbers. There is also a numeric value `-inf` which is less than all other numbers.
+
 #### Booleans
 
 `true` and `false`, distinct from all other objects.
@@ -34,7 +36,7 @@ Functions in Timeless normally have only one result value for each value in thei
 
 #### Sequences
 
-Sequences are fns with domain `0` to `n` (where `n` can be infinity). Sequences can be applied in the same way as other fns. `Dom` and `Img` apply to sequences in the same way they apply to other fns.
+Sequences are fns with domain `0` to `n` (where `n` can be `inf`). Sequences can be applied in the same way as other fns. `Dom` and `Img` apply to sequences in the same way they apply to other fns.
 
 #### Strings
 
@@ -56,6 +58,8 @@ A leading sign character is interpreted by the compiler as a sign only when the 
 
 There is no radix specifier; all numbers are decimal.
 
+There is also a number literal `inf`, optionally preceded by a sign.
+
 ## Names
 
 Names are composed of upper and lower case letters, digits, underscores, single quotes and any non-ASCII Unicode characters except the non-ASCII syntactic elements of Timeless. Names are case sensitive. Names can't start with a digit or a single quote.
@@ -63,8 +67,6 @@ Names are composed of upper and lower case letters, digits, underscores, single 
 The name consisting of a single underscore is used as a wild card in patterns.
 
 By convention, names of sets or fns whose values are sets begin with an upper case letter.
-
-The predefined fn name `¬` is an exception to the naming rules. The Unicode character `¬` can't be used in any other name.
 
 ## Character and string syntax
 
@@ -120,13 +122,15 @@ The scope of bindings of the unbound names in a guard expression extends only to
 
 Note that shadowing is not possible in Timeless. Accidental use of bound names can be avoided in an editor if unbound names are highlighted in some way.
 
-#### Embedded assertions
+## Embedded assertions
 
-An _embedded_ membership or equality assertion is an expression of the form `<expr1> <op> <expr2>`, where `<op>` is `∈` or `⊂` or `=`, within the pattern or guard expression, not the entire guard expression, and not an argument of a `∧`, `∨` or `¬`. Assertions of the form `(<op>) <expr1> <expr2>` are not considered embedded.
+An _embedded_ membership, subset or equality assertion is an expression of the form `<expr1> <op> <expr2>`, where `<op>` is `∈` or `⊂` or `=`, within the pattern or guard expression of a clause, not the entire guard expression, and not an argument of a `∧`, `∨` or `¬` operator. Assertions of the form `(<op>) <expr1> <expr2>` are not considered embedded.
 
 At compile time, after clause normalization as described above, an embedded assertion is replaced in the guard expression with a generated name `<name>`. The `<guard>` expression is then replaced with `<guard> ∧ <name> = <expr1> ∧ <name> <op> <expr2>`.
 
 When `<op>` is `∈` or `⊂`, the left side can be missing, in which case a name is generated and inserted on the left side before the replacements are done.
+
+Embedded expressions can also be used within a top-level assertion. For example, a top-level assertion `<name> = <expr1> ∈ <expr2>` will be replaced at compile time with two top-level assertions `<name> = <expr1>` and `<name> ∈ <expr2>`.
 
 Examples:
 
@@ -177,9 +181,9 @@ Function application is denoted by adjacency (with intervening whitespace if nec
 
 Sequences and strings can be applied.
 
-## Infix operators
+## Operators
 
-The infix operators are `+ - * / < > ≤ ≥ ⊂ ⊃ ∈ ∩ ∪ -- ∧ ∨ = ≠ ++ : .. ... ∘`.
+The infix (binary) operators are `+ - * / < > ≤ ≥ ⊂ ⊃ ∈ → ⇸ ∩ ∪ -- ∧ ∨ = ≠ ++ : .. ... ∘`. There is one prefix (unary) operator, `¬`.
 
 ### Comparison operators
 
@@ -189,11 +193,21 @@ The comparison operators `= ≠ < > ≤ ≥ ⊂ ⊃ ∈` can be chained. For exa
 
 `⊂` and `⊃` and `∈` are subset-of, superset-of and member-of. `∊` is an alternative name for `∈`.
 
-The right side of `∈` can be a set, fn or tuple.
+The right side of `∈`, and either side of `⊂` and `⊃`, can be a set, fn or tuple.
 
-If `f ∈ g`, where `g` is a fn, then `f` is a fn with the same domain as `g` and such that `f x ∈ g x` for all `x` in the domain of `f`. This enables assertions such as `[n, s] ∈ [Int, Str]` and `x ∈ {'foo' ↦ Int}`.
+If `f ∈ g`, where `g` is a fn, then `f` is a fn with the same domain as `g` and such that `f x ∈ g x` for all `x` in the domain of `f`. This enables assertions such as `[n, s] ∈ [Int, Str]` and `x ∈ {'foo' ↦ Int}`. A similar interpretation applies for fns on either side of `⊂` and `⊃`.
 
-The right side of `∈` can also be a tuple of sets, which is interpreted as a Cartesian product of sets, to enable assertions such as `(n, s) ∈ (Int, Str)` and `x ∈ {'point' ↦ (Num, Num)}`.
+The right side of `∈`, and either side of `⊂` and `⊃`, can also be a tuple of sets, which is interpreted as a Cartesian product of sets, to enable assertions such as `(n, s) ∈ (Int, Str)`.
+
+Fns and tuples can be combined in set comparisons, e.g. `[s, (x, y)] ∈ [Str, (Num, Num)]` and `x ∈ {'foo' ↦ (Num, Num)}`.
+
+### Function type operators
+
+`A → B` is the set of all fns with domain equal to `A` and codomain `B`. Thus, if `f ∈ A → B`, `f` is a total function from `A` into `B`.
+
+`A ⇸ B` is the set of all fns with domain a subset of `A` and codomain `B`. Thus, if `f ∈ A ⇸ B`, `f` is a partial function from `A` into `B`.
+
+`⟶` is an alternative name for `→`.
 
 ### Set- and fn-combining operators
 
@@ -208,6 +222,14 @@ The union operator `∪` can also operate on fns. The domain of `f ∪ g` is the
 ### Boolean operators
 
 `∧`, `∨`, and `¬` apply only to booleans.
+
+`¬` is predefined, but `not` could have been defined as:
+
+```
+not =
+{true  ↦ false,
+ false ↦ true}
+```
 
 ### Sequence operators
 
@@ -237,15 +259,17 @@ concat =
 
 `..` and `...` generate sequences of integers or characters, inclusive or exclusive of the right-hand value, as in Ruby.
 
+The left side of the range operators can be `-inf` and the right side can be `inf` or `+inf`.
+
 ### Function composition
 
 `f∘g` is the composition of fns `f` and `g`. Thus `(f∘g) x` is equivalent to `f(g x)`.
 
-### Using infix operators as fns and vice versa
+### Using operators as fns and vice versa
 
-An infix operator can be surrounded by parens for use as a fn. E.g. `(-) a b` is equivalent to `a - b`. Fns made in this way are objects to which names can be bound.
+An operator (both infix and prefix) can be surrounded by parens for use as a fn. E.g. `(-) a b` is equivalent to `a - b`. Fns made in this way are objects to which other fns can be applied and to which names can be bound.
 
-Partial fns can be also be made from infix operators, as in Haskell, by surrounding an incomplete infix operation with parens. E.g. `(- a) b` is equivalent to `b - a` and `(a -) b` is equivalent to `a - b`.
+Partial fns can be also be made from infix operators, as in Haskell, by surrounding an incomplete infix operation with parens. E.g. `(- a) b` is equivalent to `b - a` and `(a -) b` is equivalent to `a - b`. This does not apply to [embedded assertions](#embedded-assertions), which are not interpreted as partial functions.
 
 Infix operator expressions of the form `a <op> b` are considered to be curried fn applications of the form `(<op>) a b` when checking for well-formedness.
 
@@ -269,17 +293,10 @@ There is no predefined set of all tuples.
 
 The image of `a..b` or `a...b` is the set of integers or characters from `a` to `b`, inclusive or exclusive. The image of a sequence is exactly the elements of the sequence.
 
-`len` gives the length of a sequence, or the cardinality of a set or of the domain of a fn.
+`len` gives the length of a sequence, or the cardinality of a set or of the domain of a fn. `len` of an infinite set is `inf`.
 
 `charToInt` converts a character to an Unicode code point integer, or vice-versa via an equality assertion.
 
-`¬` inverts a boolean. `¬` is predefined, but `not` could have been defined as:
-
-```
-not =
-{true  ↦ false,
- false ↦ true}
-```
 
 ## Importing definitions from another file
 
@@ -341,7 +358,7 @@ When `|` can be parsed as either a union operator or a guard delimiter in a clau
 
 ## Programs
 
-A program is a file of global (top-level) definitions of the form `<unbound name> = <expression>`. The bindings are order-independent.
+A program is a file of global (top-level) assertions of the form `<name> <op> <expr>`, where `<op>` is `=`, `∈` or `⊂`. The assertions are order-independent.
 
 There is a pre-defined name `stdin`, which is bound to a lazy string of indefinite length, potentially infinite.
 
@@ -364,10 +381,10 @@ Alpha_char     = Img(\a..\z ++ \A..\Z)
 Alpha_num_char = Alpha_char ∪ Img(\0..\9)
 WS_char        = {\space, \tab, \newline}
 Alpha_num_str  = {'',
-                  ∊Alpha_num_char : ∊Alpha_num_str}
-Symbol         = {∊Alpha_char : ∊Alpha_num_str}
-WS_str         = {∊WS_char : '',
-                  ∊WS_char : ∊WS_str)}
+                  ∈Alpha_num_char : ∈Alpha_num_str}
+Symbol         = {∈Alpha_char : ∈Alpha_num_str}
+WS_str         = {∈WS_char : '',
+                  ∈WS_char : ∈WS_str)}
 ```
 
 ```
@@ -406,10 +423,10 @@ Alpha_char     = Img(\a..\z ++ \A..\Z)
 Alpha_num_char = Alpha_char ∪ Img(\0..\9)
 WS_char        = {\space, \tab, \newline}
 Alpha_num_str  = {'',
-                  ∊Alpha_num_char : ∊Alpha_num_str}
-Symbol         = {∊Alpha_char : ∊Alpha_num_str}
-WS_str         = {∊WS_char : '',
-                  ∊WS_char : ∊WS_str)}
+                  ∈Alpha_num_char : ∈Alpha_num_str}
+Symbol         = {∈Alpha_char : ∈Alpha_num_str}
+WS_str         = {∈WS_char : '',
+                  ∈WS_char : ∈WS_str)}
 ```
 
 ```
@@ -425,7 +442,7 @@ AST = Symbol ∪ {s ∈ Seq | Img s ⊂ AST}
 ```
 
 ```
-Parse_rule =
+Rule =
 {r :
  Dom r ⊂ Str ∧
  Img r ⊂ AST
@@ -434,14 +451,14 @@ Parse_rule =
 
 ```
 star =
-{r ∈ Parse_rule ⟼
+{r ∈ Rule ⟼
  {'' ⟼ []} ∪ plus(r)
 }
 ```
 
 ```
 plus =
-{r ∈ Parse_rule ⟼
+{r ∈ Rule ⟼
  {s1 ++ s2 ⟼
   r s1 ++ (star r s2)
  }
@@ -603,13 +620,6 @@ implies =
 {p ↦ {q ↦ ¬p ∧ q}}
 ```
 
-`ImgOf` applied to a set `S` and a fn `f` returns the image of `S` under `f`:
-
-```
-ImgOf =
-{S ↦ {f ↦ Img {x ∈ S ↦ f x}}}
-```
-
 ```
 flip =
 {f ∈ (Obj ⇸ Fn) ↦
@@ -641,3 +651,11 @@ Alternatively:
 ```
 SeqOf = {S ↦ {s ∈ Seq ∩ (Nat ⇸ S)}
 ```
+
+`ImgOf` applied to a set `S` and a fn `f` returns the image of `S` under `f`:
+
+```
+ImgOf =
+{S ↦ {f ↦ Img {x ∈ S ↦ f x}}}
+```
+
