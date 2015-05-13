@@ -201,7 +201,7 @@ Fns and tuples can be combined in set comparisons, e.g. `[s, (x, y)] ∈ [Str, (
 
 ### Function type operators
 
-`A → B` is the set of all fns with domain equal to `A` and codomain `B`. Thus, if `f ∈ A → B`, `f` is a total function from `A` into `B`.
+`A → B` is the set of all fns with domain `A` and codomain `B`. Thus, if `f ∈ A → B`, `f` is a total function from `A` into `B`.
 
 `A ⇸ B` is the set of all fns with domain a subset of `A` and codomain `B`. Thus, if `f ∈ A ⇸ B`, `f` is a partial function from `A` into `B`.
 
