@@ -52,13 +52,11 @@ Timeless source files, and input and output streams to Timeless programs, have U
 
 ## Number syntax
 
-Number literals consist of an optional sign followed by decimal digits, followed optionally by a decimal point and more decimal digits.
+Number literals consist of either (1) an optional sign followed by decimal digits, followed optionally by a decimal point and more decimal digits, or (2) an optional sign followed by `inf`.
 
 A leading sign character is interpreted by the compiler as a sign only when the character can't be parsed as an infix addition or subtraction operator.
 
-There is no radix specifier; all numbers are decimal.
-
-There is also a number literal `inf`, optionally preceded by a sign.
+There is no radix specifier; all finite number literals are decimal.
 
 ## Names
 
