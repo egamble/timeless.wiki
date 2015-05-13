@@ -29,7 +29,7 @@ Functions ("fns") always have arity one. Higher arity fns are represented by fns
 Functions in Timeless normally have only one result value for each value in their domains, but it is possible for Timeless functions to be multi-valued. In a strict sense, such "functions" are actually relations or predicates. An example of such a multi-valued fn is:
 
 `
-{a ++ b → a}
+{a ++ b ↦ a}
 `
 
 #### Sequences
@@ -46,7 +46,7 @@ Tuples are an alternative to sequences for containing multiple objects in a give
 
 ## UTF-8 encoding
 
-Timeless source files, and input and output streams to Timeless programs, have UTF-8 encoding. Some syntactic elements in Timeless have both ASCII and non-ASCII [alternative spellings](Timeless-Description#non-ascii-substitutions).
+Timeless source files, and input and output streams to Timeless programs, have UTF-8 encoding. Some syntactic elements in Timeless are non-ASCII Unicode characters.
 
 ## Number syntax
 
@@ -63,6 +63,8 @@ Names are composed of upper and lower case letters, digits, underscores, single 
 The name consisting of a single underscore is used as a wild card in patterns.
 
 By convention, names of sets or fns whose values are sets begin with an upper case letter.
+
+The predefined fn name `¬` is an exception to the naming rules. The Unicode character `¬` can't be used in any other name.
 
 ## Character and string syntax
 
@@ -88,13 +90,13 @@ The literal syntax for tuples is `(<expr>, <expr>, …)`. There are no singleton
 
 Function literal syntax is `{<clause>, …}`.
 
-`<clause>` is `<pattern> -> <val>` or `<pattern> | <guard> -> <val>`. The `->` may be replaced with any of its [non-ASCII alternatives](Timeless-Description#non-ascii-substitutions).
+`<clause>` is `<pattern> ↦ <val>` or `<pattern> | <guard> ↦ <val>`.
 
 `<guard>` is a boolean-value expression. A missing guard expression is `true`.
 
 The compiler puts each clause into _normal_ form by generating new names `<pattern name>` and `<val name>` and rewriting the clause as
 
-`<pattern name> | <pattern name> = <pattern> && <val name> = <val> && <guard> -> <val name>`.
+`<pattern name> | <pattern name> = <pattern> ∧ <val name> = <val> ∧ <guard> ↦ <val name>`.
 
 Because of this rewriting of clause structure, it suffices hereafter to describe only the semantics of clauses in normal form, i.e. whose `<pattern>` and `<val>` expressions are single unbound names.
 
@@ -118,11 +120,11 @@ Note that shadowing is not possible in Timeless. Accidental use of bound names c
 
 #### Embedded assertions
 
-An _embedded_ membership or equality assertion is an expression of the form `<expr1> <op> <expr2>`, where `<op>` is `<-` or `=`, within the pattern or guard expression, not the entire guard expression, and not an argument of a `&&`, `||` or `not`. Assertions of the form `(<op>) <expr1> <expr2>` are not considered embedded.
+An _embedded_ membership or equality assertion is an expression of the form `<expr1> <op> <expr2>`, where `<op>` is `∈` or `=`, within the pattern or guard expression, not the entire guard expression, and not an argument of a `∧`, `∨` or `¬`. Assertions of the form `(<op>) <expr1> <expr2>` are not considered embedded.
 
-At compile time, after clause normalization as described above, an embedded assertion is replaced in the guard expression with a generated name `<name>`. The `<guard>` expression is then replaced with `<guard> && <name> = <expr1> && <name> <op> <expr2>`.
+At compile time, after clause normalization as described above, an embedded assertion is replaced in the guard expression with a generated name `<name>`. The `<guard>` expression is then replaced with `<guard> ∧ <name> = <expr1> ∧ <name> <op> <expr2>`.
 
-When `<op>` is `<-`, the left side can be missing, in which case a name is generated and inserted on the left side before the replacements are done.
+When `<op>` is `∈`, the left side can be missing, in which case a name is generated and inserted on the left side before the replacements are done.
 
 Examples:
 
@@ -136,26 +138,26 @@ Examples:
     <td><code>{n | n ∈ Int}</code></td>
   </tr>
   <tr>
-    <td><code>{n ∈ Int → inc n}</code></td>
-    <td><code>{n | n ∈ Int → inc n}</code></td>
+    <td><code>{n ∈ Int ↦ inc n}</code></td>
+    <td><code>{n | n ∈ Int ↦ inc n}</code></td>
   </tr>
   <tr>
-    <td><code>{n ∈ Int | i = inc n → i}</code></td>
-    <td><code>{n | n ∈ Int ∧ i = inc n → i}</code></td>
+    <td><code>{n ∈ Int | i = inc n ↦ i}</code></td>
+    <td><code>{n | n ∈ Int ∧ i = inc n ↦ i}</code></td>
   </tr>
   <tr>
-    <td><code>{[a ∈ Str, b ∈ Str] → a++b}</code></td>
-    <td><code>{[a, b] | a ∈ Str ∧ b ∈ Str → a++b}</code></td>
+    <td><code>{[a ∈ Str, b ∈ Str] ↦ a++b}</code></td>
+    <td><code>{[a, b] | a ∈ Str ∧ b ∈ Str ↦ a++b}</code></td>
   </tr>
   <tr>
-    <td><code>{[a, b] ∈ [Str, Str] → a++b}</code></td>
-    <td><code>{[a, b] | [a, b] ∈ [Str, Str] → a++b}</code></td>
+    <td><code>{[a, b] ∈ [Str, Str] ↦ a++b}</code></td>
+    <td><code>{[a, b] | [a, b] ∈ [Str, Str] ↦ a++b}</code></td>
   </tr>
 </table>
 
 ## Set definitions
 
-Set literal syntax is the same as function syntax, except that clauses omit `-> <val>`.
+Set literal syntax is the same as function syntax, except that clauses omit `↦ <val>`.
 
 ## Empty function and set
 
@@ -171,37 +173,35 @@ Sequences and strings can be applied.
 
 ## Infix operators
 
-The infix operators are `+ - * / < > <= >= << >> <- & | -- && || = /= ++ : .. ... .`, and their [non-ASCII alternatives](Timeless-Description#non-ascii-substitutions).
+The infix operators are `+ - * / < > ≤ ≥ ⊂ ⊃ ∈ ∩ ∪ -- ∧ ∨ = ≠ ++ : .. ... ∘`.
 
 ### Comparison operators
 
-The comparison operators `= /= < > <= >= << >> <-` can be chained. For example, `a <= b = c < d` is equivalent to `a <= b && b = c && c < d`.
+The comparison operators `= ≠ < > ≤ ≥ ⊂ ⊃ ∈` can be chained. For example, `a ≤ b = c < d` is equivalent to `a ≤ b ∧ b = c ∧ c < d`.
 
 ### Set comparison operators
 
-`<<` and `>>` and `<-` are subset-of, superset-of and member-of.
+`⊂` and `⊃` and `∈` are subset-of, superset-of and member-of. `∊` is an alternative name for `∈`.
 
-The right side of `<-` can be a set, fn or tuple.
+The right side of `∈` can be a set, fn or tuple.
 
-If `f <- g`, where `g` is a fn, then `f` is a fn with the same domain as `g` and such that `f x <- g x` for all `x` in the domain of `f`. This enables assertions such as `[n, s] <- [Int, Str]` and `x <- {'foo' → Int}`.
+If `f ∈ g`, where `g` is a fn, then `f` is a fn with the same domain as `g` and such that `f x ∈ g x` for all `x` in the domain of `f`. This enables assertions such as `[n, s] ∈ [Int, Str]` and `x ∈ {'foo' ↦ Int}`.
 
-The right side of `<-` can also be a tuple of sets, which is interpreted as a Cartesian product of sets, to enable assertions such as `(n, s) <- (Int, Str)` and `x <- {'point' → (Num, Num)}`.
+The right side of `∈` can also be a tuple of sets, which is interpreted as a Cartesian product of sets, to enable assertions such as `(n, s) ∈ (Int, Str)` and `x ∈ {'point' ↦ (Num, Num)}`.
 
 ### Set- and fn-combining operators
 
-`&`, `|`, and `--` are intersection, union, and relative complement of sets.
+`∩`, `∪`, and `--` are intersection, union, and relative complement of sets.
 
-The union operator `|` can also operate on fns. The domain of `f | g` is the union of the domains of `f` and `g`. When the domains of `f` and `g` overlap, the values of `f` take precedence over those of `g`. This implies that `{<clause1>, <clause2>}` is equivalent to `{<clause1>} | {<clause2>}` for both set and fn literals. Combining fns in this way is particularly useful for writing parser rules.
+The union operator `∪` can also operate on fns. The domain of `f ∪ g` is the union of the domains of `f` and `g`. When the domains of `f` and `g` overlap, the values of `f` take precedence over those of `g`. This implies that `{<clause1>, <clause2>}` is equivalent to `{<clause1>} ∪ {<clause2>}` for both set and fn literals. Combining fns in this way is particularly useful for writing parser rules.
 
-`|` can also be used to add missing keys to a fn so that it can be passed to another fn. E.g. if the argument to `f` must be a fn with keys `'foo'` and `'bar'`, then a fn `g` which may be missing keys `'foo'` or `'bar'` can be passed as an argument to `f` with some default values for the missing keys as `f (g | {'foo' → nil, 'bar' → nil})`.
+`∪` can also be used to add missing keys to a fn so that it can be passed to another fn. E.g. if the argument to `f` must be a fn with keys `'foo'` and `'bar'`, then a fn `g` which may be missing keys `'foo'` or `'bar'` can be passed as an argument to `f` with some default values for the missing keys as `f (g ∪ {'foo' ↦ nil, 'bar' ↦ nil})`.
 
-`|` does not allow a set on one side with a function on the other. In the absence of information to the contrary, the compiler will infer that `|` applies to sets, not fns.
-
-When `|` can be interpreted as either a union operator or a guard delimiter in a clause, the guard delimiter interpretation takes precedence. To prevent interpretation as a guard delimiter, either surround the union expression with parentheses, or use a non-ASCII alternative to `|`.
+`∪` does not allow a set on one side with a function on the other. In the absence of information to the contrary, the compiler will infer that `∪` applies to sets, not fns.
 
 ### Boolean operators
 
-`&&`, `||`, and `not` apply only to booleans.
+`∧`, `∨`, and `¬` apply only to booleans.
 
 ### Sequence operators
 
@@ -213,18 +213,18 @@ When `|` can be interpreted as either a union operator or a guard delimiter in a
 
 ```
 concat =
-{[] → {s ∈ Seq → s},
- e : s1 ∈ Seq → {s2 ∈ Seq → e : concat s1 s2}}
+{[] ↦ {s ∈ Seq ↦ s},
+ e : s1 ∈ Seq ↦ {s2 ∈ Seq ↦ e : concat s1 s2}}
 ```
 
 or as:
 
 ```
 concat =
-{s1 ∈ Seq →
- {s2 ∈ Seq →
-  {[] → s2,
-   e:r → e : concat r s2} s1}}
+{s1 ∈ Seq ↦
+ {s2 ∈ Seq ↦
+  {[] ↦ s2,
+   e:r ↦ e : concat r s2} s1}}
 ```
 
 ### Range operators
@@ -233,7 +233,7 @@ concat =
 
 ### Function composition
 
-`f.g` is the composition of fns `f` and `g`. Thus `(f.g) x` is equivalent to `f(g x)`.
+`f∘g` is the composition of fns `f` and `g`. Thus `(f∘g) x` is equivalent to `f(g x)`.
 
 ### Using infix operators as fns and vice versa
 
@@ -267,39 +267,12 @@ The image of `a..b` or `a...b` is the set of integers or characters from `a` to 
 
 `charToInt` converts a character to an Unicode code point integer, or vice-versa via an equality assertion.
 
-`not` inverts a boolean. `not` is predefined, but could have been defined as:
+`¬` inverts a boolean. `¬` is predefined, but could have been defined as:
 
 ```
 not =
-{true  → false,
- false → true}
-```
-
-### Parameterized types
-
-`SetOf` and `SeqOf` are fns that are applied to a set and return a set. E.g.:
-
-* `SetOf Num` is the set of sets of numbers
-* `SetOf (SetOf Int)` is the set of sets of sets of integers
-* `SeqOf Int` is the set of sequences with integer values
-
-`SetOf` and `SeqOf` are predefined, but could have been defined as:
-
-```
-SetOf = {S → {T | T ⊂ S}}
-SeqOf = {S → {s ∈ Seq | Img s ⊂ S}}
-```
-
-`FnOf` is a fn that is applied twice to sets and returns a set. E.g.:
-
-* `FnOf Int Int` is the set of fns that transform some integers to some other integers
-* `FnOf Obj Fn` is the set of fns with any domain whose image is a set of fns
-
-`FnOf` is predefined, but could have been defined as:
-
-```
-FnOf = {D → {I → {f | Dom f ⊂ D ∧
-                      Img f ⊂ I}}}
+{true  ↦ false,
+ false ↦ true}
 ```
 
 ## Importing definitions from another file
@@ -312,27 +285,49 @@ Importing a file brings the imported global (top-level) definitions into the cur
 
 Characters following a `#` on a line are comments, except for `#use`.
 
-## non-ASCII substitutions
+## Code points of non-ASCII syntactic elements
 
-For readability, some syntax elements can be replaced by non-ASCII equivalents:
+For reference, the Unicode code points of all the non-ASCII characters in Timeless syntax are given below.
 
-* `->` `→` (U+2192)
-* `->` `↦` (U+21A6)
-* `->` `⟶` (U+27F6)
-* `->` `⟼` (U+27FC)
-* `&` `∩` (U+2229)
-* `|` `∪` (U+222A) (except when `|` delimits a guard expression)
-* `&&` `∧` (U+2227)
-* `||` `∨` (U+2228)
-* `/=` `≠` (U+2260)
-* `<=` `≤` (U+2264)
-* `>=` `≥` (U+2265)
-* `<<` `⊂` (U+2282)
-* `<<` `⊆` (U+2286)
-* `>>` `⊃` (U+2283)
-* `>>` `⊇` (U+2287)
-* `<-` `∈` (U+2208)
-* `<-` `∊` (U+220A)
+* `↦` (U+21A6)
+* `→` (U+2192)
+* `⇸` (U+21F8)
+* `∘` (U+2218)
+* `∩` (U+2229)
+* `∪` (U+222A)
+* `∧` (U+2227)
+* `∨` (U+2228)
+* `¬` (U+00AC)
+* `≠` (U+2260)
+* `≤` (U+2264)
+* `≥` (U+2265)
+* `⊂` (U+2282)
+* `⊃` (U+2283)
+* `∈` (U+2208)
+* `∊` (U+220A)
+
+## ASCII equivalents
+
+ASCII equivalents of the non-ASCII characters of Timeless syntax are defined below. These are not recognized by the Timeless compiler, but could be recognized, for example, by a Timeless-specific editor mode, or by a preprocessor, and translated into the correct non-ASCII syntax.
+
+* `↦` `=>`
+* `→` `->`
+* `⇸` `+>`
+* `∘` `.`
+* `∩` `&`
+* `∪` `|`
+* `∧` `&&`
+* `∨` `||`
+* `¬` `~`
+* `≠` `/=`
+* `≤` `<=`
+* `≥` `>=`
+* `⊂` `<<`
+* `⊃` `>>`
+* `∈` `<-`
+* `∊`
+
+When `|` can be parsed as either a union operator or a guard delimiter in a clause, an editor or preprocessor can prefer the guard delimiter interpretation, because a union expression can always be made unambiguous by surrounding it with parens.
 
 ## Programs
 
@@ -373,7 +368,7 @@ S_exp = WS_str ∪
 
 ```
 Rep_star =
-{S ∈ SetOf Str →
+{S ∈ SetOf Str ↦
  {'',
   ∈ Rep_plus S}
 }
@@ -381,15 +376,15 @@ Rep_star =
 
 ```
 Rep_plus =
-{S ∈ SetOf Str →
+{S ∈ SetOf Str ↦
  {∈ S ++ ∈ Rep_star S}
 }
 ```
 
 ```
 stdout =
-{∈ Rep_plus S_exp → "match",
- ∈ Str            → "no match"
+{∈ Rep_plus S_exp ↦ "match",
+ ∈ Str            ↦ "no match"
 }
 stdin
 ```
@@ -409,9 +404,9 @@ WS_str         = {∈ WS_char : '',
 
 ```
 s_exp =
-{∈ WS_str → [],
- sym ∈ Symbol → [sym],
- '(' ++ body ++ ')' → [rep_star s_exp body]
+{∈ WS_str ↦ [],
+ sym ∈ Symbol ↦ [sym],
+ '(' ++ body ++ ')' ↦ [rep_star s_exp body]
 }
 ```
 
@@ -429,15 +424,15 @@ Parse_rule =
 
 ```
 rep_star =
-{r ∈ Parse_rule →
- {'' → []} ∪ rep_plus r
+{r ∈ Parse_rule ↦
+ {'' ↦ []} ∪ rep_plus r
 }
 ```
 
 ```
 rep_plus =
-{r ∈ Parse_rule →
- {s1 ++ s2 →
+{r ∈ Parse_rule ↦
+ {s1 ++ s2 ↦
   r s1 ++ rep_star r s2
  }
 }
@@ -447,8 +442,8 @@ The generated AST is ignored in this definition of `stdout`:
 
 ```
 stdout =
-{s | ast = rep_plus s_exp s → "match",
- ∈ Str                      → "no match"
+{s | ast = rep_plus s_exp s ↦ "match",
+ ∈ Str                      ↦ "no match"
 }
 stdin
 ```
@@ -457,8 +452,8 @@ which is equivalent to:
 
 ```
 stdout =
-{∈ Dom(rep_plus s_exp) → "match",
- ∈ Str                 → "no match"
+{∈ Dom(rep_plus s_exp) ↦ "match",
+ ∈ Str                 ↦ "no match"
 }
 stdin
 ```
@@ -466,8 +461,8 @@ stdin
 #### Example: a combinatorial parser for recognizing strings whose length is composite, where all the characters are the same. Also works for the concatenation of a composite number of repeated strings.
 
 ```
-Rep_star = {s → {'',   Rep_plus s}}
-Rep_plus = {s → {s ++  Rep_star s}}
+Rep_star = {s ↦ {'',   Rep_plus s}}
+Rep_plus = {s ↦ {s ++  Rep_star s}}
 
 Composite_length =
 {s ++ ∈ Rep_plus s | len s > 1}
@@ -482,8 +477,8 @@ Composite_length =
 
 ```
 stdout =
-{∈ Composite_length → "composite",
- ∈ Str              → "not composite"
+{∈ Composite_length ↦ "composite",
+ ∈ Str              ↦ "not composite"
 }
 stdin
 ```
@@ -499,13 +494,13 @@ Nat = {n ∈ Int | n ≥ 0}
 ```
 
 ```
-dec = {x → x-1}
+dec = {x ↦ x-1}
 ```
 
 ```
 fact =
-{0 → 1,
- n ∈ Int | n > 0 → n * fact(dec n)
+{0 ↦ 1,
+ n ∈ Int | n > 0 ↦ n * fact(dec n)
 }
 ```
 
@@ -513,24 +508,24 @@ Note that the compiler has to know that `dec` applied to an integer is an intege
 
 ```
 first =
-{e:r → e}
+{e:r ↦ e}
 ```
 
 ```
 rest =
-{e:r → r}
+{e:r ↦ r}
 ```
 
 Three equivalent definitions of `second`:
 
 ```
 second =
-{e1:e2:r → e2}
+{e1:e2:r ↦ e2}
 ```
 
 ```
 second =
-{s | len s ≥ 2 → first(rest s)}
+{s | len s ≥ 2 ↦ first(rest s)}
 ```
 
 Unlike Clojure, fns such as `first` and `rest` require seqences of length ≥ 1. In general, Timeless fns have the smallest domain possible, to allow better well-formedness checking.
@@ -539,33 +534,33 @@ The Timeless compiler can infer that `s` has length ≥ 2 from the domains of `f
 
 ```
 second =
-{s → first(rest s)}
+{s ↦ first(rest s)}
 ```
 
 ```
 intToChar =
-{n = charToInt c → c}
+{n = charToInt c ↦ c}
 ```
 
 `:` is the cons operator, but `cons` could have been defined from `++` as:
 
 ```
 cons =
-{e → {r → [e] ++ r}}
+{e ↦ {r ↦ [e] ++ r}}
 ```
 
 ```
 map =
-{f →
- {e:r → f e : map f r}}
+{f ↦
+ {e:r ↦ f e : map f r}}
 ```
 
 ```
 filter =
-{pred →
- {[]           → [],
-  e:r | pred e → e : filter pred r,
-  e:r          → filter pred r}}
+{pred ↦
+ {[]           ↦ [],
+  e:r | pred e ↦ e : filter pred r,
+  e:r          ↦ filter pred r}}
 ```
 
 Alternatively:
@@ -574,43 +569,63 @@ Alternatively:
 filter =
 {pred |
  f =
-  {[]           → [],
-   e:r | pred e → e : f r,
-   e:r          → f r}
- → f}
+  {[]           ↦ [],
+   e:r | pred e ↦ e : f r,
+   e:r          ↦ f r}
+ ↦ f}
 ```
 
 ```
-identity = {x → x}
+identity = {x ↦ x}
 ```
 
 ```
 take =
-{0 → [],
- n →
- {s → first s ++ take (dec n) (rest s)}}
+{0 ↦ [],
+ n ↦
+ {s ↦ first s ++ take (dec n) (rest s)}}
 ```
 
 ```
 implies =
-{p → {q → not p ∧ q}}
+{p ↦ {q ↦ ¬p ∧ q}}
 ```
 
 `ImgOf` applied to a set `S` and a fn `f` returns the image of `S` under `f`:
 
 ```
 ImgOf =
-{S → {f → Img {x ∈ S → f x}}}
+{S ↦ {f ↦ Img {x ∈ S ↦ f x}}}
 ```
 
 ```
 flip =
-{f ∈ Fn Obj Fn →
- {a → {b → f b a}}}
+{f ∈ (Obj ⇸ Fn) ↦
+ {a ↦ {b ↦ f b a}}}
 ```
 
 Or more simply:
 
 ```
-flip = {f → {a → {b → f b a}}}
+flip = {f ↦ {a ↦ {b ↦ f b a}}}
+```
+
+`SetOf` and `SeqOf` are fns that are applied to a set and return a set. E.g.:
+
+* `SetOf Num` is the set of sets of numbers
+* `SetOf (SetOf Int)` is the set of sets of sets of integers
+* `SeqOf Int` is the set of sequences with integer values
+
+```
+SetOf = {S ↦ {T | T ⊂ S}}
+```
+
+```
+SeqOf = {S ↦ {s ∈ Seq | Img s ⊂ S}}
+```
+
+Alternatively:
+
+```
+SeqOf = {S ↦ {s ∈ Seq ∩ (Nat ⇸ S)}
 ```
