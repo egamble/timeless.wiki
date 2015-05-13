@@ -373,28 +373,28 @@ WS_str         = {∊WS_char : '',
 ```
 S_exp = WS_str ∪
         Symbol ∪
-        {'(' ++ ∈ ⊛(S_exp) ++ ')'}
+        {'(' ++ ∈ Star(S_exp) ++ ')'}
 ```
 
 ```
-⊗ =
+Star =
 {S ⊂ Str ⟼
  {'',
-  ∈ ⊛(S)}
+  ∈ Plus(S)}
 }
 ```
 
 ```
-⊕ =
+Plus =
 {S ⊂ Str ⟼
- {∈ S ++ ∈ ⊛(S)}
+ {∈ S ++ ∈ Star(S)}
 }
 ```
 
 ```
 stdout =
-{∈ ⊕(S_exp) ⟼ "match",
- ∈ Str      ⟼ "no match"
+{∈ Plus(S_exp) ⟼ "match",
+ ∈ Str         ⟼ "no match"
 }
 stdin
 ```
@@ -416,7 +416,7 @@ WS_str         = {∊WS_char : '',
 s_exp =
 {∈ WS_str ⟼ [],
  sym ∈ Symbol ⟼ [sym],
- '(' ++ body ++ ')' ⟼ [⊛ s_exp body]
+ '(' ++ body ++ ')' ⟼ [star s_exp body]
 }
 ```
 
@@ -433,17 +433,17 @@ Parse_rule =
 ```
 
 ```
-⊛ =
+star =
 {r ∈ Parse_rule ⟼
- {'' ⟼ []} ∪ ⊕(r)
+ {'' ⟼ []} ∪ plus(r)
 }
 ```
 
 ```
-⊕ =
+plus =
 {r ∈ Parse_rule ⟼
  {s1 ++ s2 ⟼
-  r s1 ++ (⊛ r s2)
+  r s1 ++ (star r s2)
  }
 }
 ```
@@ -452,8 +452,8 @@ The generated AST is ignored in this definition of `stdout`:
 
 ```
 stdout =
-{s | ast = (⊕ s_exp s) ⟼ "match",
- ∈ Str                 ⟼ "no match"
+{s | ast = (plus s_exp s) ⟼ "match",
+ ∈ Str                    ⟼ "no match"
 }
 stdin
 ```
@@ -462,8 +462,8 @@ which is equivalent to:
 
 ```
 stdout =
-{∈ Dom(⊕ s_exp) ⟼ "match",
- ∈ Str          ⟼ "no match"
+{∈ Dom(plus s_exp) ⟼ "match",
+ ∈ Str             ⟼ "no match"
 }
 stdin
 ```
@@ -472,11 +472,11 @@ stdin
 
 
 ```
-⊛ = {s ⟼ {'',  ⊕(s)}}
-⊕ = {s ⟼ {s ++ ⊛(s)}}
+star = {s ⟼ {'',  plus(s)}}
+plus = {s ⟼ {s ++ star(s)}}
 
 Composite_length =
-{s ++ ∈ ⊕(s) | len s > 1}
+{s ++ ∈ plus(s) | len s > 1}
 
 ```
 
@@ -484,7 +484,7 @@ Alternatively,
 
 ```
 Composite_length =
-{s ++ s ++ ∈ ⊛(s) | len s > 1}
+{s ++ s ++ ∈ star(s) | len s > 1}
 ```
 
 ```
