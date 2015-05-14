@@ -488,18 +488,19 @@ The type of a pattern or guard expression defined with `++` is more general at c
 #### Example: a combinatorial parser recognizer for Lisp S-expressions:
 
 ```
-Alpha_char     = Img(\a..\z ++ \A..\Z)
-Alpha_num_char = Alpha_char ∪ Img(\0..\9)
 WS_char        = {\space, \tab, \newline}
-Alpha_num_str  = {'', (∈ Alpha_num_char):(∈ Alpha_num_str)}
-Symbol         = {(∈ Alpha_char):(∈ Alpha_num_str)}
 WS_str         = {(∈ WS_char):'',
                   (∈ WS_char):(∈ WS_str)}
+
+Alpha_char     = Img(\a..\z ++ \A..\Z)
+Alpha_num_char = Alpha_char ∪ Img(\0..\9)
+Alpha_num_str  = {'', (∈ Alpha_num_char):(∈ Alpha_num_str)}
+Symbol_str     = {(∈ Alpha_char):(∈ Alpha_num_str)}
 ```
 
 ```
 S_exp = WS_str ∪
-        Symbol ∪
+        Symbol_str ∪
         {'(' ++ (∈ Star S_exp) ++ ')'}
 ```
 
@@ -528,16 +529,6 @@ stdin
 #### Example: a combinatorial parser for Lisp S-expressions that builds an AST:
 
 ```
-Alpha_char     = Img(\a..\z ++ \A..\Z)
-Alpha_num_char = Alpha_char ∪ Img(\0..\9)
-WS_char        = {\space, \tab, \newline}
-Alpha_num_str  = {'', (∈ Alpha_num_char):(∈ Alpha_num_str)}
-Symbol         = {(∈ Alpha_char):(∈ Alpha_num_str)}
-WS_str         = {(∈ WS_char):'',
-                  (∈ WS_char):(∈ WS_str)}
-```
-
-```
 AST = Symbol ∪ SeqOf AST     # SeqOf is defined in "More examples" below.
 ```
 
@@ -546,12 +537,12 @@ Rule = Str ⇸ AST
 ```
 
 ```
-# s_exp is a parser rule for S-expressions that builds an AST.
-# Note that s_exp ∈ Rule.
+# s_exp is a parser rule for S-expressions that builds an AST. Note that s_exp ∈ Rule.
+# WS_str and Symbol_str are the same as in the S-expression recognizer above.
 
 s_exp =
 {(∈ WS_str)         ⟼ [],
- sym ∈ Symbol       ⟼ [sym],
+ sym ∈ Symbol_str   ⟼ [sym],
  '(' ++ body ++ ')' ⟼ [star s_exp body]
 }
 ```
