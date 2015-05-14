@@ -321,24 +321,80 @@ Characters following a `#` on a line are comments, except for `#use`.
 
 For reference, the Unicode code points of all the non-ASCII characters in Timeless syntax are given below.
 
-* `↦` (U+21A6)
-* `⟼` (U+27FC)
-* `→` (U+2192)
-* `⟶` (U+27F6)
-* `⇸` (U+21F8)
-* `∘` (U+2218)
-* `∩` (U+2229)
-* `∪` (U+222A)
-* `∧` (U+2227)
-* `∨` (U+2228)
-* `¬` (U+00AC)
-* `≠` (U+2260)
-* `≤` (U+2264)
-* `≥` (U+2265)
-* `⊂` (U+2282)
-* `⊃` (U+2283)
-* `∈` (U+2208)
-* `∊` (U+220A)
+<table>
+  <tr>
+    <td><code>↦</code></td>
+    <td>U+21A6</td>
+  </tr>
+  <tr>
+    <td><code>⟼</code></td>
+    <td>U+27FC</td>
+  </tr>
+  <tr>
+    <td><code>→</code></td>
+    <td>U+2192</td>
+  </tr>
+  <tr>
+    <td><code>⟶</code></td>
+    <td>U+27F6</td>
+  </tr>
+  <tr>
+    <td><code>⇸</code></td>
+    <td>U+21F8</td>
+  </tr>
+  <tr>
+    <td><code>∘</code></td>
+    <td>U+2218</td>
+  </tr>
+  <tr>
+    <td><code>∩</code></td>
+    <td>U+2229</td>
+  </tr>
+  <tr>
+    <td><code>∪</code></td>
+    <td>U+222A</td>
+  </tr>
+  <tr>
+    <td><code>∧</code></td>
+    <td>U+2227</td>
+  </tr>
+  <tr>
+    <td><code>∨</code></td>
+    <td>U+2228</td>
+  </tr>
+  <tr>
+    <td><code>¬</code></td>
+    <td>U+00AC</td>
+  </tr>
+  <tr>
+    <td><code>≠</code></td>
+    <td>U+2260</td>
+  </tr>
+  <tr>
+    <td><code>≤</code></td>
+    <td>U+2264</td>
+  </tr>
+  <tr>
+    <td><code>≥</code></td>
+    <td>U+2265</td>
+  </tr>
+  <tr>
+    <td><code>⊂</code></td>
+    <td>U+2282</td>
+  </tr>
+  <tr>
+    <td><code>⊃</code></td>
+    <td>U+2283</td>
+  </tr>
+  <tr>
+    <td><code>∈</code></td>
+    <td>U+2208</td>
+  </tr>
+  <tr>
+    <td><code>∊</code></td>
+    <td>U+220A</td>
+  </tr>
+</table>
 
 ## ASCII equivalents
 
