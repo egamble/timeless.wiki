@@ -568,7 +568,7 @@ The generated AST is ignored in this example definition of `stdout`.
 ```
 stdout =
 {s | ast = (plus s_exp s) ⟼ "match",
- (∈ Str)                  ⟼ "no match"
+ _                        ⟼ "no match"
 }
 stdin
 ```
