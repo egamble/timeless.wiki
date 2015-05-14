@@ -506,8 +506,7 @@ S_exp = WS_str ∪
 ```
 Star =
 {S ⊂ Str ⟼
- {'',
-  (∈ Plus S)}
+ {'', (∈ Plus S)}
 }
 ```
 
