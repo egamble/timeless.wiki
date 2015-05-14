@@ -520,7 +520,7 @@ Plus =
 ```
 stdout =
 {(∈ Plus S_exp) ⟼ "match",
- (∈ Str)        ⟼ "no match"
+ _              ⟼ "no match"
 }
 stdin
 ```
@@ -578,7 +578,7 @@ which is equivalent to:
 ```
 stdout =
 {(∈ Dom(plus s_exp)) ⟼ "match",
- (∈ Str)             ⟼ "no match"
+ _                   ⟼ "no match"
 }
 stdin
 ```
@@ -605,7 +605,7 @@ Composite =
 ```
 stdout =
 {(∈ Composite) ⟼ "composite",
- (∈ Str)       ⟼ "not composite"
+ _             ⟼ "not composite"
 }
 stdin
 ```
