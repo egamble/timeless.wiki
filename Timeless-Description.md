@@ -179,6 +179,8 @@ The literal empty sequence `[]` and literal empty strings `''` and `""` are tech
 
 Function application is denoted by adjacency (with intervening whitespace if necessary or desired). Application is left-associative. Parens are only necessary for breaking precedence (so, grouping).
 
+Function application has higher precedence than all operators.
+
 Sequences and strings can be applied.
 
 ## Operators
