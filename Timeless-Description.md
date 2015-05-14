@@ -94,7 +94,7 @@ Function literal syntax is `{<clause>, …}`.
 
 The character `⟼` is an alternative to `↦`.
 
-`<guard>` is a boolean-value expression. A missing guard expression is `true`.
+`<guard>` is a boolean-value expression. A missing guard expression is `true`. The guard delimiter `|` is often read aloud as "such that".
 
 The compiler puts each clause into _normal_ form by generating new names `<pattern name>` and `<val name>` and rewriting the clause as
 
@@ -295,6 +295,15 @@ The image of `a..b` or `a...b` is the set of integers or characters from `a` to 
 
 `charToInt` converts a character to an Unicode code point integer, or vice-versa via an equality assertion.
 
+## Programs
+
+A program is a file of global (top-level) assertions of the form `<name> <op> <expr>`, where `<op>` is `=`, `∈` or `⊂`. The assertions are order-independent.
+
+There is a pre-defined name `stdin`, which is bound to a lazy string of indefinite length, potentially infinite.
+
+Each program must define the name `stdout`, e.g. `stdout = <some expression involving stdin>`. Only one string is output to `stdout`, even if there is more than one value of the `stdout` expression.
+
+The compiler will arrange to output intermediate results to `stdout` at appropriate times. Regardless of what intermediate results have already been output, if the program reaches a point where there is no well-formed expression to evaluate, the program stops and errors. 
 
 ## Importing definitions from another file
 
@@ -353,16 +362,6 @@ ASCII equivalents of the non-ASCII characters of Timeless syntax are defined bel
 * `∊` (none)
 
 When `|` can be parsed as either a union operator or a guard delimiter in a clause, an editor or preprocessor can prefer the guard delimiter interpretation, because a union expression can always be made unambiguous by surrounding it with parens.
-
-## Programs
-
-A program is a file of global (top-level) assertions of the form `<name> <op> <expr>`, where `<op>` is `=`, `∈` or `⊂`. The assertions are order-independent.
-
-There is a pre-defined name `stdin`, which is bound to a lazy string of indefinite length, potentially infinite.
-
-Each program must define the name `stdout`, e.g. `stdout = <some expression involving stdin>`. Only one string is output to `stdout`, even if there is more than one value of the `stdout` expression.
-
-The compiler will arrange to output intermediate results to `stdout` at appropriate times. Regardless of what intermediate results have already been output, if the program reaches a point where there is no well-formed expression to evaluate, the program stops and errors. 
 
 ## Parser combinators
 
