@@ -541,42 +541,37 @@ WS_str         = {(∈ WS_char) : '',
 ```
 
 ```
+# s_exp is a parser rule for S-expressions that builds an AST.
+# Note that s_exp ∈ Str ⇸ AST.
+
 s_exp =
-{(∈ WS_str) ⟼ [],
- sym ∈ Symbol ⟼ [sym],
+{(∈ WS_str)        ⟼ [],
+ sym ∈ Symbol      ⟼ [sym],
  '(' ++ body ++ ')' ⟼ [star s_exp body]
 }
 ```
 
 ```
-AST = Symbol ∪ {s ∈ Seq | Img s ⊂ AST}
-```
-
-```
-Rule =
-{r :
- Dom r ⊂ Str ∧
- Img r ⊂ AST
-}
+AST = Symbol ∪ {s ∈ Seq | s ∈ Nat ⇸ AST}
 ```
 
 ```
 star =
-{r ∈ Rule ⟼
- {'' ⟼ []} ∪ plus(r)
+{rule ∈ (Str ⇸ AST) ⟼
+ {'' ⟼ []} ∪ plus(rule)
 }
 ```
 
 ```
 plus =
-{r ∈ Rule ⟼
+{rule ∈ (Str ⇸ AST) ⟼
  {s1 ++ s2 ⟼
-  r s1 ++ (star r s2)
+  r s1 ++ (star rule s2)
  }
 }
 ```
 
-The generated AST is ignored in this definition of `stdout`:
+The generated AST is ignored in this example definition of `stdout`.
 
 ```
 stdout =
