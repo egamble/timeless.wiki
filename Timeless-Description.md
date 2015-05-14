@@ -540,7 +540,6 @@ WS_str         = {(∈ WS_char) : '',
 
 ```
 AST = Symbol ∪ SeqOf AST  # SeqOf is defined in "More examples" below.
-
 ```
 
 ```
