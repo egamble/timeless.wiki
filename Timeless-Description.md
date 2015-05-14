@@ -679,7 +679,8 @@ cons =
 ```
 map =
 {f ↦
- {e:r ↦ f e : map f r}}
+ {[]            ↦ [],
+  e:r           ↦ f e : map f r}}
 ```
 
 ```
