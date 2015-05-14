@@ -541,30 +541,36 @@ WS_str         = {(∈ WS_char) : '',
 ```
 
 ```
+# SeqOf is defined in "More examples" below.
+
+AST = Symbol ∪ SeqOf AST
+```
+
+```
+Rule = Str ⇸ AST
+```
+
+```
 # s_exp is a parser rule for S-expressions that builds an AST.
-# Note that s_exp ∈ Str ⇸ AST.
+# Note that s_exp ∈ Rule.
 
 s_exp =
-{(∈ WS_str)        ⟼ [],
- sym ∈ Symbol      ⟼ [sym],
+{(∈ WS_str)         ⟼ [],
+ sym ∈ Symbol       ⟼ [sym],
  '(' ++ body ++ ')' ⟼ [star s_exp body]
 }
 ```
 
 ```
-AST = Symbol ∪ {s ∈ Seq | s ∈ Nat ⇸ AST}
-```
-
-```
 star =
-{rule ∈ (Str ⇸ AST) ⟼
+{rule ∈ Rule ⟼
  {'' ⟼ []} ∪ plus(rule)
 }
 ```
 
 ```
 plus =
-{rule ∈ (Str ⇸ AST) ⟼
+{rule ∈ Rule ⟼
  {s1 ++ s2 ⟼
   r s1 ++ (star rule s2)
  }
