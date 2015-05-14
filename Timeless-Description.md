@@ -120,6 +120,10 @@ The scope of bindings of the unbound names in a guard expression extends only to
 
 Note that shadowing is not possible in Timeless. Accidental use of bound names can be avoided in an editor if unbound names are highlighted in some way.
 
+## Set definitions
+
+Set literal syntax is the same as function syntax, except that clauses omit `↦ <val>`.
+
 ## Embedded assertions
 
 An _embedded_ membership, subset or equality assertion is an expression of the form `<expr1> <op> <expr2>`, where `<op>` is `∈` or `⊂` or `=`, within the pattern expression of a clause. Assertions of the form `(<op>) <expr1> <expr2>` are not considered embedded.
@@ -164,10 +168,6 @@ Examples:
     <td><code>{[a, b] | [a, b] ∈ [Str, Str] ↦ a++b}</code></td>
   </tr>
 </table>
-
-## Set definitions
-
-Set literal syntax is the same as function syntax, except that clauses omit `↦ <val>`.
 
 ## Empty function and set
 
