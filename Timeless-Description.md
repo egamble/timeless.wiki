@@ -400,24 +400,80 @@ For reference, the Unicode code points of all the non-ASCII characters in Timele
 
 ASCII equivalents of the non-ASCII characters of Timeless syntax are defined below. These are not recognized by the Timeless compiler, but could be recognized, for example, by a Timeless-specific editor mode, or by a preprocessor, and translated into the correct non-ASCII syntax.
 
-* `↦` `=>`
-* `⟼` (none)
-* `→` `->`
-* `⟶` (none)
-* `⇸` `+>`
-* `∘` `.`
-* `∩` `&`
-* `∪` `|`
-* `∧` `&&`
-* `∨` `||`
-* `¬` `~`
-* `≠` `/=`
-* `≤` `<=`
-* `≥` `>=`
-* `⊂` `<<`
-* `⊃` `>>`
-* `∈` `<-`
-* `∊` (none)
+<table>
+  <tr>
+    <td><code>↦</code></td>
+    <td><code>=&gt;</code></td>
+  </tr>
+  <tr>
+    <td><code>⟼</code></td>
+    <td>(none)</td>
+  </tr>
+  <tr>
+    <td><code>→</code></td>
+    <td><code>-&gt;</code></td>
+  </tr>
+  <tr>
+    <td><code>⟶</code></td>
+    <td>(none)</td>
+  </tr>
+  <tr>
+    <td><code>⇸</code></td>
+    <td><code>+&gt;</code></td>
+  </tr>
+  <tr>
+    <td><code>∘</code></td>
+    <td><code>.</code></td>
+  </tr>
+  <tr>
+    <td><code>∩</code></td>
+    <td><code>&amp;</code></td>
+  </tr>
+  <tr>
+    <td><code>∪</code></td>
+    <td><code>|</code></td>
+  </tr>
+  <tr>
+    <td><code>∧</code></td>
+    <td><code>&amp;&amp;</code></td>
+  </tr>
+  <tr>
+    <td><code>∨</code></td>
+    <td><code>||</code></td>
+  </tr>
+  <tr>
+    <td><code>¬</code></td>
+    <td><code>~</code></td>
+  </tr>
+  <tr>
+    <td><code>≠</code></td>
+    <td><code>/=</code></td>
+  </tr>
+  <tr>
+    <td><code>≤</code></td>
+    <td><code>&lt;=</code></td>
+  </tr>
+  <tr>
+    <td><code>≥</code></td>
+    <td><code>&gt;=</code></td>
+  </tr>
+  <tr>
+    <td><code>⊂</code></td>
+    <td><code>&lt;&lt;</code></td>
+  </tr>
+  <tr>
+    <td><code>⊃</code></td>
+    <td><code>&gt;&gt;</code></td>
+  </tr>
+  <tr>
+    <td><code>∈</code></td>
+    <td><code>&lt;-</code></td>
+  </tr>
+  <tr>
+    <td><code>∊</code></td>
+    <td><code>(none)</code></td>
+  </tr>
+</table>
 
 When `|` can be parsed as either a union operator or a guard delimiter in a clause, an editor or preprocessor can prefer the guard delimiter interpretation, because a union expression can always be made unambiguous by surrounding it with parens.
 
