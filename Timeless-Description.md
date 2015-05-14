@@ -685,9 +685,9 @@ map =
 ```
 filter =
 {pred ↦
- {[]           ↦ [],
-  e:r | pred e ↦ e : filter pred r,
-  e:r          ↦ filter pred r}}
+ {[]            ↦ [],
+  e:r | pred e  ↦ e : filter pred r,
+  e:r           ↦ filter pred r}}
 ```
 
 Alternatively:
@@ -696,9 +696,9 @@ Alternatively:
 filter =
 {pred |
  f =
-  {[]           ↦ [],
-   e:r | pred e ↦ e : f r,
-   e:r          ↦ f r}
+  {[]            ↦ [],
+   e:r | pred e  ↦ e : f r,
+   e:r           ↦ f r}
  ↦ f}
 ```
 
@@ -709,8 +709,7 @@ identity = {x ↦ x}
 ```
 take =
 {0 ↦ [],
- n ↦
- {s ↦ first s ++ take (dec n) (rest s)}}
+ n ↦ {s ↦ first s ++ take (dec n) (rest s)}}
 ```
 
 ```
@@ -720,8 +719,7 @@ implies =
 
 ```
 flip =
-{f ∈ (Obj ⇸ Fn) ↦
- {a ↦ {b ↦ f b a}}}
+{f ∈ (Obj ⇸ Fn) ↦ {a ↦ {b ↦ f b a}}}
 ```
 
 Or more simply:
