@@ -471,7 +471,7 @@ ASCII equivalents of the non-ASCII characters of Timeless syntax are defined bel
   </tr>
   <tr>
     <td><code>∊</code></td>
-    <td><code>(none)</code></td>
+    <td>(none)</td>
   </tr>
 </table>
 
