@@ -122,13 +122,11 @@ Note that shadowing is not possible in Timeless. Accidental use of bound names c
 
 ## Embedded assertions
 
-An _embedded_ membership, subset or equality assertion is an expression of the form `<expr1> <op> <expr2>`, where `<op>` is `∈` or `⊂` or `=`, within the pattern or guard expression of a clause, not the entire guard expression, and not an argument of a `∧`, `∨` or `¬` operator. Assertions of the form `(<op>) <expr1> <expr2>` are not considered embedded.
+An _embedded_ membership, subset or equality assertion is an expression of the form `<expr1> <op> <expr2>`, where `<op>` is `∈` or `⊂` or `=`, within the pattern expression of a clause. Assertions of the form `(<op>) <expr1> <expr2>` are not considered embedded.
 
-At compile time, after clause normalization as described above, an embedded assertion is replaced in the guard expression with a generated name `<name>`. The `<guard>` expression is then replaced with `<guard> ∧ <name> = <expr1> ∧ <name> <op> <expr2>`.
+At compile time, an embedded assertion is replaced in the pattern expression with a generated name `<name>`. The `<guard>` expression is then replaced with `<guard> ∧ <name> = <expr1> ∧ <name> <op> <expr2>`.
 
-When `<op>` is `∈` or `⊂`, the left side can be missing, in which case a name is generated and inserted on the left side before the replacements are done.
-
-Embedded expressions can also be used within a top-level assertion. For example, a top-level assertion `<name> = <expr1> ∈ <expr2>` will be replaced at compile time with two top-level assertions `<name> = <expr1>` and `<name> ∈ <expr2>`.
+When `<op>` is `∈` or `⊂`, the left side will often be the wildcard name `_`. The left side expression can be omitted entirely if the assertion is surrounded by parens. E.g. `_ ∈ <expr>` is equivalent to `(∈ <expr>)`.
 
 Examples:
 
@@ -138,7 +136,11 @@ Examples:
     <th>is equivalent to</th>
   </tr>
   <tr>
-    <td><code>{∈ Int}</code></td>
+    <td><code>{(∈ Int)}</code></td>
+    <td><code>{n | n ∈ Int}</code></td>
+  </tr>
+  <tr>
+    <td><code>{_ ∈ Int}</code></td>
     <td><code>{n | n ∈ Int}</code></td>
   </tr>
   <tr>
@@ -267,11 +269,9 @@ The left side of the range operators can be `-inf` and the right side can be `in
 
 An operator (both infix and prefix) can be surrounded by parens for use as a fn. E.g. `(-) a b` is equivalent to `a - b`. Fns made in this way are objects to which other fns can be applied and to which names can be bound.
 
-Partial fns can be also be made from infix operators, as in Haskell, by surrounding an incomplete infix operation with parens. E.g. `(- a) b` is equivalent to `b - a` and `(a -) b` is equivalent to `a - b`. This does not apply to [embedded assertions](#embedded-assertions), which are not interpreted as partial functions.
-
 Infix operator expressions of the form `a <op> b` are considered to be curried fn applications of the form `(<op>) a b` when checking for well-formedness.
 
-A function-valued expression can be surrounded by backquotes for use as an infix operator. Thus `<fn expr> a b` is equivalent to ``a `<fn expr>` b``.
+A name bound to a fn can be surrounded by backquotes for use as an infix operator. Thus `<name> a b` is equivalent to ``a `<name>` b``.
 
 ## Predefined sets and functions
 
@@ -379,37 +379,37 @@ Alpha_char     = Img(\a..\z ++ \A..\Z)
 Alpha_num_char = Alpha_char ∪ Img(\0..\9)
 WS_char        = {\space, \tab, \newline}
 Alpha_num_str  = {'',
-                  ∈Alpha_num_char : ∈Alpha_num_str}
-Symbol         = {∈Alpha_char : ∈Alpha_num_str}
-WS_str         = {∈WS_char : '',
-                  ∈WS_char : ∈WS_str)}
+                  (∈ Alpha_num_char) : (∈ Alpha_num_str)}
+Symbol         = {(∈ Alpha_char) : (∈ Alpha_num_str)}
+WS_str         = {(∈ WS_char) : '',
+                  (∈ WS_char) : (∈ WS_str)}
 ```
 
 ```
 S_exp = WS_str ∪
         Symbol ∪
-        {'(' ++ ∈ Star(S_exp) ++ ')'}
+        {'(' ++ (∈ Star S_exp) ++ ')'}
 ```
 
 ```
 Star =
 {S ⊂ Str ⟼
  {'',
-  ∈ Plus(S)}
+  (∈ Plus S)}
 }
 ```
 
 ```
 Plus =
 {S ⊂ Str ⟼
- {∈ S ++ ∈ Star(S)}
+ {(∈ S) ++ (∈ Star S)}
 }
 ```
 
 ```
 stdout =
-{∈ Plus(S_exp) ⟼ "match",
- ∈ Str         ⟼ "no match"
+{(∈ Plus S_exp) ⟼ "match",
+ (∈ Str)        ⟼ "no match"
 }
 stdin
 ```
@@ -421,15 +421,15 @@ Alpha_char     = Img(\a..\z ++ \A..\Z)
 Alpha_num_char = Alpha_char ∪ Img(\0..\9)
 WS_char        = {\space, \tab, \newline}
 Alpha_num_str  = {'',
-                  ∈Alpha_num_char : ∈Alpha_num_str}
-Symbol         = {∈Alpha_char : ∈Alpha_num_str}
-WS_str         = {∈WS_char : '',
-                  ∈WS_char : ∈WS_str)}
+                  (∈ Alpha_num_char) : (∈ Alpha_num_str)}
+Symbol         = {(∈ Alpha_char) : (∈ Alpha_num_str)}
+WS_str         = {(∈ WS_char) : '',
+                  (∈ WS_char) : (∈ WS_str)}
 ```
 
 ```
 s_exp =
-{∈ WS_str ⟼ [],
+{(∈ WS_str) ⟼ [],
  sym ∈ Symbol ⟼ [sym],
  '(' ++ body ++ ')' ⟼ [star s_exp body]
 }
@@ -468,7 +468,7 @@ The generated AST is ignored in this definition of `stdout`:
 ```
 stdout =
 {s | ast = (plus s_exp s) ⟼ "match",
- ∈ Str                    ⟼ "no match"
+ (∈ Str)                  ⟼ "no match"
 }
 stdin
 ```
@@ -477,8 +477,8 @@ which is equivalent to:
 
 ```
 stdout =
-{∈ Dom(plus s_exp) ⟼ "match",
- ∈ Str             ⟼ "no match"
+{(∈ Dom(plus s_exp)) ⟼ "match",
+ (∈ Str)             ⟼ "no match"
 }
 stdin
 ```
@@ -490,22 +490,22 @@ stdin
 star = {s ⟼ {'',  plus(s)}}
 plus = {s ⟼ {s ++ star(s)}}
 
-Composite_length =
-{s ++ ∈ plus(s) | len s > 1}
+Composite =
+{s ++ (∈ plus s) | len s > 1}
 
 ```
 
 Alternatively,
 
 ```
-Composite_length =
-{s ++ s ++ ∈ star(s) | len s > 1}
+Composite =
+{s ++ s ++ (∈ star s) | len s > 1}
 ```
 
 ```
 stdout =
-{∈ Composite_length ⟼ "composite",
- ∈ Str              ⟼ "not composite"
+{(∈ Composite) ⟼ "composite",
+ (∈ Str)       ⟼ "not composite"
 }
 stdin
 ```
