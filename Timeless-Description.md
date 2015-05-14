@@ -499,8 +499,7 @@ Symbol_str     = {(∈ Alpha_char):(∈ Alpha_num_str)}
 ```
 
 ```
-S_exp = WS_str ∪
-        Symbol_str ∪
+S_exp = WS_str ∪ Symbol_str ∪
         {'(' ++ (∈ Star S_exp) ++ ')'}
 ```
 
@@ -537,7 +536,8 @@ Rule = Str ⇸ AST
 ```
 
 ```
-# s_exp is a parser rule for S-expressions that builds an AST. Note that s_exp ∈ Rule.
+# s_exp is a parser rule for S-expressions that builds an AST.
+# Note that s_exp ∈ Rule.
 # WS_str and Symbol_str are the same as in the S-expression recognizer above.
 
 s_exp =
