@@ -491,8 +491,7 @@ The type of a pattern or guard expression defined with `++` is more general at c
 Alpha_char     = Img(\a..\z ++ \A..\Z)
 Alpha_num_char = Alpha_char ∪ Img(\0..\9)
 WS_char        = {\space, \tab, \newline}
-Alpha_num_str  = {'',
-                  (∈ Alpha_num_char) : (∈ Alpha_num_str)}
+Alpha_num_str  = {'', (∈ Alpha_num_char) : (∈ Alpha_num_str)}
 Symbol         = {(∈ Alpha_char) : (∈ Alpha_num_str)}
 WS_str         = {(∈ WS_char) : '',
                   (∈ WS_char) : (∈ WS_str)}
@@ -533,17 +532,15 @@ stdin
 Alpha_char     = Img(\a..\z ++ \A..\Z)
 Alpha_num_char = Alpha_char ∪ Img(\0..\9)
 WS_char        = {\space, \tab, \newline}
-Alpha_num_str  = {'',
-                  (∈ Alpha_num_char) : (∈ Alpha_num_str)}
+Alpha_num_str  = {'', (∈ Alpha_num_char) : (∈ Alpha_num_str)}
 Symbol         = {(∈ Alpha_char) : (∈ Alpha_num_str)}
 WS_str         = {(∈ WS_char) : '',
                   (∈ WS_char) : (∈ WS_str)}
 ```
 
 ```
-# SeqOf is defined in "More examples" below.
+AST = Symbol ∪ SeqOf AST  # SeqOf is defined in "More examples" below.
 
-AST = Symbol ∪ SeqOf AST
 ```
 
 ```
