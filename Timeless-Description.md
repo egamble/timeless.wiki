@@ -60,7 +60,7 @@ There is no radix specifier; all finite number literals are decimal.
 
 ## Names
 
-Names are composed of upper and lower case letters, digits, underscores, single quotes and any non-ASCII Unicode characters except the non-ASCII syntactic elements of Timeless. Names are case sensitive. Names can't start with a digit or a single quote.
+Names are composed of upper and lower case letters, digits, underscores, single quotes and any non-ASCII Unicode characters except the [non-ASCII syntactic elements of Timeless](#code-points-of-non-ascii-syntactic-elements). Names are case sensitive. Names can't start with a digit or a single quote.
 
 The name consisting of a single underscore is used as a wild card in patterns.
 
