@@ -313,7 +313,7 @@ Characters following a `#` on a line are comments, except for `#use`.
 
 ## Command line programs
 
-When Timeless code is run from the command line (rather than a REPL) there is a pre-defined name `stdin`, which is bound to a lazy string of indefinite length, potentially infinite. The Timeless source file must define the name `stdout`, e.g. `stdout = <some expression involving stdin>`.
+When Timeless code is run from the command line (rather than a REPL) there is a pre-defined name `stdin`, which is bound to a lazy string of indefinite length, potentially infinite. The source file must define the name `stdout`, e.g. `stdout = <some expression involving stdin>`.
 
 The compiler will arrange to output intermediate results to `stdout` at appropriate times. Regardless of what intermediate results have already been output, if the program reaches a point where there is no well-formed expression to evaluate, the program stops and errors. 
 
@@ -321,13 +321,11 @@ Only one string is output to `stdout`, even if there is more than one value of t
 
 ## Parser combinators
 
-Parser combinators are considered the normal facility in Timeless for reducing or transforming sequences, e.g. transforming stdin to stdout. Functions or sets defined with pattern or guard expressions involving `++` recognize matching inputs via backtracking search at run time.
+Parser combinators are considered the normal facility in Timeless for reducing or transforming sequences, e.g. transforming `stdin` to `stdout`. Functions or sets defined with pattern or guard expressions involving `++` recognize matching inputs via backtracking search at run time.
 
-Parser rules defined as sets can only recognize sequences, whereas parser rules defined as functions can recognize and reduce or transform sequences.
+Parser rules defined as sets can only recognize sequences, whereas parser rules defined as functions can recognize sequences and transform them. Examples of both types of parsers are below.
 
-The type of a pattern or guard expression defined with `++` is more general at compile time than at run time. At compile time the type inferred for `++` is just string or sequence. At run time, backtracking search determines whether such a clause succeeds.
-
-#### Example: a combinatorial parser recognizer for Lisp S-expressions:
+#### A parser that recognizes S-expressions
 
 ```
 WS_char        = {\space, \tab, \newline}
@@ -367,7 +365,7 @@ stdout =
 stdin
 ```
 
-#### Example: a combinatorial parser for Lisp S-expressions that builds an AST:
+#### A parser that recognizes S-expressions and builds an AST
 
 ```
 AST = Symbol ∪ SeqOf AST     # SeqOf is defined in "More examples" below.
@@ -425,8 +423,9 @@ stdout =
 stdin
 ```
 
-#### Example: a combinatorial parser for recognizing strings whose length is composite, where all the characters are the same. Also works for the concatenation of a composite number of repeated strings.
+#### A parser that recognizes composite-length strings
 
+This works on strings whose length is composite (i.e. not prime) where all the characters are the same and, more generally, on strings that are the concatenation of a composite number of identical strings.
 
 ```
 star = {s ⟼ {'',  plus(s)}}
