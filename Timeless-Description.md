@@ -398,7 +398,7 @@ For reference, the Unicode code points of all the non-ASCII characters in Timele
 
 ## ASCII equivalents
 
-ASCII equivalents of the non-ASCII characters of Timeless syntax are defined below. These are not recognized by the Timeless compiler, but could be recognized, for example, by a Timeless-specific editor mode, or by a preprocessor, and translated into the correct non-ASCII syntax.
+Suggested ASCII equivalents of the non-ASCII characters of Timeless syntax are given below. These are not recognized by the Timeless compiler, but could be recognized, for example, by a Timeless-specific editor mode, or by a preprocessor, and translated into the correct non-ASCII syntax.
 
 <table>
   <tr>
@@ -476,6 +476,8 @@ ASCII equivalents of the non-ASCII characters of Timeless syntax are defined bel
 </table>
 
 When `|` can be parsed as either a union operator or a guard delimiter in a clause, an editor or preprocessor can prefer the guard delimiter interpretation, because a union expression can always be made unambiguous by surrounding it with parens.
+
+Alternative bigram ASCII equivalents for `∘` `∩` `∪` and `¬` could be `#.` `#&` `#|` and `#~`. These bigrams could be translated without parsing context, for example when using Emacs abbrev mode.
 
 ## Parser combinators
 
