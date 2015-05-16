@@ -313,9 +313,11 @@ Characters following a `#` on a line are comments, except for `#use`.
 
 ## Command line programs
 
-When Timeless code is run from the command line (rather than a REPL) there is a pre-defined name `stdin`, which is bound to a lazy string of indefinite length, potentially infinite. The Timeless source file must define the name `stdout`, e.g. `stdout = <some expression involving stdin>`. Only one string is output to `stdout`, even if there is more than one value of the `stdout` expression.
+When Timeless code is run from the command line (rather than a REPL) there is a pre-defined name `stdin`, which is bound to a lazy string of indefinite length, potentially infinite. The Timeless source file must define the name `stdout`, e.g. `stdout = <some expression involving stdin>`.
 
 The compiler will arrange to output intermediate results to `stdout` at appropriate times. Regardless of what intermediate results have already been output, if the program reaches a point where there is no well-formed expression to evaluate, the program stops and errors. 
+
+Only one string is output to `stdout`, even if there is more than one value of the `stdout` expression.
 
 ## Code points of non-ASCII syntactic elements
 
