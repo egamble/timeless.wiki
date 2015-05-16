@@ -423,15 +423,15 @@ Suggested ASCII equivalents of the non-ASCII characters of Timeless syntax are g
   </tr>
   <tr>
     <td><code>∘</code></td>
-    <td><code>.</code></td>
+    <td><code>.</code> or <code>#.</code></td>
   </tr>
   <tr>
     <td><code>∩</code></td>
-    <td><code>&amp;</code></td>
+    <td><code>&amp;</code> or <code>#&amp;</code></td>
   </tr>
   <tr>
     <td><code>∪</code></td>
-    <td><code>|</code></td>
+    <td><code>|</code> or <code>#|</code></td>
   </tr>
   <tr>
     <td><code>∧</code></td>
@@ -443,7 +443,7 @@ Suggested ASCII equivalents of the non-ASCII characters of Timeless syntax are g
   </tr>
   <tr>
     <td><code>¬</code></td>
-    <td><code>~</code></td>
+    <td><code>~</code> or <code>#~</code></td>
   </tr>
   <tr>
     <td><code>≠</code></td>
@@ -477,7 +477,7 @@ Suggested ASCII equivalents of the non-ASCII characters of Timeless syntax are g
 
 When `|` can be parsed as either a union operator or a guard delimiter in a clause, an editor or preprocessor can prefer the guard delimiter interpretation, because a union expression can always be made unambiguous by surrounding it with parens.
 
-Alternative bigram ASCII equivalents for `∘` `∩` `∪` and `¬` could be `#.` `#&` `#|` and `#~`. These bigrams could be translated without parsing their context, for example when using Emacs abbrev mode.
+The alternative bigram ASCII equivalents for `∘` `∩` `∪` `¬` (`#.` `#&` `#|` `#~`) could be used to avoid the need for parsing context before translation, for example when using Emacs abbrev mode.
 
 ## Parser combinators
 
