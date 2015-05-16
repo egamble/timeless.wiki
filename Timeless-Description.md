@@ -477,7 +477,7 @@ Suggested ASCII equivalents of the non-ASCII characters of Timeless syntax are g
 
 When `|` can be parsed as either a union operator or a guard delimiter in a clause, an editor or preprocessor can prefer the guard delimiter interpretation, because a union expression can always be made unambiguous by surrounding it with parens.
 
-Alternative bigram ASCII equivalents for `∘` `∩` `∪` and `¬` could be `#.` `#&` `#|` and `#~`. These bigrams could be translated without parsing context, for example when using Emacs abbrev mode.
+Alternative bigram ASCII equivalents for `∘` `∩` `∪` and `¬` could be `#.` `#&` `#|` and `#~`. These bigrams could be translated without parsing their context, for example when using Emacs abbrev mode.
 
 ## Parser combinators
 
