@@ -297,15 +297,9 @@ The image of `a..b` or `a...b` is the set of integers or characters from `a` to 
 
 `charToInt` converts a character to an Unicode code point integer, or vice-versa via an equality assertion.
 
-## Programs
+## Source files
 
-A program is a file of global (top-level) assertions of the form `<name> <op> <expr>`, where `<op>` is `=`, `∈` or `⊂`. The assertions are order-independent.
-
-There is a pre-defined name `stdin`, which is bound to a lazy string of indefinite length, potentially infinite.
-
-Each program must define the name `stdout`, e.g. `stdout = <some expression involving stdin>`. Only one string is output to `stdout`, even if there is more than one value of the `stdout` expression.
-
-The compiler will arrange to output intermediate results to `stdout` at appropriate times. Regardless of what intermediate results have already been output, if the program reaches a point where there is no well-formed expression to evaluate, the program stops and errors. 
+A Timeless source file contains global (top-level) assertions of the form `<name> <op> <expr>`, where `<op>` is `=`, `∈` or `⊂`. The assertions are order-independent.
 
 ## Importing definitions from another file
 
@@ -316,6 +310,12 @@ Importing a file brings the imported global (top-level) definitions into the cur
 ## Comments
 
 Characters following a `#` on a line are comments, except for `#use`.
+
+## Command line programs
+
+When Timeless code is run from the command line (rather than a REPL) there is a pre-defined name `stdin`, which is bound to a lazy string of indefinite length, potentially infinite. The Timeless source file must define the name `stdout`, e.g. `stdout = <some expression involving stdin>`. Only one string is output to `stdout`, even if there is more than one value of the `stdout` expression.
+
+The compiler will arrange to output intermediate results to `stdout` at appropriate times. Regardless of what intermediate results have already been output, if the program reaches a point where there is no well-formed expression to evaluate, the program stops and errors. 
 
 ## Code points of non-ASCII syntactic elements
 
