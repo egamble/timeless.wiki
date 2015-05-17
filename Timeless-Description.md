@@ -329,7 +329,7 @@ Function applications, except for `=` operations, are evaluated by first checkin
 
 Backtracking can be nested, meaning for each of multiple values in an evaluation context, multiple values may be explored in a sub-context.
 
-_Fail_ messages can be propagated all the way to the outermost evaluation context, which is either the REPL or the `stdout` evaluation. Eventually the compiler may be able to determine at compile time (by type checking) that some `stdout` definitions will fail.
+_Fail_ messages can be propagated all the way to the outermost evaluation context, which is either the REPL or the `stdout` evaluation. Eventually the compiler may be able to determine at compile time (by type checking) that some expressions can't be well-formed, or that some definitions of `stdout` will fail for some or all values of `stdin`.
 
 When evaluating function applications where the fn is composed of more than one clause (assumed to be in normal form), the guard expression of each clause is evaluated in turn. If a guard expression is not well-formed or is false, the next guard expression is evaluated. If no guard expression is well-formed and true, then the function application is considered not well-formed and returns a _fail_ message.
 
