@@ -96,33 +96,31 @@ The character `⟼` is an alternative to `↦`.
 
 `<guard>` is a boolean-value expression. A missing guard expression is `true`. The guard delimiter `|` is often read aloud as "such that".
 
-The compiler puts each clause into _normal_ form by generating new names `<pattern name>` and `<val name>` and rewriting the clause as
+The compiler puts each clause into _normal_ form by generating new names `<arg name>` and `<val name>` and rewriting the clause as
 
-`<pattern name> | <pattern name> = <pattern> ∧ <val name> = <val> ∧ <guard> ↦ <val name>`.
+`<arg name> | <arg name> = <pattern> ∧ <val name> = <val> ∧ <guard> ↦ <val name>`.
 
-Because of this rewriting of clause structure, it suffices hereafter to describe only the semantics of clauses in normal form, i.e. whose `<pattern>` and `<val>` expressions are single unbound names.
+Because of this rewriting of clause structure, it suffices to describe only the semantics of clauses in normal form, i.e. whose `<pattern>` and `<val>` expressions are single unbound names.
 
-When a clause in normal form is applied to a value `v`, the `<pattern name>` in the guard expression is bound to the value `v`.
+When a clause in normal form is applied to a value `v`, the `<arg name>` in the guard expression is bound to the value `v`.
 
 An expression is _well-formed_ if for every function application in the expression the argument is in the domain of the function.
 
-Each clause is effectively a separate function definition. The domain of a clause is all those argument values for which the unbound names in the guard expression have at least one set of bindings that make the guard expression both well-formed and true. The domain of a function is the union of the domains of the clauses of the function.
+Each clause is effectively a separate function definition. The domain of a clause in normal form is all the potential values of `<arg name>` for which the unbound names (including `<val name>`) in the guard expression have at least one set of bindings that make the guard expression both well-formed and true.
 
-The domain contributions from each clause in a function can overlap (i.e., have non-empty intersection). The first clause wins when more than one clause applies to a value. If a clause fails to apply (i.e. the value is not in the domain of the clause) the next clause is tried. If the final clause fails to apply, the function returns a "fail" message to its caller to indicate that the value is not in the domain of the function. Such "fail" messages can propagate all the way out to the `stdout` expression.
-
-Finding bindings of the unbound names for which the guard expression is well-formed and true often requires backtracking through the functions and operators used in the guard. There is no _cut_ operator, because it is planned that the compiler will learn to better order the search through alternative clauses as the program repeatedly runs.
-
-In some cases the compiler can determine at compile time (by type checking) that the domain of a clause is empty. In such a case the compiler will generate a "not well-formed" error.
+The domain of a function is the union of the domains of the clauses of the function. The domain contributions from each clause in a function can overlap (i.e., have non-empty intersection). The first clause wins when more than one clause applies to a value.
 
 The scope of bindings of the unbound names in a guard expression extends only to the associated `<val>` in the same clause, not the rest of the function definition.
 
-`<val>` can have multiple values for a given key value.
-
-Note that shadowing is not possible in Timeless. Accidental use of bound names can be avoided in an editor if unbound names are highlighted in some way.
+`<val>` can have multiple values for a given argument value. For example, the function `{a ++ b ↦ a}` is multi-valued.
 
 ## Set definitions
 
 Set literal syntax is the same as function syntax, except that clauses omit `↦ <val>`.
+
+## Shadowing
+
+If a name is bound in an outer context, it retains that binding in all inner contexts. Thus shadowing is not possible in Timeless. Accidental use of bound names can be avoided in an editor if unbound names are highlighted in some way.
 
 ## Embedded assertions
 
@@ -318,6 +316,26 @@ When Timeless code is run from the command line (rather than a REPL) there is a 
 The compiler will arrange to output intermediate results to `stdout` at appropriate times. Regardless of what intermediate results have already been output, if the program reaches a point where there is no well-formed expression to evaluate, the program stops and errors. 
 
 Only one string is output to `stdout`, even if there is more than one value of the `stdout` expression.
+
+## Evaluation and backtracking
+
+The semantics of expression evaluation are as follows.
+
+The top-level assertions can be considered to be joined by `∧` operators into a single assertion, so that evaluation of the top-level assertions is essentially equivalent to evaluating a guard expression in a clause.
+
+Infix operations are evaluated as if they are curried function applications.
+
+Function applications, except for `=` operations, are evaluated by first checking for well-formedness, i.e. that the value is in the domain of the function. If the value is not in the domain, a _fail_ message is returned to the evaluating context of the expression. If the value is in the domain, the first (or only) of the possible application values is returned to the evaluating context. If the evaluating context determines that the returned value is not useful, because it causes a well-formedness error elsewhere, then the next value will be returned, i.e., backtracking occurs. If none of the returned values are useful, a _fail_ message is returned.
+
+Backtracking can be nested, meaning for each of multiple values in an evaluation context, multiple values may be explored in a sub-context.
+
+_Fail_ messages can be propagated all the way to the outermost evaluation context, which is either the REPL or the `stdout` evaluation. Eventually the compiler may be able to determine at compile time (by type checking) that some `stdout` definitions will fail.
+
+When evaluating function applications where the fn is composed of more than one clause (assumed to be in normal form), the guard expression of each clause is evaluated in turn. If a guard expression is not well-formed or is false, the next guard expression is evaluated. If no guard expression is well-formed and true, then the function application is considered not well-formed and returns a _fail_ message.
+
+`=` operations in guard expressions and at top-level are evaluated by attempting to unify the expression, meaning to find bindings for the unbound names on both sides of the operation that make both sides of the expression well-formed and also satisfy the rest of the guard expression (or the rest of the top-level assertions). There may be multiple satisfying sets of bindings, which causes a function to be multi-valued.
+
+Currently, the only predefined function in Timeless which generates multiple values is the operator `++`. Because there are so few ways to generate multiple values, there is no _cut_ operator in Timeless, for now at least.
 
 ## Parser combinators
 
