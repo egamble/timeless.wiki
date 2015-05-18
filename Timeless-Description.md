@@ -333,7 +333,7 @@ _Fail_ messages can be propagated all the way to the outermost evaluation contex
 
 When evaluating function applications where the fn is composed of more than one clause (assumed to be in normal form), the guard expression of each clause is evaluated in turn. If a guard expression is not well-formed or is false, the guard expression of the next clause is evaluated. If no guard expression is well-formed and true, then the function application is considered not well-formed and returns a _fail_ message.
 
-`=` operations in guard expressions and at top-level are evaluated by attempting to unify the expression, meaning to find bindings for the unbound names on both sides of the operation that make both sides of the expression well-formed and also satisfy the rest of the guard expression (or the rest of the top-level assertions). There may be multiple satisfying sets of bindings, which causes a function to be multi-valued.
+`=` operations in guard expressions and at top-level are evaluated by attempting to unify the expression, meaning to find bindings for the unbound names on both sides of the operation that make both sides of the expression well-formed and also satisfy the rest of the guard expression (or the rest of the top-level assertions). There may be multiple satisfying sets of bindings, which cause a function to be multi-valued.
 
 Currently, the only predefined function in Timeless which generates multiple values is the operator `++`. Because there are so few ways to generate multiple values, there is no _cut_ operator in Timeless, for now at least.
 
