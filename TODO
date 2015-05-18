@@ -1,1 +1,24 @@
-- Parse prefix <- .
+Write compiler (or interpreter) for S-exp form of TL, in Clojure. Then write parser for TL in S-exp syntax for TL. Then re-write parser in regular TL syntax.
+
+The parser will::
+- convert fn applications `f x y` to `(f x y)`
+- convert infix ops `x <op> y` to `(<op> x y)`
+- move embedded assertions from the pattern to the guard
+- convert sets, e.g. `{a | b, c}` to `(set$ (a b) (c true))`
+- convert fns, e.g. `{a ↦ b, c | d ↦ e}` to `(fn$ (a true b) (c d e))`
+- convert seqs, e.g.`[a, b]` to `(seq$ a b)`
+- convert tuples, e.g. `(a, b)` to `(tuple$ a b)`
+
+The S-exp compiler will:
+- normalize clauses
+- decompose `=` assertions with multiple literal tuples, literal seqs, and fn comprehensions (with literal atomic keys), and `++` and `:` ops, into separate assertions, whether nested or on opposite sides of the `=`
+- re-order assertions in guards, and flip `=` assertions if necessary, so that unbound names are always on the left side; fail if not possible
+- for each clause, generate a function that takes a value and produces a lazy sequence of output values, ending with a _fail_ object
+- for each fn comprehension or union of fn comprehensions, concat the clause lazy sequences (except for their final _fail_ objects), ending with a _fail_ object
+
+Limitations of the S-exp compiler:
+
+- `⊂` and `∈` top-level declarations are ignored
+- can't compile guards where the assertions can't be re-ordered so that unbound names are always on the left side of `=` assertions
+- unbound names can only occur: by themselves in patterns, in literal tuples, literal seqs, and fn comprehensions with literal atomic keys, and in `++` and `:` operations; note: no unbound names in set comprehensions
+

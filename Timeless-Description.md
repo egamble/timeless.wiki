@@ -86,9 +86,9 @@ The literal syntax for sequences is `[<expr>, <expr>, …]`.
 
 The literal syntax for tuples is `(<expr>, <expr>, …)`. There are no singleton or empty tuples, thus `(<expr>)` is not a tuple and `()` is not legal syntax.
 
-## Function definitions
+## Function comprehensions
 
-Function literal syntax is `{<clause>, …}`.
+Function comprehension syntax is `{<clause>, …}`.
 
 `<clause>` is `<pattern> ↦ <val>` or `<pattern> | <guard> ↦ <val>`.
 
@@ -114,9 +114,9 @@ The scope of bindings of the unbound names in a guard expression extends only to
 
 `<val>` can have multiple values for a given argument value. For example, the function `{a ++ b ↦ a}` is multi-valued.
 
-## Set definitions
+## Set comprehensions
 
-Set literal syntax is the same as function syntax, except that clauses omit `↦ <val>`.
+Set comprehension syntax is the same as function syntax, except that clauses omit `↦ <val>`.
 
 ## Shadowing
 
