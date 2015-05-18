@@ -331,7 +331,7 @@ Backtracking can be nested, meaning for each of multiple values in an evaluation
 
 _Fail_ messages can be propagated all the way to the outermost evaluation context, which is either the REPL or the `stdout` evaluation. Eventually the compiler may be able to determine at compile time (by type checking) that some expressions can't be well-formed, or that some definitions of `stdout` will fail for some or all values of `stdin`.
 
-When evaluating function applications where the fn is composed of more than one clause (assumed to be in normal form), the guard expression of each clause is evaluated in turn. If a guard expression is not well-formed or is false, the next guard expression is evaluated. If no guard expression is well-formed and true, then the function application is considered not well-formed and returns a _fail_ message.
+When evaluating function applications where the fn is composed of more than one clause (assumed to be in normal form), the guard expression of each clause is evaluated in turn. If a guard expression is not well-formed or is false, the guard expression of the next clause is evaluated. If no guard expression is well-formed and true, then the function application is considered not well-formed and returns a _fail_ message.
 
 `=` operations in guard expressions and at top-level are evaluated by attempting to unify the expression, meaning to find bindings for the unbound names on both sides of the operation that make both sides of the expression well-formed and also satisfy the rest of the guard expression (or the rest of the top-level assertions). There may be multiple satisfying sets of bindings, which causes a function to be multi-valued.
 
