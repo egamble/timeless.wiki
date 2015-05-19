@@ -1,24 +1,40 @@
-Write compiler (or interpreter) for S-exp form of TL, in Clojure. Then write parser for TL in S-exp syntax for TL. Then re-write parser in regular TL syntax.
+Write interpreter for S-exp form of TL, in Clojure. Then write parser for TL in S-exp syntax for TL. Then re-write parser in regular TL syntax.
 
-The parser will::
+The parser will:
+
 - convert fn applications `f x y` to `(f x y)`
 - convert infix ops `x <op> y` to `(<op> x y)`
 - move embedded assertions from the pattern to the guard
-- convert sets, e.g. `{a | b, c}` to `(set$ (a b) (c true))`
-- convert fns, e.g. `{a ↦ b, c | d ↦ e}` to `(fn$ (a true b) (c d e))`
-- convert seqs, e.g.`[a, b]` to `(seq$ a b)`
-- convert tuples, e.g. `(a, b)` to `(tuple$ a b)`
+- convert sets, e.g. `{a | b, c}` to `($set (a b) (c true))`
+- convert fns, e.g. `{a ↦ b, c | d ↦ e}` to `($fn (a true b) (c d e))`
+- convert seqs, e.g.`[a, b]` to `($seq a b)`
+- convert tuples, e.g. `(a, b)` to `($tup a b)`
 
-The S-exp compiler will:
-- normalize clauses
-- decompose `=` assertions with multiple literal tuples, literal seqs, and fn comprehensions (with literal atomic keys), and `++` and `:` ops, into separate assertions, whether nested or on opposite sides of the `=`
-- re-order assertions in guards, and flip `=` assertions if necessary, so that unbound names are always on the left side; fail if not possible
-- for each clause, generate a function that takes a value and produces a lazy sequence of output values, ending with a _fail_ object
-- for each fn comprehension or union of fn comprehensions, concat the clause lazy sequences (except for their final _fail_ objects), ending with a _fail_ object
+Definition: destructuring assertions are those `=` expressions with unbound names in literal tuples, literal seqs, and fn comprehensions (with literal atomic keys), and `++` and `:` ops. These are the only expressions that can contain unbound names. In particular, set comprehensions can't be used for destructuring.
 
-Limitations of the S-exp compiler:
+For fn and set comprehensions, the S-exp interpreter will transform the comprehension as follows.
+
+1. normalize clauses
+2. replace unbound names with generated names, to simplify evaluation by avoiding the need to check whether an unbound name shadows an unrelated bound name in the context of evaluation
+3. decompose destructuring assertions that have multiple destructures (whether nested or on opposite sides of the `=`) into separate assertions
+4. move non-destructuring expressions out of destructures into separate `=` assertions, replace with single bound names
+4. re-order assertions in guards, and flip `=` assertions if necessary, so that unbound names are only on the left side; fail if not possible
+5. generate names so that destructuring assertions have only a name on the right side, e.g. `(= ($tup a b) (f x))` changes to `(∧ (= gen1 (f x)) (= ($tup a b) gen1))`; this is so backtracking can happen separately for failures in the left and right sides
+6. attempt to re-order assertions so those with no unbound names are as far to the left as possible, so they aren't checked multiple times unnecessarily; this isn't strictly necessary if it proves to be too difficult
+
+This transformation of comprehensions can be done in place the first time the comprehension is encountered, so the current binding context is available to help determine what names are unbound; future use of the comprehension won't have to repeat the transformation. When a name is bound to the value of a comprehension, the name can be associated in a hashmap with the actual transformed comprehension object.
+
+For efficiency, clauses whose patterns are expressions without unbound names aren't transformed.
+
+Evaluation of a fn comprehension applied to a value produces one of three results: a _fail_ message, a return value, or a lazy sequence of multiple return values. Evaluation proceeds as follows.
+
+For each clause, evaluate each assertion in turn. Bindings can be multi-valued. If an assertion fails, backtrack to the closest multi-valued assertion (if any, o.w. the clause fails) and move to the next value. If a multi-valued assertion runs out of values, it fails. If all assertions succeed, the output name value is the first (or only) of the multiple values of the clause (and of the fn). If a clause has any values, no other clause is checked. If a clause completely fails (has no values), the next clause is checked. If no clause has any values, the fn application fails.
+
+Evaluation of a membership assertion with a set comprehension on the right is similar to evaluation of a fn comprehension. If all assertions in a clause succeed, for any set of bindings, the set membership is true. If all clauses fail, the set membership is false.
+
+Limitations of the S-exp interpreter include:
 
 - `⊂` and `∈` top-level declarations are ignored
-- can't compile guards where the assertions can't be re-ordered so that unbound names are always on the left side of `=` assertions
-- unbound names can only occur: by themselves in patterns, in literal tuples, literal seqs, and fn comprehensions with literal atomic keys, and in `++` and `:` operations; note: no unbound names in set comprehensions
+- guards must be re-orderable so that unbound names are always on the left side of `=` assertions
+- unbound names can only occur in certain expressions, namely those listed in the definition of destructuring assertions
 

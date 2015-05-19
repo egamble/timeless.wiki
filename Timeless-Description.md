@@ -120,7 +120,11 @@ Set comprehension syntax is the same as function syntax, except that clauses omi
 
 ## Shadowing
 
-If a name is bound in an outer context, it retains that binding in all inner contexts. Thus shadowing is not possible in Timeless. Accidental use of bound names can be avoided in an editor if unbound names are highlighted in some way.
+If a name is bound in an outer context, it retains that binding in all inner contexts. Thus, shadowing of a name in an outer context by a name in an inner context is not possible in Timeless.
+
+However, another kind of shadowing is possible. Unbound names in a fn or set comprehension are unaffected by names in the context in which the comprehension is used. For example, if `foo = {n ↦ n+1}` and `bar = {n ↦ foo(n+10)}`, the `n` in `foo` will have a different value than the `n` in `bar` when `bar` is applied.
+
+Accidental use of bound names can be avoided in an editor if unbound names are highlighted in some way.
 
 ## Embedded assertions
 
