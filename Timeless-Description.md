@@ -118,11 +118,11 @@ The scope of bindings of the unbound names in a guard expression extends only to
 
 Set comprehension syntax is the same as function syntax, except that clauses omit `↦ <val>`.
 
-## Shadowing
+## Shadowing and closures
 
 If a name is bound in an outer context, it retains that binding in all inner contexts. Thus, shadowing of a name in an outer context by a name in an inner context is not possible in Timeless.
 
-However, another kind of shadowing is possible. Unbound names in a fn or set comprehension are unaffected by names in the context in which the comprehension is used. For example, if `foo = {n ↦ n+1}` and `bar = {n ↦ foo(n+10)}`, the `n` in `foo` will have a different value than the `n` in `bar` when `bar` is applied.
+However, another kind of shadowing is possible. Fn and set comprehensions are closures in the sense that they are evaluated in the lexical context where they were defined, rather than the lexical context where they are used. Therefore, if a name is unbound in the definition context, it remains unbound at the start of evaluation, even if the name is bound in the context around the evaluation. For example, if `foo = {n ↦ n+1}` and `bar = {n ↦ foo(n+10)}`, when evaluating `bar(1)` the `n` in `foo` is not bound to `1`.
 
 Accidental use of bound names can be avoided in an editor if unbound names are highlighted in some way.
 
