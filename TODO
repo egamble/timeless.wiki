@@ -9,28 +9,31 @@ The parser will:
 - convert fns, e.g. `{a ↦ b, c | d ↦ e}` to `($fn (a true b) (c d e))`
 - convert seqs, e.g.`[a, b]` to `($seq a b)`
 - convert tuples, e.g. `(a, b)` to `($tup a b)`
+- convert single-quote-delimited strings to double-quote delimited
 
 Definition: destructuring assertions are those `=` expressions with unbound names in literal tuples, literal seqs, and fn comprehensions (with literal atomic keys), and `++` and `:` ops. These are the only expressions that can contain unbound names. In particular, set comprehensions can't be used for destructuring.
 
 For fn and set comprehensions, the S-exp interpreter will transform the comprehension as follows.
 
 1. normalize clauses
-2. replace unbound names with generated names, to simplify evaluation by avoiding the need to check whether an unbound name shadows an unrelated bound name in the context of evaluation
-3. decompose destructuring assertions that have multiple destructures (whether nested or on opposite sides of the `=`) into separate assertions
-4. move non-destructuring expressions out of destructures into separate `=` assertions, replace with single bound names
+2. decompose destructuring assertions that have multiple destructures (whether nested or on opposite sides of the `=`) into separate assertions
+3. move non-destructuring expressions out of destructures into separate `=` assertions, replace with single bound names
 4. re-order assertions in guards, and flip `=` assertions if necessary, so that unbound names are only on the left side; fail if not possible
 5. generate names so that destructuring assertions have only a name on the right side, e.g. `(= ($tup a b) (f x))` changes to `(∧ (= gen1 (f x)) (= ($tup a b) gen1))`; this is so backtracking can happen separately for failures in the left and right sides
 6. attempt to re-order assertions so those with no unbound names are as far to the left as possible, so they aren't checked multiple times unnecessarily; this isn't strictly necessary if it proves to be too difficult
 
 This transformation of comprehensions can be done in place the first time the comprehension is encountered, so the current binding context is available to help determine what names are unbound; future use of the comprehension won't have to repeat the transformation. When a name is bound to the value of a comprehension, the name can be associated in a hashmap with the actual transformed comprehension object.
 
-For efficiency, clauses whose patterns are expressions without unbound names aren't transformed.
+For efficiency, clauses whose patterns are constant (in their context) aren't transformed.
 
 Evaluation of a fn comprehension applied to a value produces one of three results: a _fail_ message, a return value, or a lazy sequence of multiple return values. Evaluation proceeds as follows.
 
 For each clause, evaluate each assertion in turn. Bindings can be multi-valued. If an assertion fails, backtrack to the closest multi-valued assertion (if any, o.w. the clause fails) and move to the next value. If a multi-valued assertion runs out of values, it fails. If all assertions succeed, the output name value is the first (or only) of the multiple values of the clause (and of the fn). If a clause has any values, no other clause is checked. If a clause completely fails (has no values), the next clause is checked. If no clause has any values, the fn application fails.
 
 Evaluation of a membership assertion with a set comprehension on the right is similar to evaluation of a fn comprehension. If all assertions in a clause succeed, for any set of bindings, the set membership is true. If all clauses fail, the set membership is false.
+
+Note that when name `foo` is bound to a value, such as a comprehension, that itself contains names, `foo` is actually bound to a closure, which contains both the value and its context, which is essentially a hashmap of bindings.
+
 
 Limitations of the S-exp interpreter include:
 
