@@ -2,14 +2,16 @@ Write interpreter for S-exp form of TL, in Clojure. Then write parser for TL in 
 
 The parser will:
 
-- convert fn applications `f x y` to `(f x y)`
+- convert fn applications `f x y z` to `(f x y z)`
 - convert infix ops `x <op> y` to `(<op> x y)`
+- convert certain repeated infix ops to single lists, including - -- /
 - move embedded assertions from the pattern to the guard
-- convert sets, e.g. `{a | b, c}` to `($set (a b) (c true))`
-- convert fns, e.g. `{a ↦ b, c | d ↦ e}` to `($fn (a true b) (c d e))`
+- convert sets, e.g. `{a | b, c}` to union of `($set a b)` and ($set c true)`
+- convert fns, e.g. `{a ↦ b, c | d ↦ e}` to union of `($fn a true b)` and ` ($fn c d e)`
 - convert seqs, e.g.`[a, b]` to `($seq a b)`
 - convert tuples, e.g. `(a, b)` to `($tup a b)`
 - convert single-quote-delimited strings to double-quote delimited
+- convert `+∞` to `∞` (don't change `-∞`)
 
 Definition: destructuring assertions are those `=` expressions with unbound names in literal tuples, literal seqs, and fn comprehensions (with literal atomic keys), and `++` and `:` ops. These are the only expressions that can contain unbound names. In particular, set comprehensions can't be used for destructuring.
 

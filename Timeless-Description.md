@@ -10,7 +10,7 @@ There are six fundamental types of objects: numbers, booleans, characters, sets,
 
 Numbers, initially anyway, comprise integers (probably longs or bigints) and floats (probably doubles). For simplicity, it would be preferable if a float and an integer with the same numerical value are considered equal in Timeless. The set of numbers thus (conceptually anyway) includes each numerical value only once.
 
-There is a numeric value `inf` representing the cardinality of infinite sets. In Timeless all infinite sets are considered to have the same cardinality. E.g. `len Obj = inf`. `inf` is greater than all other numbers. There is also a numeric value `-inf` which is less than all other numbers.
+There is a numeric value `∞` representing the cardinality of infinite sets. In Timeless all infinite sets are considered to have the same cardinality. E.g. `len Obj = ∞`. `∞` is greater than all other numbers. There is also a numeric value `-∞` which is less than all other numbers.
 
 #### Booleans
 
@@ -36,7 +36,7 @@ Functions in Timeless normally have only one result value for each value in thei
 
 #### Sequences
 
-Sequences are fns with domain `0` to `n` (where `n` can be `inf`). Sequences can be applied in the same way as other fns. `Dom` and `Img` apply to sequences in the same way they apply to other fns.
+Sequences are fns with domain `0` to `n` (where `n` can be `∞`). Sequences can be applied in the same way as other fns. `Dom` and `Img` apply to sequences in the same way they apply to other fns.
 
 #### Strings
 
@@ -52,7 +52,7 @@ Timeless source files, and input and output streams to Timeless programs, have U
 
 ## Number syntax
 
-Number literals consist of either (1) an optional sign followed by decimal digits, followed optionally by a decimal point and more decimal digits, or (2) an optional sign followed by `inf`.
+Number literals consist of either (1) an optional sign followed by decimal digits, followed optionally by a decimal point and more decimal digits, or (2) an optional sign followed by `∞`.
 
 A leading sign character is interpreted by the compiler as a sign only when the character can't be parsed as an infix addition or subtraction operator.
 
@@ -263,7 +263,7 @@ concat =
 
 `..` and `...` generate sequences of integers or characters, inclusive or exclusive of the right-hand value, as in Ruby.
 
-The left side of the range operators can be `-inf` and the right side can be `inf` or `+inf`.
+The left side of the range operators can be `-∞` and the right side can be `∞` or `+∞`.
 
 ### Function composition
 
@@ -295,7 +295,7 @@ There is no predefined set of all tuples.
 
 The image of `a..b` or `a...b` is the set of integers or characters from `a` to `b`, inclusive or exclusive. The image of a sequence is exactly the elements of the sequence.
 
-`len` gives the length of a sequence, or the cardinality of a set or of the domain of a fn. `len` of an infinite set is `inf`.
+`len` gives the length of a sequence, or the cardinality of a set or of the domain of a fn. `len` of an infinite set is `∞`.
 
 `charToInt` converts a character to an Unicode code point integer, or vice-versa via an equality assertion.
 
@@ -696,6 +696,10 @@ For reference, the Unicode code points of all the non-ASCII characters in Timele
     <td><code>∊</code></td>
     <td>U+220A</td>
   </tr>
+  <tr>
+    <td><code>∞</code></td>
+    <td>U+221E</td>
+  </tr>
 </table>
 
 ## ASCII equivalents
@@ -774,6 +778,10 @@ Suggested ASCII equivalents of the non-ASCII characters of Timeless syntax are g
   <tr>
     <td><code>∊</code></td>
     <td>(none)</td>
+  </tr>
+  <tr>
+    <td><code>∞</code></td>
+    <td>inf</td>
   </tr>
 </table>
 
