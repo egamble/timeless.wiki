@@ -291,7 +291,7 @@ There is no predefined set of all tuples.
 
 ### Predefined functions
 
-Only functions that can't be defined as Timeless code are predefined, to keep the language simple.
+Only fns that can't be written as Timeless code are predefined, to keep the language simple.
 
 #### Domain and image
 
