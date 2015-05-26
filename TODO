@@ -6,8 +6,9 @@ The parser will:
 - convert infix ops `x <op> y` to `(<op> x y)`
 - convert certain repeated infix ops to single lists, including - -- /
 - move embedded assertions from the pattern to the guard
-- convert sets, e.g. `{a | b, c}` to union of `($set a b)` and ($set c true)`
+- convert sets, e.g. `{a | b, c}` to union of `($set a b)` and `($set c true)`
 - convert fns, e.g. `{a ↦ b, c | d ↦ e}` to union of `($fn a true b)` and ` ($fn c d e)`
+- empty sets become `$emptyset`, empty fns stay as `nil`
 - convert seqs, e.g.`[a, b]` to `($seq a b)`
 - convert tuples, e.g. `(a, b)` to `($tup a b)`
 - convert single-quote-delimited strings to double-quote delimited
@@ -25,6 +26,8 @@ For fn and set comprehensions, the S-exp interpreter will transform the comprehe
 
 This transformation of comprehensions can be done in place the first time the comprehension is encountered, so the current binding context is available to help determine what names are unbound; future use of the comprehension won't have to repeat the transformation. When a name is bound to the value of a comprehension, the name can be associated in a hashmap with the actual transformed comprehension object.
 
+Changed comprehensions become `($$set ...)` and `($$fn ...)`.
+
 For efficiency, clauses whose patterns are constant (in their context) aren't transformed.
 
 Evaluation of a fn comprehension applied to a value produces one of three results: a _fail_ message, a return value, or a lazy sequence of multiple return values. Evaluation proceeds as follows.
@@ -41,3 +44,6 @@ Limitations of the S-exp interpreter include:
 - `⊂` and `∈` top-level declarations are ignored
 - guards must be re-orderable so that unbound names (in bindable position, not deeper) are always on the left side of `=` assertions
 - unbound names can only occur in certain expressions, namely those listed in the definition of destructuring assertions
+
+
+Write a doc page described the syntax of sexp TL. Write another page describing how the interpreter works.
