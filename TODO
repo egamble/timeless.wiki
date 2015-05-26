@@ -38,6 +38,5 @@ Note that when name `foo` is bound to a value, such as a comprehension, that its
 Limitations of the S-exp interpreter include:
 
 - `⊂` and `∈` top-level declarations are ignored
-- guards must be re-orderable so that unbound names are always on the left side of `=` assertions
+- guards must be re-orderable so that unbound names (in bindable position, not deeper) are always on the left side of `=` assertions
 - unbound names can only occur in certain expressions, namely those listed in the definition of destructuring assertions
-
