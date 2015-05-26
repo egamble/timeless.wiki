@@ -18,7 +18,7 @@ For fn and set comprehensions, the S-exp interpreter will transform the comprehe
 1. normalize clauses
 2. decompose destructuring assertions that have multiple destructures (whether nested or on opposite sides of the `=`) into separate assertions
 3. move non-destructuring expressions out of destructures into separate `=` assertions, replace with single bound names
-4. re-order assertions in guards, and flip `=` assertions if necessary, so that unbound names are only on the left side; fail if not possible
+4. re-order assertions in guards, and flip `=` assertions if necessary, so that unbound names (in a binding position, not deeper) are only on the left side; fail if not possible
 5. generate names so that destructuring assertions have only a name on the right side, e.g. `(= ($tup a b) (f x))` changes to `(∧ (= gen1 (f x)) (= ($tup a b) gen1))`; this is so backtracking can happen separately for failures in the left and right sides
 6. attempt to re-order assertions so those with no unbound names are as far to the left as possible, so they aren't checked multiple times unnecessarily; this isn't strictly necessary if it proves to be too difficult
 

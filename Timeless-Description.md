@@ -361,8 +361,8 @@ Symbol_str     = {(∈ Alpha_char):(∈ Alpha_num_str)}
 ```
 
 ```
-S_exp = WS_str ∪ Symbol_str ∪
-        {'(' ++ (∈ Star S_exp) ++ ')'}
+Sexp = WS_str ∪ Symbol_str ∪
+       {'(' ++ (∈ Star Sexp) ++ ')'}
 ```
 
 ```
@@ -381,8 +381,8 @@ Plus =
 
 ```
 stdout =
-{(∈ Plus S_exp) ⟼ "match",
- _              ⟼ "no match"
+{(∈ Plus Sexp) ⟼ "match",
+ _             ⟼ "no match"
 }
 stdin
 ```
@@ -398,14 +398,14 @@ Rule = Str ⇸ AST
 ```
 
 ```
-# s_exp is a parser rule for S-expressions that builds an AST.
-# Note that s_exp ∈ Rule.
+# sexp is a parser rule for S-expressions that builds an AST.
+# Note that sexp ∈ Rule.
 # WS_str and Symbol_str are the same as in the S-expression recognizer above.
 
-s_exp =
+sexp =
 {(∈ WS_str)         ⟼ [],
  sym ∈ Symbol_str   ⟼ [sym],
- '(' ++ body ++ ')' ⟼ [star s_exp body]
+ '(' ++ body ++ ')' ⟼ [star sexp body]
 }
 ```
 
@@ -429,8 +429,8 @@ The generated AST is ignored in this example definition of `stdout`.
 
 ```
 stdout =
-{s | ast = (plus s_exp s) ⟼ "match",
- _                        ⟼ "no match"
+{s | ast = (plus sexp s) ⟼ "match",
+ _                       ⟼ "no match"
 }
 stdin
 ```
@@ -439,8 +439,8 @@ which is equivalent to:
 
 ```
 stdout =
-{(∈ Dom(plus s_exp)) ⟼ "match",
- _                   ⟼ "no match"
+{(∈ Dom(plus sexp)) ⟼ "match",
+ _                  ⟼ "no match"
 }
 stdin
 ```
