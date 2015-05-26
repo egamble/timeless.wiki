@@ -11,7 +11,6 @@ The parser will:
 - convert seqs, e.g.`[a, b]` to `($seq a b)`
 - convert tuples, e.g. `(a, b)` to `($tup a b)`
 - convert single-quote-delimited strings to double-quote delimited
-- convert `+∞` to `∞` (don't change `-∞`)
 
 Definition: destructuring assertions are those `=` expressions with unbound names in literal tuples, literal seqs, and fn comprehensions (with literal atomic keys), and `++` and `:` ops. These are the only expressions that can contain unbound names. In particular, set comprehensions can't be used for destructuring.
 
