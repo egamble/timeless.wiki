@@ -189,7 +189,7 @@ Sequences and strings can be applied.
 
 ## Operators
 
-The infix (binary) operators are `+ - * / < > ≤ ≥ ⊂ ⊃ ∈ → ⇸ ∩ ∪ -- ∧ ∨ = ≠ ++ : .. ... ∘`. There is one prefix (unary) operator, `¬`.
+The infix (binary) operators are `+ - * / < > ≤ ≥ ⊂ ⊃ ∈ → ⇸ ∩ ∪ -- ∧ ∨ = ≠ ++ : .. ∘`. There is one prefix (unary) operator, `¬`.
 
 ### Comparison operators
 
@@ -261,11 +261,11 @@ concat =
    e:r ↦ e : concat r s2} s1}}
 ```
 
-### Range operators
+### Range operator
 
-`..` and `...` generate sequences of integers or characters, inclusive or exclusive of the right-hand value, as in Ruby.
+`a..b` generates a sequence of integers or characters from `a` to `b` inclusive. `a` and `b` must have the same type.
 
-The right side of the range operators can be `∞`.
+The right side of an integer-valued range can be `∞`.
 
 ### Function composition
 
@@ -299,7 +299,7 @@ Only fns that can't be written as Timeless code are predefined, to keep the lang
 
 `Dom` and `Img` can be applied to sequences, including strings.
 
-The image of `a..b` or `a...b` is the set of integers or characters from `a` to `b`, inclusive or exclusive. The image of a sequence is exactly the elements of the sequence.
+The image of `a..b` is the set of integers or characters from `a` to `b`. The image of a sequence is exactly the elements of the sequence.
 
 #### Cardinality
 
