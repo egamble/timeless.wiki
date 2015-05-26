@@ -783,7 +783,7 @@ Suggested ASCII equivalents of the non-ASCII characters of Timeless syntax are g
   </tr>
   <tr>
     <td><code>∞</code></td>
-    <td>inf</td>
+    <td><code>inf</code></td>
   </tr>
 </table>
 
