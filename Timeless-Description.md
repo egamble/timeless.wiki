@@ -289,7 +289,11 @@ The names of the predefined sets are: `Obj`, `Num`, `Int`, `Bool`, `Char`, `Set`
 
 There is no predefined set of all tuples.
 
-### Predefined fns
+### Predefined functions
+
+Only functions that can't be defined as Timeless code are predefined, to keep the language simple.
+
+#### Domain and image
 
 `Dom` returns the domain of a fn. `Img` returns the image of a fn, meaning the image of the domain through the fn. The compiler will not always be able to figure out the image of a fn.
 
@@ -297,7 +301,11 @@ There is no predefined set of all tuples.
 
 The image of `a..b` or `a...b` is the set of integers or characters from `a` to `b`, inclusive or exclusive. The image of a sequence is exactly the elements of the sequence.
 
+#### Cardinality
+
 `len` gives the length of a sequence, or the cardinality of a set or of the domain of a fn. `len` of an infinite set is `∞`.
+
+#### Character conversion
 
 `charToInt` converts a character to an Unicode code point integer, or vice-versa via an equality assertion.
 
