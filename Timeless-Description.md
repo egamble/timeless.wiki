@@ -10,7 +10,7 @@ There are six fundamental types of objects: numbers, booleans, characters, sets,
 
 Numbers, initially anyway, comprise integers (probably longs or bigints) and floats (probably doubles). For simplicity, it would be preferable if a float and an integer with the same numerical value are considered equal in Timeless. The set of numbers thus (conceptually anyway) includes each numerical value only once.
 
-There is a numeric value `∞` representing the cardinality of infinite sets. In Timeless all infinite sets are considered to have the same cardinality. E.g. `len Obj = ∞`. `∞` is greater than all other numbers. There is also a numeric value `-∞` which is less than all other numbers.
+There is a numeric value `∞` representing the cardinality of infinite sets. In Timeless all infinite sets are considered to have the same cardinality. E.g. `len Obj = ∞`. `∞` is greater than all other numbers.
 
 #### Booleans
 
@@ -52,11 +52,13 @@ Timeless source files, and input and output streams to Timeless programs, have U
 
 ## Number syntax
 
-Number literals consist of either (1) an optional sign followed by decimal digits, followed optionally by a decimal point and more decimal digits, or (2) an optional sign followed by `∞`.
+Number literals consist of an optional sign followed by decimal digits, followed optionally by a decimal point and more decimal digits.
 
 A leading sign character is interpreted by the compiler as a sign only when the character can't be parsed as an infix addition or subtraction operator.
 
 There is no radix specifier; all finite number literals are decimal.
+
+`∞` is also considered a number literal.
 
 ## Names
 
@@ -263,7 +265,7 @@ concat =
 
 `..` and `...` generate sequences of integers or characters, inclusive or exclusive of the right-hand value, as in Ruby.
 
-The left side of the range operators can be `-∞` and the right side can be `∞` or `+∞`.
+The right side of the range operators can be `∞`.
 
 ### Function composition
 
