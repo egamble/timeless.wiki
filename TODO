@@ -8,7 +8,7 @@ The parser will:
 - move embedded assertions from the pattern to the guard
 - convert sets, e.g. `{a | b, c}` to union of `($set a b)` and `($set c true)`
 - convert fns, e.g. `{a ↦ b, c | d ↦ e}` to union of `($fn a true b)` and ` ($fn c d e)`
-- empty sets become `$emptyset`, empty fns stay as `nil`
+- empty sets `{}` become `$emptyset`, empty fns `nil` become `$emptyfn`
 - convert seqs, e.g.`[a, b]` to `($seq a b)`
 - convert tuples, e.g. `(a, b)` to `($tup a b)`
 - convert single-quote-delimited strings to double-quote delimited
