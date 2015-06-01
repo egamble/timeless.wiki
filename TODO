@@ -1,32 +1,44 @@
+Clean up the following description and move it to Timeless-Interpreter.md.
+
 Write interpreter for S-exp form of TL, in Clojure. Then write parser for TL in S-exp syntax for TL. Then re-write parser in regular TL syntax.
 
 The parser will:
 
-- convert fn applications `f x y z` to `(f x y z)`
-- convert infix ops `x <op> y` to `(<op> x y)`
-- convert certain repeated infix ops to single lists, including - -- /
-- move embedded assertions from the pattern to the guard
-- convert sets, e.g. `{a | b, c}` to union of `($set a b)` and `($set c true)`
-- convert fns, e.g. `{a ↦ b, c | d ↦ e}` to union of `($fn a true b)` and ` ($fn c d e)`
-- empty sets `{}` become `$emptyset`, empty fns `nil` become `$emptyfn`
-- convert seqs, e.g.`[a, b]` to `($seq a b)`
-- convert tuples, e.g. `(a, b)` to `($tup a b)`
+- convert infix ops `x <op> y` to `(<op> x y)`, including backtick-delimited names used as infix ops
+- convert `(<op>)` to `(:opfn <op>)` when `<op>` is ∈, ∊, ⊂ or =, but only in patterns; all other `(<expr>)` become `<expr>`
+- `:` becomes `:cons`
+- convert fn applications `f x` to `(f x)`
+- add missing _s in embedded assertions
+- empty sets `{}` become `:emptyset`, empty fns `nil` become `:emptyfn`
+- convert sets, e.g. `{a | b, c}` to `(:set (a b) (c true))`
+- convert fns, e.g. `{a ↦ b, c | d ↦ e}` to `(:fn (a true b) (c d e))`
+- convert seqs, e.g.`[a, b]` to `(:seq a b)`
+- convert tuples, e.g. `(a, b)` to `(:tup a b)`
 - convert single-quote-delimited strings to double-quote delimited
 
 Definition: destructuring assertions are those `=` expressions with unbound names in literal tuples, literal seqs, and fn comprehensions (with literal atomic keys), and `++` and `:` ops. These are the only expressions that can contain unbound names. In particular, set comprehensions can't be used for destructuring.
 
 For fn and set comprehensions, the S-exp interpreter will transform the comprehension as follows.
 
+- convert fn applications `(((f x) y) z)` to `(f x y z)`
+- convert certain repeated ops to single lists, including - -- /
+- expand e.g. `(< (< a b) c)` to `(&& (< a b) (< b c))`
+- gensyms replace _s
+
+- move embedded assertions from the pattern to the guard
+- convert sets, e.g. `(:set (a b) (c true))` to union of `(:_set a (<asserts from b>) nil)` and `(:_set c true nil)`
+- convert fns, e.g. `(:fn (a true b) (c d e))` to union of `(:_fn a true b)` and ` (:_fn c (<asserts from d>) e)`
 1. normalize clauses
 2. decompose destructuring assertions that have multiple destructures (whether nested or on opposite sides of the `=`) into separate assertions
 3. move non-destructuring expressions out of destructures into separate `=` assertions, replace with single bound names
 4. re-order assertions in guards, and flip `=` assertions if necessary, so that unbound names (in a binding position, not deeper) are only on the left side; fail if not possible
-5. generate names so that destructuring assertions have only a name on the right side, e.g. `(= ($tup a b) (f x))` changes to `(∧ (= gen1 (f x)) (= ($tup a b) gen1))`; this is so backtracking can happen separately for failures in the left and right sides
+5. generate names so that destructuring assertions have only a name on the right side, e.g. `(= (:tup a b) (f x))` changes to `(∧ (= gen1 (f x)) (= (:tup a b) gen1))`; this is so backtracking can happen separately for failures in the left and right sides
 6. attempt to re-order assertions so those with no unbound names are as far to the left as possible, so they aren't checked multiple times unnecessarily; this isn't strictly necessary if it proves to be too difficult
+- if an equality assertion can be proved to be constant, meaning all names are bound, the type becomes `==`
 
 This transformation of comprehensions can be done in place the first time the comprehension is encountered, so the current binding context is available to help determine what names are unbound; future use of the comprehension won't have to repeat the transformation. When a name is bound to the value of a comprehension, the name can be associated in a hashmap with the actual transformed comprehension object.
 
-Changed comprehensions become `($$set ...)` and `($$fn ...)`.
+Changed comprehension clauses become `(:_set ...)` and `(:_fn ...)`.
 
 For efficiency, clauses whose patterns are constant (in their context) aren't transformed.
 
