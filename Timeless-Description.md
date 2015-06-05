@@ -92,33 +92,33 @@ The literal syntax for tuples is `(<expr>, <expr>, …)`. There are no singleton
 
 Function comprehension syntax is `{<clause>, …}`.
 
-`<clause>` is `<pattern> ↦ <val>` or `<pattern> | <guard> ↦ <val>`.
+`<clause>` is `<pattern> ↦ <value>` or `<pattern> | <guard> ↦ <value>`.
 
 The character `⟼` is an alternative to `↦`.
 
 `<guard>` is a boolean-value expression. A missing guard expression is `true`. The guard delimiter `|` is often read aloud as "such that".
 
-The compiler puts each clause into _normal_ form by generating new names `<arg name>` and `<val name>` and rewriting the clause as
+The compiler puts each clause into _normal_ form by generating a new name `<arg name>` and rewriting the clause with a new guard expression as
 
-`<arg name> | <arg name> = <pattern> ∧ <val name> = <val> ∧ <guard> ↦ <val name>`.
+`<arg name> | <pattern> = <arg name> ∧ <guard> ↦ <value>`.
 
-Because of this rewriting of clause structure, it suffices to describe only the semantics of clauses in normal form, i.e. whose `<pattern>` and `<val>` expressions are single unbound names.
+Because of this rewriting of clause structure, it suffices to describe only the semantics of clauses in normal form, i.e. whose pattern is a single unbound name.
 
-When a clause in normal form is applied to a value `v`, the `<arg name>` in the guard expression is bound to the value `v`.
+When a clause in normal form is applied to a value `v`, `<arg name>` is bound to the value `v` within the the guard and value expressions.
 
 An expression is _well-formed_ if for every function application in the expression the argument is in the domain of the function.
 
-Each clause is effectively a separate function definition. The domain of a clause in normal form is all the potential values of `<arg name>` for which the unbound names (including `<val name>`) in the guard expression have at least one set of bindings that make the guard expression both well-formed and true.
+Each clause is effectively a separate function definition. The domain of a clause in normal form is all the potential values of `<arg name>` for which the unbound names in the guard expression have at least one set of bindings that make the guard and value expressions both well-formed and true.
 
 The domain of a function is the union of the domains of the clauses of the function. The domain contributions from each clause in a function can overlap (i.e., have non-empty intersection). The first clause wins when more than one clause applies to a value.
 
-The scope of bindings of the unbound names in a guard expression extends only to the associated `<val>` in the same clause, not the rest of the function definition.
+The scope of bindings of the unbound names in a guard expression extends only to the value expression in the same clause, not the rest of the function definition.
 
-`<val>` can have multiple values for a given argument value. For example, the function `{a ++ b ↦ a}` is multi-valued.
+The value expression can have multiple values for a given argument value. For example, the function `{a ++ b ↦ a}` is multi-valued.
 
 ## Set comprehensions
 
-Set comprehension syntax is the same as function syntax, except that clauses omit `↦ <val>`.
+Set comprehension syntax is the same as function syntax, except that clauses omit `↦ <value>`.
 
 ## Shadowing and closures
 
