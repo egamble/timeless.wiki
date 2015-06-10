@@ -58,7 +58,7 @@ A leading sign character is interpreted by the compiler as a sign only when the 
 
 There is no radix specifier; all finite number literals are decimal.
 
-`∞` is also considered a number literal.
+`∞` is also considered to be a number literal.
 
 ## Names
 
@@ -96,7 +96,7 @@ Function comprehension syntax is `{<clause>, …}`.
 
 The character `⟼` is an alternative to `↦`.
 
-`<guard>` is a boolean-value expression. A missing guard expression is `true`. The guard delimiter `|` is often read aloud as "such that".
+`<guard>` is a boolean-valued expression. A missing guard expression is `true`. The guard delimiter `|` is often read aloud as "such that".
 
 The compiler puts each clause into _normal_ form by generating a new name `<arg name>` and rewriting the clause with a new guard expression as
 
