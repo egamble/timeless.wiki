@@ -2,9 +2,7 @@ Timeless is a functional, side effect-free, [non-strict](http://en.wikipedia.org
 
 Because Timeless is side effect-free and non-strict, the compiler is free to lazily evaluate expressions, and to make any substitutions of expressions with other provably-equivalent expressions.
 
-Timeless is type safe, meaning all type violations are caught, either statically or dynamically. As the compiler becomes more sophisticated, more type violations will be detected statically. Because types are specified with assertions involving first-class objects, some type violations can't be detected statically.
-
-Some simple type assertions are inferred, but there is no general type inference system such as Hindley-Milner.
+Type checking in Timeless is dynamic because types are specified with assertions involving first-class objects such as sets. Static type analysis is theoretically possible for sufficiently simple assertions.
 
 ## Data types
 
@@ -110,7 +108,7 @@ Because of this rewriting of clause structure, it suffices to describe only the 
 
 When a clause in normal form is applied to a value `v`, `<arg name>` is bound to the value `v` within the the guard and value expressions.
 
-An expression is _well-formed_ if for every function application in the expression the argument is in the domain of the function.
+An expression is _well-formed_ with respect to a set of bindings if for every function application in the expression the argument is in the domain of the function.
 
 Each clause is effectively a separate function definition. The domain of a clause in normal form is all the potential values of `<arg name>` for which the unbound names in the guard expression have at least one set of bindings that make the guard and value expressions both well-formed and true.
 
@@ -356,6 +354,16 @@ When evaluating function applications where the fn is composed of more than one 
 `=` operations in guard expressions and at top-level are evaluated by attempting to unify the expression, meaning to find bindings for the unbound names on both sides of the operation that make both sides of the expression well-formed and also satisfy the rest of the guard expression (or the rest of the top-level assertions). There may be multiple satisfying sets of bindings, which cause a function to be multi-valued.
 
 Currently, the only predefined function in Timeless which generates multiple values is the operator `++`. Because there are so few ways to generate multiple values, there is no _cut_ operator in Timeless, for now at least.
+
+## Type checking and inference
+
+Type checking is dynamic in Timeless. Explicit type checking is done when evaluating assertions in guard expressions, and implicit type checking is done when checking expressions for well-formedness. Explicit and implicit type "failures" are semantically meaningful, as they control flow in a program. Only when the failures propagate all the way up the call stack to the `stdout` function are the failures considered errors.
+
+Explicit (assertions) and implicit (well-formedness) type checking are treated the same with regard to control flow, because types can be indicated implicity. Types that would be inferred in a statically-checked language like Haskell are detected in Timeless through dynamic well-formedness checks.
+
+Type checking is dynamic because assertions can involve objects that are computed, rather than predefined. For example, set membership involving a computed set could be difficult or impossible to detect at compile time.
+
+For some expressions with sufficiently simple assertions, a Timeless compiler could, theoretically, do static type checking and type inference. To the extent static checking is possible, it could be useful for detecting unreachable clauses, finding cases that will propagate failures to `stdout`, and for optimizing generated code.
 
 ## Parser combinators
 
