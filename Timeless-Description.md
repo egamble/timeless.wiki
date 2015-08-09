@@ -359,7 +359,7 @@ Currently, the only predefined function in Timeless which generates multiple val
 
 Type checking is dynamic in Timeless. Explicit type checking is done when evaluating assertions in guard expressions, and implicit type checking is done when checking expressions for well-formedness. Explicit and implicit type "failures" are semantically meaningful, as they control flow in a program. Only when the failures propagate all the way up the call stack to `stdout` or the REPL are the failures considered errors.
 
-Explicit (assertions) and implicit (well-formedness) type checking are treated the same with regard to control flow, because they are equally valid ways of indicating type. Types that would be inferred in a statically-checked language like Haskell are detected in Timeless through well-formedness checks.
+Explicit and implicit type checking are treated the same with regard to control flow, because they are equally valid ways of indicating type. Types that would be inferred in a statically-checked language like Haskell are detected in Timeless through well-formedness checks.
 
 Type checking is dynamic because assertions can involve objects that are computed, rather than predefined. For example, set membership involving a computed set could be difficult or impossible to detect at compile time.
 
