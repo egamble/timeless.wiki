@@ -357,13 +357,13 @@ Currently, the only predefined function in Timeless which generates multiple val
 
 ## Type checking and inference
 
-Type checking is dynamic in Timeless. Explicit type checking is done when evaluating assertions in guard expressions, and implicit type checking is done when checking expressions for well-formedness. Explicit and implicit type "failures" are semantically meaningful, as they control flow in a program. Only when the failures propagate all the way up the call stack to the `stdout` function are the failures considered errors.
+Type checking is dynamic in Timeless. Explicit type checking is done when evaluating assertions in guard expressions, and implicit type checking is done when checking expressions for well-formedness. Explicit and implicit type "failures" are semantically meaningful, as they control flow in a program. Only when the failures propagate all the way up the call stack to `stdout` or the REPL are the failures considered errors.
 
-Explicit (assertions) and implicit (well-formedness) type checking are treated the same with regard to control flow, because types can be indicated implicity. Types that would be inferred in a statically-checked language like Haskell are detected in Timeless through dynamic well-formedness checks.
+Explicit (assertions) and implicit (well-formedness) type checking are treated the same with regard to control flow, because they are equally valid ways of indicating type. Types that would be inferred in a statically-checked language like Haskell are detected in Timeless through well-formedness checks.
 
 Type checking is dynamic because assertions can involve objects that are computed, rather than predefined. For example, set membership involving a computed set could be difficult or impossible to detect at compile time.
 
-For some expressions with sufficiently simple assertions, a Timeless compiler could, theoretically, do static type checking and type inference. To the extent static checking is possible, it could be useful for detecting unreachable clauses, finding cases that will propagate failures to `stdout`, and for optimizing generated code.
+For some expressions with sufficiently simple assertions, a Timeless compiler could, theoretically, do static type checking and type inference. To the extent static checking is possible, it could be useful for detecting unreachable clauses, finding cases that will propagate failures to `stdout` or the REPL, and optimizing generated code.
 
 ## Parser combinators
 
