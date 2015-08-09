@@ -2,6 +2,10 @@ Timeless is a functional, side effect-free, [non-strict](http://en.wikipedia.org
 
 Because Timeless is side effect-free and non-strict, the compiler is free to lazily evaluate expressions, and to make any substitutions of expressions with other provably-equivalent expressions.
 
+Timeless is type safe, meaning all type violations will be caught either statically or dynamically. As the compiler becomes more sophisticated, more type violations will be detected statically. Because types are specified with assertions involving first-class objects, some type violations can't be detected statically.
+
+Some simple type assertions are inferred, but there is no general type inference system such as Hindley-Milner.
+
 ## Data types
 
 There are six fundamental types of objects: numbers, booleans, characters, sets, functions (called "fns") and tuples. Sequences are a subtype of functions, and strings are a subtype of sequences.
