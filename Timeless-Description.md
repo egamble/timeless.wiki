@@ -363,7 +363,9 @@ Explicit and implicit type checking are treated the same with regard to control 
 
 Type checking is dynamic because assertions can involve objects that are computed, rather than predefined. For example, set membership involving a computed set could be difficult or impossible to detect at compile time.
 
-For some expressions with sufficiently simple assertions, a Timeless compiler could, theoretically, do static type checking and type inference. To the extent static checking is possible, it could be useful for detecting unreachable clauses, finding cases that will propagate failures to `stdout` or the REPL, and optimizing generated code.
+For some expressions with sufficiently simple assertions, a Timeless compiler could, theoretically, do static type checking and type inference. To the extent static type analysis is possible, it could be useful for detecting unreachable clauses, finding cases that will propagate failures to `stdout` or the REPL, and optimizing generated code.
+
+References in this document to "inference" refer to a theoretical static type analyzer.
 
 ## Parser combinators
 
