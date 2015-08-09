@@ -189,7 +189,9 @@ Sequences and strings can be applied.
 
 ## Operators
 
-The infix (binary) operators are `+ - * / < > ≤ ≥ ⊂ ⊃ ∈ → ⇸ ∩ ∪ -- ∧ ∨ = ≠ ++ : .. ∘`. There is one prefix (unary) operator, `¬`.
+The predefined infix (binary) operators are `+ - * / < > ≤ ≥ ⊂ ⊃ ∈ → ⇸ ∩ ∪ -- ∧ ∨ = ≠ ++ : .. ∘`. There is one prefix (unary) operator, `¬`.
+
+All infix operators are left-associative except `:`.
 
 ### Comparison operators
 
@@ -277,7 +279,7 @@ An operator (both infix and prefix) can be surrounded by parens for use as a fn.
 
 Infix operator expressions of the form `a <op> b` are considered to be curried fn applications of the form `(<op>) a b` when checking for well-formedness.
 
-A name bound to a fn can be surrounded by backquotes for use as an infix operator. Thus `<name> a b` is equivalent to ``a `<name>` b``.
+A name bound to a fn can be surrounded by backquotes for use as an infix operator. Thus `<name> a b` is equivalent to ``a `<name>` b``. Such backquoted infix operators have higher precedence than all other operators but lower than function application. All backquoted infix operators have the same precedence.
 
 ## Predefined sets and functions
 
