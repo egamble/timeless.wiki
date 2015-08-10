@@ -361,11 +361,11 @@ Type checking is dynamic in Timeless. Explicit type checking is done when evalua
 
 Explicit and implicit type checking are treated the same with regard to control flow, because they are equally valid ways of indicating type. Types that would be inferred in a statically-checked language like Haskell are detected in Timeless through well-formedness checks.
 
-Type checking is dynamic because assertions can involve objects that are computed, rather than predefined. For example, set membership involving a computed set could be difficult or impossible to detect at compile time.
+Type checking is dynamic because assertions can involve objects that are computed, rather than predefined. For example, set membership involving a computed set could be difficult or impossible to check at compile time.
 
 For some expressions with sufficiently simple assertions, a Timeless compiler could, theoretically, do static type checking and type inference. To the extent static type analysis is possible, it could be useful for detecting unreachable clauses, finding cases that will propagate failures to `stdout` or the REPL, and optimizing generated code.
 
-References in this document to "inference" refer to a theoretical static type analyzer.
+References in this document to "inference" refer to a theoretical static type checker.
 
 ## Parser combinators
 
