@@ -61,8 +61,8 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [A parser that recognizes S-expressions and builds an AST](#a-parser-that-recognizes-s-expressions-and-builds-an-ast)
   * [A parser that recognizes composite-length strings](#a-parser-that-recognizes-composite-length-strings)
 * [More examples](#more-examples)
-* [Code points of non-ASCII syntactic elements](#code-points-of-non-ascii-syntactic-elements)
-* [ASCII equivalents](#ascii-equivalents)
+* [Non-ASCII syntactic elements](#non-ascii-syntactic-elements)
+  * [ASCII equivalents](#ascii-equivalents)
 
 # Data types
 
@@ -721,7 +721,7 @@ ImgOf =
 {S ↦ {f ↦ Img {x ∈ S ↦ f x}}}
 ```
 
-# Code points of non-ASCII syntactic elements
+# Non-ASCII syntactic elements
 
 For reference, the Unicode code points of all the non-ASCII characters in Timeless syntax are given below.
 
@@ -804,7 +804,7 @@ For reference, the Unicode code points of all the non-ASCII characters in Timele
   </tr>
 </table>
 
-# ASCII equivalents
+## ASCII equivalents
 
 Suggested ASCII equivalents of the non-ASCII characters of Timeless syntax are given below. These are not recognized by the Timeless compiler, but could be recognized, for example, by a Timeless-specific editor mode, or by a preprocessor, and translated into the correct non-ASCII syntax.
 
