@@ -61,3 +61,5 @@ Limitations of the S-exp interpreter include:
 
 
 Write a doc page described the syntax of sexp TL. Write another page describing how the interpreter works.
+
+Remember: a TOC can be generated with /usr/local/bin/gh-md-toc in Ubuntu, which comes from https://github.com/ekalinin/github-markdown-toc.
