@@ -4,7 +4,7 @@ Because Timeless is side effect-free and non-strict, the compiler is free to laz
 
 Type checking in Timeless is dynamic because types are specified with assertions involving first-class objects such as sets. Static type analysis is theoretically possible for sufficiently simple assertions.
 
-## Table of Contents
+# Table of Contents
 
 * [Data types](#data-types)
   * [Numbers](#numbers)
@@ -57,29 +57,29 @@ Type checking in Timeless is dynamic because types are specified with assertions
 * [Code points of non-ASCII syntactic elements](#code-points-of-non-ascii-syntactic-elements)
 * [ASCII equivalents](#ascii-equivalents)
 
-## Data types
+# Data types
 
 There are six fundamental types of objects: numbers, booleans, characters, sets, functions (called "fns") and tuples. Sequences are a subtype of functions, and strings are a subtype of sequences.
 
-#### Numbers
+## Numbers
 
 Numbers, initially anyway, comprise integers (probably longs or bigints) and floats (probably doubles). For simplicity, it would be preferable if a float and an integer with the same numerical value are considered equal in Timeless. The set of numbers thus (conceptually anyway) includes each numerical value only once.
 
 There is a numeric value `∞` representing the cardinality of infinite sets. In Timeless all infinite sets are considered to have the same cardinality. E.g. `len Obj = ∞`. `∞` is greater than all other numbers.
 
-#### Booleans
+## Booleans
 
 `true` and `false`, distinct from all other objects.
 
-#### Characters
+## Characters
 
 Characters are boxed Unicode code points. The predefined fn `charToInt` can convert a character to a code point integer, or vice-versa via an equality assertion.
 
-#### Sets
+## Sets
 
 There are both predefined and user-defined sets. Predefined sets include `Obj`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Seq`, and `Str`. Sets are primarily useful in assertions.
 
-#### Functions
+## Functions
 
 Functions ("fns") always have arity one. Higher arity fns are represented by fns returning fns (i.e. currying).
 
@@ -89,17 +89,19 @@ Functions in Timeless normally have only one result value for each value in thei
 {a ++ b ↦ a}
 `
 
-#### Sequences
+## Sequences
 
 Sequences are fns with domain `0` to `n` (where `n` can be `∞`). Sequences can be applied in the same way as other fns. `Dom` and `Img` apply to sequences in the same way they apply to other fns.
 
-#### Strings
+## Strings
 
 Strings are sequences of characters. Strings can be applied in the same way as other fns. `Dom` and `Img` apply to strings in the same way they apply to other fns.
 
-#### Tuples
+## Tuples
 
-Tuples are an alternative to sequences for containing multiple objects in a given order. Tuples are not functions and can't be applied. There are no singleton or empty tuples. 
+Tuples are an alternative to sequences for containing multiple objects in a given order. Tuples are not functions and can't be applied. There are no singleton or empty tuples.
+
+# Syntax
 
 ## UTF-8 encoding
 
@@ -143,7 +145,7 @@ The literal syntax for sequences is `[<expr>, <expr>, …]`.
 
 The literal syntax for tuples is `(<expr>, <expr>, …)`. There are no singleton or empty tuples, thus `(<expr>)` is not a tuple and `()` is not legal syntax.
 
-## Function comprehensions
+## Function comprehension syntax
 
 Function comprehension syntax is `{<clause>, …}`.
 
@@ -151,7 +153,37 @@ Function comprehension syntax is `{<clause>, …}`.
 
 The character `⟼` is an alternative to `↦`.
 
-`<guard>` is a boolean-valued expression. A missing guard expression is `true`. The guard delimiter `|` is often read aloud as "such that".
+## Set comprehension syntax
+
+Set comprehension syntax is the same as function syntax, except that clauses omit `↦ <value>`.
+
+## Empty function and set
+
+The empty fn is denoted `nil`. The empty set is denoted `{}`.
+
+The literal empty sequence `[]` and literal empty strings `''` and `""` are technically equal to the empty fn `nil`. Nonetheless, the compiler considers `[]` a sequence and `''` and `""` as strings for purposes of type inference.
+
+## Function application syntax
+
+Function application is denoted by adjacency (with intervening whitespace if necessary or desired).
+
+Application is left-associative. Parens are only necessary for breaking precedence (so, grouping). Function application has higher precedence than all operators.
+
+## Operator syntax
+
+The predefined infix (binary) operators are `+ - * / < > ≤ ≥ ⊂ ⊃ ∈ → ⇸ ∩ ∪ -- ∧ ∨ = ≠ ++ : .. ∘`. There is one prefix (unary) operator, `¬`.
+
+All infix operators are left-associative except `:`.
+
+## Comments
+
+Characters following a `#` on a line are comments, except for `#use`.
+
+# Semantics
+
+## Function comprehension semantics
+
+Within a clause, `<guard>` is a boolean-valued expression. A missing guard expression is `true`. The guard delimiter `|` is often read aloud as "such that".
 
 The compiler puts each clause into _normal_ form by generating a new name `<arg name>` and rewriting the clause with a new guard expression as
 
@@ -171,9 +203,11 @@ The scope of bindings of the unbound names in a guard expression extends only to
 
 The value expression can have multiple values for a given argument value. For example, the function `{a ++ b ↦ a}` is multi-valued.
 
-## Set comprehensions
+## Set comprehension semantics
 
-Set comprehension syntax is the same as function syntax, except that clauses omit `↦ <value>`.
+An operation `x ∈ S`, where `S` is defined by a set comprehension, is evaluated as if `S` is a function applied to `x`, with every clause containing an implicit `↦ true`. Unions, intersections, and differences of sets are evaluated as boolean combinations of boolean-valued functions.
+
+Evaluation of `⊂` operations hasn't been worked out yet, but necessarily has to be handled differently for different kinds of sets, e.g. predefined sets, sets of constants, power sets, etc.
 
 ## Shadowing and closures
 
@@ -228,165 +262,9 @@ Examples:
   </tr>
 </table>
 
-## Empty function and set
+## Function application semantics
 
-The empty fn is denoted `nil`. The empty set is denoted `{}`.
-
-The literal empty sequence `[]` and literal empty strings `''` and `""` are technically equal to the empty fn `nil`. Nonetheless, the compiler considers `[]` a sequence and `''` and `""` as strings for purposes of type inference.
-
-## Function application
-
-Function application is denoted by adjacency (with intervening whitespace if necessary or desired). Application is left-associative. Parens are only necessary for breaking precedence (so, grouping).
-
-Function application has higher precedence than all operators.
-
-Sequences and strings can be applied.
-
-## Operators
-
-The predefined infix (binary) operators are `+ - * / < > ≤ ≥ ⊂ ⊃ ∈ → ⇸ ∩ ∪ -- ∧ ∨ = ≠ ++ : .. ∘`. There is one prefix (unary) operator, `¬`.
-
-All infix operators are left-associative except `:`.
-
-### Comparison operators
-
-The comparison operators `= ≠ < > ≤ ≥ ⊂ ⊃ ∈` can be chained. For example, `a ≤ b = c < d` is equivalent to `a ≤ b ∧ b = c ∧ c < d`.
-
-### Set comparison operators
-
-`⊂` and `⊃` and `∈` are subset-of, superset-of and member-of. `∊` is an alternative name for `∈`.
-
-The right side of `∈`, and either side of `⊂` and `⊃`, can be a set, fn or tuple.
-
-If `f ∈ g`, where `g` is a fn, then `f` is a fn with the same domain as `g` and such that `f x ∈ g x` for all `x` in the domain of `f`. This enables assertions such as `[n, s] ∈ [Int, Str]` and `x ∈ {'foo' ↦ Int}`. A similar interpretation applies for fns on either side of `⊂` and `⊃`.
-
-The right side of `∈`, and either side of `⊂` and `⊃`, can also be a tuple of sets, which is interpreted as a Cartesian product of sets, to enable assertions such as `(n, s) ∈ (Int, Str)`.
-
-Fns and tuples can be combined in set comparisons, e.g. `[s, (x, y)] ∈ [Str, (Num, Num)]` and `x ∈ {'foo' ↦ (Num, Num)}`.
-
-### Function type operators
-
-`A → B` is the set of all fns with domain `A` and codomain `B`. Thus, if `f ∈ A → B`, `f` is a total function from `A` into `B`.
-
-`A ⇸ B` is the set of all fns with domain a subset of `A` and codomain `B`. Thus, if `f ∈ A ⇸ B`, `f` is a partial function from `A` into `B`.
-
-`⟶` is an alternative name for `→`.
-
-### Set- and fn-combining operators
-
-`∩`, `∪`, and `--` are intersection, union, and relative complement of sets.
-
-The union operator `∪` can also operate on fns. The domain of `f ∪ g` is the union of the domains of `f` and `g`. When the domains of `f` and `g` overlap, the values of `f` take precedence over those of `g`. This implies that `{<clause1>, <clause2>}` is equivalent to `{<clause1>} ∪ {<clause2>}` for both set and fn literals. Combining fns in this way is particularly useful for writing parser rules.
-
-`∪` can also be used to add missing keys to a fn so that it can be passed to another fn. E.g. if the argument to `f` must be a fn with keys `'foo'` and `'bar'`, then a fn `g` which may be missing keys `'foo'` or `'bar'` can be passed as an argument to `f` with some default values for the missing keys as `f (g ∪ {'foo' ↦ nil, 'bar' ↦ nil})`.
-
-`∪` does not allow a set on one side with a function on the other. In the absence of information to the contrary, the compiler will infer that `∪` applies to sets, not fns.
-
-### Boolean operators
-
-`∧`, `∨`, and `¬` apply only to booleans.
-
-`¬` is predefined, but `not` could have been defined as:
-
-```
-not =
-{true  ↦ false,
- false ↦ true}
-```
-
-### Sequence operators
-
-`:` is cons for sequences, including strings. `:` is right-associative, so `[a, b, c]` is equivalent to `a:b:c:[]`. If the right side of `:` is a string, the left side must be a character.
-
-`++` is concat for sequences, including strings. If one side of `++` is a string, the other must be also.
-
-`++` is predefined, but `concat` could have been defined from `:` as:
-
-```
-concat =
-{[] ↦ {s ∈ Seq ↦ s},
- e : s1 ∈ Seq ↦ {s2 ∈ Seq ↦ e : concat s1 s2}}
-```
-
-or as:
-
-```
-concat =
-{s1 ∈ Seq ↦
- {s2 ∈ Seq ↦
-  {[] ↦ s2,
-   e:r ↦ e : concat r s2} s1}}
-```
-
-### Range operator
-
-`a..b` generates a sequence of integers or characters from `a` to `b` inclusive. `a` and `b` must have the same type.
-
-The right side of an integer-valued range can be `∞`.
-
-### Function composition
-
-`f∘g` is the composition of fns `f` and `g`. Thus `(f∘g) x` is equivalent to `f(g x)`.
-
-### Using operators as fns and vice versa
-
-An operator (both infix and prefix) can be surrounded by parens for use as a fn. E.g. `(-) a b` is equivalent to `a - b`. Fns made in this way are objects to which other fns can be applied and to which names can be bound.
-
-Infix operator expressions of the form `a <op> b` are considered to be curried fn applications of the form `(<op>) a b` when checking for well-formedness.
-
-A name bound to a fn can be surrounded by backquotes for use as an infix operator. Thus `<name> a b` is equivalent to ``a `<name>` b``. Such backquoted infix operators have higher precedence than all other operators but lower than function application. All backquoted infix operators have the same precedence.
-
-## Predefined sets and functions
-
-Predefined sets and fns are built-in to the Timeless compiler, i.e. they are not themselves written in Timeless.
-
-### Predefined sets
-
-The names of the predefined sets are: `Obj`, `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Seq`, `Str`.
-
-There is no predefined set of all tuples.
-
-### Predefined functions
-
-Only fns that can't be written as Timeless code are predefined, to keep the language simple.
-
-#### Domain and image
-
-`Dom` returns the domain of a fn. `Img` returns the image of a fn, meaning the image of the domain through the fn. The compiler will not always be able to figure out the image of a fn.
-
-`Dom` and `Img` can be applied to sequences, including strings.
-
-The image of `a..b` is the set of integers or characters from `a` to `b`. The image of a sequence is exactly the elements of the sequence.
-
-#### Cardinality
-
-`len` gives the length of a sequence, or the cardinality of a set or of the domain of a fn. `len` of an infinite set is `∞`.
-
-#### Character conversion
-
-`charToInt` converts a character to an Unicode code point integer, or vice-versa via an equality assertion.
-
-## Source files
-
-A Timeless source file contains global (top-level) assertions of the form `<name> <op> <expr>`, where `<op>` is `=`, `∈` or `⊂`. The assertions are order-independent.
-
-## Importing definitions from another file
-
-If `#use` is the first token on a line, what follows on the line must be a path to one or more Timeless source or object files. The path can be either absolute or relative to the folder containing the current file. The path may contain globs. The path must not include a `.tl` extension. Not including the extension makes paths simpler, but also allows the compiler to import either source or object files.
-
-Importing a file brings the imported global (top-level) definitions into the current namespace. If a name `foo` is defined in the current file, it does not affect any name `foo` with local scope in an imported file.
-
-## Comments
-
-Characters following a `#` on a line are comments, except for `#use`.
-
-## Command line programs
-
-When Timeless code is run from the command line (rather than a REPL) there is a pre-defined name `stdin`, which is bound to a lazy string of indefinite length, potentially infinite. The source file must define the name `stdout`, e.g. `stdout = <some expression involving stdin>`.
-
-The compiler will arrange to output intermediate results to `stdout` at appropriate times. Regardless of what intermediate results have already been output, if the program reaches a point where there is no well-formed expression to evaluate, the program stops and errors. 
-
-Only one string is output to `stdout`, even if there is more than one value of the `stdout` expression.
+Only functions can be applied, although evaluation of operations involving set comprehensions is similar to function application. Sequences and strings can be applied, as they are functions.
 
 ## Evaluation and backtracking
 
@@ -420,13 +298,151 @@ For some expressions with sufficiently simple assertions, a Timeless compiler co
 
 References in this document to "inference" refer to a theoretical static type checker.
 
-## Parser combinators
+# Operators
+
+## Comparison operators
+
+The comparison operators `= ≠ < > ≤ ≥ ⊂ ⊃ ∈` can be chained. For example, `a ≤ b = c < d` is equivalent to `a ≤ b ∧ b = c ∧ c < d`.
+
+## Set comparison operators
+
+`⊂` and `⊃` and `∈` are subset-of, superset-of and member-of. `∊` is an alternative name for `∈`.
+
+The right side of `∈`, and either side of `⊂` and `⊃`, can be a set, fn or tuple.
+
+If `f ∈ g`, where `g` is a fn, then `f` is a fn with the same domain as `g` and such that `f x ∈ g x` for all `x` in the domain of `f`. This enables assertions such as `[n, s] ∈ [Int, Str]` and `x ∈ {'foo' ↦ Int}`. A similar interpretation applies for fns on either side of `⊂` and `⊃`.
+
+The right side of `∈`, and either side of `⊂` and `⊃`, can also be a tuple of sets, which is interpreted as a Cartesian product of sets, to enable assertions such as `(n, s) ∈ (Int, Str)`.
+
+Fns and tuples can be combined in set comparisons, e.g. `[s, (x, y)] ∈ [Str, (Num, Num)]` and `x ∈ {'foo' ↦ (Num, Num)}`.
+
+## Function type operators
+
+`A → B` is the set of all fns with domain `A` and codomain `B`. Thus, if `f ∈ A → B`, `f` is a total function from `A` into `B`.
+
+`A ⇸ B` is the set of all fns with domain a subset of `A` and codomain `B`. Thus, if `f ∈ A ⇸ B`, `f` is a partial function from `A` into `B`.
+
+`⟶` is an alternative name for `→`.
+
+## Set- and fn-combining operators
+
+`∩`, `∪`, and `--` are intersection, union, and relative complement of sets.
+
+The union operator `∪` can also operate on fns. The domain of `f ∪ g` is the union of the domains of `f` and `g`. When the domains of `f` and `g` overlap, the values of `f` take precedence over those of `g`. This implies that `{<clause1>, <clause2>}` is equivalent to `{<clause1>} ∪ {<clause2>}` for both set and fn literals. Combining fns in this way is particularly useful for writing parser rules.
+
+`∪` can also be used to add missing keys to a fn so that it can be passed to another fn. E.g. if the argument to `f` must be a fn with keys `'foo'` and `'bar'`, then a fn `g` which may be missing keys `'foo'` or `'bar'` can be passed as an argument to `f` with some default values for the missing keys as `f (g ∪ {'foo' ↦ nil, 'bar' ↦ nil})`.
+
+`∪` does not allow a set on one side with a function on the other. In the absence of information to the contrary, the compiler will infer that `∪` applies to sets, not fns.
+
+## Boolean operators
+
+`∧`, `∨`, and `¬` apply only to booleans.
+
+`¬` is predefined, but `not` could have been defined as:
+
+```
+not =
+{true  ↦ false,
+ false ↦ true}
+```
+
+## Sequence operators
+
+`:` is cons for sequences, including strings. `:` is right-associative, so `[a, b, c]` is equivalent to `a:b:c:[]`. If the right side of `:` is a string, the left side must be a character.
+
+`++` is concat for sequences, including strings. If one side of `++` is a string, the other must be also.
+
+`++` is predefined, but `concat` could have been defined from `:` as:
+
+```
+concat =
+{[] ↦ {s ∈ Seq ↦ s},
+ e : s1 ∈ Seq ↦ {s2 ∈ Seq ↦ e : concat s1 s2}}
+```
+
+or as:
+
+```
+concat =
+{s1 ∈ Seq ↦
+ {s2 ∈ Seq ↦
+  {[] ↦ s2,
+   e:r ↦ e : concat r s2} s1}}
+```
+
+## Range operator
+
+`a..b` generates a sequence of integers or characters from `a` to `b` inclusive. `a` and `b` must have the same type.
+
+The right side of an integer-valued range can be `∞`.
+
+## Function composition
+
+`f∘g` is the composition of fns `f` and `g`. Thus `(f∘g) x` is equivalent to `f(g x)`.
+
+## Using operators as fns and vice versa
+
+An operator (both infix and prefix) can be surrounded by parens for use as a fn. E.g. `(-) a b` is equivalent to `a - b`. Fns made in this way are objects to which other fns can be applied and to which names can be bound.
+
+Infix operator expressions of the form `a <op> b` are considered to be curried fn applications of the form `(<op>) a b` when checking for well-formedness.
+
+A name bound to a fn can be surrounded by backquotes for use as an infix operator. Thus `<name> a b` is equivalent to ``a `<name>` b``. Such backquoted infix operators have higher precedence than all other operators but lower than function application. All backquoted infix operators have the same precedence.
+
+# Predefined sets and functions
+
+Predefined sets and fns are built-in to the Timeless compiler, i.e. they are not themselves written in Timeless.
+
+## Predefined sets
+
+The names of the predefined sets are: `Obj`, `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Seq`, `Str`.
+
+There is no predefined set of all tuples.
+
+## Predefined functions
+
+Only fns that can't be written as Timeless code are predefined, to keep the language simple.
+
+### Domain and image
+
+`Dom` returns the domain of a fn. `Img` returns the image of a fn, meaning the image of the domain through the fn. The compiler will not always be able to figure out the image of a fn.
+
+`Dom` and `Img` can be applied to sequences, including strings.
+
+The image of `a..b` is the set of integers or characters from `a` to `b`. The image of a sequence is exactly the elements of the sequence.
+
+### Cardinality
+
+`len` gives the length of a sequence, or the cardinality of a set or of the domain of a fn. `len` of an infinite set is `∞`.
+
+### Character conversion
+
+`charToInt` converts a character to an Unicode code point integer, or vice-versa via an equality assertion.
+
+# Source files
+
+A Timeless source file contains global (top-level) assertions of the form `<name> <op> <expr>`, where `<op>` is `=`, `∈` or `⊂`. The assertions are order-independent.
+
+## Importing definitions from another file
+
+If `#use` is the first token on a line, what follows on the line must be a path to one or more Timeless source or object files. The path can be either absolute or relative to the folder containing the current file. The path may contain globs. The path must not include a `.tl` extension. Not including the extension makes paths simpler, but also allows the compiler to import either source or object files.
+
+Importing a file brings the imported global (top-level) definitions into the current namespace. If a name `foo` is defined in the current file, it does not affect any name `foo` with local scope in an imported file.
+
+## Command line programs
+
+When Timeless code is run from the command line (rather than a REPL) there is a pre-defined name `stdin`, which is bound to a lazy string of indefinite length, potentially infinite. The source file must define the name `stdout`, e.g. `stdout = <some expression involving stdin>`.
+
+The compiler will arrange to output intermediate results to `stdout` at appropriate times. Regardless of what intermediate results have already been output, if the program reaches a point where there is no well-formed expression to evaluate, the program stops and errors. 
+
+Only one string is output to `stdout`, even if there is more than one value of the `stdout` expression.
+
+# Parser combinators
 
 Parser combinators are considered the normal facility in Timeless for reducing or transforming sequences, e.g. transforming `stdin` to `stdout`. Functions or sets defined with pattern or guard expressions involving `++` recognize matching inputs via backtracking search at run time.
 
 Parser rules defined as sets can only recognize sequences, whereas parser rules defined as functions can recognize sequences and transform them. Examples of both types of parsers are below.
 
-#### A parser that recognizes S-expressions
+## A parser that recognizes S-expressions
 
 ```
 WS_char        = {\space, \tab, \newline}
@@ -466,7 +482,7 @@ stdout =
 stdin
 ```
 
-#### A parser that recognizes S-expressions and builds an AST
+## A parser that recognizes S-expressions and builds an AST
 
 ```
 AST = Symbol ∪ SeqOf AST     # SeqOf is defined in "More examples" below.
@@ -524,7 +540,7 @@ stdout =
 stdin
 ```
 
-#### A parser that recognizes composite-length strings
+## A parser that recognizes composite-length strings
 
 This works on strings whose length is composite (i.e. not prime) where all the characters are the same and, more generally, on strings that are the concatenation of a composite number of identical strings.
 
@@ -552,7 +568,7 @@ stdout =
 stdin
 ```
 
-## More examples
+# More examples
 
 ```
 stdout = "Hello, world!"
@@ -698,7 +714,7 @@ ImgOf =
 {S ↦ {f ↦ Img {x ∈ S ↦ f x}}}
 ```
 
-## Code points of non-ASCII syntactic elements
+# Code points of non-ASCII syntactic elements
 
 For reference, the Unicode code points of all the non-ASCII characters in Timeless syntax are given below.
 
@@ -781,7 +797,7 @@ For reference, the Unicode code points of all the non-ASCII characters in Timele
   </tr>
 </table>
 
-## ASCII equivalents
+# ASCII equivalents
 
 Suggested ASCII equivalents of the non-ASCII characters of Timeless syntax are given below. These are not recognized by the Timeless compiler, but could be recognized, for example, by a Timeless-specific editor mode, or by a preprocessor, and translated into the correct non-ASCII syntax.
 
