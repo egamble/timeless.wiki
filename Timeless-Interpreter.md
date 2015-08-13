@@ -6,7 +6,7 @@ The plan is to eventually write one or more compilers in Timeless that compile t
 
 # S-expression syntax
 
-The S-expression syntax is is an alternative syntax for Timeless, designed to be easy for the interpreter to read. The syntax is particularly designed to be compatible with the Clojure `read` function, so that the syntax matches Clojure literal syntax for symbols, keywords and lists.
+The S-expression syntax is is an alternative syntax for Timeless, designed to be easy for the interpreter to read. The syntax is particularly designed to be compatible with the Clojure `read` function, so that the syntax matches Clojure literal syntax for symbols, numbers, strings, keywords and lists.
 
 Clojure symbols can contain non-ASCII characters, so that an operator such as `∈` is a valid symbol.
 
