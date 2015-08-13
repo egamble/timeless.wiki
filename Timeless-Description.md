@@ -226,7 +226,7 @@ Accidental use of bound names can be avoided in an editor if unbound names are h
 
 ## Embedded assertions
 
-An _embedded_ membership, subset or equality assertion is an expression of the form `<expr1> <op> <expr2>`, where `<op>` is `∈` or `⊂` or `=`, within the pattern expression of a clause. Assertions of the form `(<op>) <expr1> <expr2>` are not considered embedded.
+An _embedded assertion_ is an expression of the form `<expr1> <op> <expr2>`, where `<op>` is `∈` or `⊂` or `=`, within the pattern expression of a clause. Assertions of the form `(<op>) <expr1> <expr2>` are not considered embedded.
 
 At compile time, an embedded assertion is replaced in the pattern expression with a generated name `<name>`. The `<guard>` expression is then replaced with `<guard> ∧ <name> = <expr1> ∧ <name> <op> <expr2>`.
 
@@ -428,6 +428,8 @@ The image of `a..b` is the set of integers or characters from `a` to `b`. The im
 # Source files
 
 A Timeless source file contains global (top-level) assertions of the form `<name> <op> <expr>`, where `<op>` is `=`, `∈` or `⊂`. The assertions are order-independent.
+
+Timeless source files typically have a `.tl` extension.
 
 ## Importing definitions from another file
 
