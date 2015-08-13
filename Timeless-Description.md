@@ -602,7 +602,7 @@ dec = {x ↦ x-1}
 ```
 fact =
 {0 ↦ 1,
- n > 0 | n ∈ Int ↦ n * fact(dec n)
+ n > 0 | n ∈ Int ⟼ n * fact(dec n)
 }
 ```
 
@@ -613,7 +613,7 @@ An alternate version of fact, that isn't strict about inputs being integers:
 ```
 fact =
 {0 ↦ 1,
- n > 0 ↦ n * fact(dec n)
+ n > 0 ⟼ n * fact(dec n)
 }
 ```
 
