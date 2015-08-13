@@ -45,11 +45,7 @@ Some transformations unrelated to comprehensions are done first.
 
 Fn and set comprehensions are converted into unions of clauses, where `:_fn` and `:_set` denote clauses. E.g. `(:set (a b) (c true))` becomes a union of `(:_set a b)` and `(:_set c true)`, and `(:fn (a true b) (c d e))` becomes a union of `(:_fn a true b)` and `(:_fn c d e)`.
 
----
-Definition:
-
-A *destructuring assertion* is an `=` expression with unbound names in literal tuples, literal seqs, and fn comprehensions (with literal atomic keys), and `++` and `:` ops. These are the only expressions that can contain unbound names. In particular, set comprehensions can't be used for destructuring.
----
+Definition: a *destructuring assertion* is an `=` expression with unbound names in literal tuples, literal seqs, and fn comprehensions (with literal atomic keys), and `++` and `:` ops. These are the only expressions that can contain unbound names. In particular, set comprehensions can't be used for destructuring.
 
 Several transformations are made on each clause:
 
