@@ -12,7 +12,7 @@ Clojure symbols can contain non-ASCII characters, so that an operator such as `�
 
 The S-exp syntax is described here as a list of informal parser rules for converting regular Timeless syntax to equivalent S-expressions. These rules don't work with the [ASCII equivalents](Timeless-Description#ascii-equivalents).
 
-* Function applications `f x` become `(f x)`, including the prefix operation `¬x`.
+* Function applications `f x` become `(f x)`, including the prefix operations `¬x` and `-x`.
 * Infix operations `x <op> y` become `(<op> x y)`. Backtick-delimited names used as infix ops are converted the same way, omitting the backticks.
 * [Embedded assertions](Timeless-Description#embedded-assertions) (in patterns) of the form `(<op> <expr>)` become `(<op> _ <expr>)`.
 * `(<expr>)` becomes whatever `<expr>` becomes, except when `(<op>)` is in a pattern and `<op>` is a boolean-valued operator other than `∧`, `∨` and `¬`, [in which case](Timeless-Description#embedded-assertions) it becomes `(:noassert <op>)`.
@@ -39,7 +39,7 @@ The interpreter performs a number of transformations on the syntax tree before i
 Some transformations unrelated to comprehensions are done first.
 
 * Fn applications that are nested on the left are simplified, e.g. `(((f x) y) z)` becomes `(f x y z)`.
-* `(+ (+ (+ x y) z) w)` becomes `(+ x y z w)`. Other similarly repeated operations are transformed in the same way, including `-`, `--`, `/` and `:` (nested on the right). For associative operations, expressions that are nested on either the left or right are similarly simplified.
+* `(+ (+ (+ x y) z) w)` becomes `(+ x y z w)`. Other nested operations with a shared operator are simplified in the same way, including `-`, `--`, `/` and `:` (but nested on the right). For associative operations, expressions that are nested on either the left or right are similarly simplified.
 * `(< (> a b) c)` [becomes](https://github.com/egamble/timeless/wiki/Timeless-Description#comparison-operators) `(∧ (> a b) (< b c))`.
 * Gensyms replace `_` names.
 
