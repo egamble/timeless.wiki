@@ -15,7 +15,7 @@ The S-exp syntax is described here as a list of informal parser rules for conver
 * Function applications `f x` become `(f x)`, including the prefix operation `¬x`.
 * Infix operations `x <op> y` become `(<op> x y)`. Backtick-delimited names used as infix ops are converted the same way, omitting the backticks.
 * Embedded assertions (in patterns) of the form `(<op> <expr>)` become `(<op> _ <expr>)`.
-* `(<expr>)` becomes whatever `<expr>` becomes, everywhere except in the special case where `(<op>)` is in a pattern and `<op>` is `∈`, `∊`, `⊂` or `=`, in which case `(<op>)` stays `(<op>)`.
+* `(<expr>)` becomes whatever `<expr>` becomes, except in the special case where `(<op>)` is in a pattern and `<op>` is `∈`, `∊`, `⊂` or `=`, in which case `(<op>)` stays `(<op>)`.
 * `<op>` stays `<op>` (read as a symbol) for all operators except `:`, which becomes `:cons`.
 * Empty sets `{}` become `:emptyset`, empty fns `nil` become `:emptyfn`.
 * Set comprehensions: `{a | b, c}` becomes `(:set (a b) (c true))`.
@@ -34,7 +34,7 @@ The interpreter performs a number of transformations on the syntax tree before i
 
 ## Non-comprehension transformations
 
-Some transformations unrelated to comprehensions are done before transforming comprehensions.
+Some transformations unrelated to comprehensions are done first.
 
 * Fn applications that are nested on the left are simplified, e.g. `(((f x) y) z)` becomes `(f x y z)`. This doesn't apply to a nested `(<op>)`.
 * `(+ (+ (+ x y) z) w)` becomes `(+ x y z w)`. Most other operations are similarly transformed, including `-`, `--`, and `/`. For associative operations, expressions that are nested on the right are also simplified.
@@ -45,6 +45,12 @@ Some transformations unrelated to comprehensions are done before transforming co
 
 Fn and set comprehensions are converted into unions of clauses, where `:_fn` and `:_set` denote clauses. E.g. `(:set (a b) (c true))` becomes a union of `(:_set a b)` and `(:_set c true)`, and `(:fn (a true b) (c d e))` becomes a union of `(:_fn a true b)` and `(:_fn c d e)`.
 
+---
+Definition:
+
+A *destructuring assertion* is an `=` expression with unbound names in literal tuples, literal seqs, and fn comprehensions (with literal atomic keys), and `++` and `:` ops. These are the only expressions that can contain unbound names. In particular, set comprehensions can't be used for destructuring.
+---
+
 Several transformations are made on each clause:
 
 * Embedded assertions move from the pattern to the guard.
@@ -52,11 +58,9 @@ Several transformations are made on each clause:
 * Destructuring assertions that have multiple destructures (whether nested or on opposite sides of the `=`) are decomposed into separate assertions.
 * Non-destructuring expressions are moved out of destructures into separate `=` assertions and replaced with single bound names.
 * Names are generated so that destructuring assertions have only a name on the right side, e.g. `(= (:tup a b) (f x))` changes to `(∧ (= gen1 (f x)) (= (:tup a b) gen1))`. This is so backtracking can happen separately for failures in the left and right sides.
-* Assertions in guards are re-ordered, and `=` assertions flipped if necessary, so that unbound names (in a binding position, not deeper) are only on the left side. Error out if this is not possible.
+* Assertions in guards are re-ordered, and `=` assertions flipped if necessary, so that unbound names (in a binding position, not deeper) are only on the left side. An exception is thrown if this is not possible.
 * Assertions are re-ordered so those with no unbound names are as far to the left as possible, so they aren't checked multiple times unnecessarily. This isn't strictly necessary if it proves to be too difficult.
 * Binding assertions are changed from `=` to `:=`.
-
-A *Destructuring assertion* is an `=` expression with unbound names in literal tuples, literal seqs, and fn comprehensions (with literal atomic keys), and `++` and `:` ops. These are the only expressions that can contain unbound names. In particular, set comprehensions can't be used for destructuring.
 
 For efficiency, clauses whose patterns are constant (in their context) aren't transformed.
 
