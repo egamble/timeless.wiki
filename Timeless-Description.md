@@ -232,7 +232,7 @@ An _embedded assertion_ is an expression of the form `<expr1> <op> <expr2>`, whe
 
 At compile time, an embedded assertion is replaced in the pattern expression with a generated name `<name>`. The `<guard>` expression is then replaced with `<guard> ∧ <name> = <expr1> ∧ <name> <op> <expr2>`. Embedded assertions can't be nested, so `(n > 0) ∈ Int` is not correct. 
 
-The left side of an embedded assertion will often be the wildcard name `_`. The left side expression can be omitted entirely if the assertion is surrounded by parens. E.g. `_ ∈ <expr>` is equivalent to `(∈ <expr>)`.
+The left side of an embedded assertion will often be the wildcard name `_`. The left side expression can be omitted entirely if the assertion is the entire pattern, or is surrounded by parens. E.g. `_ ∈ <expr>` is equivalent to `(∈ <expr>)`.
 
 Examples:
 
@@ -242,7 +242,7 @@ Examples:
     <th>is equivalent to</th>
   </tr>
   <tr>
-    <td><code>{(∈ Int)}</code></td>
+    <td><code>{∈ Int}</code></td>
     <td><code>{n | n ∈ Int}</code></td>
   </tr>
   <tr>
@@ -493,8 +493,8 @@ Plus =
 
 ```
 stdout =
-{(∈ Plus Sexp) ⟼ "match",
- _             ⟼ "no match"
+{∈ Plus Sexp ⟼ "match",
+ _           ⟼ "no match"
 }
 stdin
 ```
@@ -515,7 +515,7 @@ Rule = Str ⇸ AST
 # WS_str and Symbol_str are the same as in the S-expression recognizer above.
 
 sexp =
-{(∈ WS_str)         ⟼ [],
+{∈ WS_str           ⟼ [],
  sym ∈ Symbol_str   ⟼ [sym],
  '(' ++ body ++ ')' ⟼ [star sexp body]
 }
@@ -551,8 +551,8 @@ which is equivalent to:
 
 ```
 stdout =
-{(∈ Dom(plus sexp)) ⟼ "match",
- _                  ⟼ "no match"
+{∈ Dom(plus sexp) ⟼ "match",
+ _                ⟼ "no match"
 }
 stdin
 ```
@@ -579,8 +579,8 @@ Composite =
 
 ```
 stdout =
-{(∈ Composite) ⟼ "composite",
- _             ⟼ "not composite"
+{∈ Composite ⟼ "composite",
+ _           ⟼ "not composite"
 }
 stdin
 ```
