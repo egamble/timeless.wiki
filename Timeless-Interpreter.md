@@ -15,7 +15,7 @@ The S-exp syntax is described here as a list of informal parser rules for conver
 * Function applications `f x` become `(f x)`, including the prefix operation `¬x`.
 * Infix operations `x <op> y` become `(<op> x y)`. Backtick-delimited names used as infix ops are converted the same way, omitting the backticks.
 * [Embedded assertions](Timeless-Description#embedded-assertions) (in patterns) of the form `(<op> <expr>)` become `(<op> _ <expr>)`.
-* `(<expr>)` becomes whatever `<expr>` becomes, except when `(<op>)` is in a pattern and `<op>` is `=`, `∈` or `⊂`, in which case it [stays untransformed](Timeless-Description#embedded-assertions).
+* `(<expr>)` becomes whatever `<expr>` becomes, except when `(<op>)` is in a pattern and `<op>` is a boolean-valued operator other than `∧`, `∨` and `¬`, [in which case](Timeless-Description#embedded-assertions) it becomes `(:noassert <op>)`.
 * `<op>` stays `<op>` (read as a symbol) for all operators except `:`, which becomes `:cons`.
 * Empty sets `{}` become `:emptyset`, empty fns `nil` become `:emptyfn`.
 * Set comprehensions: `{a | b, c}` becomes `(:set (a b) (c true))`.
@@ -38,8 +38,8 @@ The interpreter performs a number of transformations on the syntax tree before i
 
 Some transformations unrelated to comprehensions are done first.
 
-* Fn applications that are nested on the left are simplified, e.g. `(((f x) y) z)` becomes `(f x y z)`. This doesn't apply to a nested `(<op>)`.
-* `(+ (+ (+ x y) z) w)` becomes `(+ x y z w)`. Most other operations are similarly transformed, including `-`, `--`, and `/`. For associative operations, expressions that are nested on the right are also simplified.
+* Fn applications that are nested on the left are simplified, e.g. `(((f x) y) z)` becomes `(f x y z)`.
+* `(+ (+ (+ x y) z) w)` becomes `(+ x y z w)`. Other similarly repeated operations are transformed in the same way, including `-`, `--`, `/` and `:` (nested on the right). For associative operations, expressions that are nested on either the left or right are similarly simplified.
 * `(< (> a b) c)` [becomes](https://github.com/egamble/timeless/wiki/Timeless-Description#comparison-operators) `(∧ (> a b) (< b c))`.
 * Gensyms replace `_` names.
 
@@ -51,8 +51,8 @@ Definition of *destructuring assertion*:  an `=` expression with unbound names i
 
 Several transformations are made on each clause:
 
-* Embedded assertions move from the pattern to the guard. `((<op>) x y)` [is not](Timeless-Description#embedded-assertions) an embedded assertion.
-* After embedded assertions are moved, `(<op>)` becomes `<op>` in patterns.
+* Embedded assertions move from the pattern to the guard. `((:noassert <op>) x y)` [is not](Timeless-Description#embedded-assertions) an embedded assertion.
+* After embedded assertions are moved, `(:noassert <op>)` becomes `<op>` in patterns.
 * Clauses are normalized.
 * Destructuring assertions that have multiple destructures (whether nested or on opposite sides of the `=`) are decomposed into separate assertions.
 * Non-destructuring expressions are moved out of destructures into separate `=` assertions and replaced with single bound names.
@@ -77,10 +77,10 @@ Note that when a name `foo` is bound to a value, such as a comprehension, that i
 
 # Limitations
 
-The interpreter is intended to be simple, and has several limitations with respect to a future compiler. In particular, there are expressions that should eventually be understandable by a compiler that the interpreter can't cope with, for example:
+The interpreter is intended to be simple, and has several limitations with respect to a future compiler. In particular, there are expressions that should eventually be understandable by a compiler that the interpreter can't cope with.
 
-* `⊂` and `∈` top-level declarations are ignored.
+Some limitations of the interpreter:
+
+* Top-level assertions other than `<name> = <expr>` are ignored.
 * Guards must be re-orderable so that unbound names (in bindable position, not deeper) are always on the left side of `=` assertions.
 * Unbound names can only occur in certain expressions, namely those listed above in the definition of *destructuring assertion*.
-
-# 

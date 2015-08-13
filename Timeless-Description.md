@@ -178,7 +178,9 @@ Application is left-associative. Parens are only necessary for breaking preceden
 
 ## Operator syntax
 
-The predefined infix (binary) operators are `+ - * / < > ≤ ≥ ⊂ ⊃ ∈ → ⇸ ∩ ∪ -- ∧ ∨ = ≠ ++ : .. ∘`. There is one prefix (unary) operator, `¬`.
+The predefined infix (binary) operators are `+ - * / < > ≤ ≥ ⊂ ⊃ ∈ → ⇸ ∩ ∪ -- ∧ ∨ = ≠ ++ : .. ∘`. There are two prefix (unary) operators, `¬` and `-`.
+
+The prefix version of `-` can be distinguished from infix, if necessary, by surrounding with parens, e.g. `(-x)`.
 
 All infix operators are left-associative except `:`.
 
@@ -226,11 +228,11 @@ Accidental use of bound names can be avoided in an editor if unbound names are h
 
 ## Embedded assertions
 
-An _embedded assertion_ is an expression of the form `<expr1> <op> <expr2>`, where `<op>` is `∈` or `⊂` or `=`, within the pattern expression of a clause. Assertions of the form `(<op>) <expr1> <expr2>` are not considered embedded.
+An _embedded assertion_ is an expression of the form `<expr1> <op> <expr2>`, where `<op>` is any boolean-valued operator other than `∧`, `∨` and `¬`, within the pattern expression of a clause. Assertions of the form `(<op>) <expr1> <expr2>` are not considered embedded.
 
-At compile time, an embedded assertion is replaced in the pattern expression with a generated name `<name>`. The `<guard>` expression is then replaced with `<guard> ∧ <name> = <expr1> ∧ <name> <op> <expr2>`.
+At compile time, an embedded assertion is replaced in the pattern expression with a generated name `<name>`. The `<guard>` expression is then replaced with `<guard> ∧ <name> = <expr1> ∧ <name> <op> <expr2>`. Embedded assertions can't be nested, so `(n > 0) ∈ Int` is not correct. 
 
-When `<op>` is `∈` or `⊂`, the left side will often be the wildcard name `_`. The left side expression can be omitted entirely if the assertion is surrounded by parens. E.g. `_ ∈ <expr>` is equivalent to `(∈ <expr>)`.
+The left side of an embedded assertion will often be the wildcard name `_`. The left side expression can be omitted entirely if the assertion is surrounded by parens. E.g. `_ ∈ <expr>` is equivalent to `(∈ <expr>)`.
 
 Examples:
 
@@ -254,6 +256,10 @@ Examples:
   <tr>
     <td><code>{n ∈ Int | i = inc n ↦ i}</code></td>
     <td><code>{n | n ∈ Int ∧ i = inc n ↦ i}</code></td>
+  </tr>
+  <tr>
+    <td><code>{x > 0 ↦ -x}</code></td>
+    <td><code>{x | x > 0 ↦ -x}</code></td>
   </tr>
   <tr>
     <td><code>{(a ∈ Str, b ∈ Str) ↦ a++b}</code></td>
@@ -427,7 +433,9 @@ The image of `a..b` is the set of integers or characters from `a` to `b`. The im
 
 # Source files
 
-A Timeless source file contains global (top-level) assertions of the form `<name> <op> <expr>`, where `<op>` is `=`, `∈` or `⊂`. The assertions are order-independent.
+A Timeless source file contains global (top-level) assertions of the form `<name> = <expr>`. The assertions are order-independent.
+
+Eventually, the compiler may allow more kinds of global assertions, including destructuring assertions and other operators than `=`.
 
 Timeless source files typically have a `.tl` extension.
 
@@ -594,11 +602,31 @@ dec = {x ↦ x-1}
 ```
 fact =
 {0 ↦ 1,
- n ∈ Int | n > 0 ↦ n * fact(dec n)
+ n > 0 | n ∈ Int ↦ n * fact(dec n)
 }
 ```
 
 Note that the compiler has to know that `dec` applied to an integer is an integer, to prove well-formedness. This despite `dec` being defined on all numbers.
+
+An alternate version of fact, that isn't strict about inputs being integers:
+
+```
+fact =
+{0 ↦ 1,
+ n > 0 ↦ n * fact(dec n)
+}
+```
+
+This wouldn't terminate for non-integer inputs, so is less safe.
+
+Even less safe:
+
+```
+fact =
+{0 ↦ 1,
+ n ↦ n * fact(dec n)
+}
+```
 
 ```
 first =
