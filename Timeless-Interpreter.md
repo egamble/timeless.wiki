@@ -10,7 +10,7 @@ The S-expression syntax is is an alternative syntax for Timeless, designed to be
 
 Clojure symbols can contain non-ASCII characters, so that an operator such as `∈` is a valid symbol.
 
-The S-exp syntax is described here as a list of informal parser rules for converting regular Timeless syntax to equivalent S-expressions. These rules don't work with the [ASCII equivalents](../Timeless-Description#ascii-equivalents).
+The S-exp syntax is described here as a list of informal parser rules for converting regular Timeless syntax to equivalent S-expressions. These rules don't work with the [ASCII equivalents](Timeless-Description#ascii-equivalents).
 
 * Function applications `f x` become `(f x)`, including the prefix operation `¬x`.
 * Infix operations `x <op> y` become `(<op> x y)`. Backtick-delimited names used as infix ops are converted the same way, omitting the backticks.
