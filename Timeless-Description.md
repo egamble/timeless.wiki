@@ -608,7 +608,7 @@ fact =
 
 Note that the compiler has to know that `dec` applied to an integer is an integer, to prove well-formedness. This despite `dec` being defined on all numbers.
 
-An alternate version of fact, that isn't strict about inputs being integers:
+An alternate version of `fact`, that isn't strict about inputs being integers:
 
 ```
 fact =
