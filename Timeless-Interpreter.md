@@ -15,7 +15,7 @@ The S-exp syntax is described here as a list of informal parser rules for conver
 * Function applications `f x` become `(f x)`, including the prefix operation `¬x`.
 * Infix operations `x <op> y` become `(<op> x y)`. Backtick-delimited names used as infix ops are converted the same way, omitting the backticks.
 * [Embedded assertions](Timeless-Description#embedded-assertions) (in patterns) of the form `(<op> <expr>)` become `(<op> _ <expr>)`.
-* `(<expr>)` becomes whatever `<expr>` becomes, except in the [special case](Timeless-Description#embedded-assertions) where `(<op>)` is in a pattern and `<op>` is `∈`, `∊`, `⊂` or `=`, in which case `(<op>)` stays `(<op>)`.
+* `(<expr>)` becomes whatever `<expr>` becomes, except in the [special case](Timeless-Description#embedded-assertions) where `(<op>)` is in a pattern, in which case it stays untransformed.
 * `<op>` stays `<op>` (read as a symbol) for all operators except `:`, which becomes `:cons`.
 * Empty sets `{}` become `:emptyset`, empty fns `nil` become `:emptyfn`.
 * Set comprehensions: `{a | b, c}` becomes `(:set (a b) (c true))`.
@@ -49,7 +49,8 @@ Definition of *destructuring assertion*:  an `=` expression with unbound names i
 
 Several transformations are made on each clause:
 
-* Embedded assertions move from the pattern to the guard.
+* Embedded assertions move from the pattern to the guard. `((<op>) x y)` [is not](Timeless-Description#embedded-assertions) an embedded assertion.
+* After embedded assertions are moved, `(<op>)` becomes `<op>` in patterns.
 * Clauses are normalized.
 * Destructuring assertions that have multiple destructures (whether nested or on opposite sides of the `=`) are decomposed into separate assertions.
 * Non-destructuring expressions are moved out of destructures into separate `=` assertions and replaced with single bound names.
