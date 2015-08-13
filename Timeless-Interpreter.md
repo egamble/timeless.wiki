@@ -14,8 +14,8 @@ The S-exp syntax is described here as a list of informal parser rules for conver
 
 * Function applications `f x` become `(f x)`, including the prefix operation `¬x`.
 * Infix operations `x <op> y` become `(<op> x y)`. Backtick-delimited names used as infix ops are converted the same way, omitting the backticks.
-* Embedded assertions (in patterns) of the form `(<op> <expr>)` become `(<op> _ <expr>)`.
-* `(<expr>)` becomes whatever `<expr>` becomes, except in the special case where `(<op>)` is in a pattern and `<op>` is `∈`, `∊`, `⊂` or `=`, in which case `(<op>)` stays `(<op>)`.
+* [Embedded assertions](Timeless-Description#embedded-assertions) (in patterns) of the form `(<op> <expr>)` become `(<op> _ <expr>)`.
+* `(<expr>)` becomes whatever `<expr>` becomes, except in the [special case](Timeless-Description#embedded-assertions) where `(<op>)` is in a pattern and `<op>` is `∈`, `∊`, `⊂` or `=`, in which case `(<op>)` stays `(<op>)`.
 * `<op>` stays `<op>` (read as a symbol) for all operators except `:`, which becomes `:cons`.
 * Empty sets `{}` become `:emptyset`, empty fns `nil` become `:emptyfn`.
 * Set comprehensions: `{a | b, c}` becomes `(:set (a b) (c true))`.
@@ -38,7 +38,7 @@ Some transformations unrelated to comprehensions are done first.
 
 * Fn applications that are nested on the left are simplified, e.g. `(((f x) y) z)` becomes `(f x y z)`. This doesn't apply to a nested `(<op>)`.
 * `(+ (+ (+ x y) z) w)` becomes `(+ x y z w)`. Most other operations are similarly transformed, including `-`, `--`, and `/`. For associative operations, expressions that are nested on the right are also simplified.
-* `(< (> a b) c)` becomes `(∧ (> a b) (< b c))`.
+* `(< (> a b) c)` [becomes](https://github.com/egamble/timeless/wiki/Timeless-Description#comparison-operators) `(∧ (> a b) (< b c))`.
 * Gensyms replace `_` names.
 
 ## Comprehension transformations
