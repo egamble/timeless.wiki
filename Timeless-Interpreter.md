@@ -6,7 +6,7 @@ The plan is to eventually write one or more compilers in Timeless that compile t
 
 # S-expression syntax
 
-The S-expression syntax is is an alternative syntax for Timeless, designed to be easy for the interpreter to read. The syntax is particularly designed to be compatible with the Clojure `read` function, so that the syntax matches Clojure literal syntax for symbols, numbers, strings, keywords and lists.
+The S-expression syntax is is an alternative syntax for Timeless, designed to be easy for the interpreter to read. The syntax is particularly designed to be compatible with the Clojure `read` function, so that the syntax matches Clojure literal syntax for lists, keywords, symbols, numbers, characters, strings, and booleans.
 
 Clojure symbols can contain non-ASCII characters, so that an operator such as `∈` is a valid symbol.
 
@@ -17,15 +17,16 @@ The S-exp syntax is described here as a list of informal parser rules for conver
 * Embedded assertions (in patterns) of the form `(<op> <expr>)` become `(<op> _ <expr>)`.
 * `(<expr>)` becomes whatever `<expr>` becomes, everywhere except in the special case where `(<op>)` is in a pattern and `<op>` is `∈`, `∊`, `⊂` or `=`, in which case `(<op>)` stays `(<op>)`.
 * `<op>` stays `<op>` (read as a symbol) for all operators except `:`, which becomes `:cons`.
-* Names don't change. They're read as symbols.
-* Character literals don't change. They're already in Clojure read syntax.
 * Empty sets `{}` become `:emptyset`, empty fns `nil` become `:emptyfn`.
 * Set comprehensions: `{a | b, c}` becomes `(:set (a b) (c true))`.
 * Fn comprehensions: `{a ↦ b, c | d ↦ e}` becomes `(:fn (a true b) (c d e))`.
 * Seq literals: `[a, b]` becomes `(:seq a b)`.
 * Tuple literals: `(a, b)` becomes `(:tup a b)`.
+* Names don't change. They're read as symbols.
+* Character literals don't change, as they're already in Clojure read syntax.
 * Single quote-delimited strings become double quote-delimited strings, with appropriate addition/removal of backslashes.
 * Number literals don't change, including `∞`. Finite numbers are read as longs or doubles. `∞` is read as a symbol.
+* Boolean literals don't change, as they're already in Clojure read syntax.
 
 # Transformations
 
