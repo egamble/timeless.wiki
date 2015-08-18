@@ -146,7 +146,7 @@ A name followed by a single quote-delimited string must be separated by whitespa
 
 ## Sequence syntax
 
-The literal syntax for sequences is <pre>[&lt;<i>expr</i>&gt;, &lt;<i>expr</i>&gt;, …]</pre>.
+The literal syntax for sequences is <code>[&lt;<i>expr</i>&gt;, &lt;<i>expr</i>&gt;, …]</code>.
 
 ## Tuple syntax
 
