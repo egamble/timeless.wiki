@@ -128,7 +128,7 @@ Timeless source files, and input and output streams to Timeless programs, have U
 
 Number literals consist of an optional sign followed by decimal digits, followed optionally by a decimal point and more decimal digits.
 
-A leading sign character is interpreted by the compiler as a sign only when the character can't be parsed as an infix addition or subtraction operator.
+The sign of a number can't confused with infix operators `+` and `-` or prefix `-`, because no whitespace separates the sign character from the mantissa.
 
 There is no radix specifier; all finite number literals are decimal.
 
