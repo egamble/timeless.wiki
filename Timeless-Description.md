@@ -860,6 +860,10 @@ For reference, the Unicode code points of all the non-ASCII characters in Timele
     <td><code>∞</code></td>
     <td>U+221E</td>
   </tr>
+  <tr>
+    <td>ZERO WIDTH SPACE</td>
+    <td>U+200B</td>
+  </tr>
 </table>
 
 ## ASCII equivalents
@@ -942,6 +946,10 @@ Suggested ASCII equivalents of the non-ASCII characters of Timeless syntax are g
   <tr>
     <td><code>∞</code></td>
     <td><code>inf</code></td>
+  </tr>
+  <tr>
+    <td>ZERO WIDTH SPACE</td>
+    <td><code>&#96;</code> or <code>&#96;-</code></td>
   </tr>
 </table>
 
