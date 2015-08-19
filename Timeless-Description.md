@@ -29,8 +29,8 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Empty function and set](#empty-function-and-set)
   * [Function application syntax](#function-application-syntax)
   * [Operator syntax](#operator-syntax)
-  * [Comments](#comments)
   * [Fixity declarations](#fixity-declarations)
+  * [Comments](#comments)
 * [Semantics](#semantics)
   * [Function comprehension semantics](#function-comprehension-semantics)
   * [Set comprehension semantics](#set-comprehension-semantics)
@@ -118,7 +118,7 @@ Tuples are an alternative to sequences for containing multiple objects in a give
 
 Atoms in Timeless comprise: names (including operators), numbers, characters, and strings. Atoms must be separated from each other by `()[]{},|↦⟼`, or by at least one of the four allowed whitespace characters: newline (line feed), tab, space, and _nospace_ (ZERO WIDTH SPACE, U+200B).
 
-Some examples in this document appear to have operator names adjacent to other names with no intervening whitespace. It may be assumed that such names are separated by invisible _nospace_ characters.
+Some examples in this document appear to have operator names adjacent to other names with no intervening whitespace. It may be assumed that such names are separated by invisible nospace characters.
 
 ## UTF-8 encoding
 
@@ -196,15 +196,15 @@ The comparison operators are left-associative because they can be chained.
 
 A precedence level table will be added to this section.
 
-## Comments
-
-Characters following a `#` on a line are comments, except for `#use`, `#infix`, `#infixl`, and `#infixr`.
-
 ## Fixity declarations
 
 Inspired by Haskell, a name can be declared to be non-associative infix with <code>#infix &lt;<i>precedence level</i>&gt; &lt;<i>name</i>&gt;</code>. `#infix` must be the first token on the line. Similarly, `#infixl` and `#infixr` declare left- and right-associative infix names.
 
 It is an error for a predefined name to appear in a fixity declaration.
+
+## Comments
+
+Characters following a `#` on a line are comments, except for `#use`, `#infix`, `#infixl`, and `#infixr`.
 
 # Semantics
 
@@ -865,7 +865,7 @@ For reference, the Unicode code points of all the non-ASCII characters in Timele
     <td>U+221E</td>
   </tr>
   <tr>
-    <td>ZERO WIDTH SPACE</td>
+    <td>nospace</td>
     <td>U+200B</td>
   </tr>
 </table>
@@ -952,7 +952,7 @@ Suggested ASCII equivalents of the non-ASCII characters of Timeless syntax are g
     <td><code>inf</code></td>
   </tr>
   <tr>
-    <td>ZERO WIDTH SPACE</td>
+    <td>nospace</td>
     <td><code>&#96;</code> or <code>&#96;-</code></td>
   </tr>
 </table>
