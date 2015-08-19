@@ -17,10 +17,10 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Strings](#strings)
   * [Tuples](#tuples)
 * [Syntax](#syntax)
-  * [Atom separation](#atom-separation)
   * [UTF-8 encoding](#utf-8-encoding)
-  * [Number syntax](#number-syntax)
+  * [Atom separation](#atom-separation)
   * [Names](#names)
+  * [Number syntax](#number-syntax)
   * [Character and string syntax](#character-and-string-syntax)
   * [Sequence syntax](#sequence-syntax)
   * [Tuple syntax](#tuple-syntax)
@@ -116,15 +116,15 @@ Tuples are an alternative to sequences for containing multiple objects in a give
 
 # Syntax
 
+## UTF-8 encoding
+
+Timeless source files, and input and output streams to Timeless programs, have UTF-8 encoding. Some syntactic elements in Timeless are non-ASCII Unicode characters.
+
 ## Atom separation
 
 Atoms in Timeless comprise: names (including operators), literal numbers, literal characters, and literal strings. Atoms must be separated from each other by `()[]{},|↦⟼`, or by at least one of the four allowed whitespace characters: newline (line feed), tab, space, and _nospace_ (ZERO WIDTH SPACE, U+200B).
 
 Some examples in this document appear to have operator names adjacent to other names with no intervening whitespace. It may be assumed that such names are separated by invisible nospace characters.
-
-## UTF-8 encoding
-
-Timeless source files, and input and output streams to Timeless programs, have UTF-8 encoding. Some syntactic elements in Timeless are non-ASCII Unicode characters.
 
 ## Names
 
