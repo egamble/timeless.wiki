@@ -150,19 +150,19 @@ The literal syntax for sequences is <code>[&lt;<i>expr</i>&gt;, &lt;<i>expr</i>&
 
 ## Tuple syntax
 
-The literal syntax for tuples is `(<expr>, <expr>, …)`. There are no singleton or empty tuples, thus `(<expr>)` is not a tuple and `()` is not legal syntax.
+The literal syntax for tuples is <code>(&lt;<i>expr</i>&gt;, &lt;<i>expr</i>&gt;, …)</code>. There are no singleton or empty tuples, thus <code>(&lt;<i>expr</i>&gt;)</code> is not a tuple and `()` is not legal syntax.
 
 ## Function comprehension syntax
 
-Function comprehension syntax is `{<clause>, …}`.
+Function comprehension syntax is <code>{&lt;<i>clause</i>&gt;, …}</code>.
 
-`<clause>` is `<pattern> ↦ <value>` or `<pattern> | <guard> ↦ <value>`.
+<code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt; ↦ &lt;<i>value</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt; | &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;</code>.
 
 The character `⟼` is an alternative to `↦`.
 
 ## Set comprehension syntax
 
-Set comprehension syntax is the same as function syntax, except that clauses omit `↦ <value>`.
+Set comprehension syntax is the same as function syntax, except that clauses omit <code>↦ &lt;<i>value</i>&gt;</code>.
 
 ## Empty function and set
 
@@ -192,19 +192,19 @@ Characters following a `#` on a line are comments, except for `#use`.
 
 ## Function comprehension semantics
 
-Within a clause, `<guard>` is a boolean-valued expression. A missing guard expression is `true`. The guard delimiter `|` is often read aloud as "such that".
+Within a clause, <code>&lt;<i>guard</i>&gt;</code> is a boolean-valued expression. A missing guard expression is `true`. The guard delimiter `|` is often read aloud as "such that".
 
-The compiler puts each clause into _normal_ form by generating a new name `<arg name>` and rewriting the clause with a new guard expression as
+The compiler puts each clause into _normal_ form by generating a new name <code>&lt;<i>arg name</i>&gt;</code> and rewriting the clause with a new guard expression as
 
-`<arg name> | <pattern> = <arg name> ∧ <guard> ↦ <value>`.
+<code>&lt;<i>arg name</i>&gt; | &lt;<i>pattern</i>&gt; = &lt;<i>arg name</i>&gt; ∧ &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;</code>.
 
 Because of this rewriting of clause structure, it suffices to describe only the semantics of clauses in normal form, i.e. whose pattern is a single unbound name.
 
-When a clause in normal form is applied to a value `v`, `<arg name>` is bound to the value `v` within the the guard and value expressions.
+When a clause in normal form is applied to a value `v`, <code>&lt;<i>arg name</i>&gt;</code> is bound to the value `v` within the the guard and value expressions.
 
 An expression is _well-formed_ with respect to a set of bindings if for every function application in the expression the argument is in the domain of the function.
 
-Each clause is effectively a separate function definition. The domain of a clause in normal form is all the potential values of `<arg name>` for which the unbound names in the guard expression have at least one set of bindings that make the guard and value expressions both well-formed and true.
+Each clause is effectively a separate function definition. The domain of a clause in normal form is all the potential values of <code>&lt;<i>arg name</i>&gt;</code> for which the unbound names in the guard expression have at least one set of bindings that make the guard and value expressions both well-formed and true.
 
 The domain of a function is the union of the domains of the clauses of the function. The domain contributions from each clause in a function can overlap (i.e., have non-empty intersection). The first clause wins when more than one clause applies to a value.
 
@@ -228,11 +228,11 @@ Accidental use of bound names can be avoided in an editor if unbound names are h
 
 ## Embedded assertions
 
-An _embedded assertion_ is an expression of the form `<expr1> <op> <expr2>`, where `<op>` is any boolean-valued operator other than `∧`, `∨` and `¬`, within the pattern expression of a clause. Assertions of the form `(<op>) <expr1> <expr2>` are not considered embedded.
+An _embedded assertion_ is an expression of the form <code>&lt;<i>expr1</i>&gt; &lt;<i>op</i>&gt; &lt;<i>expr2</i>&gt;</code>, where <code>&lt;<i>op</i>&gt;</code> is any boolean-valued operator other than `∧`, `∨` and `¬`, within the pattern expression of a clause. Assertions of the form <code>(&lt;<i>op</i>&gt;) &lt;<i>expr1</i>&gt; &lt;<i>expr2</i>&gt;</code> are not considered embedded.
 
-At compile time, an embedded assertion is replaced in the pattern expression with a generated name `<name>`. The `<guard>` expression is then replaced with `<guard> ∧ <name> = <expr1> ∧ <name> <op> <expr2>`. Embedded assertions can't be nested, so `(n > 0) ∈ Int` is not correct. 
+At compile time, an embedded assertion is replaced in the pattern expression with a generated name <code>&lt;<i>name</i>&gt;</code>. The <code>&lt;<i>guard</i>&gt;</code> expression is then replaced with <code>&lt;<i>guard</i>&gt; ∧ &lt;<i>name</i>&gt; = &lt;<i>expr1</i>&gt; ∧ &lt;<i>name</i>&gt; &lt;<i>op</i>&gt; &lt;<i>expr2</i>&gt;</code>. Embedded assertions can't be nested, so `(n > 0) ∈ Int` is not correct. 
 
-The left side of an embedded assertion will often be the wildcard name `_`. The left side expression can be omitted entirely if the assertion is the entire pattern, or is surrounded by parens. E.g. `_ ∈ <expr>` is equivalent to `(∈ <expr>)`.
+The left side of an embedded assertion will often be the wildcard name `_`. The left side expression can be omitted entirely if the assertion is the entire pattern, or is surrounded by parens. E.g. <code>_ ∈ &lt;<i>expr</i>&gt;</code> is equivalent to <code>(∈ &lt;<i>expr</i>&gt;)</code>.
 
 Examples:
 
@@ -341,7 +341,7 @@ Fns and tuples can be combined in set comparisons, e.g. `[s, (x, y)] ∈ [Str, (
 
 `∩`, `∪`, and `--` are intersection, union, and relative complement of sets.
 
-The union operator `∪` can also operate on fns. The domain of `f ∪ g` is the union of the domains of `f` and `g`. When the domains of `f` and `g` overlap, the values of `f` take precedence over those of `g`. This implies that `{<clause1>, <clause2>}` is equivalent to `{<clause1>} ∪ {<clause2>}` for both set and fn literals. Combining fns in this way is particularly useful for writing parser rules.
+The union operator `∪` can also operate on fns. The domain of `f ∪ g` is the union of the domains of `f` and `g`. When the domains of `f` and `g` overlap, the values of `f` take precedence over those of `g`. This implies that <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>{&lt;<i>clause1</i>&gt;} ∪ {&lt;<i>clause2</i>&gt;}</code> for both set and fn literals. Combining fns in this way is particularly useful for writing parser rules.
 
 `∪` can also be used to add missing keys to a fn so that it can be passed to another fn. E.g. if the argument to `f` must be a fn with keys `'foo'` and `'bar'`, then a fn `g` which may be missing keys `'foo'` or `'bar'` can be passed as an argument to `f` with some default values for the missing keys as `f (g ∪ {'foo' ↦ nil, 'bar' ↦ nil})`.
 
@@ -397,9 +397,9 @@ The right side of an integer-valued range can be `∞`.
 
 An operator (both infix and prefix) can be surrounded by parens for use as a fn. E.g. `(-) a b` is equivalent to `a - b`. Fns made in this way are objects to which other fns can be applied and to which names can be bound.
 
-Infix operator expressions of the form `a <op> b` are considered to be curried fn applications of the form `(<op>) a b` when checking for well-formedness.
+Infix operator expressions of the form <code>a &lt;<i>op</i>&gt; b</code> are considered to be curried fn applications of the form <code>(&lt;<i>op</i>&gt;) a b</code> when checking for well-formedness.
 
-A name bound to a fn can be surrounded by backquotes for use as an infix operator. Thus `<name> a b` is equivalent to ``a `<name>` b``. Such backquoted infix operators have higher precedence than all other operators but lower than function application. All backquoted infix operators have the same precedence.
+A name bound to a fn can be surrounded by backquotes for use as an infix operator. Thus <code>&lt;<i>name</i>&gt; a b</code> is equivalent to <code>a `&lt;<i>name</i>&gt;` b</code>. Such backquoted infix operators have higher precedence than all other operators but lower than function application. All backquoted infix operators have the same precedence.
 
 # Predefined sets and functions
 
@@ -433,7 +433,7 @@ The image of `a..b` is the set of integers or characters from `a` to `b`. The im
 
 # Source files
 
-A Timeless source file contains global (top-level) assertions of the form `<name> = <expr>`. The assertions are order-independent.
+A Timeless source file contains global (top-level) assertions of the form <code>&lt;<i>name</i>&gt; = &lt;<i>expr</i>&gt;</code>. The assertions are order-independent.
 
 Eventually, the compiler may allow more kinds of global assertions, including destructuring assertions and other operators than `=`.
 
@@ -447,7 +447,7 @@ Importing a file brings the imported global (top-level) definitions into the cur
 
 ## Command line programs
 
-When Timeless code is run from the command line (rather than a REPL) there is a pre-defined name `stdin`, which is bound to a lazy string of indefinite length, potentially infinite. The source file must define the name `stdout`, e.g. `stdout = <some expression involving stdin>`.
+When Timeless code is run from the command line (rather than a REPL) there is a pre-defined name `stdin`, which is bound to a lazy string of indefinite length, potentially infinite. The source file must define the name `stdout`, e.g. <code>stdout = &lt;<i>some expression involving stdin</i>&gt;</code>.
 
 The compiler will arrange to output intermediate results to `stdout` at appropriate times. Regardless of what intermediate results have already been output, if the program reaches a point where there is no well-formed expression to evaluate, the program stops and errors. 
 
