@@ -48,7 +48,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Sequence operators](#sequence-operators)
   * [Range operator](#range-operator)
   * [Function composition](#function-composition)
-  * [Using operators as prefix fns](#using-infix-operators-as-prefix-fns)
+  * [Using operators as prefix fns](#using-operators-as-prefix-fns)
 * [Predefined sets and prefix functions](#predefined-sets-and-prefix-functions)
   * [Predefined sets](#predefined-sets)
   * [Predefined prefix functions](#predefined-prefix-functions)
