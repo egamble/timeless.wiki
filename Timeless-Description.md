@@ -54,8 +54,8 @@ Type checking in Timeless is dynamic because types are specified with assertions
 * [Predefined sets and prefix functions](#predefined-sets-and-prefix-functions)
   * [Predefined sets](#predefined-sets)
   * [Predefined prefix functions](#predefined-prefix-functions)
-    * [Negation](#negation)
-    * [Boolean not](#boolean-not)
+    * [Numeric negation](#numeric-negation)
+    * [Boolean negation](#boolean-negation)
     * [Domain and image](#domain-and-image)
     * [Cardinality](#cardinality)
     * [Character conversion](#character-conversion)
@@ -190,7 +190,7 @@ Application is left-associative. Parens are only necessary for breaking preceden
 
 The predefined infix operators are `+ - * / < > ≤ ≥ ⊂ ⊃ ∈ → ⇸ ∩ ∪ -- ∧ ∨ = ≠ ++ : .. ∘`.
 
-Prefix `-` (negation) can be distinguished from the infix operator `-`, if necessary, by surrounding with parens, e.g. `(- x)`.
+Prefix `-` (numeric negation) can be distinguished from the infix operator `-`, if necessary, by surrounding with parens, e.g. `(- x)`.
 
 All infix operators are left-associative except `:`, which is right-associative, and `..`, which is non-associative.
 
@@ -429,13 +429,13 @@ There is no predefined set of all tuples.
 
 ## Predefined prefix functions
 
-### Negation
+### Numeric negation
 
-The prefix unary fn `-` (negation) can be distinguished from the infix operator `-` (subtraction), if necessary, by surrounding both the fn and the argument with parens, e.g. `(- x)`.
+The prefix unary fn `-` (numeric negation) can be distinguished from the infix operator `-` (subtraction), if necessary, by surrounding both the fn and the argument with parens, e.g. `(- x)`.
 
 `(-)` is the prefix version of the infix `-` operator, i.e. subtraction.
 
-### Boolean not
+### Boolean negation
 
 `¬` applies only to booleans.
 
