@@ -425,6 +425,12 @@ There is no predefined set of all tuples.
 
 ## Predefined prefix functions
 
+### Negation
+
+The prefix unary fn `-` (negation) can be distinguished from the infix operator `-` (subtraction), if necessary, by surrounding both the fn and the argument with parens, e.g. `(- x)`.
+
+`(-)` is the prefix version of the infix `-` operator, i.e. subtraction.
+
 ### Boolean not
 
 `¬` applies only to booleans.
@@ -436,12 +442,6 @@ There is no predefined set of all tuples.
 {true  ↦ false,
  false ↦ true}
 ```
-
-### Negation
-
-The prefix unary fn `-` (negation) can be distinguished from the infix operator `-` (subtraction), if necessary, by surrounding both the fn and the argument with parens, e.g. `(- x)`.
-
-`(-)` is the prefix version of the infix `-` operator, i.e. subtraction.
 
 ### Domain and image
 
