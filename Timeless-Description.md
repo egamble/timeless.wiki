@@ -473,28 +473,28 @@ Symbol_str     = {(∈ Alpha_char):(∈ Alpha_num_str)}
 ```
 
 ```
-Sexp = WS_str ∪ Symbol_str ∪
-       {'(' ++ (∈ Star Sexp) ++ ')'}
+S_exp = WS_str ∪ Symbol_str ∪
+        {'(' ++ (∈ Star S_exp) ++ ')'}
 ```
 
 ```
-Star =
+Repeat_star =
 {S ⊂ Str ⟼
- {'', (∈ Plus S)}
+ {'', ∈ Repeat_plus S}
 }
 ```
 
 ```
-Plus =
+Repeat_plus =
 {S ⊂ Str ⟼
- {(∈ S) ++ (∈ Star S)}
+ {(∈ S) ++ (∈ Repeat_star S)}
 }
 ```
 
 ```
 stdout =
-{∈ Plus Sexp ⟼ "match",
- _           ⟼ "no match"
+{∈ Repeat_plus S_exp ⟼ "match",
+ _                   ⟼ "no match"
 }
 stdin
 ```
@@ -510,29 +510,29 @@ Rule = Str ⇸ AST
 ```
 
 ```
-# sexp is a parser rule for S-expressions that builds an AST.
-# Note that sexp ∈ Rule.
+# s_exp is a parser rule for S-expressions that builds an AST.
+# Note that s_exp ∈ Rule.
 # WS_str and Symbol_str are the same as in the S-expression recognizer above.
 
-sexp =
-{∈ WS_str           ⟼ [],
+s_exp =
+{WS_str             ⟼ [],
  sym ∈ Symbol_str   ⟼ [sym],
- '(' ++ body ++ ')' ⟼ [star sexp body]
+ '(' ++ body ++ ')' ⟼ [repeat_star s_exp body]
 }
 ```
 
 ```
-star =
+repeat_star =
 {rule ∈ Rule ⟼
- {'' ⟼ []} ∪ plus(rule)
+ {'' ⟼ []} ∪ repeat_plus(rule)
 }
 ```
 
 ```
-plus =
+repeat_plus =
 {rule ∈ Rule ⟼
  {s1 ++ s2 ⟼
-  r s1 ++ (star rule s2)
+  r s1 ++ (repeat_star rule s2)
  }
 }
 ```
@@ -541,8 +541,8 @@ The generated AST is ignored in this example definition of `stdout`.
 
 ```
 stdout =
-{s | ast = (plus sexp s) ⟼ "match",
- _                       ⟼ "no match"
+{s | ast = (repeat_plus s_exp s) ⟼ "match",
+ _                               ⟼ "no match"
 }
 stdin
 ```
@@ -551,8 +551,8 @@ which is equivalent to:
 
 ```
 stdout =
-{∈ Dom(plus sexp) ⟼ "match",
- _                ⟼ "no match"
+{∈ Dom(repeat_plus s_exp) ⟼ "match",
+ _                        ⟼ "no match"
 }
 stdin
 ```
@@ -562,11 +562,11 @@ stdin
 This works on strings whose length is composite (i.e. not prime) where all the characters are the same and, more generally, on strings that are the concatenation of a composite number of identical strings.
 
 ```
-star = {s ⟼ {'',  plus(s)}}
-plus = {s ⟼ {s ++ star(s)}}
+repeat_star = {s ⟼ {'',  repeat_plus(s)}}
+repeat_plus = {s ⟼ {s ++ repeat_star(s)}}
 
 Composite =
-{s ++ (∈ plus s) | len s > 1}
+{s ++ (∈ repeat_plus s) | len s > 1}
 
 ```
 
@@ -574,7 +574,7 @@ Alternatively,
 
 ```
 Composite =
-{s ++ s ++ (∈ star s) | len s > 1}
+{s ++ s ++ (∈ repeat_star s) | len s > 1}
 ```
 
 ```
