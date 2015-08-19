@@ -48,7 +48,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Sequence operators](#sequence-operators)
   * [Range operator](#range-operator)
   * [Function composition](#function-composition)
-  * [Using infix operators as prefix fns](#using-infix-operators-as-prefix-fns)
+  * [Using operators as prefix fns](#using-infix-operators-as-prefix-fns)
 * [Predefined sets and prefix functions](#predefined-sets-and-prefix-functions)
   * [Predefined sets](#predefined-sets)
   * [Predefined prefix functions](#predefined-prefix-functions)
@@ -409,7 +409,7 @@ The right side of an integer-valued range can be `∞`.
 
 `f∘g` is the composition of fns `f` and `g`. Thus `(f∘g) x` is equivalent to `f(g x)`.
 
-## Using infix operators as prefix fns
+## Using operators as prefix fns
 
 An operator can be surrounded by parens for use as a curried prefix fn. E.g. `(-) a b` is equivalent to `a - b`. Such prefix fns are objects to which other fns can be applied and to which names can be bound.
 
