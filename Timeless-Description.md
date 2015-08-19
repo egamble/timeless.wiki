@@ -474,7 +474,7 @@ Symbol_str     = {(∈ Alpha_char):(∈ Alpha_num_str)}
 
 ```
 S_exp = WS_str ∪ Symbol_str ∪
-        {'(' ++ (∈ Star S_exp) ++ ')'}
+        {'(' ++ (∈ Repeat_star S_exp) ++ ')'}
 ```
 
 ```
