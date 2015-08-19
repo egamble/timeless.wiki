@@ -411,11 +411,9 @@ The right side of an integer-valued range can be `∞`.
 
 ## Using infix operators as prefix fns
 
-An operator can be surrounded by parens for use as a prefix fn. E.g. `(-) a b` is equivalent to `a - b`. Such prefix fns are objects to which other fns can be applied and to which names can be bound.
+An operator can be surrounded by parens for use as a curried prefix fn. E.g. `(-) a b` is equivalent to `a - b`. Such prefix fns are objects to which other fns can be applied and to which names can be bound.
 
-Infix operator expressions of the form <code>a &lt;<i>op</i>&gt; b</code> are equivalent to curried fn applications of the form <code>(&lt;<i>op</i>&gt;) a b</code> when checking for well-formedness.
-
-A name declared with `#infix`, `#infixl`, or `#infixr` to be infix must be surrounded by parens where it is defined. E.g. if `%` is declared to be infix, `%` must be defined with an assertion `(%) = ...`.
+A name declared to be infix with `#infix`, `#infixl`, or `#infixr` must be surrounded by parens where it is defined. E.g. if `%` is declared to be infix, `%` must be defined with an assertion `(%) = ...`.
 
 # Predefined sets and prefix functions
 
