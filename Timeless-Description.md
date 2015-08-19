@@ -116,9 +116,9 @@ Tuples are an alternative to sequences for containing multiple objects in a give
 
 ## Atom separation
 
-Atoms in Timeless comprise: names (including operators), numbers, characters, and strings. Atoms must be separated from each other by `()[]{},|↦⟼`, or by at least one of the four whitespace characters: line feed (newline), tab, space, and ZERO WIDTH SPACE (U+200B).
+Atoms in Timeless comprise: names (including operators), numbers, characters, and strings. Atoms must be separated from each other by `()[]{},|↦⟼`, or by at least one of the four allowed whitespace characters: newline (line feed), tab, space, and _nospace_ (ZERO WIDTH SPACE, U+200B).
 
-Some examples in this document appear to have operator names adjacent to other names with no intervening whitespace. It may be assumed that such names are separated by invisible ZERO WIDTH SPACE characters.
+Some examples in this document appear to have operator names adjacent to other names with no intervening whitespace. It may be assumed that such names are separated by invisible _nospace_ characters.
 
 ## UTF-8 encoding
 
@@ -506,27 +506,27 @@ Symbol_str     = {(∈ Alpha_char):(∈ Alpha_num_str)}
 
 ```
 S_exp = WS_str ∪ Symbol_str ∪
-        {'(' ++ (∈ Repeat_star S_exp) ++ ')'}
+        {'(' ++ (∈ Repeat* S_exp) ++ ')'}
 ```
 
 ```
-Repeat_star =
+Repeat* =
 {S ⊂ Str ⟼
- {'', ∈ Repeat_plus S}
+ {'', ∈ Repeat+ S}
 }
 ```
 
 ```
-Repeat_plus =
+Repeat+ =
 {S ⊂ Str ⟼
- {(∈ S) ++ (∈ Repeat_star S)}
+ {(∈ S) ++ (∈ Repeat* S)}
 }
 ```
 
 ```
 stdout =
-{∈ Repeat_plus S_exp ⟼ "match",
- _                   ⟼ "no match"
+{∈ Repeat+ S_exp ⟼ "match",
+ _               ⟼ "no match"
 }
 stdin
 ```
@@ -549,22 +549,22 @@ Rule = Str ⇸ AST
 s_exp =
 {WS_str             ⟼ [],
  sym ∈ Symbol_str   ⟼ [sym],
- '(' ++ body ++ ')' ⟼ [repeat_star s_exp body]
+ '(' ++ body ++ ')' ⟼ [repeat* s_exp body]
 }
 ```
 
 ```
-repeat_star =
+repeat* =
 {rule ∈ Rule ⟼
- {'' ⟼ []} ∪ repeat_plus rule
+ {'' ⟼ []} ∪ repeat+ rule
 }
 ```
 
 ```
-repeat_plus =
+repeat+ =
 {rule ∈ Rule ⟼
  {s1 ++ s2 ⟼
-  r s1 ++ (repeat_star rule s2)
+  r s1 ++ (repeat* rule s2)
  }
 }
 ```
@@ -573,8 +573,8 @@ The generated AST is ignored in this example definition of `stdout`.
 
 ```
 stdout =
-{s | ast = (repeat_plus s_exp s) ⟼ "match",
- _                               ⟼ "no match"
+{s | ast = (repeat+ s_exp s) ⟼ "match",
+ _                           ⟼ "no match"
 }
 stdin
 ```
@@ -583,8 +583,8 @@ which is equivalent to:
 
 ```
 stdout =
-{∈ Dom(repeat_plus s_exp) ⟼ "match",
- _                        ⟼ "no match"
+{∈ Dom(repeat+ s_exp) ⟼ "match",
+ _                    ⟼ "no match"
 }
 stdin
 ```
@@ -594,11 +594,11 @@ stdin
 This works on strings whose length is composite (i.e. not prime) where all the characters are the same and, more generally, on strings that are the concatenation of a composite number of identical strings.
 
 ```
-repeat_star = {s ⟼ {'',  repeat_plus(s)}}
-repeat_plus = {s ⟼ {s ++ repeat_star(s)}}
+repeat* = {s ⟼ {'',  repeat+ s}}
+repeat+ = {s ⟼ {s ++ repeat* s}}
 
 Composite =
-{s ++ (∈ repeat_plus s) | len s > 1}
+{s ++ (∈ repeat+ s) | len s > 1}
 
 ```
 
@@ -606,7 +606,7 @@ Alternatively,
 
 ```
 Composite =
-{s ++ s ++ (∈ repeat_star s) | len s > 1}
+{s ++ s ++ (∈ repeat* s) | len s > 1}
 ```
 
 ```
