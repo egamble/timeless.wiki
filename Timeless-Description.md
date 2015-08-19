@@ -198,11 +198,13 @@ A precedence level table will be added to this section.
 
 ## Comments
 
-Characters following a `#` on a line are comments, except for `#use`.
+Characters following a `#` on a line are comments, except for `#use`, `#infix`, `#infixl`, and `#infixr`.
 
 ## Fixity declarations
 
 Inspired by Haskell, a name can be declared to be non-associative infix with <code>#infix &lt;<i>precedence level</i>&gt; &lt;<i>name</i>&gt;</code>. `#infix` must be the first token on the line. Similarly, `#infixl` and `#infixr` declare left- and right-associative infix names.
+
+It is an error for a predefined name to appear in a fixity declaration.
 
 # Semantics
 
