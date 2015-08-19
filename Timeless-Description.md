@@ -943,7 +943,7 @@ Suggested ASCII equivalents of the non-ASCII characters of Timeless syntax are g
   </tr>
   <tr>
     <td><code>∊</code></td>
-    <td>(none)</td>
+    <td>-&lt;</td>
   </tr>
   <tr>
     <td><code>∞</code></td>
