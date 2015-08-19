@@ -447,7 +447,7 @@ Importing a file brings the imported global (top-level) definitions into the cur
 
 ## Command line programs
 
-When Timeless code is run from the command line (rather than a REPL) there is a pre-defined name `stdin`, which is bound to a lazy string of indefinite length, potentially infinite. The source file must define the name `stdout`, e.g. <code>stdout = &lt;<i>some expression involving stdin</i>&gt;</code>.
+When Timeless code is run from the command line (rather than a REPL) there is a pre-defined name `stdin`, which is bound to a lazy string of indefinite length, potentially infinite. The source file must define the name `stdout`, e.g. <code>stdout = &lt;<i>some expression involving</i> stdin&gt;</code>.
 
 The compiler will arrange to output intermediate results to `stdout` at appropriate times. Regardless of what intermediate results have already been output, if the program reaches a point where there is no well-formed expression to evaluate, the program stops and errors. 
 
