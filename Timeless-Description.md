@@ -399,7 +399,7 @@ An operator (both infix and prefix) can be surrounded by parens for use as a fn.
 
 Infix operator expressions of the form <code>a &lt;<i>op</i>&gt; b</code> are considered to be curried fn applications of the form <code>(&lt;<i>op</i>&gt;) a b</code> when checking for well-formedness.
 
-A name bound to a fn can be surrounded by backquotes for use as an infix operator. Thus <code>&lt;<i>name</i>&gt; a b</code> is equivalent to <code>a `&lt;<i>name</i>&gt;` b</code>. Such backquoted infix operators have higher precedence than all other operators but lower than function application. All backquoted infix operators have the same precedence.
+A name bound to a fn can be surrounded by backquotes for use as an infix operator. Thus <code>&lt;<i>name</i>&gt; a b</code> is equivalent to <code>a &#96;&lt;<i>name</i>&gt;&#96; b</code>. Such backquoted infix operators have higher precedence than all other operators but lower than function application. All backquoted infix operators have the same precedence.
 
 # Predefined sets and functions
 
