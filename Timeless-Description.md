@@ -136,7 +136,7 @@ There is no radix specifier; all finite number literals are decimal.
 
 ## Names
 
-Names (including operators) are composed of any Unicode characters except `()[]{},|↦⟼`. Names are case sensitive. Names can't start with a digit, a backslash, or a single or double quote.
+Names (including operator names) are composed of any Unicode characters except `()[]{},|↦⟼`. Names are case sensitive. Names can't start with a digit, a backslash, or a single or double quote.
 
 The name consisting of a single underscore is used as a wild card in patterns.
 
