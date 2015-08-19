@@ -335,7 +335,7 @@ References in this document to "inference" refer to a theoretical static type ch
 
 Operators are binary fns with infix syntax.
 
-For the most part, only operators that can't be defined as Timeless code are predefined, to keep the language simple.
+Generally, only operators that can't be defined as Timeless code are predefined, to keep the language simple.
 
 ## Comparison operators
 
