@@ -118,13 +118,21 @@ Tuples are an alternative to sequences for containing multiple objects in a give
 
 ## Atom separation
 
-Atoms in Timeless comprise: names (including operators), numbers, characters, and strings. Atoms must be separated from each other by `()[]{},|↦⟼`, or by at least one of the four allowed whitespace characters: newline (line feed), tab, space, and _nospace_ (ZERO WIDTH SPACE, U+200B).
+Atoms in Timeless comprise: names (including operators), literal numbers, literal characters, and literal strings. Atoms must be separated from each other by `()[]{},|↦⟼`, or by at least one of the four allowed whitespace characters: newline (line feed), tab, space, and _nospace_ (ZERO WIDTH SPACE, U+200B).
 
 Some examples in this document appear to have operator names adjacent to other names with no intervening whitespace. It may be assumed that such names are separated by invisible nospace characters.
 
 ## UTF-8 encoding
 
 Timeless source files, and input and output streams to Timeless programs, have UTF-8 encoding. Some syntactic elements in Timeless are non-ASCII Unicode characters.
+
+## Names
+
+Names (including operator names) are composed of any Unicode characters except `()[]{},|↦⟼`. Names are case sensitive. Names can't start with a digit, a backslash, or a single or double quote.
+
+The name consisting of a single underscore is used as a wild card in patterns.
+
+By convention, names of sets or fns whose values are sets begin with an upper case letter.
 
 ## Number syntax
 
@@ -135,14 +143,6 @@ The sign of a number can't be confused with infix operators `+` and `-` or prefi
 There is no radix specifier; all finite number literals are decimal.
 
 `∞` is also considered to be a number literal.
-
-## Names
-
-Names (including operator names) are composed of any Unicode characters except `()[]{},|↦⟼`. Names are case sensitive. Names can't start with a digit, a backslash, or a single or double quote.
-
-The name consisting of a single underscore is used as a wild card in patterns.
-
-By convention, names of sets or fns whose values are sets begin with an upper case letter.
 
 ## Character and string syntax
 
