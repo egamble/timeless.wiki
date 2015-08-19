@@ -130,7 +130,7 @@ Timeless source files, and input and output streams to Timeless programs, have U
 
 Number literals consist of an optional sign followed by decimal digits, followed optionally by a decimal point and more decimal digits.
 
-The sign of a number can't confused with infix operators `+` and `-` or prefix `-`, because no whitespace separates the sign character from the mantissa.
+The sign of a number can't be confused with infix operators `+` and `-` or prefix `-`, because no whitespace separates the sign character from the mantissa.
 
 There is no radix specifier; all finite number literals are decimal.
 
