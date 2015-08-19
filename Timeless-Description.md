@@ -122,7 +122,7 @@ Timeless source files, and input and output streams to Timeless programs, have U
 
 Atoms in Timeless comprise: names (including operators), literal numbers, literal characters, and literal strings. Atoms must be separated from each other by `()[]{},|↦⟼`, or by at least one of the four allowed whitespace characters: newline (line feed), tab, space, and _nospace_ (ZERO WIDTH SPACE, U+200B).
 
-Some examples in this document appear to have operator names adjacent to other names with no intervening whitespace. It may be assumed that such names are separated by invisible nospace characters.
+Some examples in this document appear to have operator names adjacent to other names with no intervening whitespace. It may be assumed that such names are separated by invisible _nospace_ characters.
 
 ## Names
 
@@ -863,7 +863,7 @@ For reference, the Unicode code points of all the non-ASCII characters in Timele
     <td>U+221E</td>
   </tr>
   <tr>
-    <td>nospace</td>
+    <td><i>nospace</i></td>
     <td>U+200B</td>
   </tr>
 </table>
@@ -950,11 +950,11 @@ Suggested ASCII equivalents of the non-ASCII characters of Timeless syntax are g
     <td><code>inf</code></td>
   </tr>
   <tr>
-    <td>nospace</td>
+    <td><i>nospace</i></td>
     <td><code>&#96;</code> or <code>&#96;-</code></td>
   </tr>
 </table>
 
 When `|` can be parsed as either a union operator or a guard delimiter in a clause, an editor or preprocessor can prefer the guard delimiter interpretation, because a union expression can always be made unambiguous by surrounding it with parens.
 
-The alternative bigram ASCII equivalents for `∘` `∩` `∪` `¬` and nospace, namely `.-` `&-` `|-` `~-` and <code>&#96;-</code>, can be used to avoid the need for parsing the context before translation, for example when using Emacs abbrev mode.
+The alternative bigram ASCII equivalents for `∘` `∩` `∪` `¬` and _nospace_, namely `.-` `&-` `|-` `~-` and <code>&#96;-</code>, can be used to avoid the need for parsing the context before translation, for example when using Emacs abbrev mode.
