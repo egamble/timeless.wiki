@@ -38,6 +38,8 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Evaluation and backtracking](#evaluation-and-backtracking)
   * [Type checking and inference](#type-checking-and-inference)
 * [Operators](#operators)
+  * [Boolean not](#boolean-not)
+  * [Negation](#negation)
   * [Comparison operators](#comparison-operators)
   * [Set comparison operators](#set-comparison-operators)
   * [Function type operators](#function-type-operators)
@@ -110,6 +112,12 @@ Tuples are an alternative to sequences for containing multiple objects in a give
 
 # Syntax
 
+## Atom separation
+
+Atoms in Timeless comprise: names (including operators), numbers, characters, and strings. Atoms must be separated from each other by `()[]{},|↦⟼`, or by at least one of the four whitespace characters: line feed (newline), tab, space, and ZERO WIDTH SPACE (U+200B).
+
+Some examples in this document appear to have operator names adjacent to other names with no intervening whitespace. It may be assumed that such names are separated by invisible ZERO WIDTH SPACE characters.
+
 ## UTF-8 encoding
 
 Timeless source files, and input and output streams to Timeless programs, have UTF-8 encoding. Some syntactic elements in Timeless are non-ASCII Unicode characters.
@@ -126,7 +134,7 @@ There is no radix specifier; all finite number literals are decimal.
 
 ## Names
 
-Names are composed of upper and lower case letters, digits, underscores, single quotes and any non-ASCII Unicode characters except the [non-ASCII syntactic elements of Timeless](#code-points-of-non-ascii-syntactic-elements). Names are case sensitive. Names can't start with a digit or a single quote.
+Names are composed of any Unicode characters except `()[]{},|↦⟼`. Names are case sensitive. Names can't start with a digit, a backslash, or a single or double quote.
 
 The name consisting of a single underscore is used as a wild card in patterns.
 
@@ -134,15 +142,13 @@ By convention, names of sets or fns whose values are sets begin with an upper ca
 
 ## Character and string syntax
 
-Character literals consist of a backslash preceding the character itself for all characters including Unicode characters. Three characters have alternative literal forms: `\newline`, `\space`, and `\tab`.
+Character literals consist of a backslash preceding the character itself for all characters including Unicode characters. Four characters have alternative literal forms: `\newline`, `\tab`, `\space`, and `\nospace`. `\nospace` is the Unicode character ZERO WIDTH SPACE (U+200B).
 
 String literals are delimited by either single or double quotes. Any characters, including whitespace and Unicode characters, may be included in a string literal. Within the string literal, single or double quotes (depending on the delimiters) and backslashes are escaped with a preceding backslash.
 
 There is no special syntax for whitespace characters in string literals.
 
 There is no special Unicode escape sequence for either string or character literals because Timeless source files are assumed to have UTF-8 encoding.
-
-A name followed by a single quote-delimited string must be separated by whitespace.
 
 ## Sequence syntax
 
@@ -178,15 +184,23 @@ Application is left-associative. Parens are only necessary for breaking preceden
 
 ## Operator syntax
 
-The predefined infix (binary) operators are `+ - * / < > ≤ ≥ ⊂ ⊃ ∈ → ⇸ ∩ ∪ -- ∧ ∨ = ≠ ++ : .. ∘`. There are two prefix (unary) operators, `¬` and `-`.
+The predefined infix operators are `+ - * / < > ≤ ≥ ⊂ ⊃ ∈ → ⇸ ∩ ∪ -- ∧ ∨ = ≠ ++ : .. ∘`.
 
-The prefix version of `-` can be distinguished from infix, if necessary, by surrounding with parens, e.g. `(-x)`.
+Prefix `-` (negation) can be distinguished from the infix operator `-`, if necessary, by surrounding with parens, e.g. `(- x)`.
 
-All infix operators are left-associative except `:`.
+All infix operators are left-associative except `:`, which is right-associative, and `..`, which is non-associative.
+
+The comparison operators are left-associative because they can be chained.
+
+A precedence level table will be added to this section.
 
 ## Comments
 
 Characters following a `#` on a line are comments, except for `#use`.
+
+## Fixity declarations
+
+Inspired by Haskell, a name can be declared to be non-associative infix with <code>#infix &lt;<i>precedence level</i>&gt; &lt;<i>name</i>&gt;</code>. `#infix` must be the first token on the line. Similarly, `#infixl` and `#infixr` declare left- and right-associative infix names.
 
 # Semantics
 
@@ -222,13 +236,13 @@ Evaluation of `⊂` operations hasn't been worked out yet, but necessarily has t
 
 If a name is bound in an outer context, it retains that binding in all inner contexts. Thus, shadowing of a name in an outer context by a name in an inner context is not possible in Timeless.
 
-However, another kind of shadowing is possible. Fn and set comprehensions are closures in the sense that they are evaluated in the lexical context where they were defined, rather than the lexical context where they are used. Therefore, if a name is unbound in the definition context, it remains unbound at the start of evaluation, even if the name is bound in the context around the evaluation. For example, if <code>foo = {n ↦ n&#x200B;+&#x200B;1}</code> and `bar = {n ↦ foo(n+10)}`, when evaluating `bar(1)` the `n` in `foo` is not bound to `1`.
+However, another kind of shadowing is possible. Fn and set comprehensions are closures in the sense that they are evaluated in the lexical context where they were defined, rather than the lexical context where they are used. Therefore, if a name is unbound in the definition context, it remains unbound at the start of evaluation, even if the name is bound in the context around the evaluation. For example, if `foo = {n ↦ n+1}` and `bar = {n ↦ foo(n+10)}`, when evaluating `bar(1)` the `n` in `foo` is not bound to `1`.
 
 Accidental use of bound names can be avoided in an editor if unbound names are highlighted in some way.
 
 ## Embedded assertions
 
-An _embedded assertion_ is an expression of the form <code>&lt;<i>expr1</i>&gt; &lt;<i>op</i>&gt; &lt;<i>expr2</i>&gt;</code>, where <code>&lt;<i>op</i>&gt;</code> is any boolean-valued operator other than `∧`, `∨` and `¬`, within the pattern expression of a clause. Assertions of the form <code>(&lt;<i>op</i>&gt;) &lt;<i>expr1</i>&gt; &lt;<i>expr2</i>&gt;</code> are not considered embedded.
+An _embedded assertion_ is an expression of the form <code>&lt;<i>expr1</i>&gt; &lt;<i>op</i>&gt; &lt;<i>expr2</i>&gt;</code>, where <code>&lt;<i>op</i>&gt;</code> is any boolean-valued operator other than `∧` and `∨` within the pattern expression of a clause. Assertions of the form <code>(&lt;<i>op</i>&gt;) &lt;<i>expr1</i>&gt; &lt;<i>expr2</i>&gt;</code> are not considered embedded.
 
 At compile time, an embedded assertion is replaced in the pattern expression with a generated name <code>&lt;<i>name</i>&gt;</code>. The <code>&lt;<i>guard</i>&gt;</code> expression is then replaced with <code>&lt;<i>guard</i>&gt; ∧ &lt;<i>name</i>&gt; = &lt;<i>expr1</i>&gt; ∧ &lt;<i>name</i>&gt; &lt;<i>op</i>&gt; &lt;<i>expr2</i>&gt;</code>. Embedded assertions can't be nested, so `(n > 0) ∈ Int` is not correct. 
 
@@ -311,7 +325,11 @@ For some expressions with sufficiently simple assertions, a Timeless compiler co
 
 References in this document to "inference" refer to a theoretical static type checker.
 
-# Operators
+# Predefined operators
+
+Operators are binary fns with infix syntax.
+
+For the most part, only operators that can't be defined as Timeless code are predefined, to keep the language simple.
 
 ## Comparison operators
 
@@ -328,6 +346,8 @@ If `f ∈ g`, where `g` is a fn, then `f` is a fn with the same domain as `g` an
 The right side of `∈`, and either side of `⊂` and `⊃`, can also be a tuple of sets, which is interpreted as a Cartesian product of sets, to enable assertions such as `(n, s) ∈ (Int, Str)`.
 
 Fns and tuples can be combined in set comparisons, e.g. `[s, (x, y)] ∈ [Str, (Num, Num)]` and `x ∈ {'foo' ↦ (Num, Num)}`.
+
+The set comparison operators are non-associative.
 
 ## Function type operators
 
@@ -349,15 +369,7 @@ The union operator `∪` can also operate on fns. The domain of `f ∪ g` is the
 
 ## Boolean operators
 
-`∧`, `∨`, and `¬` apply only to booleans.
-
-`¬` is predefined, but `not` could have been defined as:
-
-```
-not =
-{true  ↦ false,
- false ↦ true}
-```
+`∧`, `∨` apply only to booleans.
 
 ## Sequence operators
 
@@ -365,22 +377,22 @@ not =
 
 `++` is concat for sequences, including strings. If one side of `++` is a string, the other must be also.
 
-`++` is predefined, but `concat` could have been defined from `:` as:
+`++` is predefined, but could have been defined from `:` as:
 
 ```
-concat =
+(++) =
 {[] ↦ {s ∈ Seq ↦ s},
- e : s1 ∈ Seq ↦ {s2 ∈ Seq ↦ e : concat s1 s2}}
+ e : s1 ∈ Seq ↦ {s2 ∈ Seq ↦ e : (s1 ++ s2)}}
 ```
 
 or as:
 
 ```
-concat =
+(++) =
 {s1 ∈ Seq ↦
  {s2 ∈ Seq ↦
   {[] ↦ s2,
-   e:r ↦ e : concat r s2} s1}}
+   e:r ↦ e : (r ++ s2)} s1}}
 ```
 
 ## Range operator
@@ -393,17 +405,17 @@ The right side of an integer-valued range can be `∞`.
 
 `f∘g` is the composition of fns `f` and `g`. Thus `(f∘g) x` is equivalent to `f(g x)`.
 
-## Using operators as fns and vice versa
+## Using infix operators as prefix fns
 
-An operator (both infix and prefix) can be surrounded by parens for use as a fn. E.g. `(-) a b` is equivalent to `a - b`. Fns made in this way are objects to which other fns can be applied and to which names can be bound.
+An operator can be surrounded by parens for use as a prefix fn. E.g. `(-) a b` is equivalent to `a - b`. Such prefix fns are objects to which other fns can be applied and to which names can be bound.
 
-Infix operator expressions of the form <code>a &lt;<i>op</i>&gt; b</code> are considered to be curried fn applications of the form <code>(&lt;<i>op</i>&gt;) a b</code> when checking for well-formedness.
+Infix operator expressions of the form <code>a &lt;<i>op</i>&gt; b</code> are equivalent to curried fn applications of the form <code>(&lt;<i>op</i>&gt;) a b</code> when checking for well-formedness.
 
-A name bound to a fn can be surrounded by backquotes for use as an infix operator. Thus <code>&lt;<i>name</i>&gt; a b</code> is equivalent to <code>a &#96;&lt;<i>name</i>&gt;&#96; b</code>. Such backquoted infix operators have higher precedence than all other operators but lower than function application. All backquoted infix operators have the same precedence.
+A name declared with `#infix`, `#infixl`, or `#infixr` to be infix must be surrounded by parens where it is defined. E.g. if `%` is declared to be infix, `%` must be defined with an assertion `(%) = ...`.
 
-# Predefined sets and functions
+# Predefined sets and prefix functions
 
-Predefined sets and fns are built-in to the Timeless compiler, i.e. they are not themselves written in Timeless.
+Predefined sets and prefix fns are built-in to the Timeless compiler, i.e. they are not themselves written in Timeless. Generally, only sets and fns that can't be defined as Timeless code are predefined.
 
 ## Predefined sets
 
@@ -411,9 +423,25 @@ The names of the predefined sets are: `Obj`, `Num`, `Int`, `Bool`, `Char`, `Set`
 
 There is no predefined set of all tuples.
 
-## Predefined functions
+## Predefined prefix functions
 
-Only fns that can't be written as Timeless code are predefined, to keep the language simple.
+### Boolean not
+
+`¬` applies only to booleans.
+
+`¬` is predefined, but could have been defined as:
+
+```
+¬ =
+{true  ↦ false,
+ false ↦ true}
+```
+
+### Negation
+
+The prefix unary fn `-` (negation) can be distinguished from the infix operator `-` (subtraction), if necessary, by surrounding both the fn and the argument with parens, e.g. `(- x)`.
+
+`(-)` is the prefix version of the infix `-` operator, i.e. subtraction.
 
 ### Domain and image
 
@@ -443,7 +471,7 @@ Timeless source files typically have a `.tl` extension.
 
 If `#use` is the first token on a line, what follows on the line must be a path to one or more Timeless source or object files. The path can be either absolute or relative to the folder containing the current file. The path may contain globs. The path must not include a `.tl` extension. Not including the extension makes paths simpler, but also allows the compiler to import either source or object files.
 
-Importing a file brings the imported global (top-level) definitions into the current namespace. If a name `foo` is defined in the current file, it does not affect any name `foo` with local scope in an imported file.
+Importing a file brings the imported global (top-level) definitions into the current namespace. If a name `foo` is defined in the current file, it doesn't affect any name `foo` with local scope in an imported file, but produces an error if there is a top-level `foo` in the imported file.
 
 ## Command line programs
 
