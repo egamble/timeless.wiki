@@ -186,19 +186,21 @@ Application is left-associative. Parens are only necessary for breaking preceden
 
 ## Operator syntax
 
-The predefined infix operators are `+ - * / < > ≤ ≥ ⊂ ⊃ ∈ → ⇸ ∩ ∪ -- ∧ ∨ = ≠ ++ : .. ∘`.
+Operators are curried binary fns with infix syntax. The predefined operators are `+ - * / < > ≤ ≥ ⊂ ⊃ ∈ → ⇸ ∩ ∪ ∧ ∨ = ≠ : ∘`.
 
 Prefix `-` (numeric negation) can be distinguished from the infix operator `-`, if necessary, by surrounding with parens, e.g. `(- x)`.
 
-All infix operators are left-associative except `:`, which is right-associative, and `..`, which is non-associative.
+All predefined operators are left-associative except `:`, which is right-associative.
 
-The comparison operators are left-associative because they can be chained.
+The predefined comparison operators are left-associative because they can be chained.
 
 A precedence level table will be added to this section.
 
 ## Fixity declarations
 
 Inspired by Haskell, a name can be declared to be non-associative infix with <code>#infix &lt;<i>precedence level</i>&gt; &lt;<i>name</i>&gt;</code>. `#infix` must be the first token on the line. Similarly, `#infixl` and `#infixr` declare left- and right-associative infix names.
+
+A name declared to be infix must be surrounded by parens where it is defined. E.g. if `%` is declared to be infix, `%` must be defined with an assertion `(%) = ...`.
 
 It is an error for a predefined name to appear in a fixity declaration.
 
@@ -315,7 +317,7 @@ When evaluating function applications where the fn is composed of more than one 
 
 A _fail_ message can propagate all the way to the outermost evaluation context, which indicates a programming error. The outermost context is either the REPL or the evaluation of `stdout`. A useful debugger could display the entire call stack through which the _fail_ message propagated, because it isn't necessarily obvious at which level the programming error occurred.
 
-Currently, the only predefined function in Timeless which generates multiple values is the operator `++`. Because there are so few ways to generate multiple values, there is no _cut_ operator in Timeless, for now at least.
+There is no _cut_ operator in Timeless, for now at least.
 
 ## Type checking and inference
 
@@ -331,9 +333,13 @@ References in this document to "inference" refer to a theoretical static type ch
 
 # Predefined operators
 
-Operators are binary fns with infix syntax.
+The predefined operators are `+ - * / < > ≤ ≥ ⊂ ⊃ ∈ → ⇸ ∩ ∪ ∧ ∨ = ≠ : ∘`.
 
 Generally, only operators that can't be defined as Timeless code are predefined, to keep the language simple.
+
+## Using operators as prefix fns
+
+An operator can be surrounded by parens for use as a curried prefix fn. E.g. `(-) a b` is equivalent to `a - b`. Such prefix fns are objects to which other fns can be applied and to which names can be bound.
 
 ## Comparison operators
 
@@ -363,7 +369,7 @@ The set comparison operators are non-associative.
 
 ## Set- and fn-combining operators
 
-`∩`, `∪`, and `--` are intersection, union, and relative complement of sets.
+`∩` and `∪` are intersection and union of sets.
 
 The union operator `∪` can also operate on fns. The domain of `f ∪ g` is the union of the domains of `f` and `g`. When the domains of `f` and `g` overlap, the values of `f` take precedence over those of `g`. This implies that <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>{&lt;<i>clause1</i>&gt;} ∪ {&lt;<i>clause2</i>&gt;}</code> for both set and fn literals. Combining fns in this way is particularly useful for writing parser rules.
 
@@ -375,45 +381,22 @@ The union operator `∪` can also operate on fns. The domain of `f ∪ g` is the
 
 `∧`, `∨` apply only to booleans.
 
-## Sequence operators
+## Cons
 
 `:` is cons for sequences, including strings. `:` is right-associative, so `[a, b, c]` is equivalent to `a:b:c:[]`. If the right side of `:` is a string, the left side must be a character.
 
-`++` is concat for sequences, including strings. If one side of `++` is a string, the other must be also.
-
-`++` is predefined, but could have been defined from `:` as:
+`:` is predefined and `++` is not, but if `++` was predefined, `:` could be defined as:
 
 ```
-(++) =
-{[] ↦ {s ∈ Seq ↦ s},
- e : s1 ∈ Seq ↦ {s2 ∈ Seq ↦ e : (s1 ++ s2)}}
+#infixr 0 :
+
+(:) =
+{e ↦ {r ↦ [e] ++ r}}
 ```
-
-or as:
-
-```
-(++) =
-{s1 ∈ Seq ↦
- {s2 ∈ Seq ↦
-  {[] ↦ s2,
-   e:r ↦ e : (r ++ s2)} s1}}
-```
-
-## Range operator
-
-`a..b` generates a sequence of integers or characters from `a` to `b` inclusive. `a` and `b` must have the same type.
-
-The right side of an integer-valued range can be `∞`.
 
 ## Function composition
 
 `f∘g` is the composition of fns `f` and `g`. Thus `(f∘g) x` is equivalent to `f(g x)`.
-
-## Using operators as prefix fns
-
-An operator can be surrounded by parens for use as a curried prefix fn. E.g. `(-) a b` is equivalent to `a - b`. Such prefix fns are objects to which other fns can be applied and to which names can be bound.
-
-A name declared to be infix with `#infix`, `#infixl`, or `#infixr` must be surrounded by parens where it is defined. E.g. if `%` is declared to be infix, `%` must be defined with an assertion `(%) = ...`.
 
 # Predefined sets and prefix functions
 
@@ -433,18 +416,6 @@ The prefix unary fn `-` (numeric negation) can be distinguished from the infix o
 
 `(-)` is the prefix version of the infix `-` operator, i.e. subtraction.
 
-### Boolean negation
-
-`¬` applies only to booleans.
-
-`¬` is predefined, but could have been defined as:
-
-```
-¬ =
-{true  ↦ false,
- false ↦ true}
-```
-
 ### Domain and image
 
 `Dom` returns the domain of a fn. `Img` returns the image of a fn, meaning the image of the domain through the fn. The compiler will not always be able to figure out the image of a fn.
@@ -460,6 +431,217 @@ The image of `a..b` is the set of integers or characters from `a` to `b`. The im
 ### Character conversion
 
 `charToInt` converts a character to an Unicode code point integer, or vice-versa via an equality assertion.
+
+# Library sets and functions
+
+These are definitions of sets and fns that can be written in terms of predefined Timeless objects. Such definitions are imported via `#use`. The particular names chosen here are referenced elsewhere in this document, but could be changed as they are not built in to the compiler.
+
+## Library sets and set-producing fns
+
+### Natural numbers
+
+```
+Nat = {n ∈ Int | n ≥ 0}
+```
+
+### Sets of sets or sequences
+
+`SetOf` and `SeqOf` are fns that are applied to a set and return a set. E.g.:
+
+* `SetOf Num` is the set of sets of numbers
+* `SetOf (SetOf Int)` is the set of sets of sets of integers
+* `SeqOf Int` is the set of sequences with integer values
+
+```
+SetOf = {S ↦ {T | T ⊂ S}}
+```
+
+```
+SeqOf = {S ↦ {s ∈ Seq | Img s ⊂ S}}
+```
+
+Alternatively:
+
+```
+SeqOf = {S ↦ {s ∈ Seq ∩ (Nat ⇸ S)}
+```
+
+### Image of a set under a fn
+
+`ImgOf` applied to a set `S` and a fn `f` returns the image of `S` under `f`:
+
+```
+ImgOf =
+{S ↦ {f ↦ Img {x ∈ S ↦ f x}}}
+```
+
+## Library operators
+
+### Set difference
+
+`--` is set difference, also known as relative complement of sets.
+
+```
+#infixl 0 --
+
+(--) =
+{
+}
+```
+
+### Range
+
+`a .. b` generates a sequence of integers or characters from `a` to `b` inclusive. `a` and `b` must have the same type. `..` is non-associative.
+
+The right side of an integer-valued range can be `∞`.
+
+```
+#infix 0 ..
+
+(..) =
+{
+}
+```
+
+### Concatenation
+
+`++` is concat for sequences, including strings.
+
+```
+#infixl 0 ++
+
+(++) =
+{[] ↦ {s ∈ Seq ↦ s},
+ e : s1 ∈ Seq ↦ {s2 ∈ Seq ↦ e : (s1 ++ s2)}}
+```
+
+or:
+
+```
+(++) =
+{s1 ∈ Seq ↦
+ {s2 ∈ Seq ↦
+  {[] ↦ s2,
+   e:r ↦ e : (r ++ s2)} s1}}
+```
+
+## Library prefix fns
+
+### Identity
+
+```
+identity = {x ↦ x}
+```
+
+### Increment and decrement
+
+```
+inc = {x ↦ x + 1}
+dec = {x ↦ x - 1}
+```
+
+### Boolean negation
+
+```
+¬ =
+{true  ↦ false,
+ false ↦ true}
+```
+
+### Logical implication
+
+```
+implies =
+{p ↦ {q ↦ ¬p ∧ q}}
+```
+
+### Sequence destructuring
+
+```
+first =
+{e:r ↦ e}
+```
+
+```
+rest =
+{e:r ↦ r}
+```
+
+Three equivalent definitions of `second`:
+
+```
+second =
+{e1:e2:r ↦ e2}
+```
+
+```
+second =
+{s | len s ≥ 2 ↦ first(rest s)}
+```
+
+Unlike Clojure, fns such as `first` and `rest` require sequences of length ≥ 1. In general, restricting the domain as much as possible allows better well-formedness checking.
+
+The Timeless compiler can infer that `s` has length ≥ 2 from the domains of `first` and `rest`, so the definition of `second` can be simply:
+
+```
+second =
+{s ↦ first(rest s)}
+```
+
+```
+take =
+{0 ↦ [],
+ n ↦ {s ↦ first s : take (dec n) (rest s)}}
+```
+
+### Character conversion
+
+```
+intToChar =
+{n = charToInt c ↦ c}
+```
+
+### Mapping and filtering
+
+```
+map =
+{f ↦
+ {[]            ↦ [],
+  e:r           ↦ f e : map f r}}
+```
+
+```
+filter =
+{pred ↦
+ {[]            ↦ [],
+  e:r | pred e  ↦ e : filter pred r,
+  e:r           ↦ filter pred r}}
+```
+
+Alternatively:
+
+```
+filter =
+{pred |
+ f =
+  {[]            ↦ [],
+   e:r | pred e  ↦ e : f r,
+   e:r           ↦ f r}
+ ↦ f}
+```
+
+### Flip
+
+```
+flip =
+{f ∈ (Obj ⇸ Fn) ↦ {a ↦ {b ↦ f b a}}}
+```
+
+Or more simply:
+
+```
+flip = {f ↦ {a ↦ {b ↦ f b a}}}
+```
 
 # Source files
 
@@ -477,7 +659,7 @@ Importing a file brings the imported global (top-level) definitions into the cur
 
 ## Command line programs
 
-When Timeless code is run from the command line (rather than a REPL) there is a pre-defined name `stdin`, which is bound to a lazy string of indefinite length, potentially infinite. The source file must define the name `stdout`, e.g. <code>stdout = &lt;<i>some expression involving</i> stdin&gt;</code>.
+When Timeless code is run from the command line (rather than a REPL) there is a pre-defined name `stdin`, which is bound to a lazy string of indefinite length, potentially infinite. The source file must bind the name `stdout` to a string-valued expression, usually involving `stdin`. Simple examples are `stdout = "Hello, world!"` and `stdout = stdin`.
 
 The compiler will arrange to output intermediate results to `stdout` at appropriate times. Regardless of what intermediate results have already been output, if the program reaches a point where there is no well-formed expression to evaluate, the program stops and errors. 
 
@@ -485,7 +667,7 @@ Only one string is output to `stdout`, even if there is more than one value of t
 
 # Parser combinators
 
-Parser combinators are considered the normal facility in Timeless for reducing or transforming sequences, e.g. transforming `stdin` to `stdout`. Functions or sets defined with pattern or guard expressions involving `++` recognize matching inputs via backtracking search at run time.
+Parser combinators are considered the normal facility in Timeless for reducing or transforming sequences, e.g. transforming `stdin` to `stdout`. Functions or sets defined with pattern or guard expressions involving `:` or `++` recognize matching inputs via backtracking search at run time.
 
 Parser rules defined as sets can only recognize sequences, whereas parser rules defined as functions can recognize sequences and transform them. Examples of both types of parsers are below.
 
@@ -615,19 +797,7 @@ stdout =
 stdin
 ```
 
-# More examples
-
-```
-stdout = "Hello, world!"
-```
-
-```
-Nat = {n ∈ Int | n ≥ 0}
-```
-
-```
-dec = {x ↦ x-1}
-```
+# Factorial example
 
 ```
 fact =
@@ -656,129 +826,6 @@ fact =
 {0 ↦ 1,
  n ↦ n * fact(dec n)
 }
-```
-
-```
-first =
-{e:r ↦ e}
-```
-
-```
-rest =
-{e:r ↦ r}
-```
-
-Three equivalent definitions of `second`:
-
-```
-second =
-{e1:e2:r ↦ e2}
-```
-
-```
-second =
-{s | len s ≥ 2 ↦ first(rest s)}
-```
-
-Unlike Clojure, fns such as `first` and `rest` require seqences of length ≥ 1. In general, Timeless fns have the smallest domain possible, to allow better well-formedness checking.
-
-The Timeless compiler can infer that `s` has length ≥ 2 from the domains of `first` and `rest`, so the definition of `second` can be simply:
-
-```
-second =
-{s ↦ first(rest s)}
-```
-
-```
-intToChar =
-{n = charToInt c ↦ c}
-```
-
-`:` is the cons operator, but `cons` could have been defined from `++` as:
-
-```
-cons =
-{e ↦ {r ↦ [e] ++ r}}
-```
-
-```
-map =
-{f ↦
- {[]            ↦ [],
-  e:r           ↦ f e : map f r}}
-```
-
-```
-filter =
-{pred ↦
- {[]            ↦ [],
-  e:r | pred e  ↦ e : filter pred r,
-  e:r           ↦ filter pred r}}
-```
-
-Alternatively:
-
-```
-filter =
-{pred |
- f =
-  {[]            ↦ [],
-   e:r | pred e  ↦ e : f r,
-   e:r           ↦ f r}
- ↦ f}
-```
-
-```
-identity = {x ↦ x}
-```
-
-```
-take =
-{0 ↦ [],
- n ↦ {s ↦ first s ++ take (dec n) (rest s)}}
-```
-
-```
-implies =
-{p ↦ {q ↦ ¬p ∧ q}}
-```
-
-```
-flip =
-{f ∈ (Obj ⇸ Fn) ↦ {a ↦ {b ↦ f b a}}}
-```
-
-Or more simply:
-
-```
-flip = {f ↦ {a ↦ {b ↦ f b a}}}
-```
-
-`SetOf` and `SeqOf` are fns that are applied to a set and return a set. E.g.:
-
-* `SetOf Num` is the set of sets of numbers
-* `SetOf (SetOf Int)` is the set of sets of sets of integers
-* `SeqOf Int` is the set of sequences with integer values
-
-```
-SetOf = {S ↦ {T | T ⊂ S}}
-```
-
-```
-SeqOf = {S ↦ {s ∈ Seq | Img s ⊂ S}}
-```
-
-Alternatively:
-
-```
-SeqOf = {S ↦ {s ∈ Seq ∩ (Nat ⇸ S)}
-```
-
-`ImgOf` applied to a set `S` and a fn `f` returns the image of `S` under `f`:
-
-```
-ImgOf =
-{S ↦ {f ↦ Img {x ∈ S ↦ f x}}}
 ```
 
 # Non-ASCII syntactic elements
