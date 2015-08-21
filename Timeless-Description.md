@@ -485,7 +485,6 @@ ImgOf =
 
 ```
 #infixl 0 --
-
 (--) =
 {S1 ∈ Set ↦
  {S2 ∈ Set ↦ {x ∈ S1 | x ∉ S2}}}
@@ -500,7 +499,6 @@ The right side of an integer-valued range can be `∞`.
 
 ```
 #infix 0 ..
-
 (..) =
 {a ∈ Int ↦
  {a ↦ [],
@@ -518,7 +516,6 @@ The right side of an integer-valued range can be `∞`.
 
 ```
 #infixa 0 ++
-
 (++) =
 {[] ↦ {s ∈ Seq ↦ s},
  e : s1 ∈ Seq ↦ {s2 ∈ Seq ↦ e : (s1 ++ s2)}}
@@ -540,7 +537,6 @@ or:
 
 ```
 #infixa 0 ∘
-
 (∘) =
 {f ↦ {g ↦ {x ↦ f (g x)}}
 ```
@@ -551,25 +547,23 @@ or:
 
 `A ⇸ B` is the set of all fns with domain a subset of `A` and codomain `B`. Thus, if `f ∈ A ⇸ B`, `f` is a partial function from `A` into `B`.
 
-`⟶` is an alternative name for `→`.
-
 `→` and `⇸` are right-associative.
+
+`⟶` is an alternative name for `→`.
 
 ```
 #infixr 0 →
-#infixr 0 ⟶
-
 (→) =
 {A ∈ Set ↦
  {B ∈ Set ↦
   {f ∈ Fn | Dom f = A ∧ Img f ⊂ B}}}
 
+#infixr 0 ⟶
 (⟶) = (→)
 ```
 
 ```
 #infixr 0 ⇸
-
 (⇸) =
 {A ∈ Set ↦
  {B ∈ Set ↦
