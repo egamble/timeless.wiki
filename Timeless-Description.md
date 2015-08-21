@@ -485,6 +485,7 @@ ImgOf =
 
 ```
 #infixl 0 --
+
 (--) =
 {S1 ∈ Set ↦
  {S2 ∈ Set ↦ {x ∈ S1 | x ∉ S2}}}
@@ -499,6 +500,7 @@ The right side of an integer-valued range can be `∞`.
 
 ```
 #infix 0 ..
+
 (..) =
 {a ∈ Int ↦
  {a ↦ [],
@@ -516,6 +518,7 @@ The right side of an integer-valued range can be `∞`.
 
 ```
 #infixa 0 ++
+
 (++) =
 {[] ↦ {s ∈ Seq ↦ s},
  e : s1 ∈ Seq ↦ {s2 ∈ Seq ↦ e : (s1 ++ s2)}}
@@ -537,6 +540,7 @@ or:
 
 ```
 #infixa 0 ∘
+
 (∘) =
 {f ↦ {g ↦ {x ↦ f (g x)}}
 ```
@@ -553,6 +557,7 @@ or:
 
 ```
 #infixr 0 →
+
 (→) =
 {A ∈ Set ↦
  {B ∈ Set ↦
@@ -564,6 +569,7 @@ or:
 
 ```
 #infixr 0 ⇸
+
 (⇸) =
 {A ∈ Set ↦
  {B ∈ Set ↦
