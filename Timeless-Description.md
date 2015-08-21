@@ -44,9 +44,8 @@ Type checking in Timeless is dynamic because types are specified with assertions
 * [Predefined sets and functions](#predefined-sets-and-functions)
   * [Predefined sets](#predefined-sets)
   * [Predefined infix functions](#predefined-infix-functions)
-    * [Comparison](#comparison)
+    * [Numeric comparison](#numeric-comparison)
     * [Set comparison](#set-comparison)
-    * [Function type](#function-type)
     * [Union and intersection](#union-and-intersection)
     * [Boolean operators](#boolean-operators)
     * [Cons](#cons)
@@ -65,6 +64,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Range](#range)
     * [Concatenation](#concatenation)
     * [Function composition](#function-composition)
+    * [Function type](#function-type)
   * [Library prefix functions](#library-prefix-functions)
     * [Identity](#identity)
     * [Increment and decrement](#increment-and-decrement)
@@ -212,11 +212,11 @@ An operator can be surrounded by parens for use as a prefix fn, i.e. a first-cla
 
 ### Predefined operator syntax
 
-The predefined operators are `+ - * / = ≠ < > ≤ ≥ ∈ ∉ ⊂ ⊃ → ⇸ ∩ ∪ ∧ ∨ :`.
+The predefined operators are `+ - * / = ≠ < > ≤ ≥ ∈ ∉ ⊂ ⊃ ∩ ∪ ∧ ∨ :`.
 
 The prefix unary fn `-` (numeric negation) can be distinguished from the binary operator `-`, if necessary, by surrounding both the prefix fn and its argument with parens, e.g. `(- x)`.
 
-`-` and `/` are left-associative. `→`, `⇸` and `:` are right-associative. The predefined comparison operators `= ≠ < > ≤ ≥ ∉ ∈ ⊂ ⊃` are non-associative, but can be chained nonetheless. The rest of the predefined operators are associative.
+`-` and `/` are left-associative. `:` is right-associative. The predefined comparison operators `= ≠ < > ≤ ≥ ∉ ∈ ⊂ ⊃` are non-associative, but the numeric and equality comparison operators can be chained nonetheless. The remaining predefined operators are associative.
 
 A precedence level table will be added to this section.
 
@@ -367,11 +367,11 @@ There is no predefined set of all tuples.
 
 ## Predefined infix functions
 
-The predefined infix functions, AKA operators, are `+ - * / = ≠ < > ≤ ≥ ∈ ∉ ⊂ ⊃ → ⇸ ∩ ∪ ∧ ∨ :`.
+The predefined infix functions, AKA operators, are `+ - * / = ≠ < > ≤ ≥ ∈ ∉ ⊂ ⊃ ∩ ∪ ∧ ∨ :`.
 
-### Comparison
+### Numeric comparison
 
-The comparison operators `= ≠ < > ≤ ≥ ∈ ∉ ⊂ ⊃` can be chained. For example, `a ≤ b = c < d` is equivalent to `a ≤ b ∧ b = c ∧ c < d`.
+The numeric and equality comparison operators `= ≠ < > ≤ ≥` can be chained. For example, `a ≤ b = c < d` is equivalent to `a ≤ b ∧ b = c ∧ c < d`.
 
 ### Set comparison
 
@@ -384,14 +384,6 @@ If `f ∈ g`, where `g` is a fn, then `f` is a fn with the same domain as `g` an
 The right side of `∈` and `∉`, and either side of `⊂` and `⊃`, can also be a tuple of sets, which is interpreted as a Cartesian product of sets, to enable assertions such as `(n, s) ∈ (Int, Str)`.
 
 Fns and tuples can be combined in set comparisons, e.g. `[s, (x, y)] ∈ [Str, (Num, Num)]` and `x ∈ {'foo' ↦ (Num, Num)}`.
-
-### Function type
-
-`A → B` is the set of all fns with domain `A` and codomain `B`. Thus, if `f ∈ A → B`, `f` is a total function from `A` into `B`.
-
-`A ⇸ B` is the set of all fns with domain a subset of `A` and codomain `B`. Thus, if `f ∈ A ⇸ B`, `f` is a partial function from `A` into `B`.
-
-`⟶` is an alternative name for `→`.
 
 ### Union and intersection
 
@@ -551,6 +543,38 @@ or:
 
 (∘) =
 {f ↦ {g ↦ {x ↦ f (g x)}}
+```
+
+### Function type
+
+`A → B` is the set of all fns with domain `A` and codomain `B`. Thus, if `f ∈ A → B`, `f` is a total function from `A` into `B`.
+
+`A ⇸ B` is the set of all fns with domain a subset of `A` and codomain `B`. Thus, if `f ∈ A ⇸ B`, `f` is a partial function from `A` into `B`.
+
+`⟶` is an alternative name for `→`.
+
+`→` and `⇸` are right-associative.
+
+```
+#infixr 0 →
+#infixr 0 ⟶
+
+(→) =
+{A ∈ Set ↦
+ {B ∈ Set ↦
+  {f ∈ Fn | Dom f = A ∧ Img f ⊂ B}}}
+
+(⟶) = (→)
+```
+
+```
+#infixr 0 ⇸
+
+(⇸) =
+{A ∈ Set ↦
+ {B ∈ Set ↦
+  {f ∈ Fn | Dom f ⊂ A ∧ Img f ⊂ B}}}
+
 ```
 
 ## Library prefix functions
