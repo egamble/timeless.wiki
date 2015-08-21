@@ -29,7 +29,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Empty function and set](#empty-function-and-set)
   * [Function application syntax](#function-application-syntax)
   * [Operator syntax](#operator-syntax)
-    * [Using operators as prefix fns](#using-operators-as-prefix-fns)
+    * [Using operators as prefix functions](#using-operators-as-prefix-functions)
     * [Predefined operator syntax](#predefined-operator-syntax)
     * [User-defined operator syntax](#user-defined-operator-syntax)
   * [Comments](#comments)
@@ -43,14 +43,13 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Type checking and inference](#type-checking-and-inference)
 * [Predefined sets and functions](#predefined-sets-and-functions)
   * [Predefined sets](#predefined-sets)
-  * [Predefined operators](#predefined-operators)
-    * [Comparison operators](#comparison-operators)
-    * [Set comparison operators](#set-comparison-operators)
-    * [Function type operators](#function-type-operators)
-    * [Set- and fn-combining operators](#set--and-fn-combining-operators)
+  * [Predefined infix functions](#predefined-infix-functions)
+    * [Comparison](#comparison)
+    * [Set comparison](#set-comparison)
+    * [Function type](#function-type)
+    * [Union and intersection](#union-and-intersection)
     * [Boolean operators](#boolean-operators)
     * [Cons](#cons)
-    * [Function composition](#function-composition)
   * [Predefined prefix functions](#predefined-prefix-functions)
     * [Numeric negation](#numeric-negation)
     * [Domain and image](#domain-and-image)
@@ -61,13 +60,15 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Natural numbers](#natural-numbers)
     * [Sets of sets or sequences](#sets-of-sets-or-sequences)
     * [Image of a set under a function](#image-of-a-set-under-a-function)
-  * [Library operators](#library-operators)
+  * [Library infix functions](#library-infix-functions)
     * [Set difference](#set-difference)
     * [Range](#range)
     * [Concatenation](#concatenation)
+    * [Function composition](#function-composition)
   * [Library prefix functions](#library-prefix-functions)
     * [Identity](#identity)
     * [Increment and decrement](#increment-and-decrement)
+    * [Domain cardinality](#domain-cardinality)
     * [Boolean negation](#boolean-negation)
     * [Logical implication](#logical-implication)
     * [Sequence destructuring](#sequence-destructuring)
@@ -137,7 +138,7 @@ Timeless source files, and input and output streams to Timeless programs, have U
 
 ## Atom separation
 
-Atoms in Timeless comprise: names (including operators), literal numbers, literal characters, and literal strings. Atoms must be separated from each other by `()[]{},|↦⟼`, or by at least one of the four allowed whitespace characters: newline (line feed), tab, space, and _nospace_ (ZERO WIDTH SPACE, U+200B).
+Atoms in Timeless comprise: names (including operator names), literal numbers, literal characters, and literal strings. Atoms must be separated from each other by `()[]{},|↦⟼`, or by at least one of the four allowed whitespace characters: newline (line feed), tab, space, and _nospace_ (ZERO WIDTH SPACE, U+200B).
 
 Some examples in this document appear to have operator names adjacent to other names with no intervening whitespace. It may be assumed that such names are separated by invisible _nospace_ characters.
 
@@ -205,33 +206,31 @@ Application is left-associative. Parens are only necessary for breaking preceden
 
 Operators are curried binary fns with infix syntax.
 
-### Using operators as prefix fns
+### Using operators as prefix functions
 
 An operator can be surrounded by parens for use as a prefix fn, i.e. a first-class object which can be applied, to which other fns can be applied, and to which names can be bound. E.g. `a - b` is equivalent to `(-) a b`.
 
 ### Predefined operator syntax
 
-The predefined operators are `+ - * / = ≠ < > ≤ ≥ ⊂ ⊃ ∈ → ⇸ ∩ ∪ ∧ ∨ : ∘`.
+The predefined operators are `+ - * / = ≠ < > ≤ ≥ ∈ ∉ ⊂ ⊃ → ⇸ ∩ ∪ ∧ ∨ :`.
 
 The prefix unary fn `-` (numeric negation) can be distinguished from the binary operator `-`, if necessary, by surrounding both the prefix fn and its argument with parens, e.g. `(- x)`.
 
-All predefined operators are left-associative except `:`, which is right-associative.
-
-The predefined comparison operators `= ≠ < > ≤ ≥ ⊂ ⊃ ∈` are left-associative because they can be chained.
+`-` and `/` are left-associative. `→`, `⇸` and `:` are right-associative. The predefined comparison operators `= ≠ < > ≤ ≥ ∉ ∈ ⊂ ⊃` are non-associative, but can be chained nonetheless. The rest of the predefined operators are associative.
 
 A precedence level table will be added to this section.
 
 ### User-defined operator syntax
 
-Inspired by Haskell, a name can be declared to have operator (infix) syntax with a given precedence level. A name is declared to be a non-associative operator with <code>#infix &lt;<i>precedence level</i>&gt; &lt;<i>name</i>&gt;</code>. `#infix` must be the first token on the line. Similarly, `#infixl` and `#infixr` declare left- and right-associative infix names.
+Inspired by Haskell, a name can be declared to have operator (infix) syntax with a given precedence level. A name is declared to be a non-associative operator with <code>#infix &lt;<i>precedence level</i>&gt; &lt;<i>name</i>&gt;</code>. `#infix` must be the first token on the line. Similarly, `#infixa`, `#infixl` and `#infixr` declare associative, left-associative, and right-associative infix names.
 
 A name declared to be an operator must be surrounded by parens where it is defined. E.g. if `%` is declared to be an operator, `%` must be defined with an assertion `(%) = ...`.
 
-It is an error for a predefined name to appear in an `#infix<l|r>` declaration.
+It is an error for a predefined name to appear in an `#infix<|a|l|r>` declaration.
 
 ## Comments
 
-Characters following a `#` on a line are comments, except for `#use` and `#infix<l|r>`.
+Characters following a `#` on a line are comments, except for `#use` and `#infix<|a|l|r>`.
 
 # Semantics
 
@@ -273,7 +272,7 @@ Accidental use of bound names can be avoided in an editor if unbound names are h
 
 ## Embedded assertions
 
-An _embedded assertion_ is an expression of the form <code>&lt;<i>expr1</i>&gt; &lt;<i>op</i>&gt; &lt;<i>expr2</i>&gt;</code>, where <code>&lt;<i>op</i>&gt;</code> is any predefined boolean-valued operator other than `∧` and `∨` within the pattern expression of a clause. Assertions of the form <code>(&lt;<i>op</i>&gt;) &lt;<i>expr1</i>&gt; &lt;<i>expr2</i>&gt;</code> are not considered embedded.
+An _embedded assertion_ is an expression of the form <code>&lt;<i>expr1</i>&gt; &lt;<i>op</i>&gt; &lt;<i>expr2</i>&gt;</code>, where <code>&lt;<i>op</i>&gt;</code> is any predefined comparison operator, i.e. `= ≠ < > ≤ ≥ ∉ ∈ ⊂ ⊃`, within the pattern expression of a clause. Assertions of the form <code>(&lt;<i>op</i>&gt;) &lt;<i>expr1</i>&gt; &lt;<i>expr2</i>&gt;</code> are not considered embedded.
 
 At compile time, an embedded assertion is replaced in the pattern expression with a generated name <code>&lt;<i>name</i>&gt;</code>. The <code>&lt;<i>guard</i>&gt;</code> expression is then replaced with <code>&lt;<i>guard</i>&gt; ∧ &lt;<i>name</i>&gt; = &lt;<i>expr1</i>&gt; ∧ &lt;<i>name</i>&gt; &lt;<i>op</i>&gt; &lt;<i>expr2</i>&gt;</code>. Embedded assertions can't be nested, so `(n > 0) ∈ Int` is not correct. 
 
@@ -366,29 +365,27 @@ The names of the predefined sets are: `Obj`, `Num`, `Int`, `Bool`, `Char`, `Set`
 
 There is no predefined set of all tuples.
 
-## Predefined operators
+## Predefined infix functions
 
-The predefined operators are `+ - * / = ≠ < > ≤ ≥ ⊂ ⊃ ∈ → ⇸ ∩ ∪ ∧ ∨ : ∘`.
+The predefined infix functions, AKA operators, are `+ - * / = ≠ < > ≤ ≥ ∈ ∉ ⊂ ⊃ → ⇸ ∩ ∪ ∧ ∨ :`.
 
-### Comparison operators
+### Comparison
 
-The comparison operators `= ≠ < > ≤ ≥ ⊂ ⊃ ∈` can be chained. For example, `a ≤ b = c < d` is equivalent to `a ≤ b ∧ b = c ∧ c < d`.
+The comparison operators `= ≠ < > ≤ ≥ ∈ ∉ ⊂ ⊃` can be chained. For example, `a ≤ b = c < d` is equivalent to `a ≤ b ∧ b = c ∧ c < d`.
 
-### Set comparison operators
+### Set comparison
 
-`⊂` and `⊃` and `∈` are subset-of, superset-of and member-of. `∊` is an alternative name for `∈`.
+`∈`, `∉`, `⊂` and `⊃` are _member of_, _not member of_, _subset of_ and _superset of_.
 
-The right side of `∈`, and either side of `⊂` and `⊃`, can be a set, fn or tuple.
+The right side of `∈` and `∉`, and either side of `⊂` and `⊃`, can be a set, fn or tuple.
 
-If `f ∈ g`, where `g` is a fn, then `f` is a fn with the same domain as `g` and such that `f x ∈ g x` for all `x` in the domain of `f`. This enables assertions such as `[n, s] ∈ [Int, Str]` and `x ∈ {'foo' ↦ Int}`. A similar interpretation applies for fns on either side of `⊂` and `⊃`.
+If `f ∈ g`, where `g` is a fn, then `f` is a fn with the same domain as `g` and such that `f x ∈ g x` for all `x` in the domain of `f`. This enables assertions such as `[n, s] ∈ [Int, Str]` and `x ∈ {'foo' ↦ Int}`. A similar interpretation applies for `∉`, `⊂` and `⊃`.
 
-The right side of `∈`, and either side of `⊂` and `⊃`, can also be a tuple of sets, which is interpreted as a Cartesian product of sets, to enable assertions such as `(n, s) ∈ (Int, Str)`.
+The right side of `∈` and `∉`, and either side of `⊂` and `⊃`, can also be a tuple of sets, which is interpreted as a Cartesian product of sets, to enable assertions such as `(n, s) ∈ (Int, Str)`.
 
 Fns and tuples can be combined in set comparisons, e.g. `[s, (x, y)] ∈ [Str, (Num, Num)]` and `x ∈ {'foo' ↦ (Num, Num)}`.
 
-The set comparison operators are non-associative.
-
-### Function type operators
+### Function type
 
 `A → B` is the set of all fns with domain `A` and codomain `B`. Thus, if `f ∈ A → B`, `f` is a total function from `A` into `B`.
 
@@ -396,7 +393,7 @@ The set comparison operators are non-associative.
 
 `⟶` is an alternative name for `→`.
 
-### Set- and fn-combining operators
+### Union and intersection
 
 `∩` and `∪` are intersection and union of sets.
 
@@ -423,10 +420,6 @@ The union operator `∪` can also operate on fns. The domain of `f ∪ g` is the
 {e ↦ {r ↦ [e] ++ r}}
 ```
 
-### Function composition
-
-`f∘g` is the composition of fns `f` and `g`. Thus `(f∘g) x` is equivalent to `f(g x)`.
-
 ## Predefined prefix functions
 
 ### Numeric negation
@@ -439,15 +432,15 @@ There is a prefix unary fn `-` (numeric negation) which be distinguished from th
 
 `Dom` and `Img` can be applied to sequences, including strings.
 
-The image of `a..b` is the set of integers or characters from `a` to `b`. The image of a sequence is exactly the elements of the sequence.
+The image of `a .. b` is the set of integers or characters from `a` to `b`. The image of a sequence is exactly the elements of the sequence.
 
 ### Cardinality
 
-`len` gives the length of a sequence, or the cardinality of a set or of the domain of a fn. `len` of an infinite set is `∞`.
+`card` gives the cardinality of a set. `card` of an infinite set is `∞`.
 
 ### Character conversion
 
-`charToInt` converts a character to an Unicode code point integer, or vice-versa via an equality assertion.
+`charInt` converts a character to an Unicode code point integer, or vice-versa via an equality assertion.
 
 # Library sets and functions
 
@@ -492,17 +485,18 @@ ImgOf =
 {S ↦ {f ↦ Img {x ∈ S ↦ f x}}}
 ```
 
-## Library operators
+## Library infix functions
 
 ### Set difference
 
-`--` is set difference, also known as relative complement of sets.
+`--` is set difference, AKA relative complement of sets.
 
 ```
 #infixl 0 --
 
 (--) =
-{
+{S1 ∈ Set ↦
+ {S2 ∈ Set ↦ {x ∈ S1 | x ∉ S2}}}
 }
 ```
 
@@ -516,16 +510,22 @@ The right side of an integer-valued range can be `∞`.
 #infix 0 ..
 
 (..) =
-{
-}
+{a ∈ Int ↦
+ {a ↦ [],
+  b ∈ Int | a < b ⟶ a : (inc a .. b)},
+
+ ac ∈ Char ↦
+ {ac ↦ "",
+  bc ∈ Char | (a = charInt ac) ∧ (b = charInt bc) ∧ a < b ⟶
+   ac : (intChar(inc a) .. bc)}}
 ```
 
 ### Concatenation
 
-`++` is concat for sequences, including strings.
+`++` is concat for sequences, including strings. `++` is associative.
 
 ```
-#infixl 0 ++
+#infixa 0 ++
 
 (++) =
 {[] ↦ {s ∈ Seq ↦ s},
@@ -542,6 +542,17 @@ or:
    e:r ↦ e : (r ++ s2)} s1}}
 ```
 
+### Function composition
+
+`f ∘ g` is the composition of fns `f` and `g`. Thus `(f ∘ g) x` is equivalent to `f (g x)`. `∘` is associative.
+
+```
+#infixa 0 ∘
+
+(∘) =
+{f ↦ {g ↦ {x ↦ f (g x)}}
+```
+
 ## Library prefix functions
 
 ### Identity
@@ -555,6 +566,14 @@ identity = {x ↦ x}
 ```
 inc = {x ↦ x + 1}
 dec = {x ↦ x - 1}
+```
+
+### Domain cardinality
+
+`len` gives the cardinality of the domain of a fn. `len` applied to a sequence gives the length. `len` of an infinite sequence is `∞`.
+
+```
+len = card ∘ Dom
 ```
 
 ### Boolean negation
@@ -614,8 +633,8 @@ take =
 ### Character conversion
 
 ```
-intToChar =
-{n = charToInt c ↦ c}
+intChar =
+{n = charInt c ↦ c}
 ```
 
 ### Mapping and filtering
@@ -907,20 +926,20 @@ For reference, the Unicode code points of all the non-ASCII characters in Timele
     <td>U+2265</td>
   </tr>
   <tr>
+    <td><code>∈</code></td>
+    <td>U+2208</td>
+  </tr>
+  <tr>
+    <td><code>∉</code></td>
+    <td>U+2209</td>
+  </tr>
+  <tr>
     <td><code>⊂</code></td>
     <td>U+2282</td>
   </tr>
   <tr>
     <td><code>⊃</code></td>
     <td>U+2283</td>
-  </tr>
-  <tr>
-    <td><code>∈</code></td>
-    <td>U+2208</td>
-  </tr>
-  <tr>
-    <td><code>∊</code></td>
-    <td>U+220A</td>
   </tr>
   <tr>
     <td><code>∞</code></td>
@@ -994,20 +1013,20 @@ Suggested ASCII equivalents of the non-ASCII characters of Timeless syntax are g
     <td><code>&gt;=</code></td>
   </tr>
   <tr>
+    <td><code>∈</code></td>
+    <td><code>&lt;-</code></td>
+  </tr>
+  <tr>
+    <td><code>∉</code></td>
+    <td><code>/&lt;-</code></td>
+  </tr>
+  <tr>
     <td><code>⊂</code></td>
     <td><code>&lt;&lt;</code></td>
   </tr>
   <tr>
     <td><code>⊃</code></td>
     <td><code>&gt;&gt;</code></td>
-  </tr>
-  <tr>
-    <td><code>∈</code></td>
-    <td><code>&lt;-</code></td>
-  </tr>
-  <tr>
-    <td><code>∊</code></td>
-    <td><code>-&lt;</code></td>
   </tr>
   <tr>
     <td><code>∞</code></td>
