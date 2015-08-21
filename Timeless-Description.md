@@ -41,7 +41,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Function application semantics](#function-application-semantics)
   * [Evaluation and backtracking](#evaluation-and-backtracking)
   * [Type checking and inference](#type-checking-and-inference)
-* [Predefined sets and fns](#predefined-sets-and-fns)
+* [Predefined sets and functions](#predefined-sets-and-functions)
   * [Predefined sets](#predefined-sets)
   * [Predefined operators](#predefined-operators)
     * [Comparison operators](#comparison-operators)
@@ -57,10 +57,10 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Cardinality](#cardinality)
     * [Character conversion](#character-conversion)
 * [Library sets and functions](#library-sets-and-functions)
-  * [Library sets and set-producing fns](#library-sets-and-set-producing-fns)
+  * [Library sets and set-producing functions](#library-sets-and-set-producing-functions)
     * [Natural numbers](#natural-numbers)
     * [Sets of sets or sequences](#sets-of-sets-or-sequences)
-    * [Image of a set under a fn](#image-of-a-set-under-a-fn)
+    * [Image of a set under a function](#image-of-a-set-under-a-function)
   * [Library operators](#library-operators)
     * [Set difference](#set-difference)
     * [Range](#range)
@@ -356,7 +356,7 @@ For some expressions with sufficiently simple assertions, a Timeless compiler co
 
 References in this document to "inference" refer to a theoretical static type checker.
 
-# Predefined sets and fns
+# Predefined sets and functions
 
 Predefined sets and fns are built in to the Timeless compiler, i.e. they are not themselves written in Timeless. Generally, only sets and fns that can't be defined as Timeless code are predefined.
 
@@ -453,7 +453,7 @@ The image of `a..b` is the set of integers or characters from `a` to `b`. The im
 
 These are definitions of sets and fns that can be written in terms of predefined Timeless objects. Such definitions are imported via `#use`. The particular names chosen here are referenced elsewhere in this document, but could be changed as they are not built in to the compiler.
 
-## Library sets and set-producing fns
+## Library sets and set-producing functions
 
 ### Natural numbers
 
@@ -483,7 +483,7 @@ Alternatively:
 SeqOf = {S ↦ {s ∈ Seq ∩ (Nat ⇸ S)}
 ```
 
-### Image of a set under a fn
+### Image of a set under a function
 
 `ImgOf` applied to a set `S` and a fn `f` returns the image of `S` under `f`:
 
