@@ -29,7 +29,9 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Empty function and set](#empty-function-and-set)
   * [Function application syntax](#function-application-syntax)
   * [Operator syntax](#operator-syntax)
-  * [Fixity declarations](#fixity-declarations)
+    * [Using operators as prefix fns](#using-operators-as-prefix-fns)
+    * [Predefined operator syntax](#predefined-operator-syntax)
+    * [User-defined operator syntax](#user-defined-operator-syntax)
   * [Comments](#comments)
 * [Semantics](#semantics)
   * [Function comprehension semantics](#function-comprehension-semantics)
@@ -39,24 +41,39 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Function application semantics](#function-application-semantics)
   * [Evaluation and backtracking](#evaluation-and-backtracking)
   * [Type checking and inference](#type-checking-and-inference)
-* [Predefined operators](#predefined-operators)
-  * [Comparison operators](#comparison-operators)
-  * [Set comparison operators](#set-comparison-operators)
-  * [Function type operators](#function-type-operators)
-  * [Set- and fn-combining operators](#set--and-fn-combining-operators)
-  * [Boolean operators](#boolean-operators)
-  * [Sequence operators](#sequence-operators)
-  * [Range operator](#range-operator)
-  * [Function composition](#function-composition)
-  * [Using operators as prefix fns](#using-operators-as-prefix-fns)
-* [Predefined sets and prefix functions](#predefined-sets-and-prefix-functions)
+* [Predefined sets and fns](#predefined-sets-and-fns)
   * [Predefined sets](#predefined-sets)
+  * [Predefined operators](#predefined-operators)
+    * [Comparison operators](#comparison-operators)
+    * [Set comparison operators](#set-comparison-operators)
+    * [Function type operators](#function-type-operators)
+    * [Set- and fn-combining operators](#set--and-fn-combining-operators)
+    * [Boolean operators](#boolean-operators)
+    * [Cons](#cons)
+    * [Function composition](#function-composition)
   * [Predefined prefix functions](#predefined-prefix-functions)
     * [Numeric negation](#numeric-negation)
-    * [Boolean negation](#boolean-negation)
     * [Domain and image](#domain-and-image)
     * [Cardinality](#cardinality)
     * [Character conversion](#character-conversion)
+* [Library sets and functions](#library-sets-and-functions)
+  * [Library sets and set-producing fns](#library-sets-and-set-producing-fns)
+    * [Natural numbers](#natural-numbers)
+    * [Sets of sets or sequences](#sets-of-sets-or-sequences)
+    * [Image of a set under a fn](#image-of-a-set-under-a-fn)
+  * [Library operators](#library-operators)
+    * [Set difference](#set-difference)
+    * [Range](#range)
+    * [Concatenation](#concatenation)
+  * [Library prefix functions](#library-prefix-functions)
+    * [Identity](#identity)
+    * [Increment and decrement](#increment-and-decrement)
+    * [Boolean negation](#boolean-negation)
+    * [Logical implication](#logical-implication)
+    * [Sequence destructuring](#sequence-destructuring)
+    * [Character conversion](#character-conversion-1)
+    * [Mapping and filtering](#mapping-and-filtering)
+    * [Flip](#flip)
 * [Source files](#source-files)
   * [Importing definitions from another file](#importing-definitions-from-another-file)
   * [Command line programs](#command-line-programs)
@@ -64,7 +81,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [A parser that recognizes S-expressions](#a-parser-that-recognizes-s-expressions)
   * [A parser that recognizes S-expressions and builds an AST](#a-parser-that-recognizes-s-expressions-and-builds-an-ast)
   * [A parser that recognizes composite-length strings](#a-parser-that-recognizes-composite-length-strings)
-* [More examples](#more-examples)
+* [Factorial example](#factorial-example)
 * [Non-ASCII syntactic elements](#non-ascii-syntactic-elements)
   * [ASCII equivalents](#ascii-equivalents)
 
@@ -186,27 +203,35 @@ Application is left-associative. Parens are only necessary for breaking preceden
 
 ## Operator syntax
 
-Operators are curried binary fns with infix syntax. The predefined operators are `+ - * / < > ≤ ≥ ⊂ ⊃ ∈ → ⇸ ∩ ∪ ∧ ∨ = ≠ : ∘`.
+Operators are curried binary fns with infix syntax.
 
-Prefix `-` (numeric negation) can be distinguished from the infix operator `-`, if necessary, by surrounding with parens, e.g. `(- x)`.
+### Using operators as prefix fns
+
+An operator can be surrounded by parens for use as a prefix fn, i.e. a first-class object which can be applied, to which other fns can be applied, and to which names can be bound. E.g. `a - b` is equivalent to `(-) a b`.
+
+### Predefined operator syntax
+
+The predefined operators are `+ - * / = ≠ < > ≤ ≥ ⊂ ⊃ ∈ → ⇸ ∩ ∪ ∧ ∨ : ∘`.
+
+The prefix unary fn `-` (numeric negation) can be distinguished from the binary operator `-`, if necessary, by surrounding both the prefix fn and its argument with parens, e.g. `(- x)`.
 
 All predefined operators are left-associative except `:`, which is right-associative.
 
-The predefined comparison operators are left-associative because they can be chained.
+The predefined comparison operators `= ≠ < > ≤ ≥ ⊂ ⊃ ∈` are left-associative because they can be chained.
 
 A precedence level table will be added to this section.
 
-## Fixity declarations
+### User-defined operator syntax
 
-Inspired by Haskell, a name can be declared to be non-associative infix with <code>#infix &lt;<i>precedence level</i>&gt; &lt;<i>name</i>&gt;</code>. `#infix` must be the first token on the line. Similarly, `#infixl` and `#infixr` declare left- and right-associative infix names.
+Inspired by Haskell, a name can be declared to have operator (infix) syntax with a given precedence level. A name is declared to be a non-associative operator with <code>#infix &lt;<i>precedence level</i>&gt; &lt;<i>name</i>&gt;</code>. `#infix` must be the first token on the line. Similarly, `#infixl` and `#infixr` declare left- and right-associative infix names.
 
-A name declared to be infix must be surrounded by parens where it is defined. E.g. if `%` is declared to be infix, `%` must be defined with an assertion `(%) = ...`.
+A name declared to be an operator must be surrounded by parens where it is defined. E.g. if `%` is declared to be an operator, `%` must be defined with an assertion `(%) = ...`.
 
-It is an error for a predefined name to appear in a fixity declaration.
+It is an error for a predefined name to appear in an `#infix<l|r>` declaration.
 
 ## Comments
 
-Characters following a `#` on a line are comments, except for `#use`, `#infix`, `#infixl`, and `#infixr`.
+Characters following a `#` on a line are comments, except for `#use` and `#infix<l|r>`.
 
 # Semantics
 
@@ -331,21 +356,25 @@ For some expressions with sufficiently simple assertions, a Timeless compiler co
 
 References in this document to "inference" refer to a theoretical static type checker.
 
-# Predefined operators
+# Predefined sets and fns
 
-The predefined operators are `+ - * / < > ≤ ≥ ⊂ ⊃ ∈ → ⇸ ∩ ∪ ∧ ∨ = ≠ : ∘`.
+Predefined sets and fns are built in to the Timeless compiler, i.e. they are not themselves written in Timeless. Generally, only sets and fns that can't be defined as Timeless code are predefined.
 
-Generally, only operators that can't be defined as Timeless code are predefined, to keep the language simple.
+## Predefined sets
 
-## Using operators as prefix fns
+The names of the predefined sets are: `Obj`, `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Seq`, `Str`.
 
-An operator can be surrounded by parens for use as a curried prefix fn. E.g. `(-) a b` is equivalent to `a - b`. Such prefix fns are objects to which other fns can be applied and to which names can be bound.
+There is no predefined set of all tuples.
 
-## Comparison operators
+## Predefined operators
+
+The predefined operators are `+ - * / = ≠ < > ≤ ≥ ⊂ ⊃ ∈ → ⇸ ∩ ∪ ∧ ∨ : ∘`.
+
+### Comparison operators
 
 The comparison operators `= ≠ < > ≤ ≥ ⊂ ⊃ ∈` can be chained. For example, `a ≤ b = c < d` is equivalent to `a ≤ b ∧ b = c ∧ c < d`.
 
-## Set comparison operators
+### Set comparison operators
 
 `⊂` and `⊃` and `∈` are subset-of, superset-of and member-of. `∊` is an alternative name for `∈`.
 
@@ -359,7 +388,7 @@ Fns and tuples can be combined in set comparisons, e.g. `[s, (x, y)] ∈ [Str, (
 
 The set comparison operators are non-associative.
 
-## Function type operators
+### Function type operators
 
 `A → B` is the set of all fns with domain `A` and codomain `B`. Thus, if `f ∈ A → B`, `f` is a total function from `A` into `B`.
 
@@ -367,7 +396,7 @@ The set comparison operators are non-associative.
 
 `⟶` is an alternative name for `→`.
 
-## Set- and fn-combining operators
+### Set- and fn-combining operators
 
 `∩` and `∪` are intersection and union of sets.
 
@@ -377,11 +406,11 @@ The union operator `∪` can also operate on fns. The domain of `f ∪ g` is the
 
 `∪` does not allow a set on one side with a function on the other. In the absence of information to the contrary, the compiler will infer that `∪` applies to sets, not fns.
 
-## Boolean operators
+### Boolean operators
 
 `∧`, `∨` apply only to booleans.
 
-## Cons
+### Cons
 
 `:` is cons for sequences, including strings. `:` is right-associative, so `[a, b, c]` is equivalent to `a:b:c:[]`. If the right side of `:` is a string, the left side must be a character.
 
@@ -394,27 +423,15 @@ The union operator `∪` can also operate on fns. The domain of `f ∪ g` is the
 {e ↦ {r ↦ [e] ++ r}}
 ```
 
-## Function composition
+### Function composition
 
 `f∘g` is the composition of fns `f` and `g`. Thus `(f∘g) x` is equivalent to `f(g x)`.
-
-# Predefined sets and prefix functions
-
-Predefined sets and prefix fns are built-in to the Timeless compiler, i.e. they are not themselves written in Timeless. Generally, only sets and fns that can't be defined as Timeless code are predefined.
-
-## Predefined sets
-
-The names of the predefined sets are: `Obj`, `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Seq`, `Str`.
-
-There is no predefined set of all tuples.
 
 ## Predefined prefix functions
 
 ### Numeric negation
 
-The prefix unary fn `-` (numeric negation) can be distinguished from the infix operator `-` (subtraction), if necessary, by surrounding both the fn and the argument with parens, e.g. `(- x)`.
-
-`(-)` is the prefix version of the infix `-` operator, i.e. subtraction.
+There is a prefix unary fn `-` (numeric negation) which be distinguished from the binary operator `-`, if necessary, by surrounding both the prefix fn and its argument with parens, e.g. `(- x)`.
 
 ### Domain and image
 
@@ -525,7 +542,7 @@ or:
    e:r ↦ e : (r ++ s2)} s1}}
 ```
 
-## Library prefix fns
+## Library prefix functions
 
 ### Identity
 
