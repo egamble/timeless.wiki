@@ -30,8 +30,10 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Function application syntax](#function-application-syntax)
   * [Operator syntax](#operator-syntax)
     * [Using operators as prefix functions](#using-operators-as-prefix-functions)
+    * [Partial application of operators](#partial-application-of-operators)
     * [Predefined operator syntax](#predefined-operator-syntax)
     * [User-defined operator syntax](#user-defined-operator-syntax)
+    * [Precedence and associativity table](#[precedence-and-associativity-table)
   * [Comments](#comments)
 * [Semantics](#semantics)
   * [Function comprehension semantics](#function-comprehension-semantics)
@@ -60,11 +62,13 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Sets of sets or sequences](#sets-of-sets-or-sequences)
     * [Image of a set under a function](#image-of-a-set-under-a-function)
   * [Library infix functions](#library-infix-functions)
-    * [Set difference](#set-difference)
-    * [Range](#range)
-    * [Concatenation](#concatenation)
     * [Function composition](#function-composition)
+    * [Function application operator](#function-application-operator)
+    * [Concatenation](#concatenation)
+    * [Range](#range)
+    * [Set difference](#set-difference)
     * [Function type](#function-type)
+    * [Superset](#superset)
   * [Library prefix functions](#library-prefix-functions)
     * [Identity](#identity)
     * [Increment and decrement](#increment-and-decrement)
@@ -198,9 +202,9 @@ The literal empty sequence `[]` and literal empty strings `''` and `""` are tech
 
 ## Function application syntax
 
-Function application is denoted by adjacency (with intervening whitespace if necessary or desired).
+Prefix function application is denoted by adjacency, with intervening whitespace if necessary or desired. Intervening whitespace is necessary when both the fn and its argument are atoms. Such whitespace can consist of _nospace_ characters.
 
-Application is left-associative. Parens are only necessary for breaking precedence (so, grouping). Function application has higher precedence than all operators.
+Application denoted by adjacency is left-associative. Parens around the application argument are allowed, but only necessary for overriding left-associativity. Application by adjacency has higher precedence than all operators.
 
 ## Operator syntax
 
@@ -208,17 +212,23 @@ Operators are curried binary fns with infix syntax.
 
 ### Using operators as prefix functions
 
-An operator can be surrounded by parens for use as a prefix fn, i.e. a first-class object which can be applied, to which other fns can be applied, and to which names can be bound. E.g. `a - b` is equivalent to `(-) a b`.
+An operator can be surrounded by parens for use as a curried binary prefix fn. Such a fn is a first-class object which can be applied, to which other fns can be applied, and to which names can be bound. E.g., `a / b` is equivalent to `(/) a b`.
+
+### Partial application of operators
+
+As in Haskell, partial application of operators is denoted by left and right sections. E.g., `a / b` is equivalent to `(a /) b` and `(/ b) a`. Such sections represent first-class function objects which can be applied, to which other fns can be applied, and to which names can be bound.
+
+There are two exceptions to the interpretation of <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> as a section.
+
+First, the prefix unary fn `-` (numeric negation) can be distinguished from the binary operator `-`, if necessary, by surrounding both the prefix fn and its argument with parens, e.g. `(- x)`. As in Haskell, this is an exception to the section interpretation, so that `(- x)` is not a right section of the operator `-`.
+
+Second, <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> in a pattern, where <code>&lt;<i>op</i>&gt;</code> is a comparison operator, is not interpreted as a right section, but rather as an embedded assertion with an implied `_` on the left side.
 
 ### Predefined operator syntax
 
-The predefined operators are `+ - * / = ≠ < > ≤ ≥ ∈ ∉ ⊂ ⊃ ∩ ∪ ∧ ∨ :`.
+The predefined operators are `+ - * / = ≠ < > ≤ ≥ ∈ ∉ ⊂ ∩ ∪ ∧ ∨ :`.
 
-The prefix unary fn `-` (numeric negation) can be distinguished from the binary operator `-`, if necessary, by surrounding both the prefix fn and its argument with parens, e.g. `(- x)`.
-
-`-` and `/` are left-associative. `:` is right-associative. The predefined comparison operators `= ≠ < > ≤ ≥ ∉ ∈ ⊂ ⊃` are non-associative, but the numeric and equality comparison operators can be chained nonetheless. The remaining predefined operators are associative.
-
-A precedence level table will be added to this section.
+The predefined numeric and equality operators `= ≠ < > ≤ ≥` are formally non-associative, but [can be chained](#numeric-comparison) nonetheless.
 
 ### User-defined operator syntax
 
@@ -227,6 +237,121 @@ Inspired by Haskell, a name can be declared to have operator (infix) syntax with
 A name declared to be an operator must be surrounded by parens where it is defined. E.g. if `%` is declared to be an operator, `%` must be defined with an assertion `(%) = ...`.
 
 It is an error for a predefined name to appear in an `#infix<|a|l|r>` declaration.
+
+### Precedence and associativity table
+
+These are the precedence levels and associativity of the predefined operators and of some library operators:
+
+<table>
+  <tr>
+    <th>operators</th>
+    <th>precedence level</th>
+    <th>associativity</th>
+    <th>predefined?</th>
+  </tr>
+  <tr>
+    <td><code>∘</code></td>
+    <td>11</td>
+    <td>assoc</td>
+    <td>no</td>
+  </tr>
+  <tr>
+    <td><code>*</code></td>
+    <td>10</td>
+    <td>assoc</td>
+    <td>yes</td>
+  </tr>
+  <tr>
+    <td><code>/</code></td>
+    <td>10</td>
+    <td>left-assoc</td>
+    <td>yes</td>
+  </tr>
+  <tr>
+    <td><code>+</code></td>
+    <td>9</td>
+    <td>assoc</td>
+    <td>yes</td>
+  </tr>
+  <tr>
+    <td><code>-</code></td>
+    <td>9</td>
+    <td>left-assoc</td>
+    <td>yes</td>
+  </tr>
+  <tr>
+    <td><code>:</code></td>
+    <td>8</td>
+    <td>right-assoc</td>
+    <td>yes</td>
+  </tr>
+  <tr>
+    <td><code>++</code></td>
+    <td>8</td>
+    <td>assoc</td>
+    <td>no</td>
+  </tr>
+  <tr>
+    <td><code>..</code></td>
+    <td>7</td>
+    <td>non-assoc</td>
+    <td>no</td>
+  </tr>
+  <tr>
+    <td><code>∩</code></td>
+    <td>6</td>
+    <td>assoc</td>
+    <td>yes</td>
+  </tr>
+  <tr>
+    <td><code>∪</code></td>
+    <td>5</td>
+    <td>assoc</td>
+    <td>yes</td>
+  </tr>
+  <tr>
+    <td><code>--</code></td>
+    <td>4</td>
+    <td>left-assoc</td>
+    <td>no</td>
+  </tr>
+  <tr>
+    <td><code>→ ⇸</code></td>
+    <td>4</td>
+    <td>right-assoc</td>
+    <td>no</td>
+  </tr>
+  <tr>
+    <td><code>= ≠ < > ≤ ≥ ∈ ∉ ⊂</code></td>
+    <td>3</td>
+    <td>non-assoc</td>
+    <td>yes</td>
+  </tr>
+  <tr>
+    <td><code>⊃</code></td>
+    <td>3</td>
+    <td>non-assoc</td>
+    <td>no</td>
+  </tr>
+  <tr>
+    <td><code>∧</code></td>
+    <td>2</td>
+    <td>assoc</td>
+    <td>yes</td>
+  </tr>
+  <tr>
+    <td><code>∨</code></td>
+    <td>1</td>
+    <td>assoc</td>
+    <td>yes</td>
+  </tr>
+  <tr>
+    <td><code>$</code></td>
+    <td>0</td>
+    <td>right-assoc</td>
+    <td>no</td>
+  </tr>
+</table>
 
 ## Comments
 
@@ -272,11 +397,11 @@ Accidental use of bound names can be avoided in an editor if unbound names are h
 
 ## Embedded assertions
 
-An _embedded assertion_ is an expression of the form <code>&lt;<i>expr1</i>&gt; &lt;<i>op</i>&gt; &lt;<i>expr2</i>&gt;</code>, where <code>&lt;<i>op</i>&gt;</code> is any predefined comparison operator, i.e. `= ≠ < > ≤ ≥ ∉ ∈ ⊂ ⊃`, within the pattern expression of a clause. Assertions of the form <code>(&lt;<i>op</i>&gt;) &lt;<i>expr1</i>&gt; &lt;<i>expr2</i>&gt;</code> are not considered embedded.
+An _embedded assertion_ is an expression of the form <code>&lt;<i>expr1</i>&gt; &lt;<i>op</i>&gt; &lt;<i>expr2</i>&gt;</code>, where <code>&lt;<i>op</i>&gt;</code> is any predefined comparison operator, i.e. `= ≠ < > ≤ ≥ ∉ ∈ ⊂`, within the pattern expression of a clause. Assertions of the form <code>(&lt;<i>op</i>&gt;) &lt;<i>expr1</i>&gt; &lt;<i>expr2</i>&gt;</code> are not considered embedded.
 
 At compile time, an embedded assertion is replaced in the pattern expression with a generated name <code>&lt;<i>name</i>&gt;</code>. The <code>&lt;<i>guard</i>&gt;</code> expression is then replaced with <code>&lt;<i>guard</i>&gt; ∧ &lt;<i>name</i>&gt; = &lt;<i>expr1</i>&gt; ∧ &lt;<i>name</i>&gt; &lt;<i>op</i>&gt; &lt;<i>expr2</i>&gt;</code>. Embedded assertions can't be nested, so `(n > 0) ∈ Int` is not correct. 
 
-The left side of an embedded assertion will often be the wildcard name `_`. The left side expression can be omitted entirely if the assertion is the entire pattern, or is surrounded by parens. E.g. <code>_ ∈ &lt;<i>expr</i>&gt;</code> is equivalent to <code>(∈ &lt;<i>expr</i>&gt;)</code>.
+The left side of an embedded assertion will often be the wildcard name `_`. The left side expression can be omitted entirely if the assertion is the entire pattern, or is surrounded by parens. Thus, <code>(∈ &lt;<i>expr</i>&gt;)</code> in a pattern is equivalent to <code>(_ ∈ &lt;<i>expr</i>&gt;)</code>. This is an exception to the section syntax for operators.
 
 Examples:
 
@@ -302,20 +427,20 @@ Examples:
     <td><code>{n | n ∈ Int ∧ i = inc n ↦ i}</code></td>
   </tr>
   <tr>
-    <td><code>{x > 0 ↦ -x}</code></td>
-    <td><code>{x | x > 0 ↦ -x}</code></td>
+    <td><code>{x > 0 ↦ - x}</code></td>
+    <td><code>{x | x > 0 ↦ - x}</code></td>
   </tr>
   <tr>
-    <td><code>{(a ∈ Str, b ∈ Str) ↦ a++b}</code></td>
-    <td><code>{(a, b) | a ∈ Str ∧ b ∈ Str ↦ a++b}</code></td>
+    <td><code>{(a ∈ Str, b ∈ Str) ↦ a ++ b}</code></td>
+    <td><code>{(a, b) | a ∈ Str ∧ b ∈ Str ↦ a ++ b}</code></td>
   </tr>
   <tr>
-    <td><code>{(a, b) ∈ (Str, Str) ↦ a++b}</code></td>
-    <td><code>{(a, b) | (a, b) ∈ (Str, Str) ↦ a++b}</code></td>
+    <td><code>{(a, b) ∈ (Str, Str) ↦ a ++ b}</code></td>
+    <td><code>{(a, b) | (a, b) ∈ (Str, Str) ↦ a ++ b}</code></td>
   </tr>
   <tr>
-    <td><code>{[a, b] ∈ [Str, Str] ↦ a++b}</code></td>
-    <td><code>{[a, b] | [a, b] ∈ [Str, Str] ↦ a++b}</code></td>
+    <td><code>{[a, b] ∈ [Str, Str] ↦ a ++ b}</code></td>
+    <td><code>{[a, b] | [a, b] ∈ [Str, Str] ↦ a ++ b}</code></td>
   </tr>
 </table>
 
@@ -367,7 +492,7 @@ There is no predefined set of all tuples.
 
 ## Predefined infix functions
 
-The predefined infix functions, AKA operators, are `+ - * / = ≠ < > ≤ ≥ ∈ ∉ ⊂ ⊃ ∩ ∪ ∧ ∨ :`.
+The predefined infix functions, AKA operators, are `+ - * / = ≠ < > ≤ ≥ ∈ ∉ ⊂ ∩ ∪ ∧ ∨ :`.
 
 ### Numeric comparison
 
@@ -375,13 +500,13 @@ The numeric and equality comparison operators `= ≠ < > ≤ ≥` can be chained
 
 ### Set comparison
 
-`∈`, `∉`, `⊂` and `⊃` are _member of_, _not member of_, _subset of_ and _superset of_.
+`∈`, `∉` and `⊂` are _member of_, _not member of_ and _subset of_.
 
-The right side of `∈` and `∉`, and either side of `⊂` and `⊃`, can be a set, fn or tuple.
+The right side of `∈` and `∉`, and either side of `⊂`, can be a set, fn or tuple.
 
-If `f ∈ g`, where `g` is a fn, then `f` is a fn with the same domain as `g` and such that `f x ∈ g x` for all `x` in the domain of `f`. This enables assertions such as `[n, s] ∈ [Int, Str]` and `x ∈ {'foo' ↦ Int}`. A similar interpretation applies for `∉`, `⊂` and `⊃`.
+If `f ∈ g`, where `g` is a fn, then `f` is a fn with the same domain as `g` and such that `f x ∈ g x` for all `x` in the domain of `f`. This enables assertions such as `[n, s] ∈ [Int, Str]` and `x ∈ {'foo' ↦ Int}`. A similar interpretation applies for `∉` and `⊂`.
 
-The right side of `∈` and `∉`, and either side of `⊂` and `⊃`, can also be a tuple of sets, which is interpreted as a Cartesian product of sets, to enable assertions such as `(n, s) ∈ (Int, Str)`.
+The right side of `∈` and `∉`, and either side of `⊂`, can also be a tuple of sets, which is interpreted as a Cartesian product of sets, to enable assertions such as `(n, s) ∈ (Int, Str)`.
 
 Fns and tuples can be combined in set comparisons, e.g. `[s, (x, y)] ∈ [Str, (Num, Num)]` and `x ∈ {'foo' ↦ (Num, Num)}`.
 
@@ -406,7 +531,7 @@ The union operator `∪` can also operate on fns. The domain of `f ∪ g` is the
 `:` is predefined and `++` is not, but if `++` was predefined, `:` could be defined as:
 
 ```
-#infixr 0 :
+#infixr 7 :
 
 (:) =
 {e ↦ {r ↦ [e] ++ r}}
@@ -416,7 +541,7 @@ The union operator `∪` can also operate on fns. The domain of `f ∪ g` is the
 
 ### Numeric negation
 
-There is a prefix unary fn `-` (numeric negation) which be distinguished from the binary operator `-`, if necessary, by surrounding both the prefix fn and its argument with parens, e.g. `(- x)`.
+There is a prefix unary fn `-` (numeric negation) which be distinguished from the binary operator `-`, if necessary, by surrounding both the prefix fn and its argument with parens, e.g. `(- x)`. As in Haskell, this is an exception to the sectioning syntax, so that `(- x)` is not a right section of the operator `-`.
 
 ### Domain and image
 
@@ -479,37 +604,27 @@ ImgOf =
 
 ## Library infix functions
 
-### Set difference
+The library infix functions, AKA operators, defined here are: `∘ $ ++ .. -- → ⇸ ⊃`. 
 
-`--` is set difference, AKA relative complement of sets.
+### Function composition
 
-```
-#infixl 0 --
-
-(--) =
-{S1 ∈ Set ↦
- {S2 ∈ Set ↦ {x ∈ S1 | x ∉ S2}}}
-}
-```
-
-### Range
-
-`a .. b` generates a sequence of integers or characters from `a` to `b` inclusive. `a` and `b` must have the same type. `..` is non-associative.
-
-The right side of an integer-valued range can be `∞`.
+`f ∘ g` is the composition of fns `f` and `g`. Thus `(f ∘ g) x` is equivalent to `f (g x)`. `∘` is associative.
 
 ```
-#infix 0 ..
+#infixa 10 ∘
 
-(..) =
-{a ∈ Int ↦
- {a ↦ [],
-  b ∈ Int | a < b ⟶ a : (inc a .. b)},
+(∘) =
+{f ↦ {g ↦ {x ↦ f (g x)}}
+```
 
- ac ∈ Char ↦
- {ac ↦ "",
-  bc ∈ Char | (a = charInt ac) ∧ (b = charInt bc) ∧ a < b ⟶
-   ac : (intChar(inc a) .. bc)}}
+### Function application operator
+
+`f $ g $ x` is equivalent to `f (g x)`.
+
+```
+#infixr 0 $
+
+($) = {f ↦ {x ↦ f x}}
 ```
 
 ### Concatenation
@@ -517,7 +632,7 @@ The right side of an integer-valued range can be `∞`.
 `++` is concat for sequences, including strings. `++` is associative.
 
 ```
-#infixa 0 ++
+#infixa 7 ++
 
 (++) =
 {[] ↦ {s ∈ Seq ↦ s},
@@ -534,15 +649,37 @@ or:
    e:r ↦ e : (r ++ s2)} s1}}
 ```
 
-### Function composition
+### Range
 
-`f ∘ g` is the composition of fns `f` and `g`. Thus `(f ∘ g) x` is equivalent to `f (g x)`. `∘` is associative.
+`a .. b` generates a sequence of integers or characters from `a` to `b` inclusive. `a` and `b` must have the same type. `..` is non-associative.
+
+The right side of an integer-valued range can be `∞`.
 
 ```
-#infixa 0 ∘
+#infix 7 ..
 
-(∘) =
-{f ↦ {g ↦ {x ↦ f (g x)}}
+(..) =
+{a ∈ Int ↦
+ {a ↦ [],
+  b ∈ Int | a < b ⟶ a : (inc a .. b)},
+
+ ac ∈ Char ↦
+ {ac ↦ "",
+  bc ∈ Char | (a = charInt ac) ∧ (b = charInt bc) ∧ a < b ⟶
+   ac : (intChar(inc a) .. bc)}}
+```
+
+### Set difference
+
+`--` is set difference, AKA relative complement of sets.
+
+```
+#infixl 4 --
+
+(--) =
+{S1 ∈ Set ↦
+ {S2 ∈ Set ↦ {x ∈ S1 | x ∉ S2}}}
+}
 ```
 
 ### Function type
@@ -556,25 +693,37 @@ or:
 `⟶` is an alternative name for `→`.
 
 ```
-#infixr 0 →
+#infixr 4 →
 
 (→) =
 {A ∈ Set ↦
  {B ∈ Set ↦
   {f ∈ Fn | Dom f = A ∧ Img f ⊂ B}}}
 
-#infixr 0 ⟶
+#infixr 4 ⟶
 (⟶) = (→)
 ```
 
 ```
-#infixr 0 ⇸
+#infixr 4 ⇸
 
 (⇸) =
 {A ∈ Set ↦
  {B ∈ Set ↦
   {f ∈ Fn | Dom f ⊂ A ∧ Img f ⊂ B}}}
 
+```
+
+### Superset
+
+`⊃` is _superset of_.
+
+```
+#infix 3 ⊃
+
+(⊃) =
+{S ∈ Set ↦
+ {T ∈ Set ↦ T ⊂ S}}
 ```
 
 ## Library prefix functions
@@ -734,14 +883,14 @@ Parser rules defined as sets can only recognize sequences, whereas parser rules 
 ## A parser that recognizes S-expressions
 
 ```
-WS_char        = {\space, \tab, \newline}
-WS_str         = {(∈ WS_char):'',
-                  (∈ WS_char):(∈ WS_str)}
+WS_char        = {\space, \tab, \newline, \nospace}
+WS_str         = {(∈ WS_char) : '',
+                  (∈ WS_char) : (∈ WS_str)}
 
-Alpha_char     = Img(\a..\z ++ \A..\Z)
-Alpha_num_char = Alpha_char ∪ Img(\0..\9)
-Alpha_num_str  = {'', (∈ Alpha_num_char):(∈ Alpha_num_str)}
-Symbol_str     = {(∈ Alpha_char):(∈ Alpha_num_str)}
+Alpha_char     = Img(\a .. \z ++ \A .. \Z)
+Alpha_num_char = Alpha_char ∪ Img(\0 .. \9)
+Alpha_num_str  = {'', (∈ Alpha_num_char) : (∈ Alpha_num_str)}
+Symbol_str     = {(∈ Alpha_char) : (∈ Alpha_num_str)}
 ```
 
 ```
