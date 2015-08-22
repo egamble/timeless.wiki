@@ -96,9 +96,9 @@ There are six fundamental types of objects: numbers, booleans, characters, sets,
 
 ## Numbers
 
-Numbers, initially anyway, comprise integers (probably longs or bigints) and floats (probably doubles). For simplicity, it would be preferable if a float and an integer with the same numerical value are considered equal in Timeless. The set of numbers thus (conceptually anyway) includes each numerical value only once.
+Numbers, initially anyway, comprise integers (probably longs or bigints) and floats (probably doubles). For simplicity, a float and an integer with the same numerical value are considered equal in Timeless. The set of numbers `Num` thus (conceptually anyway) includes each numerical value only once, and `Int ⊂ Num`.
 
-There is a numeric value `∞` representing the cardinality of infinite sets. In Timeless all infinite sets are considered to have the same cardinality. E.g. `len Obj = ∞`. `∞` is greater than all other numbers.
+There is a numeric value `∞` representing the cardinality of infinite sets. In Timeless all infinite sets are considered to have the same cardinality. E.g. `card Obj = ∞`. `∞` is greater than all other numbers. `∞` is in the sets `Int` and `Num`.
 
 ## Booleans
 
