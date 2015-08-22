@@ -220,7 +220,7 @@ As in Haskell, partial application of operators is denoted by left and right sec
 
 There are two exceptions to the interpretation of <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> as a section.
 
-First, the prefix unary fn `-` (numeric negation) can be distinguished from the binary operator `-`, if necessary, by surrounding both the prefix fn and its argument with parens, e.g. `(- x)`. As in Haskell, this is an exception to the section interpretation, so that `(- x)` is not a right section of the operator `-`.
+First, the prefix unary fn `-` (numeric negation) can be distinguished from the binary operator `-`, if necessary, by surrounding both the prefix `-` and its argument with parens, e.g. `(- x)`. As in Haskell, this is an exception to the section interpretation, so that `(- x)` is not a right section of the operator `-`.
 
 Second, <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> in a pattern, where <code>&lt;<i>op</i>&gt;</code> is a comparison operator, is not interpreted as a right section, but rather as an embedded assertion with an implied `_` on the left side.
 
@@ -539,7 +539,7 @@ Fns and tuples can be combined in set comparisons, e.g. `[s, (x, y)] ∈ [Str, (
 
 ### Numeric negation
 
-There is a prefix unary fn `-` (numeric negation) which be distinguished from the binary operator `-`, if necessary, by surrounding both the prefix fn and its argument with parens, e.g. `(- x)`. As in Haskell, this is an exception to the section syntax, so that `(- x)` is not a right section of the operator `-`.
+There is a prefix unary fn `-` (numeric negation) which be distinguished from the binary operator `-`, if necessary, by surrounding both the prefix `-` and its argument with parens, e.g. `(- x)`. As in Haskell, this is an exception to the section syntax, so that `(- x)` is not a right section of the operator `-`.
 
 ### Domain and image
 
