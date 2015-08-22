@@ -31,8 +31,8 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Operator syntax](#operator-syntax)
     * [Using operators as prefix functions](#using-operators-as-prefix-functions)
     * [Partial application of operators](#partial-application-of-operators)
-    * [Predefined operator syntax](#predefined-operator-syntax)
-    * [User-defined operator syntax](#user-defined-operator-syntax)
+    * [Predefined operators](#predefined-operators)
+    * [User-defined operators](#user-defined-operators)
     * [Precedence and associativity table](#[precedence-and-associativity-table)
   * [Comments](#comments)
 * [Semantics](#semantics)
@@ -224,13 +224,11 @@ First, the prefix unary fn `-` (numeric negation) can be distinguished from the 
 
 Second, <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> in a pattern, where <code>&lt;<i>op</i>&gt;</code> is a comparison operator, is not interpreted as a right section, but rather as an embedded assertion with an implied `_` on the left side.
 
-### Predefined operator syntax
+### Predefined operators
 
 The predefined operators are `* / + - : ∩ ∪ = ≠ < > ≤ ≥ ∈ ∉ ⊂ ∧ ∨`.
 
-The predefined numeric and equality operators `= ≠ < > ≤ ≥` are formally non-associative, but [can be chained](#numeric-comparison) nonetheless.
-
-### User-defined operator syntax
+### User-defined operators
 
 Inspired by Haskell, a name can be declared to have operator (infix) syntax with a given precedence level. A name is declared to be a non-associative operator with <code>#infix &lt;<i>precedence level</i>&gt; &lt;<i>name</i>&gt;</code>. `#infix` must be the first token on the line. Similarly, `#infixa`, `#infixl` and `#infixr` declare associative, left-associative, and right-associative infix names.
 
@@ -352,6 +350,8 @@ These are the precedence levels and associativity of the predefined operators an
     <td>no</td>
   </tr>
 </table>
+
+Note that the predefined numeric and equality operators `= ≠ < > ≤ ≥` are formally non-associative, but [can be chained](#numeric-comparison) nonetheless.
 
 ## Comments
 
