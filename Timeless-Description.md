@@ -46,11 +46,11 @@ Type checking in Timeless is dynamic because types are specified with assertions
 * [Predefined sets and functions](#predefined-sets-and-functions)
   * [Predefined sets](#predefined-sets)
   * [Predefined infix functions](#predefined-infix-functions)
+    * [Cons](#cons)
+    * [Union and intersection](#union-and-intersection)
     * [Numeric comparison](#numeric-comparison)
     * [Set comparison](#set-comparison)
-    * [Union and intersection](#union-and-intersection)
     * [Boolean operators](#boolean-operators)
-    * [Cons](#cons)
   * [Predefined prefix functions](#predefined-prefix-functions)
     * [Numeric negation](#numeric-negation)
     * [Domain and image](#domain-and-image)
@@ -226,7 +226,7 @@ Second, <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> in a pattern, where
 
 ### Predefined operator syntax
 
-The predefined operators are `+ - * / = ≠ < > ≤ ≥ ∈ ∉ ⊂ ∩ ∪ ∧ ∨ :`.
+The predefined operators are `* / + - : ∩ ∪ = ≠ < > ≤ ≥ ∈ ∉ ⊂ ∧ ∨`.
 
 The predefined numeric and equality operators `= ≠ < > ≤ ≥` are formally non-associative, but [can be chained](#numeric-comparison) nonetheless.
 
@@ -240,7 +240,7 @@ It is an error for a predefined name to appear in an `#infix<|a|l|r>` declaratio
 
 ### Precedence and associativity table
 
-These are the precedence levels and associativity of the predefined operators and of some library operators:
+These are the precedence levels and associativity of the predefined operators and of the library operators defined so far:
 
 <table>
   <tr>
@@ -280,21 +280,21 @@ These are the precedence levels and associativity of the predefined operators an
     <td>yes</td>
   </tr>
   <tr>
-    <td><code>:</code></td>
+    <td><code>..</code></td>
     <td>8</td>
+    <td>non-assoc</td>
+    <td>no</td>
+  </tr>
+  <tr>
+    <td><code>:</code></td>
+    <td>7</td>
     <td>right-assoc</td>
     <td>yes</td>
   </tr>
   <tr>
     <td><code>++</code></td>
-    <td>8</td>
-    <td>assoc</td>
-    <td>no</td>
-  </tr>
-  <tr>
-    <td><code>..</code></td>
     <td>7</td>
-    <td>non-assoc</td>
+    <td>assoc</td>
     <td>no</td>
   </tr>
   <tr>
@@ -492,7 +492,28 @@ There is no predefined set of all tuples.
 
 ## Predefined infix functions
 
-The predefined infix functions, AKA operators, are `+ - * / = ≠ < > ≤ ≥ ∈ ∉ ⊂ ∩ ∪ ∧ ∨ :`.
+The predefined infix functions, a.k.a. operators, are `* / + - : ∩ ∪ = ≠ < > ≤ ≥ ∈ ∉ ⊂ ∧ ∨`.
+
+### Cons
+
+`:` is cons for sequences, including strings. `:` is right-associative, so `[a, b, c]` is equivalent to `a:b:c:[]`. If the right side of `:` is a string, the left side must be a character.
+
+`:` is predefined and `++` is not, but if `++` was predefined, `:` could be defined as:
+
+```
+#infixr 7 :
+(:) = {e ↦ {r ↦ [e] ++ r}}
+```
+
+### Union and intersection
+
+`∩` and `∪` are intersection and union of sets.
+
+The union operator `∪` can also operate on fns. The domain of `f ∪ g` is the union of the domains of `f` and `g`. When the domains of `f` and `g` overlap, the values of `f` take precedence over those of `g`. This implies that <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>{&lt;<i>clause1</i>&gt;} ∪ {&lt;<i>clause2</i>&gt;}</code> for both set and fn literals. Combining fns in this way is particularly useful for writing parser rules.
+
+`∪` can also be used to add missing keys to a fn so that it can be passed to another fn. E.g. if the argument to `f` must be a fn with keys `'foo'` and `'bar'`, then a fn `g` which may be missing keys `'foo'` or `'bar'` can be passed as an argument to `f` with some default values for the missing keys as `f (g ∪ {'foo' ↦ nil, 'bar' ↦ nil})`.
+
+`∪` does not allow a set on one side with a function on the other. In the absence of information to the contrary, the compiler will infer that `∪` applies to sets, not fns.
 
 ### Numeric comparison
 
@@ -510,38 +531,15 @@ The right side of `∈` and `∉`, and either side of `⊂`, can also be a tuple
 
 Fns and tuples can be combined in set comparisons, e.g. `[s, (x, y)] ∈ [Str, (Num, Num)]` and `x ∈ {'foo' ↦ (Num, Num)}`.
 
-### Union and intersection
-
-`∩` and `∪` are intersection and union of sets.
-
-The union operator `∪` can also operate on fns. The domain of `f ∪ g` is the union of the domains of `f` and `g`. When the domains of `f` and `g` overlap, the values of `f` take precedence over those of `g`. This implies that <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>{&lt;<i>clause1</i>&gt;} ∪ {&lt;<i>clause2</i>&gt;}</code> for both set and fn literals. Combining fns in this way is particularly useful for writing parser rules.
-
-`∪` can also be used to add missing keys to a fn so that it can be passed to another fn. E.g. if the argument to `f` must be a fn with keys `'foo'` and `'bar'`, then a fn `g` which may be missing keys `'foo'` or `'bar'` can be passed as an argument to `f` with some default values for the missing keys as `f (g ∪ {'foo' ↦ nil, 'bar' ↦ nil})`.
-
-`∪` does not allow a set on one side with a function on the other. In the absence of information to the contrary, the compiler will infer that `∪` applies to sets, not fns.
-
 ### Boolean operators
 
 `∧`, `∨` apply only to booleans.
-
-### Cons
-
-`:` is cons for sequences, including strings. `:` is right-associative, so `[a, b, c]` is equivalent to `a:b:c:[]`. If the right side of `:` is a string, the left side must be a character.
-
-`:` is predefined and `++` is not, but if `++` was predefined, `:` could be defined as:
-
-```
-#infixr 7 :
-
-(:) =
-{e ↦ {r ↦ [e] ++ r}}
-```
 
 ## Predefined prefix functions
 
 ### Numeric negation
 
-There is a prefix unary fn `-` (numeric negation) which be distinguished from the binary operator `-`, if necessary, by surrounding both the prefix fn and its argument with parens, e.g. `(- x)`. As in Haskell, this is an exception to the sectioning syntax, so that `(- x)` is not a right section of the operator `-`.
+There is a prefix unary fn `-` (numeric negation) which be distinguished from the binary operator `-`, if necessary, by surrounding both the prefix fn and its argument with parens, e.g. `(- x)`. As in Haskell, this is an exception to the section syntax, so that `(- x)` is not a right section of the operator `-`.
 
 ### Domain and image
 
@@ -604,7 +602,7 @@ ImgOf =
 
 ## Library infix functions
 
-The library infix functions, AKA operators, defined here are: `∘ $ ++ .. -- → ⇸ ⊃`. 
+The library infix functions, a.k.a. operators, defined so far are: `∘ $ .. ++ -- → ⇸ ⊃`. 
 
 ### Function composition
 
@@ -612,9 +610,7 @@ The library infix functions, AKA operators, defined here are: `∘ $ ++ .. -- �
 
 ```
 #infixa 10 ∘
-
-(∘) =
-{f ↦ {g ↦ {x ↦ f (g x)}}
+(∘) = {f ↦ {g ↦ {x ↦ f (g x)}}
 ```
 
 ### Function application operator
@@ -623,8 +619,26 @@ The library infix functions, AKA operators, defined here are: `∘ $ ++ .. -- �
 
 ```
 #infixr 0 $
-
 ($) = {f ↦ {x ↦ f x}}
+```
+### Range
+
+`a .. b` generates a sequence of integers or characters from `a` to `b` inclusive. `a` and `b` must have the same type. `..` is non-associative.
+
+The right side of an integer-valued range can be `∞`.
+
+```
+#infix 8 ..
+
+(..) =
+{a ∈ Int ↦
+ {a ↦ [],
+  b ∈ Int | a < b ⟶ a : (inc a .. b)},
+
+ c ∈ Char ↦
+ {c ↦ "",
+  d ∈ Char | (a = charInt c) ∧ (b = charInt d) ∧ a < b ⟶
+   c : (intChar(inc a) .. d)}}
 ```
 
 ### Concatenation
@@ -649,29 +663,9 @@ or:
    e:r ↦ e : (r ++ s2)} s1}}
 ```
 
-### Range
-
-`a .. b` generates a sequence of integers or characters from `a` to `b` inclusive. `a` and `b` must have the same type. `..` is non-associative.
-
-The right side of an integer-valued range can be `∞`.
-
-```
-#infix 7 ..
-
-(..) =
-{a ∈ Int ↦
- {a ↦ [],
-  b ∈ Int | a < b ⟶ a : (inc a .. b)},
-
- ac ∈ Char ↦
- {ac ↦ "",
-  bc ∈ Char | (a = charInt ac) ∧ (b = charInt bc) ∧ a < b ⟶
-   ac : (intChar(inc a) .. bc)}}
-```
-
 ### Set difference
 
-`--` is set difference, AKA relative complement of sets.
+`--` is set difference, a.k.a. relative complement of sets.
 
 ```
 #infixl 4 --
@@ -815,16 +809,16 @@ intChar =
 ```
 map =
 {f ↦
- {[]            ↦ [],
-  e:r           ↦ f e : map f r}}
+ {[] ↦ [],
+  e : r ↦ f e : map f r}}
 ```
 
 ```
 filter =
 {pred ↦
- {[]            ↦ [],
-  e:r | pred e  ↦ e : filter pred r,
-  e:r           ↦ filter pred r}}
+ {[] ↦ [],
+  e : r | pred e  ↦ e : filter pred r,
+  e : r           ↦ filter pred r}}
 ```
 
 Alternatively:
@@ -833,9 +827,9 @@ Alternatively:
 filter =
 {pred |
  f =
-  {[]            ↦ [],
-   e:r | pred e  ↦ e : f r,
-   e:r           ↦ f r}
+  {[] ↦ [],
+   e : r | pred e  ↦ e : f r,
+   e : r           ↦ f r}
  ↦ f}
 ```
 
