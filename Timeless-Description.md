@@ -917,7 +917,7 @@ Rule = Str ⇸ AST
 # WS_str and Symbol_str are the same as in the S-expression recognizer above.
 
 s-exp =
-{WS_str             ⟼ [],
+{∈ WS_str           ⟼ [],
  sym ∈ Symbol_str   ⟼ [sym],
  '(' ++ body ++ ')' ⟼ [repeat* s-exp body]
 }
