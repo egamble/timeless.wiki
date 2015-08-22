@@ -144,11 +144,13 @@ Timeless source files, and input and output streams to Timeless programs, have U
 
 Atoms in Timeless comprise: names (including operator names), literal numbers, literal characters, and literal strings. Atoms must be separated from each other by `()[]{},|↦⟼`, or by at least one of the four allowed whitespace characters: newline (line feed), tab, space, and _nospace_ (ZERO WIDTH SPACE, U+200B).
 
-Some examples in this document appear to have operator names adjacent to other names with no intervening whitespace. It may be assumed that such names are separated by invisible _nospace_ characters.
+Some examples in this document may appear to have operator names adjacent to other names with no intervening whitespace. Such names are assumed to be separated by invisible _nospace_ characters.
 
 ## Names
 
 Names (including operator names) are composed of any Unicode characters except `()[]{},|↦⟼`. Names are case sensitive. Names can't start with a digit, a backslash, or a single or double quote.
+
+There is only one namespace, unlike in Haskell. Thus, prefix fn and operator names are drawn from the same namespace.
 
 The name consisting of a single underscore is used as a wild card in patterns.
 
@@ -391,7 +393,7 @@ Evaluation of `⊂` operations hasn't been worked out yet, but necessarily has t
 
 If a name is bound in an outer context, it retains that binding in all inner contexts. Thus, shadowing of a name in an outer context by a name in an inner context is not possible in Timeless.
 
-However, another kind of shadowing is possible. Fn and set comprehensions are closures in the sense that they are evaluated in the lexical context where they were defined, rather than the lexical context where they are used. Therefore, if a name is unbound in the definition context, it remains unbound at the start of evaluation, even if the name is bound in the context around the evaluation. For example, if `foo = {n ↦ n+1}` and `bar = {n ↦ foo(n+10)}`, when evaluating `bar(1)` the `n` in `foo` is not bound to `1`.
+However, another kind of shadowing is possible. Fn and set comprehensions are closures in the sense that they are evaluated in the lexical context where they were defined, rather than the lexical context where they are used. Therefore, if a name is unbound in the definition context, it remains unbound at the start of evaluation, even if the name is bound in the context around the evaluation. For example, if `foo = {n ↦ n + 1}` and `bar = {n ↦ foo(n + 10)}`, when evaluating `bar(1)` the `n` in `foo` is not bound to `1`.
 
 Accidental use of bound names can be avoided in an editor if unbound names are highlighted in some way.
 
@@ -755,31 +757,29 @@ len = card ∘ Dom
 
 ```
 implies =
-{p ↦ {q ↦ ¬p ∧ q}}
+{p ↦ {q ↦ ¬ p ∧ q}}
 ```
 
 ### Sequence destructuring
 
 ```
 first =
-{e:r ↦ e}
+{e : r ↦ e}
 ```
 
 ```
 rest =
-{e:r ↦ r}
+{e : r ↦ r}
 ```
 
 Three equivalent definitions of `second`:
 
 ```
-second =
-{e1:e2:r ↦ e2}
+second = {e1 : e2 : r ↦ e2}
 ```
 
 ```
-second =
-{s | len s ≥ 2 ↦ first(rest s)}
+second = {s | len s ≥ 2 ↦ first(rest s)}
 ```
 
 Unlike Clojure, fns such as `first` and `rest` require sequences of length ≥ 1. In general, restricting the domain as much as possible allows better well-formedness checking.
@@ -787,8 +787,7 @@ Unlike Clojure, fns such as `first` and `rest` require sequences of length ≥ 1
 The Timeless compiler can infer that `s` has length ≥ 2 from the domains of `first` and `rest`, so the definition of `second` can be simply:
 
 ```
-second =
-{s ↦ first(rest s)}
+second = {s ↦ first(rest s)}
 ```
 
 ```
