@@ -885,30 +885,21 @@ Alpha_char     = Img(\a .. \z ++ \A .. \Z)
 Alpha_num_char = Alpha_char ∪ Img(\0 .. \9)
 Alpha_num_str  = {'', (∈ Alpha_num_char) : (∈ Alpha_num_str)}
 Symbol_str     = {(∈ Alpha_char) : (∈ Alpha_num_str)}
-```
 
-```
-S_exp = WS_str ∪ Symbol_str ∪
-        {'(' ++ (∈ Repeat* S_exp) ++ ')'}
-```
+S-exp = WS_str ∪ Symbol_str ∪ {'(' ++ (∈ Repeat* S-exp) ++ ')'}
 
-```
 Repeat* =
 {S ⊂ Str ⟼
  {'', ∈ Repeat+ S}
 }
-```
 
-```
 Repeat+ =
 {S ⊂ Str ⟼
  {(∈ S) ++ (∈ Repeat* S)}
 }
-```
 
-```
 stdout =
-{∈ Repeat+ S_exp ⟼ "match",
+{∈ Repeat+ S-exp ⟼ "match",
  _               ⟼ "no match"
 }
 stdin
@@ -917,33 +908,25 @@ stdin
 ## A parser that recognizes S-expressions and builds an AST
 
 ```
-AST = Symbol ∪ SeqOf AST     # SeqOf is defined in "More examples" below.
-```
+AST = Symbol ∪ SeqOf AST
 
-```
 Rule = Str ⇸ AST
-```
 
-```
-# s_exp is a parser rule for S-expressions that builds an AST.
-# Note that s_exp ∈ Rule.
+# s-exp is a parser rule for S-expressions that builds an AST.
+# Note that s-exp ∈ Rule.
 # WS_str and Symbol_str are the same as in the S-expression recognizer above.
 
-s_exp =
+s-exp =
 {WS_str             ⟼ [],
  sym ∈ Symbol_str   ⟼ [sym],
- '(' ++ body ++ ')' ⟼ [repeat* s_exp body]
+ '(' ++ body ++ ')' ⟼ [repeat* s-exp body]
 }
-```
 
-```
 repeat* =
 {rule ∈ Rule ⟼
  {'' ⟼ []} ∪ repeat+ rule
 }
-```
 
-```
 repeat+ =
 {rule ∈ Rule ⟼
  {s1 ++ s2 ⟼
@@ -956,7 +939,7 @@ The generated AST is ignored in this example definition of `stdout`.
 
 ```
 stdout =
-{s | ast = (repeat+ s_exp s) ⟼ "match",
+{s | ast = (repeat+ s-exp s) ⟼ "match",
  _                           ⟼ "no match"
 }
 stdin
@@ -966,7 +949,7 @@ which is equivalent to:
 
 ```
 stdout =
-{∈ Dom(repeat+ s_exp) ⟼ "match",
+{∈ Dom(repeat+ s-exp) ⟼ "match",
  _                    ⟼ "no match"
 }
 stdin
