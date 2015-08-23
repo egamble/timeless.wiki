@@ -37,7 +37,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Comments](#comments)
 * [Semantics](#semantics)
   * [Function comprehension semantics](#function-comprehension-semantics)
-  * [Set comprehension semantics](#set-comprehension-semantics)
+  * [Set operation semantics](#set-operation-semantics)
   * [Shadowing and closures](#shadowing-and-closures)
   * [Embedded assertions](#embedded-assertions)
   * [Function application semantics](#function-application-semantics)
@@ -383,7 +383,7 @@ The scope of bindings of the unbound names in a guard expression extends only to
 
 The value expression can have multiple values for a given argument value. For example, the function `{a ++ b ↦ a}` is multi-valued.
 
-## Set comprehension semantics
+## Set operation semantics
 
 An operation `x ∈ S`, where `S` is defined by a set comprehension, is evaluated as if `S` is a function applied to `x`, with every clause containing an implicit `↦ true`. Unions, intersections, and differences of sets are evaluated as boolean combinations of boolean-valued functions.
 
