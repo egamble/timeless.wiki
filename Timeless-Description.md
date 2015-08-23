@@ -206,7 +206,7 @@ The literal empty sequence `[]` and literal empty strings `''` and `""` are tech
 
 Prefix function application is denoted by adjacency, with intervening whitespace if necessary or desired. Intervening whitespace is necessary when both the fn and its argument are atoms. Such whitespace can consist of _nospace_ characters.
 
-Application denoted by adjacency is left-associative. Parens around the application argument are allowed, but only necessary for overriding left-associativity. Application by adjacency has higher precedence than all operators.
+Application denoted by adjacency is left-associative. Parens around the application argument are allowed, but are only necessary for overriding left-associativity. Application by adjacency has higher precedence than all operators.
 
 ## Operator syntax
 
@@ -214,17 +214,17 @@ Operators are curried binary fns with infix syntax.
 
 ### Using operators as prefix functions
 
-An operator can be surrounded by parens for use as a curried binary prefix fn. Such a fn is a first-class object which can be applied, to which other fns can be applied, and to which names can be bound. E.g., `a / b` is equivalent to `(/) a b`.
+An operator can be surrounded by parens for use as a curried binary prefix fn. Such a fn is a first-class object which can be applied, to which other fns can be applied, and to which names can be bound. E.g., `a / b` is equivalent to `(/) a b`. An operator immediately surrounded by a comprehension or a literal tuple or sequence doesn't need surrounding parens to be considered a prefix fn. E.g., `[*,/]` and `{0 ↦ *, 1 ↦ /}`.
 
 ### Partial application of operators
 
-As in Haskell, partial application of operators is denoted by left and right sections. E.g., `a / b` is equivalent to `(a /) b` and `(/ b) a`. Such sections represent first-class function objects which can be applied, to which other fns can be applied, and to which names can be bound.
+As in Haskell, partial application of operators is denoted by left and right sections. E.g., `a / b` is equivalent to `(a /) b` and `(/ b) a`. Such sections represent first-class function objects which can be applied, to which other fns can be applied, and to which names can be bound. A section immediately surrounded by a comprehension or a literal tuple or sequence doesn't need surrounding parens to be considered a prefix fn. E.g., `[a *, a /]` and `{0 ↦ a *, 1 ↦ a /}`.
 
-There are two exceptions to the interpretation of <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> as a section.
+There are two exceptions to the interpretation of <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> as a section:
 
-First, the prefix unary fn `-` (numeric negation) can be distinguished from the binary operator `-`, if necessary, by surrounding both the prefix `-` and its argument with parens, e.g. `(- x)`. As in Haskell, this is an exception to the section interpretation, so that `(- x)` is not a right section of the operator `-`.
+First, the prefix unary fn `-` (numeric negation) can be distinguished from the binary operator `-`, if necessary, by surrounding both the prefix `-` and its argument with parens, e.g. `(- x)`. As in Haskell, this is an exception to the section interpretation, so that `(- x)` is not a right section of the operator `-`. As with the section interpretation, parens are not necessary in some cases.
 
-Second, <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> in a pattern, where <code>&lt;<i>op</i>&gt;</code> is a comparison operator, is not interpreted as a right section, but rather as an embedded assertion with an implied `_` on the left side.
+Second, <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> in a pattern, where <code>&lt;<i>op</i>&gt;</code> is a predefined comparison operator, is not interpreted as a right section, but rather as an [embedded assertion](#embedded-assertions) with an implied `_` on the left side. As with the section interpretation, parens are not necessary in some cases.
 
 ### Predefined operators
 
@@ -399,11 +399,11 @@ Accidental use of bound names can be avoided in an editor if unbound names are h
 
 ## Embedded assertions
 
-An _embedded assertion_ is an expression of the form <code>&lt;<i>expr1</i>&gt; &lt;<i>op</i>&gt; &lt;<i>expr2</i>&gt;</code>, where <code>&lt;<i>op</i>&gt;</code> is any predefined comparison operator, i.e. `= ≠ < > ≤ ≥ ∉ ∈ ⊂`, within the pattern expression of a clause. Assertions of the form <code>(&lt;<i>op</i>&gt;) &lt;<i>expr1</i>&gt; &lt;<i>expr2</i>&gt;</code> are not considered embedded.
+An _embedded assertion_ is an expression of the form <code>&lt;<i>expr1</i>&gt; &lt;<i>op</i>&gt; &lt;<i>expr2</i>&gt;</code>, where <code>&lt;<i>op</i>&gt;</code> is any predefined comparison operator, i.e. `= ≠ < > ≤ ≥ ∉ ∈ ⊂`, within the pattern expression of a clause.
 
-At compile time, an embedded assertion is replaced in the pattern expression with a generated name <code>&lt;<i>name</i>&gt;</code>. The <code>&lt;<i>guard</i>&gt;</code> expression is then replaced with <code>&lt;<i>guard</i>&gt; ∧ &lt;<i>name</i>&gt; = &lt;<i>expr1</i>&gt; ∧ &lt;<i>name</i>&gt; &lt;<i>op</i>&gt; &lt;<i>expr2</i>&gt;</code>. Embedded assertions can't be nested, so `(n > 0) ∈ Int` is not correct. 
+At compile time, an embedded assertion is replaced in the pattern expression with a generated name <code>&lt;<i>name</i>&gt;</code>. The <code>&lt;<i>guard</i>&gt;</code> expression is then replaced with <code>&lt;<i>guard</i>&gt; ∧ &lt;<i>name</i>&gt; = &lt;<i>expr1</i>&gt; ∧ &lt;<i>name</i>&gt; &lt;<i>op</i>&gt; &lt;<i>expr2</i>&gt;</code>. No expression inside an embedded assertion is treated as an embedded assertion.
 
-The left side of an embedded assertion will often be the wildcard name `_`. The left side expression can be omitted entirely if the assertion is the entire pattern, or is surrounded by parens. Thus, <code>(∈ &lt;<i>expr</i>&gt;)</code> in a pattern is equivalent to <code>(_ ∈ &lt;<i>expr</i>&gt;)</code>. This is an exception to the section syntax for operators.
+The left side of an embedded assertion will often be the wildcard name `_`. The left side expression can be omitted entirely if the assertion is the entire pattern, or is surrounded by parens. Thus, <code>(∈ &lt;<i>expr</i>&gt;)</code> in a pattern is equivalent to <code>(_ ∈ &lt;<i>expr</i>&gt;)</code>. This is an exception to the [section interpretation](#partial-application-of-operators) for operators. The parens can be omitted in the same cases that parens can be omitted for right sections.
 
 Examples:
 
