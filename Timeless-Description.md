@@ -598,8 +598,7 @@ SeqOf = {S ↦ {s ∈ Seq ∩ (Nat ⇸ S)}
 `ImgOf` applied to a set `S` and a fn `f` returns the image of `S` under `f`:
 
 ```
-ImgOf =
-{S ↦ {f ↦ Img {x ∈ S ↦ f x}}}
+ImgOf = {S ↦ {f ↦ Img {x ∈ S ↦ f x}}}
 ```
 
 ## Library infix functions
