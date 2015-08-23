@@ -47,6 +47,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Predefined sets](#predefined-sets)
   * [Predefined infix functions](#predefined-infix-functions)
     * [Cons](#cons)
+    * [Concatenation](#concatenation)
     * [Union and intersection](#union-and-intersection)
     * [Numeric comparison](#numeric-comparison)
     * [Set comparison](#set-comparison)
@@ -65,7 +66,6 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Function composition](#function-composition)
     * [Function application operator](#function-application-operator)
     * [Range](#range)
-    * [Concatenation](#concatenation)
     * [Set difference](#set-difference)
     * [Function type](#function-type)
     * [Superset](#superset)
@@ -500,7 +500,7 @@ The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ = �
 
 `:` is cons for sequences, including strings. `:` is right-associative, so `[a, b, c]` is equivalent to `a:b:c:[]`. If the right side of `:` is a string, the left side must be a character.
 
-`:` is predefined for efficiency, but it could be defined in terms of `++` as:
+`:` is predefined for efficiency, but it could have been defined in terms of `++` as:
 
 ```
 #infixr 7 :
@@ -511,7 +511,7 @@ The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ = �
 
 `++` is concat for sequences, including strings. `++` is associative. If one side of `++` is a string, the other must be also.
 
-`++` is predefined for efficiency, but it could be defined in terms of `:` as:
+`++` is predefined for efficiency, but it could have been defined in terms of `:` as:
 
 ```
 #infixa 7 ++
