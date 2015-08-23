@@ -14,17 +14,17 @@ The S-exp syntax is described here as a list of informal parser rules for conver
 
 * Function applications `f x` become `(f x)`.
 * Infix operations `x <op> y` become `(<op> x y)`.
-* `- x` or `(- x)` become `(- x)`.
-* [Embedded assertions](Timeless-Description#embedded-assertions) (in patterns) of the form `<op> <expr>` or `(<op> <expr>)` become `(<op> _ <expr>)`.
+* `- x` and `(- x)` become `(- x)`.
 * Left sections `x <op>` or `(x <op>)` become `(<op> x)`.
-* Right sections `<op> y` or `(<op> y)` become `(:fn (x true (<op> x y)))`.
+* Applied right sections `(<op> y) x` become `(<op> x y)`.
+* Other right sections `<op> y` or `(<op> y)` become `(:fn (x nil (<op> x y)))`.
 * `(<expr>)` becomes whatever `<expr>` becomes.
-* Empty sets `{}` become `:emptyset`, empty fns `nil` become `:emptyfn`.
-* Set comprehensions: `{a | b, c}` becomes `(:set (a b) (c true))`.
-* Fn comprehensions: `{a ↦ b, c | d ↦ e}` becomes `(:fn (a true b) (c d e))`.
+* Empty sets `{}` become `(:set)`, empty fns `nil` become `(:fn)`.
+* Set comprehensions: `{a | b, c}` becomes `(:set (a b) (c nil))`.
+* Fn comprehensions: `{a ↦ b, c | d ↦ e}` becomes `(:fn (a nil b) (c d e))`.
 * Seq literals: `[a, b]` becomes `(:seq a b)`.
 * Tuple literals: `(a, b)` becomes `(:tup a b)`.
-* Names don't change. They're read as symbols. Some names will need to be escaped, e.g. `:`.
+* Names don't change, they're read as symbols. Some names will need to be escaped, e.g. `:`.
 * Character literals don't change, as they're already in Clojure read syntax.
 * Single quote-delimited strings become double quote-delimited strings, with appropriate addition/removal of backslashes.
 * Number literals don't change, including `∞`. Finite numbers are read as longs or doubles. `∞` is read as a symbol.
@@ -42,18 +42,18 @@ Some transformations unrelated to comprehensions are done first.
 
 * Fn applications that are nested on the left are simplified, e.g. `(((f x) y) z)` becomes `(f x y z)`.
 * `(+ (+ (+ x y) z) w)` becomes `(+ x y z w)`. Other nested operations with a shared operator are simplified in the same way, including `-`, `--`, `/` and `:` (but nested on the right). For associative operations, expressions that are nested on either the left or right are similarly simplified.
-* `(< (> a b) c)` becomes `(∧ (> a b) (< b c))`.
+* Expand chained numeric and equality operators, e.g. `(< (> a b) c)` becomes `(∧ (> a b) (< b c))`.
 * Gensyms replace `_` names.
 
 ## Comprehension transformations
 
-Fn and set comprehensions are converted into unions of clauses, where `:_fn` and `:_set` denote clauses. E.g. `(:set (a b) (c true))` becomes a union of `(:_set a b)` and `(:_set c true)`, and `(:fn (a true b) (c d e))` becomes a union of `(:_fn a true b)` and `(:_fn c d e)`.
+Fn and set comprehensions are converted into unions of clauses, where `:_fn` and `:_set` denote clauses. E.g. `(:set (a b) (c nil))` becomes a union of `(:_set a b)` and `(:_set c nil)`, and `(:fn (a nil b) (c d e))` becomes a union of `(:_fn a nil b)` and `(:_fn c d e)`.
 
 Definition of *destructuring assertion*:  an `=` expression with unbound names in literal tuples, literal seqs, and fn comprehensions (with literal atomic keys), and `++` and `:` ops. These are the only expressions in a destructuring assertion that can contain unbound names. In particular, set comprehensions can't be used for destructuring.
 
 Several transformations are made on each clause:
 
-* Embedded assertions move from the pattern to the guard.
+* Right sections that can be interpreted as [embedded assertions](Timeless-Description#embedded-assertions) move from the pattern to the guard.
 * Clauses are normalized.
 * Destructuring assertions that have multiple destructures (whether nested or on opposite sides of the `=`) are decomposed into separate assertions.
 * Non-destructuring expressions are moved out of destructures into separate `=` assertions and replaced with single bound names.
