@@ -755,20 +755,17 @@ len = card ∘ Dom
 ### Logical implication
 
 ```
-implies =
-{p ↦ {q ↦ ¬ p ∧ q}}
+implies = {p ↦ {q ↦ ¬ p ∧ q}}
 ```
 
 ### Sequence destructuring
 
 ```
-first =
-{e : r ↦ e}
+first = {e : r ↦ e}
 ```
 
 ```
-rest =
-{e : r ↦ r}
+rest = {e : r ↦ r}
 ```
 
 Three equivalent definitions of `second`:
@@ -798,8 +795,7 @@ take =
 ### Character conversion
 
 ```
-intChar =
-{n = charInt c ↦ c}
+intChar = {n = charInt c ↦ c}
 ```
 
 ### Mapping and filtering
@@ -834,8 +830,7 @@ filter =
 ### Flip
 
 ```
-flip =
-{f ∈ (Obj ⇸ Fn) ↦ {a ↦ {b ↦ f b a}}}
+flip = {f ∈ (Obj ⇸ Fn) ↦ {a ↦ {b ↦ f b a}}}
 ```
 
 Or more simply:
