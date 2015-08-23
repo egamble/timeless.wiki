@@ -228,7 +228,7 @@ Second, <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> in a pattern, where
 
 ### Predefined operators
 
-The predefined operators are `* / + - : ∩ ∪ = ≠ < > ≤ ≥ ∈ ∉ ⊂ ∧ ∨`.
+The predefined operators are `* / + - : ++ ∩ ∪ = ≠ < > ≤ ≥ ∈ ∉ ⊂ ∧ ∨`.
 
 ### User-defined operators
 
@@ -295,7 +295,7 @@ These are the precedence levels and associativity of the predefined operators an
     <td><code>++</code></td>
     <td>7</td>
     <td>assoc</td>
-    <td>no</td>
+    <td>yes</td>
   </tr>
   <tr>
     <td><code>∩</code></td>
@@ -494,17 +494,41 @@ There is no predefined set of all tuples.
 
 ## Predefined infix functions
 
-The predefined infix functions, a.k.a. operators, are `* / + - : ∩ ∪ = ≠ < > ≤ ≥ ∈ ∉ ⊂ ∧ ∨`.
+The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ = ≠ < > ≤ ≥ ∈ ∉ ⊂ ∧ ∨`.
 
 ### Cons
 
 `:` is cons for sequences, including strings. `:` is right-associative, so `[a, b, c]` is equivalent to `a:b:c:[]`. If the right side of `:` is a string, the left side must be a character.
 
-`:` is predefined and `++` is not, but if `++` was predefined, `:` could be defined as:
+`:` is predefined for efficiency, but it could be defined in terms of `++` as:
 
 ```
 #infixr 7 :
 (:) = {e ↦ {r ↦ [e] ++ r}}
+```
+
+### Concatenation
+
+`++` is concat for sequences, including strings. `++` is associative. If one side of `++` is a string, the other must be also.
+
+`++` is predefined for efficiency, but it could be defined in terms of `:` as:
+
+```
+#infixa 7 ++
+
+(++) =
+{[] ↦ {s ∈ Seq ↦ s},
+ e : s1 ∈ Seq ↦ {s2 ∈ Seq ↦ e : (s1 ++ s2)}}
+```
+
+or:
+
+```
+(++) =
+{s1 ∈ Seq ↦
+ {s2 ∈ Seq ↦
+  {[] ↦ s2,
+   e : r ↦ e : (r ++ s2)} s1}}
 ```
 
 ### Union and intersection
@@ -603,7 +627,7 @@ ImgOf = {S ↦ {f ↦ Img {x ∈ S ↦ f x}}}
 
 ## Library infix functions
 
-The library infix functions, a.k.a. operators, defined so far are: `∘ $ .. ++ -- → ⇸ ⊃`. 
+The library infix functions, a.k.a. operators, defined so far are: `∘ $ .. -- → ⇸ ⊃`. 
 
 ### Function composition
 
@@ -640,28 +664,6 @@ The right side of an integer-valued range can be `∞`.
  {c ↦ "",
   d ∈ Char | (a = charInt c) ∧ (b = charInt d) ∧ a < b ⟶
    c : (intChar(inc a) .. d)}}
-```
-
-### Concatenation
-
-`++` is concat for sequences, including strings. `++` is associative.
-
-```
-#infixa 7 ++
-
-(++) =
-{[] ↦ {s ∈ Seq ↦ s},
- e : s1 ∈ Seq ↦ {s2 ∈ Seq ↦ e : (s1 ++ s2)}}
-```
-
-or:
-
-```
-(++) =
-{s1 ∈ Seq ↦
- {s2 ∈ Seq ↦
-  {[] ↦ s2,
-   e:r ↦ e : (r ++ s2)} s1}}
 ```
 
 ### Set difference

@@ -8,7 +8,7 @@ The plan is to eventually write one or more compilers in Timeless that compile t
 
 The S-expression syntax is is an alternative syntax for Timeless, designed to be easy for the interpreter to read. The syntax is particularly designed to be compatible with the Clojure `read` function, so that the syntax matches Clojure literal syntax for lists, keywords, symbols, numbers, characters, strings, and booleans.
 
-Clojure symbols can contain non-ASCII characters, so that an operator such as `∈` is a valid symbol.
+Clojure symbols can contain non-ASCII characters, so that a name such as `∈` is a valid symbol.
 
 The S-exp syntax is described here as a list of informal parser rules for converting regular Timeless syntax to equivalent S-expressions. These rules don't work with the [ASCII equivalents](Timeless-Description#ascii-equivalents).
 
@@ -24,7 +24,7 @@ The S-exp syntax is described here as a list of informal parser rules for conver
 * Fn comprehensions: `{a ↦ b, c | d ↦ e}` becomes `(:fn (a nil b) (c d e))`.
 * Seq literals: `[a, b]` becomes `(:seq a b)`.
 * Tuple literals: `(a, b)` becomes `(:tup a b)`.
-* Names don't change, they're read as symbols. Some names will need to be escaped, e.g. `:`.
+* Most names don't change, they're read as symbols. Some names will need to be escaped with `:name`, e.g. `:` becomes `(:name ":")`.
 * Character literals don't change, as they're already in Clojure read syntax.
 * Single quote-delimited strings become double quote-delimited strings, with appropriate addition/removal of backslashes.
 * Number literals don't change, including `∞`. Finite numbers are read as longs or doubles. `∞` is read as a symbol.
@@ -34,20 +34,19 @@ Files containing Timeless code in S-expression format have extension `.tls`.
 
 # Transformations
 
-The interpreter performs a number of transformations on the syntax tree before interpreting a program.
+After reading code in S-expression format, the interpreter performs a number of transformations on the syntax tree before interpreting the program.
 
 ## Non-comprehension transformations
 
 Some transformations unrelated to comprehensions are done first.
 
-* Fn applications that are nested on the left are simplified, e.g. `(((f x) y) z)` becomes `(f x y z)`.
-* `(+ (+ (+ x y) z) w)` becomes `(+ x y z w)`. Other nested operations with a shared operator are simplified in the same way, including `-`, `--`, `/` and `:` (but nested on the right). For associative operations, expressions that are nested on either the left or right are similarly simplified.
-* Expand chained numeric and equality operators, e.g. `(< (> a b) c)` becomes `(∧ (> a b) (< b c))`.
+* Fn applications that are nested on the left are simplified, e.g. `(((f x) y) z)` becomes `(f x y z)`. This doesn't apply to `((- x) y)`, which is a syntax error.
+* Nested predefined operator expressions are collapsed. Left-associative ops nested on the left, right-associative ops nested on the right, and associative ops nested on either side are collapsed. Non-associative ops are not collapsed. E.g. `(- (- (- x y) z) w)` becomes `(- x y z w)` and `(++ (++ a b) (++ c d))` becomes `(++ a b c d)`
+* Chained numeric and equality operators are expanded. E.g. `(< (> a b) c)` becomes `(∧ (> a b) (< b c))`.
 * Gensyms replace `_` names.
+* Escaped names such as `(:name ":")` are read using the Clojure `symbol` function.
 
 ## Comprehension transformations
-
-Fn and set comprehensions are converted into unions of clauses, where `:_fn` and `:_set` denote clauses. E.g. `(:set (a b) (c nil))` becomes a union of `(:_set a b)` and `(:_set c nil)`, and `(:fn (a nil b) (c d e))` becomes a union of `(:_fn a nil b)` and `(:_fn c d e)`.
 
 Definition of *destructuring assertion*:  an `=` expression with unbound names in literal tuples, literal seqs, and fn comprehensions (with literal atomic keys), and `++` and `:` ops. These are the only expressions in a destructuring assertion that can contain unbound names. In particular, set comprehensions can't be used for destructuring.
 
