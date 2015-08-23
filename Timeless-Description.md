@@ -322,7 +322,7 @@ These are the precedence levels and associativity of the predefined operators an
     <td>no</td>
   </tr>
   <tr>
-    <td><code>= ≠ < > ≤ ≥ ∈ ∉ ⊂</code></td>
+    <td><code>= ≠ &lt; &gt; ≤ ≥ ∈ ∉ ⊂</code></td>
     <td>3</td>
     <td>non-assoc</td>
     <td>yes</td>
