@@ -429,8 +429,8 @@ Examples:
     <td><code>{n | n ∈ Int ∧ i = inc n ↦ i}</code></td>
   </tr>
   <tr>
-    <td><code>{x > 0 ↦ - x}</code></td>
-    <td><code>{x | x > 0 ↦ - x}</code></td>
+    <td><code>{x > 0 ↦ -x}</code></td>
+    <td><code>{x | x > 0 ↦ -x}</code></td>
   </tr>
   <tr>
     <td><code>{(a ∈ Str, b ∈ Str) ↦ a ++ b}</code></td>
