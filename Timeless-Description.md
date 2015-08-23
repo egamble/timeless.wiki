@@ -33,7 +33,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Partial application of operators](#partial-application-of-operators)
     * [Predefined operators](#predefined-operators)
     * [User-defined operators](#user-defined-operators)
-    * [Precedence and associativity table](#[precedence-and-associativity-table)
+    * [Precedence and associativity table](#precedence-and-associativity-table)
   * [Comments](#comments)
 * [Semantics](#semantics)
   * [Function comprehension semantics](#function-comprehension-semantics)
