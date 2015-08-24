@@ -40,28 +40,26 @@ After reading code in S-expression format, the interpreter performs a number of 
 
 Some transformations unrelated to comprehensions are done first.
 
+* Escaped names such as `(:name ":")` are read using the Clojure `symbol` function.
 * Fn applications that are nested on the left are simplified, e.g. `(((f x) y) z)` becomes `(f x y z)`. This doesn't apply to `((- x) y)`, which is a syntax error.
 * Nested predefined operator expressions are collapsed. Left-associative ops nested on the left, right-associative ops nested on the right, and associative ops nested on either side are collapsed. Non-associative ops are not collapsed. E.g. `(- (- (- x y) z) w)` becomes `(- x y z w)` and `(++ (++ a b) (++ c d))` becomes `(++ a b c d)`
 * Chained numeric and equality operators are expanded. E.g. `(< (> a b) c)` becomes `(∧ (> a b) (< b c))`.
 * Gensyms replace `_` names.
-* Escaped names such as `(:name ":")` are read using the Clojure `symbol` function.
 
 ## Comprehension transformations
 
-Definition of *destructuring assertion*:  an `=` expression with unbound names in literal tuples, literal seqs, and fn comprehensions (with literal atomic keys), and `++` and `:` ops. These are the only expressions in a destructuring assertion that can contain unbound names. In particular, set comprehensions can't be used for destructuring.
+Definition of *destructuring assertion*:  an `=` expression with unbound names in literal tuples, literal seqs, and `++` and `:` ops. These are currently the only expressions in a destructuring assertion that can contain unbound names. Eventually this definition may be extended to allow destructuring of fns with literal atomic keys.
 
 Several transformations are made on each clause:
 
-* Right sections that can be interpreted as [embedded assertions](Timeless-Description#embedded-assertions) move from the pattern to the guard.
-* Clauses are normalized.
-* Destructuring assertions that have multiple destructures (whether nested or on opposite sides of the `=`) are decomposed into separate assertions.
-* Non-destructuring expressions are moved out of destructures into separate `=` assertions and replaced with single bound names.
-* Names are generated so that destructuring assertions have only a name on the right side, e.g. `(= (:tup a b) (f x))` changes to `(∧ (= gen1 (f x)) (= (:tup a b) gen1))`. This is so backtracking can happen separately for failures in the left and right sides.
-* Assertions in guards are re-ordered, and `=` assertions flipped if necessary, so that unbound names (in a binding position, not deeper) are only on the left side. An exception is thrown if this is not possible.
-* Assertions are re-ordered so those with no unbound names are as far to the left as possible, so they aren't checked multiple times unnecessarily. This isn't strictly necessary if it proves to be too difficult.
-* Binding assertions are changed from `=` to `:=`.
-
-For efficiency, clauses whose patterns are constant (in their context) aren't transformed.
+1. Operations and right sections that can be interpreted as [embedded assertions](Timeless-Description#embedded-assertions) move from the pattern to the guard.
+2. Clauses are normalized, meaning a pattern must be either a free name or a constant expression w.r.t. the context. If a pattern is anything else it's moved to an equality assertion in the guard. A constant pattern gets a metadata tag :const.
+3. Destructuring assertions that have multiple destructures (whether nested or on opposite sides of the `=`) are decomposed into separate assertions.
+4. Non-destructuring expressions are moved out of destructures into separate `=` assertions and replaced with single bound names.
+5. Names are generated so that destructuring assertions have only a name on the right side, e.g. `(= (:tup a b) (f x))` changes to `(∧ (= gen1 (f x)) (= (:tup a b) gen1))`. This is so backtracking can happen separately for failures in the left and right sides.
+6. Assertions in guards are re-ordered, and `=` assertions flipped if necessary, so that unbound names (in a binding position, not deeper) are only on the left side. An exception is thrown if this is not possible.
+7. Assertions are re-ordered so those with no unbound names are as far to the left as possible, so they aren't checked multiple times unnecessarily.
+8. Binding assertions are changed from `=` to `:=`.
 
 Transformation of comprehensions can be done the first time the comprehension is encountered at runtime, so the current binding context is available to help determine what names are unbound; future use of the comprehension won't have to repeat the transformation. When a name is bound to the value of a comprehension, the name can be associated in a context map with the transformed comprehension.
 
