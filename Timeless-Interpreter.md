@@ -52,14 +52,10 @@ Definition of *destructuring assertion*:  an `=` expression with unbound names i
 
 Several transformations are made on each clause:
 
-1. Operations and right sections that can be interpreted as [embedded assertions](Timeless-Description#embedded-assertions) move from the pattern to the guard.
+1. Operations and right sections that can be interpreted as [embedded assertions](Timeless-Description#embedded-assertions) are moved from the pattern to the guard.
 2. Clauses are normalized, meaning a pattern must be either a free name or a constant expression w.r.t. the context. If a pattern is anything else it's moved to an equality assertion in the guard. A constant pattern gets a metadata tag :const.
-3. Destructuring assertions that have multiple destructures (whether nested or on opposite sides of the `=`) are decomposed into separate assertions.
-4. Non-destructuring expressions are moved out of destructures into separate `=` assertions and replaced with single bound names.
-5. Names are generated so that destructuring assertions have only a name on the right side, e.g. `(= (:tup a b) (f x))` changes to `(∧ (= gen1 (f x)) (= (:tup a b) gen1))`. This is so backtracking can happen separately for failures in the left and right sides.
-6. Assertions in guards are re-ordered, and `=` assertions flipped if necessary, so that unbound names (in a binding position, not deeper) are only on the left side. An exception is thrown if this is not possible.
-7. Assertions are re-ordered so those with no unbound names are as far to the left as possible, so they aren't checked multiple times unnecessarily.
-8. Binding assertions are changed from `=` to `:=`.
+3. Destructuring assertions that have multiple destructures (whether nested or on opposite sides of the `=`) are decomposed into separate assertions. Non-destructuring expressions are moved out of both sides of destructuring assertions into separate `=` assertions. E.g. `(= (:tup a b) (f x))` changes to `(∧ (= gen1 (f x)) (= (:tup a b) gen1))` and `(= (:tup a (f x)) b)` changes to `(∧ (= gen2 (f x)) (= (:tup a gen2) b))`. This is so backtracking can happen separately for failures in the destructuring and non-destructuring parts of the assertion.
+4. Assertions in guards are re-ordered, and binding `=` assertions flipped if necessary, so that names to be bound are only on the left side. Binding assertions are changed from `=` to `:=`. Assertions are re-ordered so that, left-to-right, free names are satisfied as early as possible, for efficiency in backtracking. Currently, reordering of recursive binding assertions is only done for simple recursion, not mutual recursion. An exception is thrown if reordering is not possible with the current algorithm.
 
 Transformation of comprehensions can be done the first time the comprehension is encountered at runtime, so the current binding context is available to help determine what names are unbound; future use of the comprehension won't have to repeat the transformation. When a name is bound to the value of a comprehension, the name can be associated in a context map with the transformed comprehension.
 
