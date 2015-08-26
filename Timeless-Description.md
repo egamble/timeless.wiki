@@ -877,9 +877,9 @@ WS_str         = {(∈ WS_char) : '',
                   (∈ WS_char) : (∈ WS_str)}
 
 Alpha_char     = Img(\a .. \z ++ \A .. \Z)
-Alpha_num_char = Alpha_char ∪ Img(\0 .. \9)
-Alpha_num_str  = {'', (∈ Alpha_num_char) : (∈ Alpha_num_str)}
-Symbol         = {(∈ Alpha_char) : (∈ Alpha_num_str)}
+Alphanum_char  = Alpha_char ∪ Img(\0 .. \9)
+Alphanum_str   = {'', (∈ Alphanum_char) : (∈ Alphanum_str)}
+Symbol         = {(∈ Alpha_char) : (∈ Alphanum_str)}
 
 S-exp = WS_str ∪ Symbol ∪ {'(' ++ (∈ Repeat* S-exp) ++ ')'}
 
