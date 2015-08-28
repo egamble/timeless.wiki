@@ -106,7 +106,7 @@ There is a numeric value `∞` representing the cardinality of infinite sets. In
 
 ## Characters
 
-Characters are boxed Unicode code points. The predefined fn `charToInt` can convert a character to a code point integer, or vice-versa via an equality assertion.
+Characters are boxed Unicode code points. The predefined fn `charInt` can convert a character to a code point integer, or vice-versa via an equality assertion.
 
 ## Sets
 
