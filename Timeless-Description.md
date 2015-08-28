@@ -662,11 +662,11 @@ The right side of an integer-valued range can be `∞`.
 (..) =
 {a ∈ Int ↦
  {a ↦ [],
-  b ∈ Int | a < b ⟶ a : (inc a .. b)},
+  b ∈ Int | a < b ⟼ a : (inc a .. b)},
 
  c ∈ Char ↦
  {c ↦ "",
-  d ∈ Char | (a = charInt c) ∧ (b = charInt d) ∧ a < b ⟶
+  d ∈ Char | (a = charInt c) ∧ (b = charInt d) ∧ a < b ⟼
    c : (intChar(inc a) .. d)}}
 ```
 
