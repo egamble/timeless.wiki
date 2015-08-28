@@ -553,7 +553,7 @@ The numeric and equality comparison operators `= ≠ < > ≤ ≥` can be chained
 
 The right side of `∈` and `∉`, and either side of `⊂`, can be a set, fn or tuple.
 
-If `f ∈ g`, where `g` is a fn, then `f` is a fn with the same domain as `g` and such that `f x ∈ g x` for all `x` in the domain of `f`. This enables assertions such as `[n, s] ∈ [Int, Str]` and `x ∈ {'foo' ↦ Int}`. A similar interpretation applies for `∉` and `⊂`.
+If `f ∈ g`, where `g` is a fn, then `f` must be a fn with the same domain as `g` and such that `f x ∈ g x` for all `x` in the domain of `f`. This enables assertions such as `[n, s] ∈ [Int, Str]` and `x ∈ {'foo' ↦ Int}`. A similar interpretation applies for `∉` and `⊂`.
 
 The right side of `∈` and `∉`, and either side of `⊂`, can also be a tuple of sets, which is interpreted as a Cartesian product of sets, to enable assertions such as `(n, s) ∈ (Int, Str)`.
 
