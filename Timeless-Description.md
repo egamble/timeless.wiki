@@ -122,6 +122,8 @@ Functions in Timeless normally have only one result value for each value in thei
 {a ++ b ↦ a}
 `
 
+Timeless functions take both of the roles that in other languages are played by two distinct types: lambdas (first class functions) and dictionaries (associative arrays).
+
 ## Sequences
 
 Sequences are fns with domain `0` to `n` (where `n` can be `∞`). Sequences can be applied in the same way as other fns. `Dom` and `Img` apply to sequences in the same way they apply to other fns.
@@ -466,7 +468,7 @@ When evaluating function applications where the fn is composed of more than one 
 
 `=` operations in guard expressions and at top-level are evaluated by attempting to unify the expression, meaning to find bindings for the unbound names on both sides of the operation that make both sides of the expression well-formed and also satisfy the rest of the guard expression (or the rest of the top-level assertions). There may be multiple satisfying sets of bindings, which cause a function to be multi-valued.
 
-An implication of the evaluation semantics of `=` operations is that `=` serves both of the roles that in other languages would be called assignment and equality testing.
+An implication of the evaluation semantics of `=` operations is that `=` plays both of the roles that in other languages would be called assignment and equality testing.
 
 A _fail_ message can propagate all the way to the outermost evaluation context, which indicates a programming error. The outermost context is either the REPL or the evaluation of `stdout`. A useful debugger could display the entire call stack through which the _fail_ message propagated, because it isn't necessarily obvious at which level the programming error occurred.
 
