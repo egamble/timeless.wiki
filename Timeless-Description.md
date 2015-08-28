@@ -691,8 +691,6 @@ The right side of an integer-valued range can be `∞`.
 
 `→` and `⇸` are right-associative.
 
-`⟶` is an alternative name for `→`.
-
 ```
 #infixr 4 →
 
@@ -700,9 +698,6 @@ The right side of an integer-valued range can be `∞`.
 {A ∈ Set ↦
  {B ∈ Set ↦
   {f ∈ Fn | Dom f = A ∧ Img f ⊂ B}}}
-
-#infixr 4 ⟶
-(⟶) = (→)
 ```
 
 ```
@@ -1031,10 +1026,6 @@ For reference, the Unicode code points of all the non-ASCII characters in Timele
     <td>U+2192</td>
   </tr>
   <tr>
-    <td><code>⟶</code></td>
-    <td>U+27F6</td>
-  </tr>
-  <tr>
     <td><code>⇸</code></td>
     <td>U+21F8</td>
   </tr>
@@ -1116,10 +1107,6 @@ Suggested ASCII equivalents of the non-ASCII characters of Timeless syntax are g
   <tr>
     <td><code>→</code></td>
     <td><code>-&gt;</code></td>
-  </tr>
-  <tr>
-    <td><code>⟶</code></td>
-    <td><code>--&gt;</code></td>
   </tr>
   <tr>
     <td><code>⇸</code></td>
