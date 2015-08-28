@@ -448,7 +448,7 @@ Examples:
 
 ## Function application semantics
 
-Only functions can be applied, although evaluation of operations involving set comprehensions is similar to function application. Sequences and strings can be applied, as they are functions.
+Only functions (not sets) can be applied, although evaluation of operations involving set comprehensions is similar to function application. Sequences and strings can be applied, as they are functions.
 
 ## Evaluation and backtracking
 
