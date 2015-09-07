@@ -36,15 +36,16 @@ Files containing Timeless code in S-expression format have extension `.tls`.
 
 After reading code in S-expression format, the interpreter performs a number of transformations on the syntax tree before interpreting the program.
 
-## Non-comprehension transformations
+## Miscellaneous transformations
 
-Some transformations unrelated to comprehensions are done first.
+Various transformations are done on every expression in a file before anything is evaluated.
 
 1. Escaped names such as `(:name ":")` are read using the Clojure `symbol` function.
 2. Gensyms replace `_` names.
 3. Fn applications that are nested on the left are simplified, e.g. `(((f x) y) z)` becomes `(f x y z)`. This doesn't apply to `((- x) y)`, which is a syntax error.
-4. Nested predefined operator expressions are collapsed. Left-associative ops nested on the left, right-associative ops nested on the right, and associative ops nested on either side are collapsed. Non-associative ops are not collapsed. E.g. `(- (- (- x y) z) w)` becomes `(- x y z w)` and `(++ (++ a b) (++ c d))` becomes `(++ a b c d)`
-5. Chained numeric and equality operators are expanded. E.g. `(< (> a b) c)` becomes `(∧ (> a b) (< b c))`.
+4. Comprehensions are separated into unions of clause exprs. E.g. `(:fn (a b c) (d nil f))` becomes `(∪ (:fn_ a b c) (:fn_ d nil f))` and `(:set (a b) (c nil))` becomes `(∪ (:set_ a b) (:set_ c nil))`.
+5. Nested predefined operator expressions are collapsed. Left-associative ops nested on the left, right-associative ops nested on the right, and associative ops nested on either side are collapsed. Non-associative ops are not collapsed. E.g. `(- (- (- x y) z) w)` becomes `(- x y z w)` and `(++ (++ a b) (++ c d))` becomes `(++ a b c d)`.
+6. Chained numeric and equality operators are expanded. E.g. `(< (> a b) c)` becomes `(∧ (> a b) (< b c))`.
 
 ## Comprehension transformations
 
