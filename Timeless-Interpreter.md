@@ -71,7 +71,7 @@ There is no shadowing in Timeless, but nonetheless an expression has to be evalu
 
 # Limitations
 
-The interpreter is intended to be simple, and has several limitations with respect to a future compiler. In particular, there are expressions that should eventually be understandable by a compiler that the interpreter can't cope with.
+The interpreter is intended to be simple, and has several limitations with respect to a future compiler. In particular, there are expressions that should eventually be understandable by a compiler that the interpreter, at least for now, can't cope with.
 
 Some limitations of the interpreter:
 

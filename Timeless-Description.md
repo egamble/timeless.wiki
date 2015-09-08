@@ -377,7 +377,7 @@ When a clause in normal form is applied to a value `v`, <code>&lt;<i>arg name</i
 
 An expression is _well-formed_ with respect to a set of bindings if for every function application in the expression the argument is in the domain of the function.
 
-Each clause is effectively a separate function definition. The domain of a clause in normal form is all the potential values of <code>&lt;<i>arg name</i>&gt;</code> for which the unbound names in the guard expression have at least one set of bindings that make the guard and value expressions both well-formed and true.
+Each clause is effectively a separate function definition. The domain of a clause in normal form is all the potential values of <code>&lt;<i>arg name</i>&gt;</code> for which the unbound names in the guard expression (outside of any contained comprehensions) have at least one set of bindings that make the guard and value expressions both well-formed and true.
 
 The domain of a function is the union of the domains of the clauses of the function. The domain contributions from each clause in a function can overlap (i.e., have non-empty intersection). The first clause wins when more than one clause applies to a value.
 
