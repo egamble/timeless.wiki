@@ -65,7 +65,9 @@ For each clause, evaluate each assertion in turn. Bindings can be multi-valued. 
 
 Evaluation of a membership assertion with a set comprehension on the right is similar to evaluation of a fn comprehension. If all assertions in a clause succeed, for any set of bindings, the set membership is true. If all clauses fail, the set membership is false.
 
-Note that when a name `foo` is bound to a value, such as a comprehension, that itself contains names, `foo` is actually bound to a closure, which contains both the value and its context, which is essentially a hashmap of bindings.
+# Evaluation context
+
+There is no shadowing in Timeless, but nonetheless an expression has to be evaluated in its original context so that names that are free in the original context are free during evaluation. This is accomplished in the interpreter by tagging each value expression in a context map with the set of names that are bound in that context. Thus, even when the context map is extended, the expressions will remember their original free names.
 
 # Limitations
 
