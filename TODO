@@ -1,3 +1,5 @@
 Add matrix fns, where matrices are fns from tuples of naturals. No syntax for matrices, but there's a fn that changes arrays of arrays into matrices and vice versa.
 
 Remember: a TOC can be generated with /usr/local/bin/gh-md-toc in Ubuntu, which comes from https://github.com/ekalinin/github-markdown-toc.
+
+Important! Make sure :fns and :sets are closures, in that transformation and evaluation should take place in the context where defined, not where evaluated.
