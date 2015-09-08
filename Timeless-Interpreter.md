@@ -20,8 +20,8 @@ The S-exp syntax is described here as a list of informal parser rules for conver
 * Other right sections `<op> y` or `(<op> y)` become `(:fn x nil (<op> x y))`.
 * `(<expr>)` becomes whatever `<expr>` becomes.
 * Empty sets `{}` become `:emptyset` and empty fns `nil` become `:emptyfn`.
-* Set comprehensions: `{a | b, c}` becomes `(∪ (:set a b) (:set c nil))`. Singleton clauses are not wrapped in unions.
-* Fn comprehensions: `{a ↦ b, c | d ↦ e}` becomes `(∪ (:fn a nil b) (:fn c d e))`. Singleton clauses are not wrapped in unions.
+* Set comprehensions: `{a | b, c}` becomes `(∪ (:set a b) (:set c))`. Singleton clauses are not wrapped in unions.
+* Fn comprehensions: `{a ↦ b, c | d ↦ e}` becomes `(∪ (:fn a b) (:fn c e d))`. Singleton clauses are not wrapped in unions.
 * Seq literals: `[a, b]` becomes `(:seq a b)`.
 * Tuple literals: `(a, b)` becomes `(:tup a b)`.
 * Most names don't change, they're read as symbols. Some names will need to be escaped with `:name`, e.g. `:` becomes `(:name ":")`.
@@ -56,8 +56,6 @@ Several transformations are made on each clause:
 2. Clauses are normalized, meaning a pattern must be either a free name or a constant expression w.r.t. the context. If a pattern is anything else it's moved to an equality assertion in the guard. A constant pattern gets a metadata tag :const.
 3. Destructuring assertions that have multiple destructures (whether nested or on opposite sides of the `=`) are decomposed into separate assertions. Non-destructuring expressions are moved out of both sides of destructuring assertions into separate `=` assertions. E.g. `(= (:tup a b) (f x))` changes to `(∧ (= gen1 (f x)) (= (:tup a b) gen1))` and `(= (:tup a (f x)) b)` changes to `(∧ (= gen2 (f x)) (= (:tup a gen2) b))`. This is so backtracking can happen separately for failures in the destructuring and non-destructuring parts of the assertion.
 4. Assertions in guards are re-ordered, and binding `=` assertions flipped if necessary, so that names to be bound are only on the left side. Binding assertions are changed from `=` to `:=`. Assertions are re-ordered so that, left-to-right, free names are satisfied as early as possible, for efficiency in backtracking. Currently, reordering of recursive binding assertions is only done for simple recursion, not mutual recursion. An exception is thrown if reordering is not possible with the current algorithm.
-
-Transformation of comprehensions can be done the first time the comprehension is encountered at runtime, so the current binding context is available to help determine what names are unbound; future use of the comprehension won't have to repeat the transformation. When a name is bound to the value of a comprehension, the name can be associated in a context map with the transformed comprehension.
 
 # Runtime evaluation
 
