@@ -17,11 +17,11 @@ The S-exp syntax is described here as a list of informal parser rules for conver
 * `- x` and `(- x)` become `(- x)`.
 * Left sections `x <op>` or `(x <op>)` become `(<op> x)`.
 * Applied right sections `(<op> y) x` become `(<op> x y)`.
-* Other right sections `<op> y` or `(<op> y)` become `(:fn (x nil (<op> x y)))`.
+* Other right sections `<op> y` or `(<op> y)` become `(:fn x nil (<op> x y))`.
 * `(<expr>)` becomes whatever `<expr>` becomes.
-* Empty sets `{}` become `(:set)`, empty fns `nil` become `(:fn)`.
-* Set comprehensions: `{a | b, c}` becomes `(:set (a b) (c nil))`.
-* Fn comprehensions: `{a ↦ b, c | d ↦ e}` becomes `(:fn (a nil b) (c d e))`.
+* Empty sets `{}` become `:emptyset`, empty fns `nil` become `:emptyfn`.
+* Set comprehensions: `{a | b, c}` becomes `(∪ (:set a b) (:set c nil))`.
+* Fn comprehensions: `{a ↦ b, c | d ↦ e}` becomes `(∪ (:fn a nil b) (:fn c d e))`. Singleton clauses are not wrapped in unions.
 * Seq literals: `[a, b]` becomes `(:seq a b)`.
 * Tuple literals: `(a, b)` becomes `(:tup a b)`.
 * Most names don't change, they're read as symbols. Some names will need to be escaped with `:name`, e.g. `:` becomes `(:name ":")`.
@@ -43,9 +43,8 @@ Various transformations are done on every expression in a file before anything i
 1. Escaped names such as `(:name ":")` are read using the Clojure `symbol` function.
 2. Gensyms replace `_` names.
 3. Fn applications that are nested on the left are simplified, e.g. `(((f x) y) z)` becomes `(f x y z)`. This doesn't apply to `((- x) y)`, which is a syntax error.
-4. Comprehensions are separated into unions of clause exprs. E.g. `(:fn (a b c) (d nil f))` becomes `(∪ (:fn_ a b c) (:fn_ d nil f))` and `(:set (a b) (c nil))` becomes `(∪ (:set_ a b) (:set_ c nil))`.
-5. Nested predefined operator expressions are collapsed. Left-associative ops nested on the left, right-associative ops nested on the right, and associative ops nested on either side are collapsed. Non-associative ops are not collapsed. E.g. `(- (- (- x y) z) w)` becomes `(- x y z w)` and `(++ (++ a b) (++ c d))` becomes `(++ a b c d)`.
-6. Chained numeric and equality operators are expanded. E.g. `(< (> a b) c)` becomes `(∧ (> a b) (< b c))`.
+4. Nested predefined operator expressions are collapsed. Left-associative ops nested on the left, right-associative ops nested on the right, and associative ops nested on either side are collapsed. Non-associative ops are not collapsed. E.g. `(- (- (- x y) z) w)` becomes `(- x y z w)` and `(++ (++ a b) (++ c d))` becomes `(++ a b c d)`.
+5. Chained numeric and equality operators are expanded. E.g. `(< (> a b) c)` becomes `(∧ (> a b) (< b c))`.
 
 ## Comprehension transformations
 
