@@ -19,8 +19,8 @@ The S-exp syntax is described here as a list of informal parser rules for conver
 * Applied right sections `(<op> y) x` become `(<op> x y)`.
 * Other right sections `<op> y` or `(<op> y)` become `(:fn x nil (<op> x y))`.
 * `(<expr>)` becomes whatever `<expr>` becomes.
-* Empty sets `{}` become `:emptyset`, empty fns `nil` become `:emptyfn`.
-* Set comprehensions: `{a | b, c}` becomes `(∪ (:set a b) (:set c nil))`.
+* Empty sets `{}` become `:emptyset` and empty fns `nil` become `:emptyfn`.
+* Set comprehensions: `{a | b, c}` becomes `(∪ (:set a b) (:set c nil))`. Singleton clauses are not wrapped in unions.
 * Fn comprehensions: `{a ↦ b, c | d ↦ e}` becomes `(∪ (:fn a nil b) (:fn c d e))`. Singleton clauses are not wrapped in unions.
 * Seq literals: `[a, b]` becomes `(:seq a b)`.
 * Tuple literals: `(a, b)` becomes `(:tup a b)`.
