@@ -14,7 +14,7 @@ The S-exp syntax is described here as a list of informal parser rules for conver
 
 * Function applications `f x` become `(f x)`.
 * Infix operations `x <op> y` become `(<op> x y)`.
-* `- x` and `(- x)` become `(- x)`.
+* `- x` and `(- x)` become `(:neg x)`.
 * Left sections `x <op>` or `(x <op>)` become `(<op> x)`.
 * Applied right sections `(<op> y) x` become `(<op> x y)`.
 * Other right sections `<op> y` or `(<op> y)` become `(:fn x nil (<op> x y))`.
@@ -42,9 +42,10 @@ Various transformations are done on every expression in a file before anything i
 
 1. Escaped names such as `(:name ":")` are read using the Clojure `symbol` function.
 2. Gensyms replace `_` names.
-3. Fn applications that are nested on the left are simplified, e.g. `(((f x) y) z)` becomes `(f x y z)`. This doesn't apply to `((- x) y)`, which is a syntax error.
-4. Nested predefined operator expressions are collapsed. Left-associative ops nested on the left, right-associative ops nested on the right, and associative ops nested on either side are collapsed. Non-associative ops are not collapsed. E.g. `(- (- (- x y) z) w)` becomes `(- x y z w)` and `(++ (++ a b) (++ c d))` becomes `(++ a b c d)`. Doesn't apply to left sections or unary `-`.
-5. Chained numeric and equality operators are expanded. E.g. `(< (> a b) c)` becomes `(∧ (> a b) (< b c))`.
+3. Nested predefined operator expressions are collapsed. Left-associative ops nested on the left, right-associative ops nested on the right, and associative ops nested on either side are collapsed. Non-associative ops are not collapsed. E.g. `(- (- (- x y) z) w)` becomes `(- x y z w)` and `(++ (++ a b) (++ c d))` becomes `(++ a b c d)`. Doesn't apply to left sections.
+4. Chained numeric and equality operators are expanded. E.g. `(< (> a b) c)` becomes `(∧ (> a b) (< b c))`.
+
+Note that there is no transformation to collapse nested applications. E.g. `((∪ + *) 4 5)` should not collapse to `(∪ + * 4 5)`.
 
 ## Comprehension transformations
 
@@ -59,7 +60,7 @@ Several transformations are made on each clause:
 
 # Runtime evaluation
 
-Evaluation of a fn comprehension applied to a value produces one of three results: a _fail_ message, a return value, or a lazy sequence of multiple return values. Evaluation proceeds as follows.
+Evaluation of a fn comprehension applied to a value produces one of three results: a _fail_ message (represented by `nil`), a return value, or a lazy sequence of multiple return values. Evaluation proceeds as follows.
 
 For each clause, evaluate each assertion in turn. Bindings can be multi-valued. If an assertion fails, backtrack to the closest multi-valued assertion (if any, otherwise the clause fails) and move to the next value. If a multi-valued assertion runs out of values, it fails. If all assertions succeed, the output name value is the first (or only) of the multiple values of the clause (and of the fn). If a clause has any values, no other clause is checked. If a clause completely fails (has no values), the next clause is checked. If no clause has any values, the fn application fails.
 
@@ -67,7 +68,7 @@ Evaluation of a membership assertion with a set comprehension on the right is si
 
 # Evaluation context
 
-There is no shadowing in Timeless, but nonetheless an expression has to be evaluated in its original context so that names that are free in the original context are free during evaluation. This is accomplished in the interpreter by tagging each value expression in a context map with the set of names that are bound in that context. Thus, even when the context map is extended, the expressions will remember their original free names.
+There is no shadowing in Timeless, but nonetheless the interpreter must remember which names within a comprehension are free in original context of the comprehension, so those names remain free regardless of the evaluation context.
 
 # Limitations
 
