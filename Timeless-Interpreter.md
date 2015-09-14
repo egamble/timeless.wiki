@@ -68,7 +68,7 @@ Evaluation of a membership assertion with a set comprehension on the right is si
 
 # Evaluation context
 
-There is no shadowing in Timeless, but nonetheless the interpreter must remember which names within a comprehension are free in original context of the comprehension, so those names remain free regardless of the evaluation context.
+There is no shadowing in Timeless, but nonetheless the interpreter must remember which names within a comprehension are free in the original context of the comprehension, so those names can remain free regardless of the evaluation context.
 
 # Limitations
 
