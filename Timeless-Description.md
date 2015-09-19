@@ -522,7 +522,7 @@ The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ = �
 
 (++) =
 {[] ↦ {s ∈ Seq ↦ s},
- e : s1 ∈ Seq ↦ {s2 ∈ Seq ↦ e : (s1 ++ s2)}}
+ e : s1 ↦ {s2 ↦ e : (s1 ++ s2)}}
 ```
 
 or:
