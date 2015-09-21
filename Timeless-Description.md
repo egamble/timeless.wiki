@@ -77,8 +77,8 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Logical implication](#logical-implication)
     * [Sequence destructuring](#sequence-destructuring)
     * [Character conversion](#character-conversion-1)
-    * [Mapping and filtering](#mapping-and-filtering)
     * [Flip](#flip)
+    * [Higher order sequence functions](#higher-order-sequence-functions)
 * [Source files](#source-files)
   * [Importing definitions from another file](#importing-definitions-from-another-file)
   * [Command line programs](#command-line-programs)
@@ -800,7 +800,19 @@ take =
 intChar = {n = charInt c ↦ c}
 ```
 
-### Mapping and filtering
+### Flip
+
+```
+flip = {f ∈ (Obj ⇸ Fn) ↦ {a ↦ {b ↦ f b a}}}
+```
+
+Or more simply:
+
+```
+flip = {f ↦ {a ↦ {b ↦ f b a}}}
+```
+
+### Higher order sequence functions
 
 ```
 map =
@@ -817,28 +829,12 @@ filter =
   e : r           ↦ filter pred r}}
 ```
 
-Alternatively:
-
 ```
-filter =
-{pred |
- f =
-  {[] ↦ [],
-   e : r | pred e  ↦ e : f r,
-   e : r           ↦ f r}
- ↦ f}
-```
-
-### Flip
-
-```
-flip = {f ∈ (Obj ⇸ Fn) ↦ {a ↦ {b ↦ f b a}}}
-```
-
-Or more simply:
-
-```
-flip = {f ↦ {a ↦ {b ↦ f b a}}}
+reduce =
+{f ↦
+ {v ↦
+  {[] ↦ v,
+   e : r ↦ reduce f (f v e) r}}}
 ```
 
 # Source files
