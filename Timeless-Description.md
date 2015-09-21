@@ -410,8 +410,9 @@ The left side of an embedded assertion will often be the wildcard name `_`. The 
 
 Examples:
 
-<table>  <t
-    <th>function or -------------------------------------------------------
+<table>
+  <tr>
+    <th>function or set</th>
     <th>is equivalent to</th>
   </tr>
   <tr>
