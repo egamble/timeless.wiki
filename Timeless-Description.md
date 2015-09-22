@@ -509,7 +509,7 @@ The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ = �
 
 ```
 #infixr 7 :
-(:) = {e ↦ {r ↦ [e] ++ r}}
+(:) = {x ↦ {s ↦ [x] ++ s}}
 ```
 
 ### Concatenation
@@ -523,17 +523,7 @@ The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ = �
 
 (++) =
 {[] ↦ {s ∈ Seq ↦ s},
- e : s1 ↦ {s2 ↦ e : (s1 ++ s2)}}
-```
-
-or:
-
-```
-(++) =
-{s1 ∈ Seq ↦
- {s2 ∈ Seq ↦
-  {[] ↦ s2,
-   e : r ↦ e : (r ++ s2)} s1}}
+ x : xs ↦ {s ↦ x : (xs ++ s)}}
 ```
 
 ### Union and intersection
@@ -763,17 +753,17 @@ implies = {p ↦ {q ↦ ¬ p ∧ q}}
 ### Sequence destructuring
 
 ```
-first = {e : r ↦ e}
+first = {x : _ ↦ x}
 ```
 
 ```
-rest = {e : r ↦ r}
+rest = {_ : s ↦ s}
 ```
 
 Three equivalent definitions of `second`:
 
 ```
-second = {e1 : e2 : r ↦ e2}
+second = {_ : x : _ ↦ x}
 ```
 
 ```
@@ -818,23 +808,33 @@ flip = {f ↦ {a ↦ {b ↦ f b a}}}
 map =
 {f ↦
  {[] ↦ [],
-  e : r ↦ f e : map f r}}
+  x : xs ↦ f x : map f xs}}
 ```
 
 ```
 filter =
-{pred ↦
+{p ↦
  {[] ↦ [],
-  e : r | pred e  ↦ e : filter pred r,
-  e : r           ↦ filter pred r}}
+  x : xs | p x  ↦ x : filter p xs,
+  _ : xs        ↦ filter p xs}}
 ```
 
 ```
-reduce =
+foldl =
 {f ↦
- {v ↦
-  {[] ↦ v,
-   e : r ↦ reduce f (f v e) r}}}
+ {z ↦
+  {[] ↦ z,
+   x : xs ↦ foldl f (f z x) xs}}}
+
+reduce = foldl
+```
+
+```
+foldr =
+{f ↦
+ {z ↦
+  {[] ↦ z,
+   x : xs ↦ f x (foldr f z xs)}}}
 ```
 
 # Source files
