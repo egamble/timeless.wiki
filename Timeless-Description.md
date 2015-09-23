@@ -837,6 +837,11 @@ foldr =
    x : xs ↦ f x (foldr f z xs)}}}
 ```
 
+```
+mapcat =
+{f ↦ {s ↦ reduce ++ [] (map f s)}}
+```
+
 # Source files
 
 A Timeless source file contains global (top-level) assertions of the form <code>&lt;<i>name</i>&gt; = &lt;<i>expr</i>&gt;</code>. The assertions are order-independent.
