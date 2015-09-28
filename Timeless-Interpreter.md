@@ -24,7 +24,8 @@ The S-exp syntax is described here as a list of informal parser rules for conver
 * Fn comprehensions: `{a ↦ b, c | d ↦ e}` becomes `(∪ (:fn a b) (:fn c e d))`. Singleton clauses are not wrapped in unions.
 * Seq literals: `[a, b]` becomes `(:seq a b)`.
 * Tuple literals: `(a, b)` becomes `(:tup a b)`.
-* Most names don't change, they're read as symbols. Some names will need to be escaped with `:name`, e.g. `:` becomes `(:name ":")`.
+* `:` becomes `:cons`.
+* Most names don't change, they're read as symbols. Some names will need to be escaped with `(:name "<name>")`.
 * Character literals don't change, as they're already in Clojure read syntax.
 * Single quote-delimited strings become double quote-delimited strings, with appropriate addition/removal of backslashes.
 * Number literals don't change, including `∞`. Finite numbers are read as longs or doubles. `∞` is read as a symbol.

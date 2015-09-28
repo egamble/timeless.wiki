@@ -747,7 +747,7 @@ len = card ∘ Dom
 ### Logical implication
 
 ```
-implies = {p ↦ {q ↦ ¬ p ∧ q}}
+implies = {p ↦ {q ↦ ¬ p ∨ q}}
 ```
 
 ### Sequence destructuring
