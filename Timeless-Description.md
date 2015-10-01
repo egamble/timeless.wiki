@@ -844,9 +844,9 @@ mapcat =
 
 # Source files
 
-A Timeless source file contains global (top-level) assertions of the form <code>&lt;<i>name</i>&gt; = &lt;<i>expr</i>&gt;</code>. The assertions are order-independent.
+A Timeless source file contains global (top-level) assertions of the form <code>&lt;<i>name</i>&gt; &lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;</code>, where <code>&lt;<i>op</i>&gt;</code> is one of `= ∈ ⊂`. The assertions are order-independent.
 
-Eventually, the compiler may allow more kinds of global assertions, including destructuring assertions and other operators than `=`.
+Eventually, the compiler may allow more kinds of global assertions, including destructuring assertions and other operators than `= ∈ ⊂`.
 
 Timeless source files typically have a `.tl` extension.
 
@@ -909,8 +909,9 @@ AST = Symbol ∪ SeqOf AST
 Rule = Str ⇸ AST
 
 # s-exp is a parser rule for S-expressions that builds an AST.
-# Note that s-exp ∈ Rule.
 # WS_str and Symbol_str are the same as in the S-expression recognizer above.
+
+s-exp ∈ Rule
 
 s-exp =
 {∈ WS_str           ⟼ [],
