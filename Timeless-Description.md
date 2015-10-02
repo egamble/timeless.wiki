@@ -927,7 +927,7 @@ repeat* =
 repeat+ =
 {rule ∈ Rule ⟼
  {s1 ++ s2 ⟼
-  r s1 ++ (repeat* rule s2)
+  rule s1 ++ (repeat* rule s2)
  }
 }
 ```
