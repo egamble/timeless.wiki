@@ -846,6 +846,8 @@ mapcat =
 
 A Timeless source file contains global (top-level) assertions of the form <code>&lt;<i>name</i>&gt; &lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;</code>, where <code>&lt;<i>op</i>&gt;</code> is one of `= ∈ ⊂`. The assertions are order-independent.
 
+`∈` and `⊂` top-level assertions are treated as tests rather than declarations.
+
 Eventually, the compiler may allow more kinds of global assertions, including destructuring assertions and other operators than `= ∈ ⊂`.
 
 Timeless source files typically have a `.tl` extension.
