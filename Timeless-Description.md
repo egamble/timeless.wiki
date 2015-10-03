@@ -83,7 +83,6 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Importing definitions from another file](#importing-definitions-from-another-file)
   * [Command line programs](#command-line-programs)
 * [Parser combinators](#parser-combinators)
-  * [A parser that recognizes S-expressions](#a-parser-that-recognizes-s-expressions)
   * [A parser that recognizes S-expressions and builds an AST](#a-parser-that-recognizes-s-expressions-and-builds-an-ast)
   * [A parser that recognizes composite-length strings](#a-parser-that-recognizes-composite-length-strings)
 * [Factorial example](#factorial-example)
@@ -870,79 +869,47 @@ Only one string is output to `stdout`, even if there is more than one value of t
 
 Parser combinators are considered the normal facility in Timeless for reducing or transforming sequences, e.g. transforming `stdin` to `stdout`. Functions or sets defined with pattern or guard expressions involving `:` or `++` recognize matching inputs via backtracking search at run time.
 
-Parser rules defined as sets can only recognize sequences, whereas parser rules defined as functions can recognize sequences and transform them. Examples of both types of parsers are below.
-
-## A parser that recognizes S-expressions
-
-```
-WS_char        = {\space, \tab, \newline, \nospace}
-WS_str         = {'', (∈ WS_char) : (∈ WS_str)}
-
-Alpha_char     = Img(\a .. \z ++ \A .. \Z)
-Alphanum_char  = Alpha_char ∪ Img(\0 .. \9)
-Alphanum_str   = {'', (∈ Alphanum_char) : (∈ Alphanum_str)}
-Symbol         = {(∈ Alpha_char) : (∈ Alphanum_str)}
-
-S-exp = WS_str ∪ Symbol ∪ {'(' ++ (∈ Repeat* S-exp) ++ ')'}
-
-Repeat* =
-{S ⊂ Str ⟼
- {'', ∈ Repeat+ S}
-}
-
-Repeat+ =
-{S ⊂ Str ⟼
- {(∈ S) ++ (∈ Repeat* S)}
-}
-
-stdout =
-{∈ Repeat+ S-exp ⟼ "match",
- _               ⟼ "no match"
-}
-stdin
-```
-
 ## A parser that recognizes S-expressions and builds an AST
 
 ```
-AST = Symbol ∪ SeqOf AST
+WS_char        = {\space, \tab, \newline, \nospace}
+WS             = {(∈ WS_char) : ''}
 
-Rule = Str ⇸ AST
+Paren          = {'(', ')'}
 
-# s-exp is a parser rule for S-expressions that builds an AST.
-# WS_str and Symbol_str are the same as in the S-expression recognizer above.
-
-s-exp ∈ Rule
+Alpha_char     = Img(\a .. \z ++ \A .. \Z)
+Alphanum_char  = Alpha_char ∪ Img(\0 .. \9)
+Alphanum       = {'', (∈ Alphanum_char) : (∈ Alphanum)}
+Symbol         = {(∈ Alpha_char) : (∈ Alphanum)}
 
 lex =
-{∈ WS_str ++ sym ∈ Symbol ++   ⟼ [],
+{(∈ WS) ⟼ [],
+ (p ∈ Paren) ⟼ [p],
+ (sym ∈ Symbol) ++ (∈ WS) ⟼ [sym],
+ (sym ∈ Symbol) ++ (p ∈ Paren) ⟼ [sym, p]
 }
 
-s-exp =
-{∈ WS_str           ⟼ [],
- sym ∈ Symbol       ⟼ [sym],
- '(' ++ body ++ ')' ⟼ [repeat* s-exp body]
+lex+ =
+{'' ↦ [],
+ s1 ++ s2 ⟼ lex s1 ++ (lex+ s2)
 }
 
-repeat* =
-{rule ∈ Rule ⟼
- {'' ⟼ []} ∪ repeat+ rule
+parse =
+{[[sym ∈ Symbol]] ⟼ [sym],
+ ['('] ++ body ++ [')'] ⟼ [[parse+ body]]
 }
 
-repeat+ =
-{rule ∈ Rule ⟼
- {s1 ++ s2 ⟼
-  rule s1 ++ (repeat* rule s2)
- }
-}
+parse+ =
+{[] ↦ [],
+ s1 ++ s2 ⟼ parse s1 ++ (parse+ s2)
 ```
 
 The generated AST is ignored in this example definition of `stdout`.
 
 ```
 stdout =
-{s | ast = (repeat+ s-exp s) ⟼ "match",
- _                           ⟼ "no match"
+{s | ast = (parse+ ∘ lex+ s) ⟼ "match",
+ _ ↦ "no match"
 }
 stdin
 ```
@@ -951,8 +918,8 @@ which is equivalent to:
 
 ```
 stdout =
-{∈ Dom(repeat+ s-exp) ⟼ "match",
- _                    ⟼ "no match"
+{∈ Dom(parse+ ∘ lex+ s) ⟼ "match",
+ _ ↦ "no match"
 }
 stdin
 ```
