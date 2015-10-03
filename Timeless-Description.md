@@ -885,8 +885,8 @@ Symbol         = {(∈ Alpha_char) : (∈ Alphanum)}
 lex =
 {(∈ WS) ⟼ [],
  (p ∈ Paren) ⟼ [p],
- (sym ∈ Symbol) ++ (∈ WS) ⟼ [sym],
- (sym ∈ Symbol) ++ (p ∈ Paren) ⟼ [sym, p]
+ (sym ∈ Symbol) ++ s ⟼
+  {∈ WS ↦ [sym], p ∈ Paren ↦ [sym, p]} s
 }
 
 lex+ =
@@ -895,7 +895,7 @@ lex+ =
 }
 
 parse =
-{[sym ∈ Symbol] ⟼ [sym],
+{[sym ∉ Paren] ⟼ [sym],
  ['('] ++ body ++ [')'] ⟼ [[parse+ body]]
 }
 

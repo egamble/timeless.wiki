@@ -67,6 +67,10 @@ For each clause, evaluate each assertion in turn. Bindings can be multi-valued. 
 
 Evaluation of a membership assertion with a set comprehension on the right is similar to evaluation of a fn comprehension. If all assertions in a clause succeed, for any set of bindings, the set membership is true. If all clauses fail, the set membership is false.
 
+# Errors
+
+In most cases, failure to evaluate an expression produces a _fail_ message rather than a thrown error, because the failure represents a domain mismatch that could be semantically meaningful. There are two situations, however, where an error is thrown. The first is when the interpreter or compiler can prove that the evaluation could never succeed, such as when there is an attempt to evaluate an unbound name. The second is when the interpreter doesn't yet know how to evaluate an expression. For example, the interpreter can't yet evaluate `f ∈ A ⇸ B`.
+
 # Evaluation context
 
 There is no shadowing in Timeless, but nonetheless the interpreter must remember which names within a comprehension are free in the original context of the comprehension, so those names can remain free regardless of the evaluation context.
