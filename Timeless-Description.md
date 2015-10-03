@@ -895,7 +895,7 @@ lex+ =
 }
 
 parse =
-{[[sym ∈ Symbol]] ⟼ [sym],
+{[sym ∈ Symbol] ⟼ [sym],
  ['('] ++ body ++ [')'] ⟼ [[parse+ body]]
 }
 
