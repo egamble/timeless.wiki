@@ -876,8 +876,7 @@ Parser rules defined as sets can only recognize sequences, whereas parser rules 
 
 ```
 WS_char        = {\space, \tab, \newline, \nospace}
-WS_str         = {(∈ WS_char) : '',
-                  (∈ WS_char) : (∈ WS_str)}
+WS_str         = {'', (∈ WS_char) : (∈ WS_str)}
 
 Alpha_char     = Img(\a .. \z ++ \A .. \Z)
 Alphanum_char  = Alpha_char ∪ Img(\0 .. \9)
@@ -914,6 +913,10 @@ Rule = Str ⇸ AST
 # WS_str and Symbol_str are the same as in the S-expression recognizer above.
 
 s-exp ∈ Rule
+
+lex =
+{∈ WS_str ++ sym ∈ Symbol ++   ⟼ [],
+}
 
 s-exp =
 {∈ WS_str           ⟼ [],
