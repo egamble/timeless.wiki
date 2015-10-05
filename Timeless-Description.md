@@ -76,7 +76,6 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Boolean negation](#boolean-negation)
     * [Logical implication](#logical-implication)
     * [Sequence destructuring](#sequence-destructuring)
-    * [Character conversion](#character-conversion-1)
     * [Flip](#flip)
     * [Higher order sequence functions](#higher-order-sequence-functions)
 * [Source files](#source-files)
@@ -105,7 +104,7 @@ There is a numeric value `∞` representing the cardinality of infinite sets. In
 
 ## Characters
 
-Characters are boxed Unicode code points. The predefined fn `charInt` can convert a character to a code point integer, or vice-versa via an equality assertion.
+Characters are boxed Unicode code points. The predefined fn `charInt` can convert a character to a code point integer. `intChar` is the inverse of `charInt`.
 
 ## Sets
 
@@ -575,7 +574,7 @@ The image of `a .. b` is the set of integers or characters from `a` to `b`. The 
 
 ### Character conversion
 
-`charInt` converts a character to an Unicode code point integer, or vice-versa via an equality assertion.
+`charInt` converts a character to an Unicode code point integer. `intChar` is the inverse of `charInt`.
 
 # Library sets and functions
 
@@ -781,12 +780,6 @@ second = {s ↦ first(rest s)}
 take =
 {0 ↦ [],
  n ↦ {s ↦ first s : take (dec n) (rest s)}}
-```
-
-### Character conversion
-
-```
-intChar = {n = charInt c ↦ c}
 ```
 
 ### Flip

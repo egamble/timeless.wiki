@@ -2,6 +2,4 @@ Add matrix fns, where matrices are fns from tuples of naturals. No syntax for ma
 
 Remember: a TOC can be generated with /usr/local/bin/gh-md-toc in Ubuntu, which comes from https://github.com/ekalinin/github-markdown-toc.
 
-stdout = {a++b | a="foo" && r={_++d | d="bar" => d} b => r} stdin
-
-stdout = {a++b | a="foo" && {_++d => d}=f && f(b)=r && r="bar" => r} stdin
+Make emacs abbrevs for TL Unicode->ASCII that work for both .tl and .tls files.
