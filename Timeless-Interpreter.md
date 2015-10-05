@@ -84,3 +84,7 @@ Some limitations of the interpreter:
 * Top-level assertions other than `<name> = <expr>` are ignored.
 * Guards must be re-orderable so that unbound names (in bindable position, not deeper) are always on the left side of `=` assertions.
 * Unbound names can only occur in certain expressions, namely those listed above in the definition of *destructuring assertion*.
+
+# TODO
+
+Figure out when eval results can be cached. Should they be only cached in context maps?
