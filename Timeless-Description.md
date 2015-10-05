@@ -884,7 +884,7 @@ lex =
 
 lex+ =
 {'' ↦ [],
- s1 ++ s2 ⟼ lex s1 ++ lex+ s2
+ (s1 ≠ '') ++ s2 ⟼ lex s1 ++ lex+ s2
 }
 
 parse =
@@ -894,7 +894,7 @@ parse =
 
 parse+ =
 {[] ↦ [],
- s1 ++ s2 ⟼ parse s1 ++ parse+ s2
+ (s1 ≠ []) ++ s2 ⟼ parse s1 ++ parse+ s2
 }
 ```
 
