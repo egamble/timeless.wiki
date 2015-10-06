@@ -805,10 +805,10 @@ map =
 
 ```
 filter =
-{p ↦
+{S ↦
  {[] ↦ [],
-  x : xs | p x  ↦ x : filter p xs,
-  _ : xs        ↦ filter p xs}}
+  x : xs | x ∈ S  ↦ x : filter S xs,
+  _ : xs          ↦ filter S xs}}
 ```
 
 ```
