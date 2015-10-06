@@ -507,7 +507,7 @@ The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ = �
 
 `:` is cons for sequences, including strings. `:` is right-associative, so `[a, b, c]` is equivalent to `a:b:c:[]`. If the right side of `:` is a string, the left side must be a character.
 
-`:` is predefined for efficiency, but it could have been defined in terms of `++` as:
+`:` is predefined so it can be used as a pattern, but it could have been defined in terms of `++` as:
 
 ```
 #infixr 7 :
@@ -518,7 +518,7 @@ The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ = �
 
 `++` is concat for sequences, including strings. `++` is associative. If one side of `++` is a string, the other must be also.
 
-`++` is predefined for efficiency, but it could have been defined in terms of `:` as:
+`++` is predefined so it can be used as a pattern, but it could have been defined in terms of `:` as:
 
 ```
 #infixa 7 ++
