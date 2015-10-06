@@ -188,13 +188,15 @@ The literal syntax for tuples is <code>(&lt;<i>expr</i>&gt;, &lt;<i>expr</i>&gt;
 
 Function comprehension syntax is <code>{&lt;<i>clause</i>&gt;, …}</code>.
 
-<code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt; ↦ &lt;<i>value</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt; | &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;</code>.
+<code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt; ↦ &lt;<i>value</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt; ( | &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt; )<sup>+</sup></code>.
+
+The <code>&lt;<i>guard</i>&gt;</code> after the final `|` can be omitted.
 
 The character `⟼` is an alternative to `↦`.
 
 ## Set comprehension syntax
 
-Set comprehension syntax is the same as function syntax, except that clauses omit <code>↦ &lt;<i>value</i>&gt;</code>.
+Set comprehension syntax is nearly the same as function syntax, except clauses omit <code>↦ &lt;<i>value</i>&gt;</code> and clauses have at most one <code>| &lt;<i>guard</i>&gt;</code>.
 
 ## Empty function and set
 
@@ -364,6 +366,8 @@ Characters following a `#` on a line are comments, except for `#use` and `#infix
 ## Function comprehension semantics
 
 Within a clause, <code>&lt;<i>guard</i>&gt;</code> is a boolean-valued expression. A missing guard expression is `true`. The guard delimiter `|` is often read aloud as "such that".
+
+A clause with multiple <code>| &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;</code> parts is semantically equivalent to multiple clauses sharing the same pattern, so it suffices to describe the semantics of a clause with a single guard expression.
 
 The compiler puts each clause into _normal_ form by generating a new name <code>&lt;<i>arg name</i>&gt;</code> and rewriting the clause with a new guard expression as
 
