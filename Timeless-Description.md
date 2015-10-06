@@ -812,6 +812,14 @@ filter =
 ```
 
 ```
+remove =
+{S ↦
+ {[] ↦ [],
+  (∈ S) : xs  ↦ remove S xs,
+  x : xs      ↦ x : remove S xs}}
+```
+
+```
 foldl =
 {f ↦
  {z ↦
