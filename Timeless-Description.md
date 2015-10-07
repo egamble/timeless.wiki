@@ -73,6 +73,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Identity](#identity)
     * [Increment and decrement](#increment-and-decrement)
     * [Domain cardinality](#domain-cardinality)
+    * [Conditional](#conditional)
     * [Boolean negation](#boolean-negation)
     * [Logical implication](#logical-implication)
     * [Sequence destructuring](#sequence-destructuring)
@@ -736,6 +737,19 @@ dec = {x ↦ x - 1}
 
 ```
 len = card ∘ Dom
+```
+
+### Conditional
+
+`if` can be a function because Timeless is [non-strict](http://en.wikipedia.org/wiki/Strict_programming_language) and application arguments are lazily evaluated.
+
+```
+if =
+{cond ↦
+ {then ↦
+  {else ↦
+   {_ | cond ↦ then
+      |      ↦ else} nil}}}
 ```
 
 ### Boolean negation
