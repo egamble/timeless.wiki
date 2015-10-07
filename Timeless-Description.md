@@ -672,8 +672,7 @@ The right side of an integer-valued range can be `∞`.
 #infixl 4 --
 
 (--) =
-{S1 ∈ Set ↦
- {S2 ∈ Set ↦ {x ∈ S1 | x ∉ S2}}}
+{S1 ∈ Set ↦ {S2 ∈ Set ↦ {x ∈ S1 | x ∉ S2}}}
 }
 ```
 
@@ -689,18 +688,16 @@ The right side of an integer-valued range can be `∞`.
 #infixr 4 →
 
 (→) =
-{A ∈ Set ↦
- {B ∈ Set ↦
-  {f ∈ Fn | Dom f = A ∧ Img f ⊂ B}}}
+{A ∈ Set ↦ {B ∈ Set ↦
+ {f ∈ Fn | Dom f = A ∧ Img f ⊂ B}}}
 ```
 
 ```
 #infixr 4 ⇸
 
 (⇸) =
-{A ∈ Set ↦
- {B ∈ Set ↦
-  {f ∈ Fn | Dom f ⊂ A ∧ Img f ⊂ B}}}
+{A ∈ Set ↦ {B ∈ Set ↦
+ {f ∈ Fn | Dom f ⊂ A ∧ Img f ⊂ B}}}
 
 ```
 
@@ -712,8 +709,7 @@ The right side of an integer-valued range can be `∞`.
 #infix 3 ⊃
 
 (⊃) =
-{S ∈ Set ↦
- {T ∈ Set ↦ T ⊂ S}}
+{S ∈ Set ↦ {T ∈ Set ↦ T ⊂ S}}
 ```
 
 ## Library prefix functions
@@ -745,11 +741,10 @@ len = card ∘ Dom
 
 ```
 if =
-{cond ↦
- {then ↦
-  {else ↦
-   {_ | cond ↦ then
-      |      ↦ else} nil}}}
+{cond ↦ {then ↦ {else ↦
+ {_ | cond ↦ then
+    |      ↦ else}
+ nil}}}
 ```
 
 ### Boolean negation
