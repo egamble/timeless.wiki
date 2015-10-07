@@ -672,7 +672,8 @@ The right side of an integer-valued range can be `∞`.
 #infixl 4 --
 
 (--) =
-{S1 ∈ Set ↦ {S2 ∈ Set ↦ {x ∈ S1 | x ∉ S2}}}
+{S1 ∈ Set ↦ {S2 ∈ Set ↦
+ {x ∈ S1 | x ∉ S2}}}
 }
 ```
 
