@@ -916,8 +916,8 @@ lex_split =
          ∧ r = lex_split Sep cs
   ↦ {| c ∈ Sep  ↦ r'
      |          ↦ {[] ↦ r',
-                    t : ts | t ∈ Sep  ↦ r'
-                           |          ↦ c : t : ts
+                   t : ts | t ∈ Sep  ↦ r'
+                          |          ↦ c : t : ts
                   } r
     }
  }
