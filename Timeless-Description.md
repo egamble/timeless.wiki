@@ -906,7 +906,9 @@ Alphanum_str   = {'', (∈ Alphanum) : (∈ Alphanum_str)}
 Symbol         = {(∈ Alpha) : (∈ Alphanum_str)}
 
 # Sep is the set of separator characters on which to split.
-# The separator characters are left in the output sequence, while the characters in between the separators are collected into strings.
+# The separator characters are left in the output sequence, while
+# the characters in between the separators are collected into strings.
+
 lex_split =
 {Sep ↦
  {'' ↦ [],
@@ -924,6 +926,7 @@ lex_split =
 lex_remove_ws = remove WS
 
 # Check that all tokens are either parenthesis characters or symbol strings.
+
 lex_check =
 map {t ∈ Symbol ∪ Paren ↦ t}
 
@@ -963,25 +966,23 @@ stdin
 This works on strings whose length is composite (i.e. not prime) where all the characters are the same and, more generally, on strings that are the concatenation of a composite number of identical strings.
 
 ```
-repeat* = {s ↦ {'',  repeat+ s}}
-repeat+ = {s ↦ {s ++ repeat* s}}
+repeat* = {s  ↦ {'',  repeat+ s}}
+repeat+ = {s  ↦ {s ++ repeat* s}}
 
-Composite =
-{s ++ (∈ repeat+ s) | len s > 1}
+Composite = {s ++ (∈ repeat+ s) | len s > 1}
 
 ```
 
 Alternatively,
 
 ```
-Composite =
-{s ++ s ++ (∈ repeat* s) | len s > 1}
+Composite = {s ++ s ++ (∈ repeat* s) | len s > 1}
 ```
 
 ```
 stdout =
-{∈ Composite ↦ "composite",
- _           ↦ "not composite"
+{∈ Composite  ↦ "composite",
+ _            ↦ "not composite"
 }
 stdin
 ```
