@@ -912,11 +912,11 @@ lex_split =
   c : cs | r' = c : r
          ∧ r = lex_split Sep cs
    ↦ {| c ∈ Sep ↦ r'
-       |         ↦ {[] ↦ r',
-                       s : ss | s ∈ Sep ↦ r'
-                              |         ↦ c : s : ss
-                      } r
-       }
+      |         ↦ {[] ↦ r',
+                    s : ss | s ∈ Sep ↦ r'
+                           |         ↦ c : s : ss
+                   } r
+      }
  }
 }
 
