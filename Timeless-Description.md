@@ -911,11 +911,11 @@ Symbol         = {(∈ Alpha) : (∈ Alphanum_str)}
 
 lex_split =
 {Sep ⟼
- {"" ⟼ [],
-  c : cs | r' = c : r ∧
+ {'' ⟼ [],
+  c : cs | r' = c : r   ∧
            r = lex_split Sep cs ⟼
-   {| c ∈ Sep ⟼ r',
-              ⟼ {[] ⟼ r',
+   {| c ∈ Sep ⟼ r'
+    |         ⟼ {[] ⟼ r',
                    s : ss | s ∈ Sep ⟼ r'
                           |         ⟼ c : s : ss
                   } r
@@ -923,8 +923,7 @@ lex_split =
  }
 }
 
-lex_remove_ws =
-remove WS
+lex_remove_ws = remove WS
 
 lex_paren_str =
 map {c | c ∈ Paren ⟼ c : ''
@@ -933,8 +932,7 @@ map {c | c ∈ Paren ⟼ c : ''
 lex_check =
 map {s ∈ Symbol ∪ Paren_str ⟼ s}
 
-lex =
-lex_check ∘ lex_paren_str ∘ lex_remove_ws ∘ lex_split (WS ∪ Paren)
+lex = lex_check ∘ lex_paren_str ∘ lex_remove_ws ∘ lex_split (WS ∪ Paren)
 
 parse =
 {[] ⟼ [],
@@ -942,16 +940,15 @@ parse =
  ['('] ++ body ++ [')'] ++ ss ⟼ [parse body] : parse ss
 }
 
-lex_parse =
-parse ∘ lex
+lex_parse = parse ∘ lex
 ```
 
 The generated AST is ignored in this example definition of `stdout`.
 
 ```
 stdout =
-{s | _ = lex_parse s ⟼ "match",
- _ ↦ "no match"
+{s | _ = lex_parse s ⟼ "match"
+   |                 ⟼ "no match"
 }
 stdin
 ```
@@ -961,7 +958,7 @@ which is equivalent to:
 ```
 stdout =
 {∈ Dom lex_parse ⟼ "match",
- _ ↦ "no match"
+ _               ⟼ "no match"
 }
 stdin
 ```
