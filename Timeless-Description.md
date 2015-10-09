@@ -831,9 +831,9 @@ map =
 filter =
 {S ↦
  {[] ↦ [],
-  x : xs | r = filter S xs
-  ↦ {| x ∈ S ↦ x : r
-     |       ↦ r}
+  x : xs | r = filter S xs ↦
+   {| x ∈ S ↦ x : r
+    |       ↦ r}
  }
 }
 ```
@@ -842,9 +842,9 @@ filter =
 remove =
 {S ↦
  {[] ↦ [],
-  x : xs | r = remove S xs
-  ↦ {| x ∈ S ↦ r
-     |       ↦ x : r}
+  x : xs | r = remove S xs ↦
+   {| x ∈ S ↦ r
+    |       ↦ x : r}
  }
 }
 ```
