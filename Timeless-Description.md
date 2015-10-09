@@ -912,8 +912,9 @@ Symbol         = {(∈ Alpha) : (∈ Alphanum_str)}
 lex_split =
 {Sep ⟼
  {'' ⟼ [],
-  c : cs | r' = c : r   ∧
-           r = lex_split Sep cs ⟼
+  c : cs | r' = c : r
+         ∧ r = lex_split Sep cs
+   ⟼
    {| c ∈ Sep ⟼ r'
     |         ⟼ {[] ⟼ r',
                    s : ss | s ∈ Sep ⟼ r'
