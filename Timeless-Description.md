@@ -25,6 +25,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Sequence syntax](#sequence-syntax)
   * [Tuple syntax](#tuple-syntax)
   * [Function comprehension syntax](#function-comprehension-syntax)
+  * [Nullary function syntax](#nullary-function-syntax)
   * [Set comprehension syntax](#set-comprehension-syntax)
   * [Empty function and set](#empty-function-and-set)
   * [Function application syntax](#function-application-syntax)
@@ -194,6 +195,13 @@ Function comprehension syntax is <code>{&lt;<i>clause</i>&gt;, …}</code>.
 The <code>&lt;<i>guard</i>&gt;</code> after the final `|` can be omitted.
 
 The character `⟼` is an alternative to `↦`.
+
+## Nullary function syntax
+
+Functions in Timeless always have arity one, but there is syntactic sugar for the common idiom of applying a function comprehension to a value that's ignored. The syntax for such "nullary" functions is the same as function comprehensions, but omitting the pattern from every clause. For example:
+
+<code>{| &lt;<i>guard</i>&gt; ↦ &lt;<i>value1</i>&gt; | ↦ &lt;<i>value2</i>&gt;}</code> is equivalent to <code>{_ | &lt;<i>guard</i>&gt; ↦ &lt;<i>value1</i>&gt; | ↦ &lt;<i>value2</i>&gt;} nil</code>.
+<code>{| &lt;<i>guard</i>&gt; ↦ &lt;<i>value1</i>&gt;, ↦ &lt;<i>value2</i>&gt;}</code> is equivalent to <code>{_ | &lt;<i>guard</i>&gt; ↦ &lt;<i>value1</i>&gt;, _ ↦ &lt;<i>value2</i>&gt;} nil</code>.
 
 ## Set comprehension syntax
 
