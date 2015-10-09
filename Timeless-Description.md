@@ -927,8 +927,7 @@ lex_remove_ws = remove WS
 
 # Check that all tokens are either parenthesis characters or symbol strings.
 
-lex_check =
-map {t ∈ Symbol ∪ Paren ↦ t}
+lex_check = map {t ∈ Symbol ∪ Paren ↦ t}
 
 lex = lex_check ∘ lex_remove_ws ∘ lex_split (WS ∪ Paren)
 
