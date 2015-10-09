@@ -911,11 +911,11 @@ lex_split =
  {'' ↦ [],
   c : cs | r' = c : r
          ∧ r = lex_split Sep cs
-  ↦ {| c ∈ Sep ↦ r'
-     |         ↦ {[] ↦ r',
-                   s : ss | s ∈ Sep ↦ r'
-                          |         ↦ c : s : ss
-                 } r
+  ↦ {| c ∈ Sep  ↦ r'
+     |          ↦ {[] ↦ r',
+                    s : ss | s ∈ Sep  ↦ r'
+                           |          ↦ c : s : ss
+                  } r
     }
  }
 }
@@ -923,8 +923,8 @@ lex_split =
 lex_remove_ws = remove WS
 
 lex_paren_str =
-map {c | c ∈ Paren ↦ c : ''
-       |           ↦ c}
+map {c | c ∈ Paren  ↦ c : ''
+       |            ↦ c}
 
 lex_check =
 map {s ∈ Symbol ∪ Paren_str ↦ s}
@@ -933,8 +933,8 @@ lex = lex_check ∘ lex_paren_str ∘ lex_remove_ws ∘ lex_split (WS ∪ Paren)
 
 parse =
 {[] ↦ [],
- (s ∉ Paren_str) : ss         ↦ s : parse ss,
- ['('] ++ body ++ [')'] ++ ss ↦ [parse body] : parse ss
+ (s ∉ Paren_str) : ss          ↦ s : parse ss,
+ ['('] ++ body ++ [')'] ++ ss  ↦ [parse body] : parse ss
 }
 
 lex_parse = parse ∘ lex
@@ -944,8 +944,8 @@ The generated AST is ignored in this example definition of `stdout`.
 
 ```
 stdout =
-{s | _ = lex_parse s ↦ "match"
-   |                 ↦ "no match"
+{s | _ = lex_parse s  ↦ "match"
+   |                  ↦ "no match"
 }
 stdin
 ```
