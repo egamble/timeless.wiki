@@ -954,8 +954,8 @@ which is equivalent to:
 
 ```
 stdout =
-{∈ Dom lex_parse ↦ "match",
- _               ↦ "no match"
+{∈ Dom lex_parse  ↦ "match",
+ _                ↦ "no match"
 }
 stdin
 ```
