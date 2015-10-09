@@ -198,17 +198,11 @@ The character `⟼` is an alternative to `↦`.
 
 ## Nullary function syntax
 
-Functions in Timeless always have arity one, but there is syntactic sugar for the common idiom of applying a function comprehension to a value that's ignored. The syntax for such "nullary" functions is the same as function comprehensions, but omitting the pattern from every clause. For example:
+Functions in Timeless always have arity one, but there is syntactic sugar for the common idiom of applying a function comprehension to a value that's ignored. The syntax for such a "nullary" function is the same as a function comprehension with a single clause, but omitting the pattern. For example:
 
 <code>{| &lt;<i>guard</i>&gt; ↦ &lt;<i>value1</i>&gt; | ↦ &lt;<i>value2</i>&gt;}</code> is equivalent to
 
 <code>{_ | &lt;<i>guard</i>&gt; ↦ &lt;<i>value1</i>&gt; | ↦ &lt;<i>value2</i>&gt;} nil</code>
-
-and
-
-<code>{| &lt;<i>guard</i>&gt; ↦ &lt;<i>value1</i>&gt;, ↦ &lt;<i>value2</i>&gt;}</code> is equivalent to
-
-<code>{_ | &lt;<i>guard</i>&gt; ↦ &lt;<i>value1</i>&gt;, _ ↦ &lt;<i>value2</i>&gt;} nil</code>.
 
 ## Set comprehension syntax
 
@@ -755,10 +749,13 @@ len = card ∘ Dom
 
 `if` can be a function because Timeless is [non-strict](http://en.wikipedia.org/wiki/Strict_programming_language) and application arguments are lazily evaluated.
 
+Note that `=` operations in the condition expression are equality tests, not assignments.
+
 ```
 if =
 {cond ↦ {then ↦ {else ↦
- {| cond ↦ then, ↦ else}}}}
+ {| cond ↦ then
+  |      ↦ else}}}}
 ```
 
 ### Boolean negation
@@ -910,35 +907,34 @@ Alphanum_str   = {'', (∈ Alphanum) : (∈ Alphanum_str)}
 Symbol         = {(∈ Alpha) : (∈ Alphanum_str)}
 
 lex_split =
-{Sep ⟼
- {'' ⟼ [],
+{Sep ↦
+ {'' ↦ [],
   c : cs | r' = c : r
          ∧ r = lex_split Sep cs
-   ⟼
-   {| c ∈ Sep ⟼ r'
-    |         ⟼ {[] ⟼ r',
-                   s : ss | s ∈ Sep ⟼ r'
-                          |         ⟼ c : s : ss
-                  } r
-   }
+   ↦ {| c ∈ Sep ↦ r'
+       |         ↦ {[] ↦ r',
+                       s : ss | s ∈ Sep ↦ r'
+                              |         ↦ c : s : ss
+                      } r
+       }
  }
 }
 
 lex_remove_ws = remove WS
 
 lex_paren_str =
-map {c | c ∈ Paren ⟼ c : ''
-       |           ⟼ c}
+map {c | c ∈ Paren ↦ c : ''
+       |           ↦ c}
 
 lex_check =
-map {s ∈ Symbol ∪ Paren_str ⟼ s}
+map {s ∈ Symbol ∪ Paren_str ↦ s}
 
 lex = lex_check ∘ lex_paren_str ∘ lex_remove_ws ∘ lex_split (WS ∪ Paren)
 
 parse =
-{[] ⟼ [],
- (s ∉ Paren_str) : ss ⟼ s : parse ss,
- ['('] ++ body ++ [')'] ++ ss ⟼ [parse body] : parse ss
+{[] ↦ [],
+ (s ∉ Paren_str) : ss ↦ s : parse ss,
+ ['('] ++ body ++ [')'] ++ ss ↦ [parse body] : parse ss
 }
 
 lex_parse = parse ∘ lex
@@ -948,8 +944,8 @@ The generated AST is ignored in this example definition of `stdout`.
 
 ```
 stdout =
-{s | _ = lex_parse s ⟼ "match"
-   |                 ⟼ "no match"
+{s | _ = lex_parse s ↦ "match"
+   |                 ↦ "no match"
 }
 stdin
 ```
@@ -958,8 +954,8 @@ which is equivalent to:
 
 ```
 stdout =
-{∈ Dom lex_parse ⟼ "match",
- _               ⟼ "no match"
+{∈ Dom lex_parse ↦ "match",
+ _               ↦ "no match"
 }
 stdin
 ```
@@ -969,8 +965,8 @@ stdin
 This works on strings whose length is composite (i.e. not prime) where all the characters are the same and, more generally, on strings that are the concatenation of a composite number of identical strings.
 
 ```
-repeat* = {s ⟼ {'',  repeat+ s}}
-repeat+ = {s ⟼ {s ++ repeat* s}}
+repeat* = {s ↦ {'',  repeat+ s}}
+repeat+ = {s ↦ {s ++ repeat* s}}
 
 Composite =
 {s ++ (∈ repeat+ s) | len s > 1}
@@ -986,8 +982,8 @@ Composite =
 
 ```
 stdout =
-{∈ Composite ⟼ "composite",
- _           ⟼ "not composite"
+{∈ Composite ↦ "composite",
+ _           ↦ "not composite"
 }
 stdin
 ```
@@ -997,7 +993,7 @@ stdin
 ```
 fact =
 {0 ↦ 1,
- n > 0 | n ∈ Int ⟼ n * fact(dec n)
+ n > 0 | n ∈ Int ↦ n * fact(dec n)
 }
 ```
 
@@ -1008,7 +1004,7 @@ An alternate version of `fact`, that isn't strict about inputs being integers:
 ```
 fact =
 {0 ↦ 1,
- n > 0 ⟼ n * fact(dec n)
+ n > 0 ↦ n * fact(dec n)
 }
 ```
 

@@ -21,6 +21,8 @@ The S-exp syntax is described here as a list of informal parser rules for conver
 * `(<expr>)` becomes whatever `<expr>` becomes.
 * Empty sets `{}` become `:emptyset` and empty fns `nil` become `:emptyfn`.
 * Set comprehensions: `{a | b, c}` becomes `(∪ (:set a b) (:set c))`. Singleton clauses are not wrapped in unions.
+* Fn comprehension clauses with multiple guards: `{a | b ↦ c | ↦ d}` becomes `{a ↦ {| b ↦ c | ↦ d}}` which is further transformed.
+* Nullary functions: `{| a ↦ b | ↦ c}` becomes `{_ | a ↦ b, _ ↦ c} nil`.
 * Fn comprehensions: `{a ↦ b, c | d ↦ e}` becomes `(∪ (:fn a b) (:fn c e d))`. Singleton clauses are not wrapped in unions.
 * Seq literals: `[a, b]` becomes `(:seq a b)`.
 * Tuple literals: `(a, b)` becomes `(:tup a b)`.
