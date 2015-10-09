@@ -201,11 +201,13 @@ The character `⟼` is an alternative to `↦`.
 Functions in Timeless always have arity one, but there is syntactic sugar for the common idiom of applying a function comprehension to a value that's ignored. The syntax for such "nullary" functions is the same as function comprehensions, but omitting the pattern from every clause. For example:
 
 <code>{| &lt;<i>guard</i>&gt; ↦ &lt;<i>value1</i>&gt;<br> | ↦ &lt;<i>value2</i>&gt;}</code> is equivalent to
+
 <code>{_ | &lt;<i>guard</i>&gt; ↦ &lt;<i>value1</i>&gt;<br> | ↦ &lt;<i>value2</i>&gt;} nil</code>
 
 and
 
 <code>{| &lt;<i>guard</i>&gt; ↦ &lt;<i>value1</i>&gt;,<br> ↦ &lt;<i>value2</i>&gt;}</code> is equivalent to
+
 <code>{_ | &lt;<i>guard</i>&gt; ↦ &lt;<i>value1</i>&gt;,<br> _ ↦ &lt;<i>value2</i>&gt;} nil</code>.
 
 ## Set comprehension syntax
