@@ -831,16 +831,22 @@ map =
 filter =
 {S ↦
  {[] ↦ [],
-  x : xs | x ∈ S ↦ x : filter S xs
-         |       ↦ filter S xs}}
+  x : xs | r = filter S xs
+  ↦ {| x ∈ S ↦ x : r
+     |       ↦ r}
+ }
+}
 ```
 
 ```
 remove =
 {S ↦
  {[] ↦ [],
-  x : xs | x ∈ S ↦ remove S xs
-         |       ↦ x : remove S xs}}
+  x : xs | r = remove S xs
+  ↦ {| x ∈ S ↦ r
+     |       ↦ x : r}
+ }
+}
 ```
 
 ```
