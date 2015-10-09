@@ -933,7 +933,7 @@ lex = lex_check ∘ lex_paren_str ∘ lex_remove_ws ∘ lex_split (WS ∪ Paren)
 
 parse =
 {[] ↦ [],
- (s ∉ Paren_str) : ss ↦ s : parse ss,
+ (s ∉ Paren_str) : ss         ↦ s : parse ss,
  ['('] ++ body ++ [')'] ++ ss ↦ [parse body] : parse ss
 }
 
