@@ -899,13 +899,14 @@ Parser combinators are considered the normal facility in Timeless for reducing o
 ```
 WS             = {\space, \tab, \newline, \nospace}
 Paren          = {\(, \)}
-Paren_str      = {'(', ')'}
 
 Alpha          = Img(\a .. \z ++ \A .. \Z)
 Alphanum       = Alpha ∪ Img(\0 .. \9)
 Alphanum_str   = {'', (∈ Alphanum) : (∈ Alphanum_str)}
 Symbol         = {(∈ Alpha) : (∈ Alphanum_str)}
 
+# Sep is the set of separator characters on which to split.
+# The separator characters are left in the output sequence, while the characters in between the separators are collected into strings.
 lex_split =
 {Sep ↦
  {'' ↦ [],
@@ -913,8 +914,8 @@ lex_split =
          ∧ r = lex_split Sep cs
   ↦ {| c ∈ Sep  ↦ r'
      |          ↦ {[] ↦ r',
-                    s : ss | s ∈ Sep  ↦ r'
-                           |          ↦ c : s : ss
+                    t : ts | t ∈ Sep  ↦ r'
+                           |          ↦ c : t : ts
                   } r
     }
  }
@@ -922,19 +923,16 @@ lex_split =
 
 lex_remove_ws = remove WS
 
-lex_paren_str =
-map {c | c ∈ Paren  ↦ c : ''
-       |            ↦ c}
-
+# Check that all tokens are either parenthesis characters or symbol strings.
 lex_check =
-map {s ∈ Symbol ∪ Paren_str ↦ s}
+map {t ∈ Symbol ∪ Paren ↦ t}
 
-lex = lex_check ∘ lex_paren_str ∘ lex_remove_ws ∘ lex_split (WS ∪ Paren)
+lex = lex_check ∘ lex_remove_ws ∘ lex_split (WS ∪ Paren)
 
 parse =
 {[] ↦ [],
- (s ∉ Paren_str) : ss          ↦ s : parse ss,
- ['('] ++ body ++ [')'] ++ ss  ↦ [parse body] : parse ss
+ (t ∉ Paren) : ts          ↦ t : parse ts,
+ '(' ++ body ++ ')' ++ ts  ↦ [parse body] : parse ts
 }
 
 lex_parse = parse ∘ lex
