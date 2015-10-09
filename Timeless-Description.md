@@ -758,9 +758,7 @@ len = card ∘ Dom
 ```
 if =
 {cond ↦ {then ↦ {else ↦
- {_ | cond ↦ then
-    |      ↦ else}
- nil}}}
+ {| cond ↦ then, ↦ else}}}}
 ```
 
 ### Boolean negation
@@ -844,7 +842,7 @@ filter =
 remove =
 {S ↦
  {[] ↦ [],
-  x : xs | x ∈ S ↦ remove S xs,
+  x : xs | x ∈ S ↦ remove S xs
          |       ↦ x : remove S xs}}
 ```
 
@@ -902,44 +900,57 @@ Parser combinators are considered the normal facility in Timeless for reducing o
 ## A parser that recognizes S-expressions and builds an AST
 
 ```
-WS_char        = {\space, \tab, \newline, \nospace}
-WS             = {(∈ WS_char) : ''}
+WS             = {\space, \tab, \newline, \nospace}
+Paren          = {\(, \)}
+Paren_str      = {'(', ')'}
 
-Paren          = {'(', ')'}
+Alpha          = Img(\a .. \z ++ \A .. \Z)
+Alphanum       = Alpha ∪ Img(\0 .. \9)
+Alphanum_str   = {'', (∈ Alphanum) : (∈ Alphanum_str)}
+Symbol         = {(∈ Alpha) : (∈ Alphanum_str)}
 
-Alpha_char     = Img(\a .. \z ++ \A .. \Z)
-Alphanum_char  = Alpha_char ∪ Img(\0 .. \9)
-Alphanum       = {'', (∈ Alphanum_char) : (∈ Alphanum)}
-Symbol         = {(∈ Alpha_char) : (∈ Alphanum)}
+lex_split =
+{Sep ⟼
+ {"" ⟼ [],
+  c : cs | r' = c : r ∧
+           r = lex_split Sep cs ⟼
+   {| c ∈ Sep ⟼ r',
+              ⟼ {[] ⟼ r',
+                   s : ss | s ∈ Sep ⟼ r'
+                          |         ⟼ c : s : ss
+                  } r
+   }
+ }
+}
+
+lex_remove_ws =
+remove WS
+
+lex_paren_str =
+map {c | c ∈ Paren ⟼ c : ''
+       |           ⟼ c}
+
+lex_check =
+map {s ∈ Symbol ∪ Paren_str ⟼ s}
 
 lex =
-{(∈ WS) ⟼ [],
- (p ∈ Paren) ⟼ [p],
- (sym ∈ Symbol) ++ s ⟼
-  {∈ WS ↦ [sym], p ∈ Paren ↦ [sym, p]} s
-}
-
-lex+ =
-{'' ↦ [],
- (s1 ≠ '') ++ s2 ⟼ lex s1 ++ lex+ s2
-}
+lex_check ∘ lex_paren_str ∘ lex_remove_ws ∘ lex_split (WS ∪ Paren)
 
 parse =
-{[sym ∉ Paren] ⟼ [sym],
- ['('] ++ body ++ [')'] ⟼ [[parse+ body]]
+{[] ⟼ [],
+ (s ∉ Paren_str) : ss ⟼ s : parse ss,
+ ['('] ++ body ++ [')'] ++ ss ⟼ [parse body] : parse ss
 }
 
-parse+ =
-{[] ↦ [],
- (s1 ≠ []) ++ s2 ⟼ parse s1 ++ parse+ s2
-}
+lex_parse =
+parse ∘ lex
 ```
 
 The generated AST is ignored in this example definition of `stdout`.
 
 ```
 stdout =
-{s | ast = (parse+ ∘ lex+ s) ⟼ "match",
+{s | _ = lex_parse s ⟼ "match",
  _ ↦ "no match"
 }
 stdin
@@ -949,7 +960,7 @@ which is equivalent to:
 
 ```
 stdout =
-{∈ Dom(parse+ ∘ lex+ s) ⟼ "match",
+{∈ Dom lex_parse ⟼ "match",
  _ ↦ "no match"
 }
 stdin
