@@ -920,11 +920,10 @@ Symbol         = {(∈ Alpha) : (∈ Alphanum_str)}
 lex_split =
 {Sep ↦
  {'' ↦ [],
-  c : cs | r' = c : r
-         ∧ r = lex_split Sep cs
-  ↦ {| c ∈ Sep  ↦ r'
-     |          ↦ {[] ↦ r',
-                   t : ts | t ∈ Sep  ↦ r'
+  c : cs | r = lex_split Sep cs
+  ↦ {| c ∈ Sep  ↦ c : r
+     |          ↦ {[] ↦ [[c]],
+                   t : ts | t ∈ Sep  ↦ [c] : r
                           |          ↦ c : t : ts
                   } r
     }
