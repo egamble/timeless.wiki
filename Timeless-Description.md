@@ -407,8 +407,7 @@ Evaluation of `⊂` operations hasn't been worked out yet, but necessarily has t
 
 If a name is bound in an outer context, it retains that binding in all inner contexts. Thus, shadowing of a name in an outer context by a name in an inner context is not possible in Timeless.
 
-However, another kind of shadowing is possible. Fn and set comprehensions are closures in the sense that they are evaluated in the lexical context where they were defined, rather than the lexical context where they are used. Therefore, if a name is unbound in the definition context, it remains unbound at the start of evaluation, even if the name is bound in the context around the evaluation. For example, if `foo = {n ↦ n + 1}` and `ba
-r = {n ↦ foo(n + 10)}`, when evaluating `bar(1)` the `n` in `foo` is not bound to `1`.
+However, another kind of shadowing is possible. Fn and set comprehensions are closures in the sense that they are evaluated in the lexical context where they were defined, rather than the lexical context where they are used. Therefore, if a name is unbound in the definition context, it remains unbound at the start of evaluation, even if the name is bound in the context around the evaluation. For example, if `foo = {n ↦ n + 1}` and `bar = {n ↦ foo(n + 10)}`, when evaluating `bar(1)` the `n` in `foo` is not bound to `1`.
 
 Accidental use of bound names can be avoided in an editor if free names are highlighted. Define the _container_ of an expression to be the comprehension that most proximally contains the expression. A name is defined to be _free_ if it doesn't appear outside its container, except in other comprehensions. Such free names could be highlighted. Names at top level that are not predefined could also be highlighted.
 
@@ -515,7 +514,9 @@ The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ = �
 
 ### Cons
 
-`:` is cons for sequences, including strings. `:` is right-associative, so `[a, b, c]` is equivalent to `a:b:c:[]`. If the right side of `:` is a string, the left side must be a character.
+`:` is cons for sequences, including strings. `:` is right-associative, so `[a, b, c]` is equivalent to `a:b:c:[]`.
+
+A non-character object can be cons'ed onto a string.
 
 `:` is predefined so it can be used as a pattern, but it could have been defined in terms of `++` as:
 
@@ -526,7 +527,9 @@ The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ = �
 
 ### Concatenation
 
-`++` is concat for sequences, including strings. `++` is associative. If one side of `++` is a string, the other must be also.
+`++` is concat for sequences, including strings. `++` is associative.
+
+A non-string sequence can be concat'ed with a string.
 
 `++` is predefined so it can be used as a pattern, but it could have been defined in terms of `:` as:
 
