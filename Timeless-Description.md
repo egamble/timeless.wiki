@@ -854,25 +854,24 @@ remove =
 
 ```
 foldl =
-{f ↦
- {z ↦
-  {[] ↦ z,
-   x : xs  ↦ foldl f (f z x) xs}}}
+{f ↦ {z ↦
+ {[] ↦ z,
+  x : xs  ↦ foldl f (f z x) xs}}}
 
 reduce = foldl
 ```
 
 ```
 foldr =
-{f ↦
- {z ↦
-  {[] ↦ z,
-   x : xs  ↦ f x (foldr f z xs)}}}
+{f ↦ {z ↦
+ {[] ↦ z,
+  x : xs  ↦ f x (foldr f z xs)}}}
 ```
 
 ```
 mapcat =
-{f ↦ {s ↦ reduce ++ [] (map f s)}}
+{f ↦ {s ↦
+ reduce ++ [] (map f s)}}
 ```
 
 # Source files
