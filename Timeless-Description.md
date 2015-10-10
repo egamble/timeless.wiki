@@ -827,16 +827,16 @@ flip = {f ↦ {a ↦ {b ↦ f b a}}}
 map =
 {f ↦
  {[] ↦ [],
-  x : xs ↦ f x : map f xs}}
+  x : xs  ↦ f x : map f xs}}
 ```
 
 ```
 filter =
 {S ↦
  {[] ↦ [],
-  x : xs | r = filter S xs ↦
-   {| x ∈ S ↦ x : r
-    |       ↦ r}
+  x : xs | r = filter S xs  ↦
+   {| x ∈ S  ↦ x : r
+    |        ↦ r}
  }
 }
 ```
@@ -845,9 +845,9 @@ filter =
 remove =
 {S ↦
  {[] ↦ [],
-  x : xs | r = remove S xs ↦
-   {| x ∈ S ↦ r
-    |       ↦ x : r}
+  x : xs | r = remove S xs  ↦
+   {| x ∈ S  ↦ r
+    |        ↦ x : r}
  }
 }
 ```
@@ -857,7 +857,7 @@ foldl =
 {f ↦
  {z ↦
   {[] ↦ z,
-   x : xs ↦ foldl f (f z x) xs}}}
+   x : xs  ↦ foldl f (f z x) xs}}}
 
 reduce = foldl
 ```
@@ -867,7 +867,7 @@ foldr =
 {f ↦
  {z ↦
   {[] ↦ z,
-   x : xs ↦ f x (foldr f z xs)}}}
+   x : xs  ↦ f x (foldr f z xs)}}}
 ```
 
 ```
