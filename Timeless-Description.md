@@ -667,11 +667,11 @@ The right side of an integer-valued range can be `∞`.
 
 (..) =
 {a ∈ Int ↦
- {a ↦ [],
+ {a ↦ [a],
   b ∈ Int | a < b ⟼ a : (inc a .. b)},
 
  c ∈ Char ↦
- {c ↦ "",
+ {c ↦ [c],
   d ∈ Char | (a = charInt c) ∧ (b = charInt d) ∧ a < b ⟼
    c : (intChar(inc a) .. d)}}
 ```
@@ -941,7 +941,7 @@ lex = lex_check ∘ lex_remove_ws ∘ lex_split (WS ∪ Paren)
 parse =
 {[] ↦ [],
  (t ∉ Paren) : ts          ↦ t : parse ts,
- '(' ++ body ++ ')' ++ ts  ↦ [parse body] : parse ts
+ '(' ++ body ++ ')' ++ ts  ↦ parse body : parse ts
 }
 
 lex_parse = parse ∘ lex
