@@ -89,4 +89,4 @@ Some limitations of the interpreter:
 
 # TODO
 
-Figure out when eval results can be cached. Should they be only cached in context maps?
+Modify the interpreter to use Haskell-style thunks for all fn applications, and use atoms in context maps to cache values.

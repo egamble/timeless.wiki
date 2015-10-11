@@ -2,8 +2,6 @@ Start writing the Timeless parser. First, add line/col annotations to each sourc
 
 Make the interpreter optionally collect a chain of line/col for each failure.
 
-Modify interpreter to use Haskell-style thunks for all fn applications, and go back to atoms in context maps to cache values.
-
 Make emacs abbrevs for TL Unicode->ASCII that work for both .tl and .tls files.
 
 Add matrix fns, where matrices are fns from tuples of naturals. No syntax for matrices, but there's a fn that changes arrays of arrays into matrices and vice versa.
