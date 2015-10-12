@@ -27,7 +27,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Function comprehension syntax](#function-comprehension-syntax)
   * [Set comprehension syntax](#set-comprehension-syntax)
   * [Empty function and set](#empty-function-and-set)
-  * [Function application syntax](#function-application-syntax)
+  * [Application syntax](#application-syntax)
   * [Operator syntax](#operator-syntax)
     * [Using operators as prefix functions](#using-operators-as-prefix-functions)
     * [Partial application of operators](#partial-application-of-operators)
@@ -37,10 +37,10 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Comments](#comments)
 * [Semantics](#semantics)
   * [Function comprehension semantics](#function-comprehension-semantics)
-  * [Set operation semantics](#set-operation-semantics)
   * [Shadowing and closures](#shadowing-and-closures)
   * [Embedded assertions](#embedded-assertions)
-  * [Function application semantics](#function-application-semantics)
+  * [Application semantics](#application-semantics)
+  * [Set operation semantics](#set-operation-semantics)
   * [Evaluation and backtracking](#evaluation-and-backtracking)
   * [Unification](#unification)
   * [Type checking and inference](#type-checking-and-inference)
@@ -211,7 +211,7 @@ The empty fn is denoted `nil`. The empty set is denoted `{}`.
 
 The literal empty sequence `[]` and literal empty strings `''` and `""` are technically equal to the empty fn `nil`. Nonetheless, the compiler considers `[]` a sequence and `''` and `""` as strings for purposes of type inference.
 
-## Function application syntax
+## Application syntax
 
 Prefix function application is denoted by adjacency, with intervening whitespace if necessary or desired. Intervening whitespace is necessary when both the fn and its argument are atoms. Such whitespace can consist of _nospace_ characters.
 
@@ -400,12 +400,6 @@ The scope of bindings of the unbound names in a guard expression extends only to
 
 The value expression can have multiple values for a given argument value. For example, the function `{a ++ b ↦ a}` is multi-valued.
 
-## Set operation semantics
-
-An operation `x ∈ S`, where `S` is defined by a set comprehension, is evaluated as if `S` is a function applied to `x`, with every clause containing an implicit `↦ true`. Unions, intersections, and differences of sets are evaluated as boolean combinations of boolean-valued functions.
-
-Evaluation of `⊂` operations hasn't been worked out yet, but necessarily has to be handled differently for different kinds of sets, e.g. predefined sets, sets of constants, power sets, etc.
-
 ## Shadowing and closures
 
 If a name is bound in an outer context, it retains that binding in all inner contexts. Thus, shadowing of a name in an outer context by a name in an inner context is not possible in Timeless.
@@ -463,9 +457,15 @@ Examples:
   </tr>
 </table>
 
-## Function application semantics
+## Application semantics
 
-Only functions (not sets) can be applied, although evaluation of operations involving set comprehensions is similar to function application. Sequences and strings can be applied, as they are functions.
+Only functions (not sets) can be applied. Sequences and strings can be applied, as they are functions.
+
+## Set operation semantics
+
+An operation `x ∈ S`, where `S` is defined by a set comprehension, is evaluated as if `S` is a function applied to `x`, with every clause containing an implicit `↦ true`. Unions, intersections, and differences of sets are evaluated as boolean combinations of boolean-valued functions.
+
+Evaluation of `⊂` operations hasn't been worked out yet, but necessarily has to be handled differently for different kinds of sets, e.g. predefined sets, sets of constants, power sets, etc.
 
 ## Evaluation and backtracking
 
