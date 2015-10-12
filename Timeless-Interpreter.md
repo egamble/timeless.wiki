@@ -1,6 +1,8 @@
 Initially, Timeless is interpreted rather than compiled. The interpreter runs an S-expression form of Timeless. The interpreter is written in Clojure.
 
-A parser written in Timeless will convert Timeless code to the S-expression syntax. To bootstrap the parser, the first version will be written directly in the S-expression syntax. Subsequent versions of the parser will be written in regular Timeless syntax.
+A parser written in Timeless will convert Timeless code to an AST, then output the AST to the S-expression syntax.
+
+To bootstrap the parser, the first version will be written directly in the S-expression syntax. Subsequent versions of the parser will be written in regular Timeless syntax.
 
 The plan is to eventually write one or more compilers in Timeless that compile to fairly efficient languages, e.g. C, Go, Swift, or even x86 assembly language.
 
@@ -32,12 +34,13 @@ The S-exp syntax is described here as a list of informal parser rules for conver
 * Single quote-delimited strings become double quote-delimited strings, with appropriate addition/removal of backslashes.
 * Number literals don't change, including `∞`. Finite numbers are read as longs or doubles. `∞` is read as a symbol.
 * Boolean literals don't change, as they're already in Clojure read syntax.
+* `#use foo` becomes `(:use "foo")`.
 
 Files containing Timeless code in S-expression format have extension `.tls`.
 
 # Transformations
 
-After reading code in S-expression format, the interpreter performs a number of transformations on the syntax tree before interpreting the program.
+After reading code in S-expression format, the interpreter performs a number of transformations on the syntax tree before interpreting the program. Eventually, these transformations could be done in Timeless code as post-processing on the AST before outputting in the S-expression format.
 
 ## Miscellaneous transformations
 
@@ -88,5 +91,7 @@ Some limitations of the interpreter:
 * Unbound names can only occur in certain expressions, namely those listed above in the definition of *destructuring assertion*.
 
 # TODO
+
+Implement `:use`, with name disambiguation.
 
 Modify the interpreter to use Haskell-style thunks for all fn applications, and use atoms in context maps to cache values.
