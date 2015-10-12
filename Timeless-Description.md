@@ -533,7 +533,7 @@ The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ = �
 
 ## Debugging assertions
 
-The predefined comparison operators can be followed by `.`, i.e. ``=. ≠. <. >. ≤. ≥. ∈. ∉. ⊂.`, to indicate to the compiler that the operation is a debugging assertion and can be omitted without changing the semantics of the program. A compiler option switches evaluation of such operations on and off.
+The predefined comparison operators can be followed by `.`, i.e. `=. ≠. <. >. ≤. ≥. ∈. ∉. ⊂.`, to indicate to the compiler that the operation is a debugging assertion and can be omitted without changing the semantics of the program. A compiler option switches evaluation of such operations on and off.
 
 Debugging assertions can be [embedded](#embedded-assertions) in patterns. When embedded debugging assertions are not evaluated, the compiler treats them as having been replaced by their left sides.
 
