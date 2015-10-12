@@ -1,6 +1,6 @@
 Initially, Timeless is interpreted rather than compiled. The interpreter runs an S-expression form of Timeless. The interpreter is written in Clojure.
 
-A parser written in Timeless will convert Timeless code to an AST, then output the AST to the S-expression syntax.
+A parser written in Timeless will convert Timeless code to an AST, then output the AST in the S-expression syntax.
 
 To bootstrap the parser, the first version will be written directly in the S-expression syntax. Subsequent versions of the parser will be written in regular Timeless syntax.
 
@@ -40,7 +40,7 @@ Files containing Timeless code in S-expression format have extension `.tls`.
 
 # Transformations
 
-After reading code in S-expression format, the interpreter performs a number of transformations on the syntax tree before interpreting the program. Eventually, these transformations could be done in Timeless code as post-processing on the AST before outputting in the S-expression format.
+After reading code in S-expression format, the interpreter performs a number of transformations on the syntax tree before interpreting the program. Eventually, these transformations will be done in Timeless code as post-processing on the AST before outputting in the S-expression format.
 
 ## Miscellaneous transformations
 
