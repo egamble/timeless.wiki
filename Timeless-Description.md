@@ -200,7 +200,9 @@ The character `⟼` is an alternative to `↦`.
 
 ## Set comprehension syntax
 
-Set comprehension syntax is <code>{&lt;<i>clause</i>&gt;, …}</code>, where <code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt; | &lt;<i><guard></i>&gt;</code>.
+Set comprehension syntax is <code>{&lt;<i>clause</i>&gt;, …}</code>.
+
+<code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt; | &lt;<i>guard</i>&gt;</code>.
 
 ## Empty function and set
 
