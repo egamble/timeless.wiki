@@ -190,23 +190,17 @@ The literal syntax for tuples is <code>(&lt;<i>expr</i>&gt;, &lt;<i>expr</i>&gt;
 
 Function comprehension syntax is <code>{&lt;<i>clause</i>&gt;, …}</code>.
 
-<code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt; ↦ &lt;<i>value</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt; ( | &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt; )<sup>+</sup></code>.
+<code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt; ↦ &lt;<i>value</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt; &lt;<i>case</i>&gt;<sup>+</sup></code>.
 
-The <code>&lt;<i>guard</i>&gt;</code> after the final `|` can be omitted.
+<code>&lt;<i>case</i>&gt;</code> is <code>| &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;</code> or <code>| &lt;<i>guard</i>&gt; ( &lt;<i>case</i>&gt;<sup>+</sup> )</code>.
+
+The last <code>&lt;<i>case</i>&gt;</code> in <code>&lt;<i>case</i>&gt;<sup>+</sup></code> can omit the <code>&lt;<i>guard</i>&gt;</code>.
 
 The character `⟼` is an alternative to `↦`.
 
-## Nullary function syntax
-
-Functions in Timeless always have arity one, but there is syntactic sugar for the common idiom of applying a function comprehension to a value that's ignored. The syntax for such a "nullary" function is the same as a function comprehension with a single clause, but omitting the pattern. For example:
-
-<code>{| &lt;<i>guard</i>&gt; ↦ &lt;<i>value1</i>&gt; | ↦ &lt;<i>value2</i>&gt;}</code> is equivalent to
-
-<code>{_ | &lt;<i>guard</i>&gt; ↦ &lt;<i>value1</i>&gt; | ↦ &lt;<i>value2</i>&gt;} nil</code>
-
 ## Set comprehension syntax
 
-Set comprehension syntax is nearly the same as function syntax, except clauses omit <code>↦ &lt;<i>value</i>&gt;</code> and clauses have at most one <code>| &lt;<i>guard</i>&gt;</code>.
+Set comprehension syntax is <code>{&lt;<i>clause</i>&gt;, …}</code>, where <code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt; | &lt;<i><guard></i>&gt;</code>.
 
 ## Empty function and set
 
@@ -756,9 +750,10 @@ Note that `=` operations in the condition expression are equality tests, not ass
 
 ```
 if =
-{cond ↦ {then ↦ {else ↦
- {| cond ↦ then
-  |      ↦ else}}}}
+{cond ↦
+ {then ↦
+  {else | cond ↦ then
+        |      ↦ else}}}
 ```
 
 ### Boolean negation
@@ -834,9 +829,9 @@ map =
 filter =
 {S ↦
  {[] ↦ [],
-  x : xs | r = filter S xs  ↦
-   {| x ∈ S  ↦ x : r
-    |        ↦ r}
+  x : xs | r = filter S xs
+   (| x ∈ S  ↦ x : r
+    |        ↦ r)
  }
 }
 ```
@@ -845,9 +840,9 @@ filter =
 remove =
 {S ↦
  {[] ↦ [],
-  x : xs | r = remove S xs  ↦
-   {| x ∈ S  ↦ r
-    |        ↦ x : r}
+  x : xs | r = remove S xs
+   (| x ∈ S  ↦ r
+    |        ↦ x : r)
  }
 }
 ```
@@ -921,12 +916,12 @@ lex_split =
 {Sep ↦
  {'' ↦ [],
   c : cs | r = lex_split Sep cs
-  ↦ {| c ∈ Sep  ↦ c : r
-     |          ↦ {[] ↦ [[c]],
+   (| c ∈ Sep  ↦ c : r
+    |          ↦ {[] ↦ [[c]],
                    t : ts | t ∈ Sep  ↦ [c] : r
                           |          ↦ c : t : ts
                   } r
-    }
+   )
  }
 }
 
