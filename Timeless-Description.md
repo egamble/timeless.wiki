@@ -181,7 +181,7 @@ There is no special Unicode escape sequence for either string or character liter
 
 ## Sequence syntax
 
-The literal syntax for sequences is <code>[&lt;<i>expr</i>&gt;, &lt;<i>expr</i>&gt;, …]</code>.
+The literal syntax for sequences is <code>[&lt;<i>expr</i>&gt;, …]</code>.
 
 ## Tuple syntax
 
