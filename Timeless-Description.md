@@ -489,7 +489,7 @@ There is no _cut_ operator in Timeless, for now at least.
 
 An implication of the evaluation semantics of `=` operations is that `=` plays both of the roles that in other languages would be called assignment and equality testing.
 
-Currently, unification is limited to only a few types of expressions that can contain unbound names. These are the so-called _destructuring_ expressions:
+Currently, unification of expressions with unbound names is limited to the so-called _destructuring_ expressions:
 
 * sequence literals,
 * tuple literals,
