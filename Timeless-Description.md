@@ -78,8 +78,8 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Conditional](#conditional)
     * [Boolean negation](#boolean-negation)
     * [Logical implication](#logical-implication)
-    * [Sequence extraction](#sequence-extraction)
     * [Flip](#flip)
+    * [Sequence extraction](#sequence-extraction)
     * [Higher order sequence functions](#higher-order-sequence-functions)
 * [Source files](#source-files)
   * [Importing definitions from another file](#importing-definitions-from-another-file)
@@ -491,10 +491,10 @@ An implication of the evaluation semantics of `=` operations is that `=` plays b
 
 Currently, unification of expressions with unbound names is limited to the so-called _destructuring_ expressions:
 
-* sequence literals,
-* tuple literals,
 * `:` operations,
 * `++` operations,
+* sequence literals,
+* tuple literals,
 * fn comprehensions without guards and with patterns that are atomic literals, i.e. literal numbers, characters and strings,
 * operations of the form `f ∪ _`, where `f` is a destructuring fn comprehension.
 
@@ -792,6 +792,18 @@ if =
 implies = {p ↦ {q ↦ ¬ p ∨ q}}
 ```
 
+### Flip
+
+```
+flip = {f ∈ (Obj ⇸ Fn) ↦ {a ↦ {b ↦ f b a}}}
+```
+
+Or more simply:
+
+```
+flip = {f ↦ {a ↦ {b ↦ f b a}}}
+```
+
 ### Sequence extraction
 
 ```
@@ -824,18 +836,6 @@ second = {s ↦ first(rest s)}
 take =
 {0 ↦ [],
  n ↦ {s ↦ first s : take (dec n) (rest s)}}
-```
-
-### Flip
-
-```
-flip = {f ∈ (Obj ⇸ Fn) ↦ {a ↦ {b ↦ f b a}}}
-```
-
-Or more simply:
-
-```
-flip = {f ↦ {a ↦ {b ↦ f b a}}}
 ```
 
 ### Higher order sequence functions
