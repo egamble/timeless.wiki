@@ -194,7 +194,7 @@ Function comprehension syntax is <code>{&lt;<i>clause</i>&gt;, …}</code>.
 
 <code>&lt;<i>case</i>&gt;</code> is <code>| &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;</code> or <code>| &lt;<i>guard</i>&gt; ( &lt;<i>case</i>&gt;<sup>+</sup> )</code>.
 
-The last <code>&lt;<i>case</i>&gt;</code> in <code>&lt;<i>case</i>&gt;<sup>+</sup></code> can omit the <code>&lt;<i>guard</i>&gt;</code>.
+The last <code>&lt;<i>case</i>&gt;</code> in a <code>&lt;<i>case</i>&gt;<sup>+</sup></code> can be <code>| ↦ &lt;<i>value</i>&gt;</code>.
 
 The character `⟼` is an alternative to `↦`.
 
