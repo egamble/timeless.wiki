@@ -239,6 +239,8 @@ Second, <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> in a pattern, where
 
 The predefined operators are `* / + - : ++ ∩ ∪ = ≠ < > ≤ ≥ ∈ ∉ ⊂ ∧ ∨`.
 
+The predefined comparison operators `= ≠ < > ≤ ≥ ∈ ∉ ⊂` can be followed by `.` to indicate that the operation can be omitted without changing the semantics of the program. An editor could highlight such operations or optionally omit them.
+
 ### User-defined operators
 
 Inspired by Haskell, a name can be declared to have operator (infix) syntax with a given precedence level. A name is declared to be a non-associative operator with <code>#infix &lt;<i>precedence level</i>&gt; &lt;<i>name</i>&gt;</code>. `#infix` must be the first token on the line. Similarly, `#infixa`, `#infixl` and `#infixr` declare associative, left-associative, and right-associative infix names.
@@ -414,7 +416,9 @@ Accidental use of bound names can be avoided in an editor if free names are high
 
 ## Embedded assertions
 
-An _embedded assertion_ is an expression of the form <code>&lt;<i>expr1</i>&gt; &lt;<i>op</i>&gt; &lt;<i>expr2</i>&gt;</code>, where <code>&lt;<i>op</i>&gt;</code> is any predefined comparison operator, i.e. `= ≠ < > ≤ ≥ ∉ ∈ ⊂`, within the <code>&lt;<i>pattern</i>&gt;</code> of a clause.
+An _embedded assertion_ is an expression of the form <code>&lt;<i>expr1</i>&gt; &lt;<i>op</i>&gt; &lt;<i>expr2</i>&gt;</code>, where <code>&lt;<i>op</i>&gt;</code> is a predefined comparison operator, i.e. `= ≠ < > ≤ ≥ ∉ ∈ ⊂`, within the <code>&lt;<i>pattern</i>&gt;</code> of a clause.
+
+The comparison operator in an embedded assertion can be followed by `.` to indicate that the assertion doesn't affect the semantics of the program.
 
 At compile time, an embedded assertion is replaced in the <code>&lt;<i>pattern</i>&gt;</code> with a generated name <code>&lt;<i>name</i>&gt;</code>. The <code>&lt;<i>guard</i>&gt;</code> is then replaced with <code>&lt;<i>guard</i>&gt; ∧ &lt;<i>name</i>&gt; = &lt;<i>expr1</i>&gt; ∧ &lt;<i>name</i>&gt; &lt;<i>op</i>&gt; &lt;<i>expr2</i>&gt;</code>. No expression inside an embedded assertion is treated as an embedded assertion.
 
@@ -527,6 +531,8 @@ There is no predefined set of all tuples.
 ## Predefined infix functions
 
 The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ = ≠ < > ≤ ≥ ∈ ∉ ⊂ ∧ ∨`.
+
+The predefined comparison operators `= ≠ < > ≤ ≥ ∈ ∉ ⊂` can be followed by `.` to indicate that the operation can be omitted without changing the semantics of the program. A compiler option could switch evaluation of such operations on and off.
 
 ### Cons
 
