@@ -375,7 +375,7 @@ Within a clause, <code>&lt;<i>guard</i>&gt;</code> is a boolean-valued expressio
 
 A clause with more than one <code>&lt;<i>case</i>&gt;</code> is semantically equivalent to multiple clauses sharing the same <code>&lt;<i>pattern</i>&gt;</code>, each with a single <code>&lt;<i>case</i>&gt;</code>, but potentially more efficient.
 
-A <code>&lt;<i>guard</i>&gt;</code> followed by parentheses surrounding multiple cases is equivalent to adding the <code>&lt;<i>guard</i>&gt;</code> to each of the cases with an `∧` operation, but potentially more efficient.
+A <code>&lt;<i>guard</i>&gt;</code> followed by parentheses surrounding multiple cases is equivalent to adding the <code>&lt;<i>guard</i>&gt;</code> to the guard of each case with an `∧` operation, but potentially more efficient.
 
 Because of those equivalences, it suffices to describe only the semantics of clauses in the form <code>&lt;<i>pattern</i>&gt; | &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;</code>.
 
