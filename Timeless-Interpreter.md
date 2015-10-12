@@ -92,6 +92,6 @@ Some limitations of the interpreter:
 
 # TODO
 
-Implement `:use`, with name disambiguation.
+Implement `:use`. Assume that checking for duplicate names, and renaming to avoid capture, as already been done.
 
 Modify the interpreter to use Haskell-style thunks for all fn applications, and use atoms in context maps to cache values.
