@@ -917,7 +917,7 @@ Only one string is output to `stdout`, even if there is more than one value of t
 
 # Parser combinators
 
-Parser combinators are considered the normal facility in Timeless for reducing or transforming sequences, e.g. transforming `stdin` to `stdout`. Functions or sets defined with pattern or guard expressions involving `:` or `++` recognize matching inputs via backtracking search at run time.
+Parser combinators are considered the normal facility in Timeless for reducing or transforming sequences, e.g. transforming `stdin` to `stdout`. Functions or sets defined with destructuring `++` operations recognize matching inputs via backtracking search at run time.
 
 ## A parser that recognizes S-expressions and builds an AST
 
