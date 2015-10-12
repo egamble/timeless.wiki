@@ -25,7 +25,6 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Sequence syntax](#sequence-syntax)
   * [Tuple syntax](#tuple-syntax)
   * [Function comprehension syntax](#function-comprehension-syntax)
-  * [Nullary function syntax](#nullary-function-syntax)
   * [Set comprehension syntax](#set-comprehension-syntax)
   * [Empty function and set](#empty-function-and-set)
   * [Function application syntax](#function-application-syntax)
