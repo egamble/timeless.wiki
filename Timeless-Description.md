@@ -537,7 +537,7 @@ The predefined comparison operators can be followed by `.`, i.e. ``=. ≠. <. >.
 
 Debugging assertions can be [embedded](#embedded-assertions) in patterns. When embedded debugging assertions are not evaluated, the compiler treats them as having been replaced by their left sides.
 
-An editor could optionally optionally omit such operations, or highlight them rather than display the `.`.
+An editor could optionally optionally omit such operations, or highlight them rather than display the `.` suffix.
 
 ### Cons
 
