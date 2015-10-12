@@ -373,13 +373,17 @@ Characters following a `#` on a line are comments, except for `#use` and `#infix
 
 Within a clause, <code>&lt;<i>guard</i>&gt;</code> is a boolean-valued expression. A missing guard expression is `true`. The guard delimiter `|` is often read aloud as "such that".
 
-A clause with multiple <code>| &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;</code> parts is semantically equivalent to multiple clauses sharing the same pattern, so it suffices to describe the semantics of a clause with a single guard expression.
+A clause with more than one <code>&lt;<i>case</i>&gt;</code> is semantically equivalent to multiple clauses sharing the same <code>&lt;<i>pattern</i>&gt;</code>, each with a single <code>&lt;<i>case</i>&gt;</code>, but potentially producing more efficient code.
+
+A <code>&lt;<i>guard</i>&gt;</code> followed by parentheses surrounding multiple cases is equivalent to adding the guard to each of the cases with an `∧` operation, but potentially producing more efficient code.
+
+Because of those equivalences, it suffices to describe only the semantics of clauses in the form <code>&lt;<i>pattern</i>&gt; | &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;</code>.
 
 The compiler puts each clause into _normal_ form by generating a new name <code>&lt;<i>arg name</i>&gt;</code> and rewriting the clause with a new guard expression as
 
 <code>&lt;<i>arg name</i>&gt; | &lt;<i>pattern</i>&gt; = &lt;<i>arg name</i>&gt; ∧ &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;</code>.
 
-Because of this rewriting of clause structure, it suffices to describe only the semantics of clauses in normal form, i.e. whose pattern is a single unbound name.
+Because of this rewriting of clause structure, it further suffices to describe only the semantics of clauses in normal form, i.e. whose pattern is a single unbound name.
 
 When a clause in normal form is applied to a value `v`, <code>&lt;<i>arg name</i>&gt;</code> is bound to the value `v` within the the guard and value expressions.
 
