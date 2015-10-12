@@ -48,6 +48,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
 * [Predefined sets and functions](#predefined-sets-and-functions)
   * [Predefined sets](#predefined-sets)
   * [Predefined infix functions](#predefined-infix-functions)
+    * [Debugging assertions](#debugging-assertions)
     * [Cons](#cons)
     * [Concatenation](#concatenation)
     * [Union and intersection](#union-and-intersection)
@@ -239,7 +240,7 @@ Second, <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> in a pattern, where
 
 The predefined operators are `* / + - : ++ ∩ ∪ = ≠ < > ≤ ≥ ∈ ∉ ⊂ ∧ ∨`.
 
-The predefined comparison operators `= ≠ < > ≤ ≥ ∈ ∉ ⊂` can be followed by `.` to indicate that the operation can be omitted without changing the semantics of the program. An editor could highlight such operations or optionally omit them.
+The comparison operators `= ≠ < > ≤ ≥ ∈ ∉ ⊂` can be followed by `.` to indicate a [debugging assertion](#debugging-assertions).
 
 ### User-defined operators
 
@@ -416,7 +417,7 @@ Accidental use of bound names can be avoided in an editor if free names are high
 
 ## Embedded assertions
 
-An _embedded assertion_ is an expression of the form <code>&lt;<i>expr1</i>&gt; &lt;<i>op</i>&gt; &lt;<i>expr2</i>&gt;</code>, where <code>&lt;<i>op</i>&gt;</code> is a predefined comparison operator, i.e. `= ≠ < > ≤ ≥ ∉ ∈ ⊂` or `=. ≠. <. >. ≤. ≥. ∉. ∈. ⊂.`, within the <code>&lt;<i>pattern</i>&gt;</code> of a clause.
+An _embedded assertion_ is an expression of the form <code>&lt;<i>expr1</i>&gt; &lt;<i>op</i>&gt; &lt;<i>expr2</i>&gt;</code>, where <code>&lt;<i>op</i>&gt;</code> is a predefined comparison operator, i.e. `= ≠ < > ≤ ≥ ∉ ∈ ⊂`, within the <code>&lt;<i>pattern</i>&gt;</code> of a clause.
 
 At compile time, an embedded assertion is replaced in the <code>&lt;<i>pattern</i>&gt;</code> with a generated name <code>&lt;<i>name</i>&gt;</code>. The <code>&lt;<i>guard</i>&gt;</code> is then replaced with <code>&lt;<i>guard</i>&gt; ∧ &lt;<i>name</i>&gt; = &lt;<i>expr1</i>&gt; ∧ &lt;<i>name</i>&gt; &lt;<i>op</i>&gt; &lt;<i>expr2</i>&gt;</code>. No expression inside an embedded assertion is treated as an embedded assertion.
 
@@ -530,7 +531,13 @@ There is no predefined set of all tuples.
 
 The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ = ≠ < > ≤ ≥ ∈ ∉ ⊂ ∧ ∨`.
 
-The predefined comparison operators `= ≠ < > ≤ ≥ ∈ ∉ ⊂` can be followed by `.` to indicate that the operation can be omitted without changing the semantics of the program. A compiler option could switch evaluation of such operations on and off.
+## Debugging assertions
+
+The predefined comparison operators can be followed by `.`, i.e. ``=. ≠. <. >. ≤. ≥. ∈. ∉. ⊂.`, to indicate to the compiler that the operation is a debugging assertion and can be omitted without changing the semantics of the program. A compiler option switches evaluation of such operations on and off.
+
+Debugging assertions can be [embedded](#embedded-assertions) in patterns. When embedded debugging assertions are not evaluated, the compiler treats them as having been replaced by their left sides.
+
+An editor could optionally optionally omit such operations, or highlight them rather than display the `.`.
 
 ### Cons
 
