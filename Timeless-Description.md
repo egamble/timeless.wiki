@@ -498,11 +498,14 @@ Currently, unification of expressions with unbound names is limited to the so-ca
 * sequence literals,
 * tuple literals,
 * fn comprehensions without guards and with patterns that are atomic literals, i.e. literal numbers, characters and strings,
-* operations of the form `f ∪ _`, where `f` is a destructuring fn comprehension.
+* operations of the form `f ∪ _`, where `f` is a destructuring fn comprehension,
+* `+ - * /` operations, where one side has no unbound names.
 
 Destructuring expressions can contain unbound names, other destructuring expressions, and any expression with only bound names.
 
 A destructuring fn comprehension `f` can only unify with a fn whose domain is equal to the domain of `f`. An operation `f ∪ _`, where `f` is a destructuring fn comprehension, will unify with any fn whose domain is a superset of the domain of `f`.
+
+Currently, only `++` destructuring operations can have multiple bindings.
 
 ## Type checking and inference
 
@@ -929,70 +932,9 @@ Only one string is output to `stdout`, even if there is more than one value of t
 
 Parser combinators are considered the normal facility in Timeless for reducing or transforming sequences, e.g. transforming `stdin` to `stdout`. Functions or sets defined with destructuring `++` operations recognize inputs via backtracking search.
 
-## A parser that recognizes S-expressions and builds an AST
+Examples:
 
-```
-WS             = {\space, \tab, \newline, \nospace}
-Paren          = {\(, \)}
-
-Alpha          = Img(\a .. \z ++ \A .. \Z)
-Alphanum       = Alpha ∪ Img(\0 .. \9)
-Alphanum_str   = {'', (∈ Alphanum) : (∈ Alphanum_str)}
-Symbol         = {(∈ Alpha) : (∈ Alphanum_str)}
-
-# Sep is the set of separator characters on which to split.
-# The separator characters are left in the output sequence, while
-# the characters in between the separators are collected into strings.
-
-lex_split =
-{Sep ↦
- {'' ↦ [],
-  c : cs | r = lex_split Sep cs
-   (| c ∈ Sep  ↦ c : r
-    |          ↦ {[] ↦ [[c]],
-                   t : ts | t ∈ Sep  ↦ [c] : r
-                          |          ↦ c : t : ts
-                  } r
-   )
- }
-}
-
-lex_remove_ws = remove WS
-
-# Check that all tokens are either parenthesis characters or symbol strings.
-
-lex_check = map {t ∈ Symbol ∪ Paren  ↦ t}
-
-lex = lex_check ∘ lex_remove_ws ∘ lex_split (WS ∪ Paren)
-
-parse =
-{[] ↦ [],
- (t ∉ Paren) : ts          ↦ t : parse ts,
- '(' ++ body ++ ')' ++ ts  ↦ parse body : parse ts
-}
-
-lex_parse = parse ∘ lex
-```
-
-The generated AST is ignored in this example definition of `stdout`.
-
-```
-stdout =
-{s | _ = lex_parse s  ↦ "match"
-   |                  ↦ "no match"
-}
-stdin
-```
-
-which is equivalent to:
-
-```
-stdout =
-{∈ Dom lex_parse  ↦ "match",
- _                ↦ "no match"
-}
-stdin
-```
+* [A parser that recognizes S-expressions and builds an AST](https://github.com/egamble/timeless/blob/master/src/tls/sexp.tl)
 
 ## A parser that recognizes composite-length strings
 

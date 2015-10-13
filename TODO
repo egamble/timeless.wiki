@@ -6,4 +6,6 @@ Make emacs abbrevs for TL Unicode->ASCII that work for both .tl and .tls files.
 
 Add matrix fns, where matrices are fns from tuples of naturals. No syntax for matrices, but there's a fn that changes arrays of arrays into matrices and vice versa.
 
+Add seq comprehensions. These comprehensions are generative, like Haskell list comprehensions. Unlike Haskell, ∈ s doesn't yield the elements of the seq. The idiom to use is ∈ Img s, which is guaranteed to produce the elements in order.
+
 Remember: a TOC can be generated with /usr/local/bin/gh-md-toc in Ubuntu, which comes from https://github.com/ekalinin/github-markdown-toc.
