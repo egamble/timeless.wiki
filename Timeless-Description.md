@@ -127,11 +127,11 @@ Timeless functions take both of the roles that in other languages are played by 
 
 ## Sequences
 
-Sequences are fns with domain `0` to `n` (where `n` can be `∞`). Sequences can be applied in the same way as other fns. `Dom` and `Img` apply to sequences in the same way they apply to other fns.
+Sequences are fns with domain `0` to `n` (where `n` can be `∞`). Sequences can be applied in the same way as other fns. `Dm` and `Im` apply to sequences in the same way they apply to other fns.
 
 ## Strings
 
-Strings are sequences of characters. Strings can be applied in the same way as other fns. `Dom` and `Img` apply to strings in the same way they apply to other fns.
+Strings are sequences of characters. Strings can be applied in the same way as other fns. `Dm` and `Im` apply to strings in the same way they apply to other fns.
 
 ## Tuples
 
@@ -608,9 +608,9 @@ There is a prefix unary fn `-` (numeric negation) which be distinguished from th
 
 ### Domain and image
 
-`Dom` returns the domain of a fn. `Img` returns the image of a fn, meaning the image of the domain through the fn. The compiler will not always be able to figure out the image of a fn.
+`Dm` returns the domain of a fn. `Im` returns the image of a fn, meaning the image of the domain through the fn. The compiler will not always be able to figure out the image of a fn.
 
-`Dom` and `Img` can be applied to sequences, including strings.
+`Dm` and `Im` can be applied to sequences, including strings.
 
 The image of `a .. b` is the set of integers or characters from `a` to `b`. The image of a sequence is exactly the elements of the sequence.
 
@@ -623,7 +623,7 @@ The image of `a .. b` is the set of integers or characters from `a` to `b`. The 
 `len` is predefined, but it could have been defined as:
 
 ```
-len = {s ∈ Seq ↦ card (Dom s)}
+len = {s ∈ Seq ↦ card (Dm s)}
 ```
 
 ### Character conversion
@@ -655,7 +655,7 @@ SetOf = {S ↦ {T | T ⊂ S}}
 ```
 
 ```
-SeqOf = {S ↦ {s ∈ Seq | Img s ⊂ S}}
+SeqOf = {S ↦ {s ∈ Seq | Im s ⊂ S}}
 ```
 
 Alternatively:
@@ -666,10 +666,10 @@ SeqOf = {S ↦ {s ∈ Seq ∩ (Nat ⇸ S)}
 
 ### Image of a set under a function
 
-`ImgOf` applied to a set `S` and a fn `f` returns the image of `S` under `f`:
+`ImOf` applied to a set `S` and a fn `f` returns the image of `S` under `f`:
 
 ```
-ImgOf = {S ↦ {f ↦ Img {x ∈ S ↦ f x}}}
+ImOf = {S ↦ {f ↦ Im {x ∈ S ↦ f x}}}
 ```
 
 ## Library infix functions
@@ -739,7 +739,7 @@ The right side of an integer-valued range can be `∞`.
 
 (→) =
 {A ∈ Set ↦ {B ∈ Set ↦
- {f ∈ Fn | Dom f = A ∧ Img f ⊂ B}}}
+ {f ∈ Fn | Dm f = A ∧ Im f ⊂ B}}}
 ```
 
 ```
@@ -747,7 +747,7 @@ The right side of an integer-valued range can be `∞`.
 
 (⇸) =
 {A ∈ Set ↦ {B ∈ Set ↦
- {f ∈ Fn | Dom f ⊂ A ∧ Img f ⊂ B}}}
+ {f ∈ Fn | Dm f ⊂ A ∧ Im f ⊂ B}}}
 
 ```
 
