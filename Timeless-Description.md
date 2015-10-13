@@ -930,37 +930,12 @@ Only one string is output to `stdout`, even if there is more than one value of t
 
 # Parser combinators
 
-Parser combinators are considered the normal facility in Timeless for reducing or transforming sequences, e.g. transforming `stdin` to `stdout`. Functions or sets defined with destructuring `++` operations recognize inputs via backtracking search.
+Parser combinators are a typical mechanism in Timeless for recognizing and transforming sequences, e.g. transforming `stdin` to `stdout`. Function or set comprehensions with patterns containing `++` operations can recognize inputs via backtracking search.
 
 Examples:
 
-* [A parser that recognizes S-expressions and builds an AST](https://github.com/egamble/timeless/blob/master/src/tls/sexp.tl)
-
-## A parser that recognizes composite-length strings
-
-This works on strings whose length is composite (i.e. not prime) where all the characters are the same and, more generally, on strings that are the concatenation of a composite number of identical strings.
-
-```
-repeat* = {s  ↦ {'',  repeat+ s}}
-repeat+ = {s  ↦ {s ++ repeat* s}}
-
-Composite = {s ++ (∈ repeat+ s) | len s > 1}
-
-```
-
-Alternatively,
-
-```
-Composite = {s ++ s ++ (∈ repeat* s) | len s > 1}
-```
-
-```
-stdout =
-{∈ Composite  ↦ "composite",
- _            ↦ "not composite"
-}
-stdin
-```
+* [A parser that recognizes S-expressions and builds an AST](https://github.com/egamble/timeless/blob/master/src/tl/sexp.tl)
+* [A parser that recognizes composite-length strings](https://github.com/egamble/timeless/blob/master/src/tl/composite.tl)
 
 # Factorial example
 
