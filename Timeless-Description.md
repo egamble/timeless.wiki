@@ -930,7 +930,7 @@ Only one string is output to `stdout`, even if there is more than one value of t
 
 # Parser combinators
 
-Timeless is well suited for writing parser combinators that recognize and transform sequences, e.g. transform `stdin` to `stdout`. Function or set comprehensions with patterns containing `++` operations can recognize inputs via backtracking search.
+Timeless is well suited for writing parser combinators that recognize and transform sequences, e.g. transforming `stdin` to `stdout`. Function or set comprehensions with patterns containing `++` operations can recognize inputs via backtracking search.
 
 Examples:
 
