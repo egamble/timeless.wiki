@@ -74,13 +74,13 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Library prefix functions](#library-prefix-functions)
     * [Identity](#identity)
     * [Increment and decrement](#increment-and-decrement)
-    * [Domain cardinality](#domain-cardinality)
     * [Conditional](#conditional)
     * [Boolean negation](#boolean-negation)
     * [Logical implication](#logical-implication)
     * [Flip](#flip)
     * [Sequence extraction](#sequence-extraction)
     * [Higher order sequence functions](#higher-order-sequence-functions)
+    * [Zip](#zip)
 * [Source files](#source-files)
   * [Importing definitions from another file](#importing-definitions-from-another-file)
   * [Command line programs](#command-line-programs)
@@ -618,6 +618,14 @@ The image of `a .. b` is the set of integers or characters from `a` to `b`. The 
 
 `card` gives the cardinality of a set. `card` of an infinite set is `∞`.
 
+`len` gives the length of a sequence. `len` of an infinite sequence is `∞`.
+
+`len` is predefined, but it could have been defined as:
+
+```
+len = {s ∈ Seq ↦ card (Dom s)}
+```
+
 ### Character conversion
 
 `charInt` converts a character to an Unicode code point integer. `intChar` is the inverse of `charInt`.
@@ -751,7 +759,7 @@ The right side of an integer-valued range can be `∞`.
 #infix 3 ⊃
 
 (⊃) =
-{S ∈ Set ↦ {T ∈ Set ↦ T ⊂ S}}
+{S ∈. Set ↦ {T ∈. Set ↦ T ⊂ S}}
 ```
 
 ## Library prefix functions
@@ -767,14 +775,6 @@ identity = {x ↦ x}
 ```
 inc = {x ↦ x + 1}
 dec = {x ↦ x - 1}
-```
-
-### Domain cardinality
-
-`len` gives the cardinality of the domain of a fn. `len` applied to a sequence gives the length. `len` of an infinite sequence is `∞`.
-
-```
-len = card ∘ Dom
 ```
 
 ### Conditional
@@ -902,6 +902,16 @@ foldr =
 mapcat =
 {f ↦ {s ↦
  reduce ++ [] (map f s)}}
+```
+
+### Zip
+
+```
+zip =
+{[] ↦ {_ ∈ Seq ↦ []},
+ x1 : xs1 ↦
+  {[] ↦ [],
+   x2 : xs2 ↦ (x1, x2) : zip xs1 xs2}}
 ```
 
 # Source files
