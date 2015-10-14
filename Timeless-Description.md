@@ -2,7 +2,7 @@ Timeless is a functional, side effect-free, [non-strict](http://en.wikipedia.org
 
 Because Timeless is side effect-free and non-strict, the compiler is free to lazily evaluate expressions, and to make any substitutions of expressions with other provably-equivalent expressions.
 
-Type checking in Timeless is dynamic because types are specified with assertions involving first-class objects such as sets. Static type analysis is theoretically possible for sufficiently simple assertions.
+Type checking in Timeless is dynamic because types are specified with assertions involving first-class objects such as sets.
 
 # Table of Contents
 
@@ -44,6 +44,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Evaluation and backtracking](#evaluation-and-backtracking)
   * [Unification](#unification)
   * [Type checking and inference](#type-checking-and-inference)
+  * [Type policy](#type-policy)
 * [Predefined sets and functions](#predefined-sets-and-functions)
   * [Predefined sets](#predefined-sets)
   * [Predefined infix functions](#predefined-infix-functions)
@@ -515,19 +516,33 @@ Explicit and implicit type checking are treated the same with regard to control 
 
 Type checking is necessarily dynamic because assertions can involve objects that are computed, rather than predefined. For example, set membership involving a computed set could be difficult or impossible to check at compile time.
 
-For some expressions with sufficiently simple assertions, a Timeless compiler could, theoretically, do static type checking and type inference. To the extent static type analysis is possible, it could be useful for detecting unreachable clauses, finding cases that will propagate failures to `stdout` or the REPL, and optimizing generated code.
+In some cases a Timeless compiler could, theoretically, do static type checking and type inference. To the extent static type analysis is possible, it could be useful for detecting unreachable clauses, finding cases that will propagate failures to `stdout` or the REPL, and optimizing generated code.
 
 References in this document to "inference" refer to a theoretical static type checker.
 
+## Type policy
+
+There is a trade-off in Timeless, as in other dynamically-typed languages, between three approaches to typing a function definition:
+
+1. Broadly asserting simple (non-dependent) types that cover all cases.
+2. Using type assertions only for the cases that aren't implicitly typed, but with an overall simple type for the function.
+3. Omitting type assertions, meaning some cases are implicitly typed while other cases are untyped.
+
+The first approach yields a simple contract which can make programming easier ("safer") and also, theoretically, allow static type checking. The second approach can have the advantages of the first approach while potentially being more efficient for some cases.
+
+The third approach, omitting type assertions, means the code can be more efficient for all cases, but can also change the the type of the function to a [dependent type](https://en.wikipedia.org/wiki/Dependent_type), making static type checking difficult. Untyped cases can be especially efficient when the value of an argument isn't used, so a lazy value doesn't have to be forced just to check its type.
+
+Functions described in this document generally follow either the first or second approach. The three approaches are illustrated in the definition of [`zip`](#zip).
+
 # Predefined sets and functions
 
-Predefined sets and fns are built in to the Timeless compiler, i.e. they are not themselves written in Timeless. Generally, only sets and fns that can't be defined as Timeless code are predefined.
+Predefined sets and fns are built in to the Timeless compiler, i.e. they are not themselves written in Timeless. Some sets and fns are predefined for efficiency and some because they can't be defined as Timeless code.
 
 ## Predefined sets
 
 The names of the predefined sets are: `Obj`, `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Seq`, `Str`.
 
-There is no predefined set of all tuples.
+There is no predefined set of all tuples, as there are no functions that operate on tuples of all arities.
 
 ## Predefined infix functions
 
@@ -707,9 +722,9 @@ The right side of an integer-valued range can be `∞`.
  {a ↦ [a],
   b ∈ Int | a < b ⟼ a : (inc a .. b)},
 
- c ∈ Char ↦
+ c ∈. Char ↦
  {c ↦ [c],
-  d ∈ Char | (a = charInt c) ∧ (b = charInt d) ∧ a < b ⟼
+  d ∈. Char | (a = charInt c) ∧ (b = charInt d) ∧ a < b ⟼
    c : (intChar(inc a) .. d)}}
 ```
 
@@ -721,7 +736,7 @@ The right side of an integer-valued range can be `∞`.
 #infixl 4 --
 
 (--) =
-{S1 ∈ Set ↦ {S2 ∈ Set ↦
+{S1 ∈. Set ↦ {S2 ∈. Set ↦
  {x ∈ S1 | x ∉ S2}}}
 }
 ```
@@ -738,7 +753,7 @@ The right side of an integer-valued range can be `∞`.
 #infixr 4 →
 
 (→) =
-{A ∈ Set ↦ {B ∈ Set ↦
+{A ∈. Set ↦ {B ∈. Set ↦
  {f ∈ Fn | Dm f = A ∧ Im f ⊂ B}}}
 ```
 
@@ -746,7 +761,7 @@ The right side of an integer-valued range can be `∞`.
 #infixr 4 ⇸
 
 (⇸) =
-{A ∈ Set ↦ {B ∈ Set ↦
+{A ∈. Set ↦ {B ∈. Set ↦
  {f ∈ Fn | Dm f ⊂ A ∧ Im f ⊂ B}}}
 
 ```
@@ -808,7 +823,7 @@ implies = {p ↦ {q ↦ ¬ p ∨ q}}
 ### Flip
 
 ```
-flip = {f ∈ (Obj ⇸ Fn) ↦ {a ↦ {b ↦ f b a}}}
+flip = {f ∈. (Obj ⇸ Fn) ↦ {a ↦ {b ↦ f b a}}}
 ```
 
 Or more simply:
@@ -906,9 +921,31 @@ mapcat =
 
 ### Zip
 
+Three definitions of `zip` are given, illustrating three approaches to [type policy](#type-policy).
+
+
+```
+zip =
+{s1 ∈ Seq ↦
+ {s2 ∈ Seq
+  | s1 = [] ∨ s2 = [] ↦ []
+  | s1 = x1 : xs1 ∧ s2 = x2 : xs2
+  ↦ (x1, x2) : zip xs1 xs2}}
+```
+
+
 ```
 zip =
 {[] ↦ {∈ Seq ↦ []},
+ x1 : xs1 ↦
+  {[] ↦ [],
+   x2 : xs2 ↦ (x1, x2) : zip xs1 xs2}}
+```
+
+
+```
+zip =
+{[] ↦ {_ ↦ []},
  x1 : xs1 ↦
   {[] ↦ [],
    x2 : xs2 ↦ (x1, x2) : zip xs1 xs2}}
