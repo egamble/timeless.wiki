@@ -928,7 +928,7 @@ Three definitions of `zip` are given, illustrating three approaches to [type pol
 zip =
 {s1 ∈ Seq ↦
  {s2 ∈ Seq
-  | s1 = [] ∨ s2 = [] ↦ []
+  | s1 = [] ∨ s2 = []  ↦ []
   | s1 = x1 : xs1 ∧ s2 = x2 : xs2
   ↦ (x1, x2) : zip xs1 xs2}}
 ```
@@ -939,7 +939,7 @@ zip =
 {[] ↦ {∈ Seq ↦ []},
  x1 : xs1 ↦
   {[] ↦ [],
-   x2 : xs2 ↦ (x1, x2) : zip xs1 xs2}}
+   x2 : xs2  ↦ (x1, x2) : zip xs1 xs2}}
 ```
 
 
@@ -948,7 +948,7 @@ zip =
 {[] ↦ {_ ↦ []},
  x1 : xs1 ↦
   {[] ↦ [],
-   x2 : xs2 ↦ (x1, x2) : zip xs1 xs2}}
+   x2 : xs2  ↦ (x1, x2) : zip xs1 xs2}}
 ```
 
 # Source files
