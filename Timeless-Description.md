@@ -11,11 +11,11 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Numbers](#numbers)
   * [Booleans](#booleans)
   * [Characters](#characters)
-  * [Sets](#sets)
   * [Functions](#functions)
   * [Sequences](#sequences)
   * [Strings](#strings)
   * [Tuples](#tuples)
+  * [Sets](#sets)
 * [Syntax](#syntax)
   * [UTF-8 encoding](#utf-8-encoding)
   * [Atom separation](#atom-separation)
@@ -36,11 +36,11 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Precedence and associativity table](#precedence-and-associativity-table)
   * [Comments](#comments)
 * [Semantics](#semantics)
+  * [Application semantics](#application-semantics)
+  * [Set membership semantics](#set-membership-semantics)
   * [Function comprehension semantics](#function-comprehension-semantics)
   * [Shadowing and closures](#shadowing-and-closures)
   * [Embedded assertions](#embedded-assertions)
-  * [Application semantics](#application-semantics)
-  * [Set operation semantics](#set-operation-semantics)
   * [Evaluation and backtracking](#evaluation-and-backtracking)
   * [Unification](#unification)
   * [Type checking and inference](#type-checking-and-inference)
@@ -94,7 +94,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
 
 # Data types
 
-There are six fundamental types of objects: numbers, booleans, characters, sets, functions (called "fns") and tuples. Sequences are a subtype of functions, and strings are a subtype of sequences.
+There are five fundamental types of objects: numbers, booleans, characters, functions (called "fns") and tuples. Sequences are a subtype of functions, and strings are a subtype of sequences. Sets are a subtype of functions.
 
 ## Numbers
 
@@ -109,10 +109,6 @@ There is a numeric value `∞` representing the cardinality of infinite sets. In
 ## Characters
 
 Characters are boxed Unicode code points. The predefined fn `charInt` can convert a character to a code point integer. `intChar` is the inverse of `charInt`.
-
-## Sets
-
-There are both predefined and user-defined sets. Predefined sets include `Obj`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Seq`, and `Str`. Sets are primarily useful in assertions.
 
 ## Functions
 
@@ -136,7 +132,15 @@ Strings are sequences of characters. Strings can be applied in the same way as o
 
 ## Tuples
 
-Tuples are an alternative to sequences for containing multiple objects in a given order. Tuples are not functions and can't be applied. There are no singleton or empty tuples.
+Tuples are an alternative to sequences for containing multiple objects in a given order. There are no singleton or empty tuples.
+
+Tuples are not functions, but tuples of sets are considered sets and can therefore be applied.
+
+## Sets
+
+Sets are functions that map domain values to `true`. There are both predefined and user-defined sets. Predefined sets include `Obj`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Seq`, and `Str`. Sets are primarily useful in assertions.
+
+The set `Set` includes tuples of sets, which are considered Cartesian products of sets.
 
 # Syntax
 
@@ -202,15 +206,13 @@ The character `⟼` is an alternative to `↦`.
 
 ## Set comprehension syntax
 
-Set comprehension syntax is <code>{&lt;<i>clause</i>&gt;, …}</code>.
-
-<code>&lt;<i>clause</i>&gt;</code> is either <code>&lt;<i>pattern</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt; | &lt;<i>guard</i>&gt;</code>.
+In a fn comprehension, a clause that omits <code>↦ &lt;<i>value</i>&gt;</code> implicitly maps to `true`. If all clauses explicitly or implicitly map to `true`, the fn is a member of `Set`.
 
 ## Empty function and set
 
-The empty fn is denoted `nil`. The empty set is denoted `{}`.
+The empty fn and empty set is denoted `{}`.
 
-The literal empty sequence `[]` and literal empty strings `''` and `""` are technically equal to the empty fn `nil`. Nonetheless, the compiler considers `[]` a sequence and `''` and `""` as strings for purposes of type inference.
+The literal empty sequence `[]` and literal empty strings `''` and `""` are technically equal to the empty fn `{}`. Nonetheless, the compiler considers `[]` a sequence and `''` and `""` as strings for purposes of type inference.
 
 ## Application syntax
 
@@ -373,6 +375,16 @@ Characters following a `#` on a line are comments, except for `#use` and `#infix
 
 # Semantics
 
+## Application semantics
+
+Sets, sequences and strings can be applied, as they are functions.
+
+## Set membership semantics
+
+An operation `x ∈ S`, where `S` is a set, is evaluated by applying `S` to `x`, then returning `true` if the application succeeds and `false` if it fails.
+
+Evaluation of `⊂` operations hasn't been worked out yet, but necessarily has to be handled differently for different kinds of sets, e.g. predefined sets, sets of constants, power sets, etc.
+
 ## Function comprehension semantics
 
 Within a clause, <code>&lt;<i>guard</i>&gt;</code> is a boolean-valued expression. A missing guard expression is `true`. The guard delimiter `|` is often read aloud as "such that".
@@ -458,16 +470,6 @@ Examples:
   </tr>
 </table>
 
-## Application semantics
-
-Only functions (not sets) can be applied. Sequences and strings can be applied, as they are functions.
-
-## Set operation semantics
-
-An operation `x ∈ S`, where `S` is defined by a set comprehension, is evaluated as if `S` is a function applied to `x`, with every clause containing an implicit `↦ true`. Unions, intersections, and differences of sets are evaluated as boolean combinations of boolean-valued functions.
-
-Evaluation of `⊂` operations hasn't been worked out yet, but necessarily has to be handled differently for different kinds of sets, e.g. predefined sets, sets of constants, power sets, etc.
-
 ## Evaluation and backtracking
 
 The semantics of expression evaluation are as follows.
@@ -534,9 +536,9 @@ The third approach, omitting type assertions, means the code can be more efficie
 
 Functions described in this document generally follow either the first or second approach. The three approaches are illustrated in the definition of [`zip`](#zip).
 
-# Predefined sets and functions
+# Predefined functions
 
-Predefined sets and fns are built in to the Timeless compiler, i.e. they are not themselves written in Timeless. Some sets and fns are predefined for efficiency and some because they can't be defined as Timeless code.
+Predefined fns are built in to the Timeless compiler, i.e. they are not themselves written in Timeless. Some fns are predefined for efficiency and some because they can't be defined as Timeless code.
 
 ## Predefined sets
 
@@ -589,11 +591,9 @@ A non-string sequence can be concat'ed with a string.
 
 `∩` and `∪` are intersection and union of sets.
 
-The union operator `∪` can also operate on functions. The domain of `f ∪ g`, where `f` and `g` are fns, is the union of the domains of `f` and `g`. When the domains of `f` and `g` overlap, the values of `f` take precedence over those of `g`. This implies that <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>{&lt;<i>clause1</i>&gt;} ∪ {&lt;<i>clause2</i>&gt;}</code> for both set and fn literals. Combining fns in this way is particularly useful for writing parser rules.
+The union operator `∪` can also operate on non-set functions. The domain of `f ∪ g`, where `f` and `g` are fns, is the union of the domains of `f` and `g`. When the domains of `f` and `g` overlap, the values of `f` take precedence over those of `g`. This implies that <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>{&lt;<i>clause1</i>&gt;} ∪ {&lt;<i>clause2</i>&gt;}</code> for both set and fn literals.
 
-`∪` can also be used to add missing keys to a fn so that it can be passed to another fn. E.g. if the argument to `f` must be a fn with keys `'foo'` and `'bar'`, then a fn `g` which may be missing keys `'foo'` or `'bar'` can be passed as an argument to `f` with some default values for the missing keys as `f (g ∪ {'foo' ↦ nil, 'bar' ↦ nil})`.
-
-`∪` does not allow a set on one side with a function on the other. In the absence of information to the contrary, the compiler will infer that `∪` applies to sets, not fns.
+`∪` can be used to add missing keys to a fn so that it can be passed to another fn. E.g. if the argument to `f` must be a fn with keys `'foo'` and `'bar'`, then a fn `g` which may be missing keys `'foo'` or `'bar'` can be passed as an argument to `f` with some default values for the missing keys as `f (g ∪ {'foo' ↦ nil, 'bar' ↦ nil})`.
 
 ### Numeric comparison
 
@@ -603,13 +603,7 @@ The numeric and equality comparison operators `= ≠ < > ≤ ≥` can be chained
 
 `∈`, `∉` and `⊂` are _member of_, _not member of_ and _subset of_.
 
-The right side of `∈` and `∉`, and either side of `⊂`, can be a set, fn or tuple.
-
-If `f ∈ g`, where `g` is a fn, then `f` must be a fn with the same domain as `g` and such that `f x ∈ g x` for all `x` in the domain of `f`. This enables assertions such as `[n, s] ∈ [Int, Str]` and `x ∈ {'foo' ↦ Int}`. A similar interpretation applies for `∉` and `⊂`.
-
-The right side of `∈` and `∉`, and either side of `⊂`, can also be a tuple of sets, which is interpreted as a Cartesian product of sets, to enable assertions such as `(n, s) ∈ (Int, Str)`.
-
-Fns and tuples can be combined in set comparisons, e.g. `[s, (x, y)] ∈ [Str, (Num, Num)]` and `x ∈ {'foo' ↦ (Num, Num)}`.
+The right side of `∈` and `∉`, and each side of `⊂`, must be a set. Tuples of sets are considered Cartesian products of sets, which enables assertions such as `(n, s) ∈ (Int, Str)`.
 
 ### Boolean operators
 
@@ -623,7 +617,7 @@ There is a prefix unary fn `-` (numeric negation) which be distinguished from th
 
 ### Domain and image
 
-`Dm` returns the domain of a fn. `Im` returns the image of a fn, meaning the image of the domain through the fn. The compiler will not always be able to figure out the image of a fn.
+`Dm` returns the domain set of a fn. `Im` returns the image set of a fn, meaning the image of the domain through the fn. The compiler will not always be able to figure out the image of a fn.
 
 `Dm` and `Im` can be applied to sequences, including strings.
 
@@ -645,9 +639,9 @@ len = {s ∈ Seq ↦ card (Dm s)}
 
 `charInt` converts a character to an Unicode code point integer. `intChar` is the inverse of `charInt`.
 
-# Library sets and functions
+# Library functions
 
-These are definitions of sets and fns that can be written in terms of predefined Timeless objects. Such definitions are imported via `#use`. The particular names chosen here are referenced elsewhere in this document, but could be changed as they are not built in to the compiler.
+These are definitions of fns that can be written in terms of predefined Timeless objects. Such definitions are imported via `#use`. The particular names chosen here are referenced elsewhere in this document, but could be changed as they are not built in to the compiler.
 
 ## Library sets and set-producing functions
 
@@ -754,7 +748,7 @@ The right side of an integer-valued range can be `∞`.
 
 (→) =
 {A ∈. Set ↦ {B ∈. Set ↦
- {f ∈ Fn | Dm f = A ∧ Im f ⊂ B}}}
+ {f ∈. Fn | Dm f = A ∧ Im f ⊂ B}}}
 ```
 
 ```
@@ -762,7 +756,7 @@ The right side of an integer-valued range can be `∞`.
 
 (⇸) =
 {A ∈. Set ↦ {B ∈. Set ↦
- {f ∈ Fn | Dm f ⊂ A ∧ Im f ⊂ B}}}
+ {f ∈. Fn | Dm f ⊂ A ∧ Im f ⊂ B}}}
 
 ```
 
