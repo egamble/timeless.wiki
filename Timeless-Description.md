@@ -100,7 +100,7 @@ There are five fundamental types of objects: numbers, booleans, characters, func
 
 Numbers, initially anyway, comprise integers (probably longs or bigints) and floats (probably doubles). For simplicity, a float and an integer with the same numerical value are considered equal in Timeless. The set of numbers `Num` thus (conceptually anyway) includes each numerical value only once, and `Int ⊂ Num`.
 
-There is a numeric value `∞` representing the cardinality of infinite sets. In Timeless all infinite sets are considered to have the same cardinality. E.g. `card Obj = ∞`. `∞` is greater than all other numbers. `∞` is in the sets `Int` and `Num`.
+There is a numeric value `∞` representing the cardinality of infinite sets. In Timeless all infinite sets are considered to have the same cardinality. E.g. `len Obj = ∞`. `∞` is greater than all other numbers. `∞` is in the sets `Int` and `Num`.
 
 ## Booleans
 
@@ -625,15 +625,9 @@ The image of `a .. b` is the set of integers or characters from `a` to `b`. The 
 
 ### Cardinality
 
-`card` gives the cardinality of a set. `card` of an infinite set is `∞`.
+`len` gives the cardinality of the domain of a fn. `len` can be applied to sets and sequences. `len` of a fn with infinite domain is `∞`.
 
-`len` gives the length of a sequence. `len` of an infinite sequence is `∞`.
-
-`len` is predefined, but it could have been defined as:
-
-```
-len = {s ∈ Seq ↦ card (Dm s)}
-```
+The compiler will not always be able to figure out the cardinality of a fn.
 
 ### Character conversion
 
