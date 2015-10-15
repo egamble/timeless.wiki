@@ -26,7 +26,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Tuple syntax](#tuple-syntax)
   * [Function comprehension syntax](#function-comprehension-syntax)
   * [Set comprehension syntax](#set-comprehension-syntax)
-  * [Empty function and set](#empty-function-and-set)
+  * [Empty function](#empty-function)
   * [Application syntax](#application-syntax)
   * [Operator syntax](#operator-syntax)
     * [Using operators as prefix functions](#using-operators-as-prefix-functions)
@@ -208,9 +208,9 @@ The character `⟼` is an alternative to `↦`.
 
 In a fn comprehension, a clause that omits <code>↦ &lt;<i>value</i>&gt;</code> implicitly maps to `true`. If all clauses explicitly or implicitly map to `true`, the fn is a member of `Set`.
 
-## Empty function and set
+## Empty function
 
-The empty fn and empty set is denoted `{}`.
+The empty fn (and empty set) is denoted `{}`.
 
 The literal empty sequence `[]` and literal empty strings `''` and `""` are technically equal to the empty fn `{}`. Nonetheless, the compiler considers `[]` a sequence and `''` and `""` as strings for purposes of type inference.
 
@@ -593,7 +593,7 @@ A non-string sequence can be concat'ed with a string.
 
 The union operator `∪` can also operate on non-set functions. The domain of `f ∪ g`, where `f` and `g` are fns, is the union of the domains of `f` and `g`. When the domains of `f` and `g` overlap, the values of `f` take precedence over those of `g`. This implies that <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>{&lt;<i>clause1</i>&gt;} ∪ {&lt;<i>clause2</i>&gt;}</code> for both set and fn literals.
 
-`∪` can be used to add missing keys to a fn so that it can be passed to another fn. E.g. if the argument to `f` must be a fn with keys `'foo'` and `'bar'`, then a fn `g` which may be missing keys `'foo'` or `'bar'` can be passed as an argument to `f` with some default values for the missing keys as `f (g ∪ {'foo' ↦ nil, 'bar' ↦ nil})`.
+`∪` can be used to add missing keys to a fn so that it can be passed to another fn. E.g. if the argument to `f` must be a fn with keys `'foo'` and `'bar'`, then a fn `g` which may be missing keys `'foo'` or `'bar'` can be passed as an argument to `f` with some default values for the missing keys as `f (g ∪ {'foo' ↦ {}, 'bar' ↦ {}})`.
 
 ### Numeric comparison
 
