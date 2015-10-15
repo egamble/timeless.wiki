@@ -591,7 +591,7 @@ A non-string sequence can be concat'ed with a string.
 
 `∩` and `∪` are intersection and union of sets.
 
-The union operator `∪` can also operate on non-set functions. The domain of `f ∪ g`, where `f` and `g` are fns, is the union of the domains of `f` and `g`. When the domains of `f` and `g` overlap, the values of `f` take precedence over those of `g`. This implies that <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>{&lt;<i>clause1</i>&gt;} ∪ {&lt;<i>clause2</i>&gt;}</code> for both set and fn literals.
+The union operator `∪` can also operate on non-set functions. The domain of `f ∪ g`, where `f` and `g` are fns, is the union of the domains of `f` and `g`. When the domains of `f` and `g` overlap, the values of `f` take precedence over those of `g`. This implies that <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>{&lt;<i>clause1</i>&gt;} ∪ {&lt;<i>clause2</i>&gt;}</code> for all fn comprehensions, including set comprehensions.
 
 `∪` can be used to add missing keys to a fn so that it can be passed to another fn. E.g. if the argument to `f` must be a fn with keys `'foo'` and `'bar'`, then a fn `g` which may be missing keys `'foo'` or `'bar'` can be passed as an argument to `f` with some default values for the missing keys as `f (g ∪ {'foo' ↦ {}, 'bar' ↦ {}})`.
 
