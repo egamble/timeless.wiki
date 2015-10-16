@@ -14,8 +14,8 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Functions](#functions)
   * [Sequences](#sequences)
   * [Strings](#strings)
-  * [Tuples](#tuples)
   * [Sets](#sets)
+  * [Tuples](#tuples)
 * [Syntax](#syntax)
   * [UTF-8 encoding](#utf-8-encoding)
   * [Atom separation](#atom-separation)
@@ -130,17 +130,17 @@ Sequences are fns with domain `0` to `n` (where `n` can be `∞`). Sequences can
 
 Strings are sequences of characters. Strings can be applied in the same way as other fns. `Dm` and `Im` apply to strings in the same way they apply to other fns.
 
-## Tuples
-
-Tuples are an alternative to sequences for containing multiple objects in a given order. There are no singleton or empty tuples.
-
-Tuples are not functions, but tuples of sets are considered sets and can therefore be applied.
-
 ## Sets
 
 Sets are functions that map domain values to `true`. There are both predefined and user-defined sets. Predefined sets include `Obj`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Seq`, and `Str`. Sets are primarily useful in assertions.
 
 The set `Set` includes tuples of sets, which are considered Cartesian products of sets.
+
+## Tuples
+
+Tuples are an alternative to sequences for containing multiple objects in a given order. There are no singleton or empty tuples.
+
+Tuples of fns, including tuples of sets, are considered to be fns that can be applied to tuples of the same arity. The set `Fn` includes tuples of fns.
 
 # Syntax
 
@@ -377,7 +377,7 @@ Characters following a `#` on a line are comments, except for `#use` and `#infix
 
 ## Application semantics
 
-Sets, sequences and strings can be applied, as they are functions.
+Sets, sequences and strings can be applied, as they are functions. Tuples of fns can be applied to tuples of the same arity.
 
 ## Set membership semantics
 
@@ -544,7 +544,7 @@ Predefined fns are built in to the Timeless compiler, i.e. they are not themselv
 
 The names of the predefined sets are: `Obj`, `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Seq`, `Str`.
 
-There is no predefined set of all tuples, as there are no functions that operate on tuples of all arities.
+There is no predefined set of all tuples, as there are no functions that operate on tuples of all arities. However, tuples of fns are in `Fn`, and tuples of sets are in `Set`.
 
 ## Predefined infix functions
 
