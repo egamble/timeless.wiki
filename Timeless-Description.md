@@ -134,13 +134,11 @@ Strings are sequences of characters. Strings can be applied in the same way as o
 
 Sets are functions that map domain values to `true`. There are both predefined and user-defined sets. Predefined sets include `Obj`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Seq`, and `Str`. Sets are primarily useful in assertions.
 
-The set `Set` includes tuples of sets, which are considered Cartesian products of sets.
-
 ## Tuples
 
 Tuples are an alternative to sequences for containing multiple objects in a given order. There are no singleton or empty tuples.
 
-Tuples of fns, including tuples of sets, are considered to be fns that can be applied to tuples of the same arity. The set `Fn` includes tuples of fns.
+The set `Fn` includes tuples of fns, which are considered to be fns that can be applied to tuples of the same arity. The set `Set` includes tuples of sets, which are considered Cartesian products of sets.
 
 # Syntax
 
