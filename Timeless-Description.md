@@ -138,7 +138,7 @@ Sets are functions that map domain values to `true`. There are both predefined a
 
 Tuples are an alternative to sequences for containing multiple objects in a given order. There are no singleton or empty tuples.
 
-The set `Fn` includes tuples of fns, which are considered to be fns that can be applied to tuples of the same arity. The set `Set` includes tuples of sets, which are considered Cartesian products of sets.
+The set `Fn` includes tuples of fns, which are considered to be fns that can be applied to tuples of the same arity. The set `Set` includes tuples of sets, which are considered to be Cartesian products of sets.
 
 # Syntax
 
