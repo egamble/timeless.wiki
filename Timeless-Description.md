@@ -204,7 +204,7 @@ The character `⟼` is an alternative to `↦`.
 
 ## Set comprehension syntax
 
-In a fn comprehension, a clause that omits <code>↦ &lt;<i>value</i>&gt;</code> implicitly maps to `true`. If all clauses explicitly or implicitly map to `true`, the fn is a member of `Set`.
+In a fn comprehension, a clause that omits <code>↦ &lt;<i>value</i>&gt;</code> implicitly maps to `true`. If all clauses implicitly or explicitly map to `true`, the fn is a set.
 
 ## Empty function
 
