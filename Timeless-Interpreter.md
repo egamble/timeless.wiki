@@ -15,17 +15,17 @@ Clojure symbols can contain non-ASCII characters, so that a name such as `∈` i
 The S-exp syntax is described here as a list of informal parser rules for converting regular Timeless syntax to equivalent S-expressions. These rules don't work with the [ASCII equivalents](Timeless-Description#ascii-equivalents).
 
 * Function applications `f x` become `(f x)`.
-* Infix operations `x <op> y` become `((<op> x) y)`.
+* Infix operations `x <op> y` become `(<op> x y)`.
 * `- x` and `(- x)` become `(:neg x)`.
 * Left sections `x <op>` or `(x <op>)` become `(<op> x)`.
-* Applied right sections `(<op> y) x` become `((<op> x) y)`.
+* Applied right sections `(<op> y) x` become `(<op> x y)`.
 * Other right sections `<op> y` or `(<op> y)` become `(:right <op> y)`.
 * `(<expr>)` becomes whatever `<expr>` becomes.
 * Empty fns `{}` become `:emptyfn`.
-* Set comprehensions: `{a | b, c}` becomes `((∪ (:fn a true b)) (:fn c true))`. Singleton clauses are not wrapped in unions.
+* Set comprehensions: `{a | b, c}` becomes `(∪ (:fn a true b) (:fn c true))`. Singleton clauses are not wrapped in unions.
 * Fn comprehension clauses with multiple guards: `{a | b ↦ c | ↦ d}` becomes `{a ↦ {_ | b ↦ c, _ ↦ d} nil}`.
 * Parenthesized cases: `{a | b (| c ↦ d | ↦ e)}` becomes `{a | b ↦ {_ | c ↦ d, _ ↦ e} nil}`.
-* Fn comprehensions: `{a ↦ b, c | d ↦ e}` becomes `((∪ (:fn a b)) (:fn c e d))`. Singleton clauses are not wrapped in unions.
+* Fn comprehensions: `{a ↦ b, c | d ↦ e}` becomes `(∪ (:fn a b) (:fn c e d))`. Singleton clauses are not wrapped in unions.
 * Seq literals: `[a, b, c]` becomes `(:seq a b c)`.
 * Tuple literals: `(a, b, c)` becomes `(:tup a b c)`.
 * `:` becomes `:cons`.
@@ -34,10 +34,10 @@ The S-exp syntax is described here as a list of informal parser rules for conver
 * Single quote-delimited strings become double quote-delimited strings, with appropriate addition/removal of backslashes.
 * Number literals don't change, including `∞`. Finite numbers are read as longs or doubles. `∞` is read as a symbol.
 * Boolean literals don't change, as they're already in Clojure read syntax.
+* Chained numeric and equality operators are expanded. E.g. `a < b = c > d` becomes `(∧ (∧ (< a b) (= b c)) (> c d))`.
 * `#use foo` becomes `(:use "foo")`.
-* Chained numeric and equality operators are expanded. E.g. `a < b = c > d` becomes `((∧ ((∧ ((< a) b)) ((= b) c))) ((> c) d))`.
 
-Every list that represents function application has a fn expression and exactly one argument, including fns that were originally infix operators. This is not true of lists that don't represent application, i.e. lists whose first element is `:fn :seq :tup :right :use :=`.
+Every list that represents function application has a fn expression and either one or two arguments. This is not true of lists that don't represent application, i.e. lists whose first element is `:fn :seq :tup :right :use`.
 
 Files containing Timeless code in S-expression format have extension `.tls`.
 
@@ -58,8 +58,8 @@ Several transformations are made on each clause:
 
 1. Operations and right sections that can be interpreted as [embedded assertions](Timeless-Description#embedded-assertions) are moved from the pattern to the guard.
 2. Clauses are normalized, meaning a pattern must be either a free name or a constant expression w.r.t. the context. If a pattern is anything else it's moved to an equality assertion in the guard. A constant pattern gets a metadata tag :const.
-3. Destructuring assertions that have multiple destructures (whether nested or on opposite sides of the `=`) are decomposed into separate assertions. Non-destructuring expressions are moved out of both sides of destructuring assertions into separate `=` assertions. E.g. `((= (:tup a b)) (f x))` changes to `((∧ ((= gen1) (f x))) ((= (:tup a b)) gen1))` and `((= (:tup a (f x))) b)` changes to `((∧ ((= gen2) (f x))) ((= (:tup a gen2)) b))`. This is so backtracking can happen separately for failures in the destructuring and non-destructuring parts of the assertion.
-4. Assertions in guards are re-ordered, and binding `=` assertions flipped if necessary, so that names to be bound are only on the left side. Binding assertions are changed from `((= a) b)` to `(:= a b)`, and made . Assertions are re-ordered so that, left-to-right, free names are satisfied as early as possible, for efficiency in backtracking. Currently, reordering of recursive binding assertions is only done for simple recursion, not mutual recursion. An exception is thrown if reordering is not possible with the current algorithm.
+3. Destructuring assertions that have multiple destructures (whether nested or on opposite sides of the `=`) are decomposed into separate assertions. Non-destructuring expressions are moved out of both sides of destructuring assertions into separate `=` assertions. E.g. `(= (:tup a b) (f x))` changes to `(∧ (= gen1 (f x)) (= (:tup a b) gen1))` and `(= (:tup a (f x)) b)` changes to `(∧ (= gen2 (f x)) (= (:tup a gen2) b))`. This is so backtracking can happen separately for failures in the destructuring and non-destructuring parts of the assertion.
+4. Assertions in guards are re-ordered, and binding `=` assertions flipped if necessary, so that names to be bound are only on the left side. Binding assertions are changed from `(= a b)` to `(:= a b)`, and made . Assertions are re-ordered so that, left-to-right, free names are satisfied as early as possible, for efficiency in backtracking. Currently, reordering of recursive binding assertions is only done for simple recursion, not mutual recursion. An exception is thrown if reordering is not possible with the current algorithm.
 
 # Runtime evaluation
 
