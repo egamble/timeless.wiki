@@ -548,7 +548,7 @@ There is no predefined set of all tuples, as there are no functions that operate
 
 The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ = ≠ < > ≤ ≥ ∈ ∉ ⊂ ∧ ∨`.
 
-## Debugging assertions
+### Debugging assertions
 
 The predefined comparison operators can be followed by `.`, i.e. `=. ≠. <. >. ≤. ≥. ∈. ∉. ⊂.`, to indicate to the compiler that the operation is a debugging assertion and can be omitted without changing the semantics of the program. A compiler option switches evaluation of such operations on and off.
 
