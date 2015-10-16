@@ -623,9 +623,9 @@ The image of `a .. b` is the set of integers or characters from `a` to `b`. The 
 
 ### Cardinality
 
-`len` applied to a fn gives the cardinality of the domain of the fn. `len` of a fn with infinite domain is `∞`. The compiler will not always be able to figure out the cardinality of a fn's domain.
+`len` applied to a fn gives the cardinality of the domain of the fn. `len` of a fn with infinite domain is `∞`. The compiler will not always be able to determine cardinality.
 
-`len` can be applied to sets and sequences.
+`len` can be applied to sequences and sets.
 
 ### Character conversion
 
