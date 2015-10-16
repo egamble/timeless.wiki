@@ -15,19 +15,19 @@ Clojure symbols can contain non-ASCII characters, so that a name such as `∈` i
 The S-exp syntax is described here as a list of informal parser rules for converting regular Timeless syntax to equivalent S-expressions. These rules don't work with the [ASCII equivalents](Timeless-Description#ascii-equivalents).
 
 * Function applications `f x` become `(f x)`.
-* Infix operations `x <op> y` become `(<op> x y)`.
+* Infix operations `x <op> y` become `((<op> x) y)`.
 * `- x` and `(- x)` become `(:neg x)`.
 * Left sections `x <op>` or `(x <op>)` become `(<op> x)`.
-* Applied right sections `(<op> y) x` become `(<op> x y)`.
+* Applied right sections `(<op> y) x` become `((<op> x) y)`.
 * Other right sections `<op> y` or `(<op> y)` become `(:right <op> y)`.
 * `(<expr>)` becomes whatever `<expr>` becomes.
-* Empty sets `{}` become `:emptyset` and empty fns `nil` become `:emptyfn`.
-* Set comprehensions: `{a | b, c}` becomes `(∪ (:set a b) (:set c))`. Singleton clauses are not wrapped in unions.
+* Empty fns `{}` become `:emptyfn`.
+* Set comprehensions: `{a | b, c}` becomes `((∪ (:fn a true b)) (:fn c true))`. Singleton clauses are not wrapped in unions.
 * Fn comprehension clauses with multiple guards: `{a | b ↦ c | ↦ d}` becomes `{a ↦ {_ | b ↦ c, _ ↦ d} nil}`.
 * Parenthesized cases: `{a | b (| c ↦ d | ↦ e)}` becomes `{a | b ↦ {_ | c ↦ d, _ ↦ e} nil}`.
-* Fn comprehensions: `{a ↦ b, c | d ↦ e}` becomes `(∪ (:fn a b) (:fn c e d))`. Singleton clauses are not wrapped in unions.
-* Seq literals: `[a, b]` becomes `(:seq a b)`.
-* Tuple literals: `(a, b)` becomes `(:tup a b)`.
+* Fn comprehensions: `{a ↦ b, c | d ↦ e}` becomes `((∪ (:fn a b)) (:fn c e d))`. Singleton clauses are not wrapped in unions.
+* Seq literals: `[a, b, c]` becomes `(:seq a b c)`.
+* Tuple literals: `(a, b, c)` becomes `(:tup a b c)`.
 * `:` becomes `:cons`.
 * Most names don't change, they're read as symbols. Some names will need to be escaped with `(:name "<name>")`.
 * Most character literals don't change, as they're already in Clojure read syntax, but `\nospace` becomes `:nospace`.
@@ -35,23 +35,20 @@ The S-exp syntax is described here as a list of informal parser rules for conver
 * Number literals don't change, including `∞`. Finite numbers are read as longs or doubles. `∞` is read as a symbol.
 * Boolean literals don't change, as they're already in Clojure read syntax.
 * `#use foo` becomes `(:use "foo")`.
+* Chained numeric and equality operators are expanded. E.g. `a < b = c > d` becomes `((∧ ((∧ ((< a) b)) ((= b) c))) ((> c) d))`.
+
+Every list that represents function application has a fn expression and exactly one argument, including fns that were originally infix operators. This is not true of lists that don't represent application, i.e. lists whose first element is `:fn :seq :tup :right :use :=`.
 
 Files containing Timeless code in S-expression format have extension `.tls`.
 
 # Transformations
 
-After reading code in S-expression format, the interpreter performs a number of transformations on the syntax tree before interpreting the program. Eventually, these transformations will be done in Timeless code as post-processing on the AST before outputting in the S-expression format.
+After reading code in S-expression format, the interpreter performs various transformations on the syntax tree before interpreting the program. Eventually, these transformations will be done in Timeless code as post-processing on the AST before outputting in the S-expression format.
 
 ## Miscellaneous transformations
 
-Various transformations are done on every expression in a file before anything is evaluated.
-
 1. Escaped names such as `(:name "..")` are read using the Clojure `symbol` function.
 2. Gensyms replace `_` names.
-3. Nested predefined operator expressions are collapsed. Left-associative ops nested on the left, right-associative ops nested on the right, and associative ops nested on either side are collapsed. Non-associative ops are not collapsed. E.g. `(- (- (- x y) z) w)` becomes `(- x y z w)` and `(++ (++ a b) (++ c d))` becomes `(++ a b c d)`. Doesn't apply to left sections.
-4. Chained numeric and equality operators are expanded. E.g. `(< (> a b) c)` becomes `(∧ (> a b) (< b c))`.
-
-Note that there is no transformation to collapse nested applications. E.g. `((∪ + *) 4 5)` should not collapse to `(∪ + * 4 5)`.
 
 ## Comprehension transformations
 
@@ -61,12 +58,12 @@ Several transformations are made on each clause:
 
 1. Operations and right sections that can be interpreted as [embedded assertions](Timeless-Description#embedded-assertions) are moved from the pattern to the guard.
 2. Clauses are normalized, meaning a pattern must be either a free name or a constant expression w.r.t. the context. If a pattern is anything else it's moved to an equality assertion in the guard. A constant pattern gets a metadata tag :const.
-3. Destructuring assertions that have multiple destructures (whether nested or on opposite sides of the `=`) are decomposed into separate assertions. Non-destructuring expressions are moved out of both sides of destructuring assertions into separate `=` assertions. E.g. `(= (:tup a b) (f x))` changes to `(∧ (= gen1 (f x)) (= (:tup a b) gen1))` and `(= (:tup a (f x)) b)` changes to `(∧ (= gen2 (f x)) (= (:tup a gen2) b))`. This is so backtracking can happen separately for failures in the destructuring and non-destructuring parts of the assertion.
-4. Assertions in guards are re-ordered, and binding `=` assertions flipped if necessary, so that names to be bound are only on the left side. Binding assertions are changed from `=` to `:=`. Assertions are re-ordered so that, left-to-right, free names are satisfied as early as possible, for efficiency in backtracking. Currently, reordering of recursive binding assertions is only done for simple recursion, not mutual recursion. An exception is thrown if reordering is not possible with the current algorithm.
+3. Destructuring assertions that have multiple destructures (whether nested or on opposite sides of the `=`) are decomposed into separate assertions. Non-destructuring expressions are moved out of both sides of destructuring assertions into separate `=` assertions. E.g. `((= (:tup a b)) (f x))` changes to `((∧ ((= gen1) (f x))) ((= (:tup a b)) gen1))` and `((= (:tup a (f x))) b)` changes to `((∧ ((= gen2) (f x))) ((= (:tup a gen2)) b))`. This is so backtracking can happen separately for failures in the destructuring and non-destructuring parts of the assertion.
+4. Assertions in guards are re-ordered, and binding `=` assertions flipped if necessary, so that names to be bound are only on the left side. Binding assertions are changed from `((= a) b)` to `(:= a b)`, and made . Assertions are re-ordered so that, left-to-right, free names are satisfied as early as possible, for efficiency in backtracking. Currently, reordering of recursive binding assertions is only done for simple recursion, not mutual recursion. An exception is thrown if reordering is not possible with the current algorithm.
 
 # Runtime evaluation
 
-Evaluation of a fn comprehension applied to a value produces one of three results: a _fail_ message (represented by `nil`), a return value, or a lazy sequence of multiple return values. Evaluation proceeds as follows.
+Evaluation of a fn comprehension applied to a value produces one of three results: a _fail_ message (represented by `nil` currently, but eventually, optionally, as a map with line/col and other info), a return value, or a lazy sequence of multiple return values. Evaluation proceeds as follows.
 
 For each clause, evaluate each assertion in turn. Bindings can be multi-valued. If an assertion fails, backtrack to the closest multi-valued assertion (if any, otherwise the clause fails) and move to the next value. If a multi-valued assertion runs out of values, it fails. If all assertions succeed, the output name value is the first (or only) of the multiple values of the clause (and of the fn). If a clause has any values, no other clause is checked. If a clause completely fails (has no values), the next clause is checked. If no clause has any values, the fn application fails.
 
