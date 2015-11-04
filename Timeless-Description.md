@@ -945,6 +945,8 @@ A Timeless source file contains global (top-level) assertions of the form <code>
 
 Eventually, the compiler may allow more kinds of global assertions, including destructuring assertions and other operators than `= ∈ ⊂`.
 
+Top-level assertions must be separated by whitespace that includes at least one newline. If the right side of a top-level assertion is an application that isn't surrounded by parens, there must not be a newline between the fn and argument of the application.
+
 Timeless source files typically have a `.tl` extension.
 
 ## Importing definitions from another file
