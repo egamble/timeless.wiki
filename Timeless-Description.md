@@ -931,37 +931,35 @@ The first two definitions use simple type assertions that cover all cases.
 zip =
 {s1 ∈ Seq ↦
  {s2 ∈ Seq
-  | s1 = [] ∨ s2 = []  ↦ []
+  | s1 = [] ∨ s2 = []          ↦ []
   | s1 = x1:xs1 ∧ s2 = x2:xs2  ↦ (x1,x2) : zip xs1 xs2}}
 ```
 
 ```
 zip ∈ Seq → Seq
 zip =
-{[] ↦ const [],
+{[]     ↦ const [],
  x1:xs1 ↦
-  {[] ↦ [],
-   x2:xs2  ↦ (x1,x2) : zip xs1 xs2}}
+           {[]      ↦ [],
+            x2:xs2  ↦ (x1,x2) : zip xs1 xs2}}
 ```
 
 The third definition is an example of declaring a type only for the case that isn't implicitly typed, where the function has an overall non-dependent type.
 
 ```
 zip =
-{[] ↦ {∈ Seq ↦ []},
- x1:xs1 ↦
-  {[] ↦ [],
-   x2:xs2  ↦ (x1,x2) : zip xs1 xs2}}
+{[]     ↦ {∈ Seq   ↦ []},
+ x1:xs1 ↦ {[]      ↦ [],
+            x2:xs2  ↦ (x1,x2) : zip xs1 xs2}}
 ```
 
 The fourth definition has no explicit type assertions, thereby allowing the second argument to be a non-sequence when the first argument is `[]`, which means the function has a dependent type.
 
 ```
 zip =
-{[] ↦ const [],
- x1 : xs1 ↦
-  {[] ↦ [],
-   x2 : xs2  ↦ (x1, x2) : zip xs1 xs2}}
+{[]       ↦ const [],
+ x1 : xs1 ↦ {[]        ↦ [],
+              x2 : xs2  ↦ (x1, x2) : zip xs1 xs2}}
 ```
 
 # Source files
