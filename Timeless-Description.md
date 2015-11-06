@@ -857,7 +857,7 @@ second = {s ↦ first (rest s)}
 take ∈ Nat → Seq → Seq
 take =
 {0 _ ↦ [],
- n (x:xs) ↦ x : take (dec n) xs}}
+ n (x:xs) ↦ x : take (dec n) xs}
 ```
 
 ### Higher order sequence functions
