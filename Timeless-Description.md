@@ -92,7 +92,6 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [A parser that recognizes composite-length strings](https://github.com/egamble/timeless/blob/master/src/tl/composite.tl)
 * [Factorial example](#factorial-example)
 * [Non-ASCII syntactic elements](#non-ascii-syntactic-elements)
-  * [ASCII equivalents](#ascii-equivalents)
 
 # Data types
 
@@ -735,7 +734,7 @@ The right side of an integer-valued range can be `∞`.
 ```
 #infixl 4 --
 (--) ∈. Set → Set → Set
-(--) = {S1 S2 ↦ {x ∈ S1 | x ∉ S2}}
+(--) = {A B ↦ {x ∈ A | x ∉ B}}
 ```
 
 ### Function type
@@ -769,8 +768,7 @@ The right side of an integer-valued range can be `∞`.
 
 ```
 #infix 3 ⊃
-(⊃) ∈. Set → Set → Set
-(⊃) = {S T ↦ T ⊂ S}
+(⊃) = flip (⊂)
 ```
 
 ## Library prefix functions
