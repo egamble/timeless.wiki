@@ -578,7 +578,7 @@ A non-character object can be cons'ed onto a string.
 
 ```
 #infixr 7 :
-(:) = {x ↦ {s ↦ [x]++s}}
+(:) = {x s ↦ [x]++s}
 ```
 
 ### Concatenation
@@ -591,10 +591,10 @@ A non-string sequence can be concat'ed with a string.
 
 ```
 #infixa 7 ++
-
+(++) ∈ Seq → Seq → Seq
 (++) =
-{[] ↦ {s ∈ Seq ↦ s},
- x:xs ↦ {s ↦ x : (xs++s)}}
+{[]     s ↦ s,
+ (x:xs) s ↦ x : (xs++s)}
 ```
 
 ### Union and intersection
@@ -682,7 +682,7 @@ SeqOf = {S ↦ {s ∈ Seq ∩ (Nat ⇸ S)}
 `ImOf` applied to a set `S` and a fn `f` returns the image of `S` under `f`:
 
 ```
-ImOf = {S ↦ {f ↦ Im {x ∈ S ↦ f x}}}
+ImOf = {S f ↦ Im {x ∈ S ↦ f x}}
 ```
 
 ## Library infix functions
@@ -695,7 +695,7 @@ The library infix functions, a.k.a. operators, defined so far are: `∘ $ .. -- 
 
 ```
 #infixa 10 ∘
-(∘) = {f ↦ {g ↦ {x ↦ f (g x)}}
+(∘) = {f g ↦ {x ↦ f (g x)}}
 ```
 
 ### Function application operator
@@ -704,7 +704,7 @@ The library infix functions, a.k.a. operators, defined so far are: `∘ $ .. -- 
 
 ```
 #infixr 0 $
-($) = {f ↦ {x ↦ f x}}
+($) = {f x ↦ f x}
 ```
 ### Range
 
@@ -714,16 +714,18 @@ The right side of an integer-valued range can be `∞`.
 
 ```
 #infix 8 ..
-
+(..) ∈ (Int → Int → SeqOf Int) ∪ (Char → Char → SeqOf Char)
 (..) =
 {a ∈ Int ↦
  {a ↦ [a],
-  b ∈ Int | a < b ⟼ a : (inc a..b)},
+  b | a<b ↦ a : (inc a..b)},
 
  c ∈. Char ↦
  {c ↦ [c],
-  d ∈. Char | (a = charInt c) ∧ (b = charInt d) ∧ a < b ⟼
-   c : (intChar(inc a)..d)}}
+  d | a = charInt c ∧
+      b = charInt d ∧
+      a<b
+  ↦ c : (intChar(inc a)..d)}}
 ```
 
 ### Set difference
@@ -732,11 +734,8 @@ The right side of an integer-valued range can be `∞`.
 
 ```
 #infixl 4 --
-
-(--) =
-{S1 ∈. Set ↦ {S2 ∈. Set ↦
- {x ∈ S1 | x ∉ S2}}}
-}
+(--) ∈. Set → Set → Set
+(--) = {S1 S2 ↦ {x ∈ S1 | x ∉ S2}}
 ```
 
 ### Function type
@@ -751,16 +750,16 @@ The right side of an integer-valued range can be `∞`.
 #infixr 4 →
 
 (→) =
-{A ∈. Set ↦ {B ∈. Set ↦
- {f ∈. Fn | Dm f = A ∧ Im f ⊂ B}}}
+{(A ∈. Set) (B ∈. Set) ↦
+ {f ∈. Fn | Dm f = A ∧ Im f ⊂ B}}
 ```
 
 ```
 #infixr 4 ⇸
 
 (⇸) =
-{A ∈. Set ↦ {B ∈. Set ↦
- {f ∈. Fn | Dm f ⊂ A ∧ Im f ⊂ B}}}
+{(A ∈. Set) (B ∈. Set) ↦
+ {f ∈. Fn | Dm f ⊂ A ∧ Im f ⊂ B}}
 
 ```
 
@@ -770,9 +769,8 @@ The right side of an integer-valued range can be `∞`.
 
 ```
 #infix 3 ⊃
-
-(⊃) =
-{S ∈. Set ↦ {T ∈. Set ↦ T ⊂ S}}
+(⊃) ∈. Set → Set → Set
+(⊃) = {S T ↦ T ⊂ S}
 ```
 
 ## Library prefix functions
@@ -804,10 +802,9 @@ Note that `=` operations in the condition expression are equality tests, not ass
 
 ```
 if =
-{cond ↦
- {then ↦
-  {else | cond ↦ then
-        |      ↦ else}}}
+{cond then else
+ | cond ↦ then
+ |      ↦ else}
 ```
 
 ### Boolean negation
@@ -821,19 +818,13 @@ if =
 ### Logical implication
 
 ```
-implies = {p ↦ {q ↦ ¬p ∨ q}}
+implies = {p q ↦ ¬p ∨ q}
 ```
 
 ### Flip
 
 ```
-flip = {f ∈. (Obj ⇸ Fn) ↦ {a ↦ {b ↦ f b a}}}
-```
-
-Or more simply:
-
-```
-flip = {f ↦ {a ↦ {b ↦ f b a}}}
+flip = {f ↦ {a b ↦ f b a}}
 ```
 
 ### Sequence extraction
@@ -865,9 +856,10 @@ second = {s ↦ first(rest s)}
 ```
 
 ```
+take ∈ Nat → Seq → Seq
 take =
-{0 ↦ [],
- n ↦ {s ↦ first s : take (dec n) (rest s)}}
+{0 _ ↦ [],
+ n (x:xs) ↦ x : take (dec n) xs}}
 ```
 
 ### Higher order sequence functions
@@ -876,7 +868,7 @@ take =
 map =
 {f ↦
  {[] ↦ [],
-  x:xs  ↦ f x : map f xs}}
+  x:xs ↦ f x : map f xs}}
 ```
 
 ```
@@ -903,24 +895,22 @@ remove =
 
 ```
 foldl =
-{f ↦ {z ↦
+{f z ↦
  {[] ↦ z,
-  x:xs  ↦ foldl f (f z x) xs}}}
+  x:xs ↦ foldl f (f z x) xs}}
 
 reduce = foldl
 ```
 
 ```
 foldr =
-{f ↦ {z ↦
+{f z ↦
  {[] ↦ z,
-  x:xs  ↦ f x (foldr f z xs)}}}
+  x:xs ↦ f x (foldr f z xs)}}
 ```
 
 ```
-mapcat =
-{f ↦ {s ↦
- reduce (++) [] (map f s)}}
+mapcat = {f s ↦ reduce (++) [] (map f s)}
 ```
 
 ### Zip
@@ -931,36 +921,39 @@ The first two definitions use simple type assertions that cover all cases.
 
 ```
 zip =
-{s1 ∈ Seq ↦
- {s2 ∈ Seq
-  | s1 = [] ∨ s2 = []          ↦ []
-  | s1 = x1:xs1 ∧ s2 = x2:xs2  ↦ (x1,x2) : zip xs1 xs2}}
+{(a ∈ Seq) (b ∈ Seq)
+  | a = [] ∨
+    b = []
+    ↦ []
+  | a = x:xs ∧
+    b = y:ys
+    ↦ (x,y) : zip xs ys}
 ```
 
 ```
-zip ∈ Seq → Seq
+zip ∈ Seq → Seq → SeqOf (Obj,Obj)
 zip =
-{[] ↦ const [],
- x1:xs1 ↦ {[] ↦ [],
-            x2:xs2 ↦ (x1,x2) : zip xs1 xs2}}
+{[] _ ↦ [],
+ _ [] ↦ [],
+ (x:xs) (y:ys) ↦ (x,y) : zip xs ys}
 ```
 
-The third definition is an example of declaring a type only for the case that isn't implicitly typed, where the function has an overall non-dependent type.
-
-```
-zip =
-{[] ↦ {∈ Seq ↦ []},
- x1:xs1 ↦ {[] ↦ [],
-            x2:xs2 ↦ (x1,x2) : zip xs1 xs2}}
-```
-
-The fourth definition has no explicit type assertions, thereby allowing the second argument to be a non-sequence when the first argument is `[]`, which means the function has a dependent type.
+The third definition is an example of declaring a type only for the cases that aren't implicitly typed, where the function has an overall non-dependent type.
 
 ```
 zip =
-{[] ↦ const [],
- x1:xs1 ↦ {[] ↦ [],
-            x2:xs2 ↦ (x1,x2) : zip xs1 xs2}}
+{[] (∈ Seq) ↦ [],
+ (∈ Seq) [] ↦ [],
+ (x:xs) (y:ys) ↦ (x,y) : zip xs ys}
+```
+
+The fourth definition has no explicit type assertions, thereby allowing one argument to be a non-sequence when the other argument is `[]`, which means the function has a dependent type.
+
+```
+zip =
+{[] _ ↦ [],
+ _ [] ↦ [],
+ (x:xs) (y:ys) ↦ (x,y) : zip xs ys}
 ```
 
 # Source files
@@ -1003,29 +996,14 @@ Examples:
 ```
 fact =
 {0 ↦ 1,
- n > 0 | n ∈ Int ↦ n * fact(dec n)
-}
+ n ∈ Nat ↦ n * fact (dec n)}
 ```
 
-Note that the compiler has to know that `dec` applied to an integer is an integer, to prove well-formedness. This despite `dec` being defined on all numbers.
-
-An alternate version of `fact`, that isn't strict about inputs being integers:
-
 ```
+fact ∈ Nat → Nat
 fact =
 {0 ↦ 1,
- n > 0 ↦ n * fact(dec n)
-}
-```
-
-This wouldn't terminate for non-integer inputs, so is less safe.
-
-Even less safe:
-
-```
-fact =
-{0 ↦ 1,
- n ↦ n * fact(dec n)
+ n ↦ n * fact (dec n)
 }
 ```
 
