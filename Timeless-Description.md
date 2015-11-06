@@ -832,7 +832,7 @@ first = {x:_ ↦ x}
 ```
 
 ```
-rest = {_:s ↦ s}
+rest = {_:xs ↦ xs}
 ```
 
 Three equivalent definitions of `second`:
@@ -861,51 +861,48 @@ take =
 ### Higher order sequence functions
 
 ```
+map ∈ Fn → Seq → Seq
 map =
-{f ↦
- {[] ↦ [],
-  x:xs ↦ f x : map f xs}}
+{_ [] ↦ [],
+ f (x:xs) ↦ f x : map f xs}
 ```
 
 ```
+filter ∈ Set → Seq → Seq
 filter =
-{S ↦
- {[] ↦ [],
-  x:xs | r = filter S xs
-   (| x ∈ S  ↦ x:r
-    |        ↦ r)
- }
-}
+{_ [] ↦ [],
+ S (x:xs) | r = filter S xs
+  (| x ∈ S  ↦ x:r
+   |        ↦ r)}
 ```
 
 ```
+remove ∈ Set → Seq → Seq
 remove =
-{S ↦
- {[] ↦ [],
-  x:xs | r = remove S xs
-   (| x ∈ S  ↦ r
-    |        ↦ x:r)
- }
-}
+{_ [] ↦ [],
+ S (x:xs) | r = remove S xs
+  (| x ∈ S  ↦ r
+   |        ↦ x:r)}
 ```
 
 ```
+foldl ∈ (Obj ⇸ Fn) → Obj → Seq → Seq
 foldl =
-{f z ↦
- {[] ↦ z,
-  x:xs ↦ foldl f (f z x) xs}}
+{_ z [] ↦ z,
+ f z (x:xs) ↦ foldl f (f z x) xs}
 
 reduce = foldl
 ```
 
 ```
+foldr ∈ (Obj ⇸ Fn) → Obj → Seq → Seq
 foldr =
-{f z ↦
- {[] ↦ z,
-  x:xs ↦ f x (foldr f z xs)}}
+{_ z [] ↦ z,
+ f z (x:xs) ↦ f x (foldr f z xs)}
 ```
 
 ```
+mapcat ∈ (Obj ⇸ Seq) → Seq → Seq
 mapcat = {f s ↦ reduce (++) [] (map f s)}
 ```
 
