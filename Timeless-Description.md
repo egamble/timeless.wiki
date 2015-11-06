@@ -939,8 +939,7 @@ zip =
 zip ∈ Seq → Seq
 zip =
 {[]     ↦ const [],
- x1:xs1 ↦
-           {[]      ↦ [],
+ x1:xs1 ↦ {[]       ↦ [],
             x2:xs2  ↦ (x1,x2) : zip xs1 xs2}}
 ```
 
@@ -948,8 +947,8 @@ The third definition is an example of declaring a type only for the case that is
 
 ```
 zip =
-{[]     ↦ {∈ Seq   ↦ []},
- x1:xs1 ↦ {[]      ↦ [],
+{[]     ↦ {∈ Seq    ↦ []},
+ x1:xs1 ↦ {[]       ↦ [],
             x2:xs2  ↦ (x1,x2) : zip xs1 xs2}}
 ```
 
@@ -958,7 +957,7 @@ The fourth definition has no explicit type assertions, thereby allowing the seco
 ```
 zip =
 {[]       ↦ const [],
- x1 : xs1 ↦ {[]        ↦ [],
+ x1 : xs1 ↦ {[]         ↦ [],
               x2 : xs2  ↦ (x1, x2) : zip xs1 xs2}}
 ```
 
