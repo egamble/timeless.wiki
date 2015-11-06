@@ -844,13 +844,13 @@ second = {_:x:_ ↦ x}
 ```
 
 ```
-second = {s | len s ≥ 2 ↦ first(rest s)}
+second = {s | len s ≥ 2 ↦ first (rest s)}
 ```
 
 The Timeless compiler can infer that `s` has length ≥ 2 from the domains of `first` and `rest`, so the definition of `second` can be simply:
 
 ```
-second = {s ↦ first(rest s)}
+second = {s ↦ first (rest s)}
 ```
 
 ```
