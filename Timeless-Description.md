@@ -1040,17 +1040,17 @@ Suggested ASCII equivalents of the non-ASCII characters are also given. These ar
   <tr>
     <td><code>∘</code></td>
     <td>U+2218</td>
-    <td><code>.</code> or <code>.-</code></td>
+    <td><code>.-</code></td>
   </tr>
   <tr>
     <td><code>∩</code></td>
     <td>U+2229</td>
-    <td><code>&amp;</code> or <code>&amp;-</code></td>
+    <td><code>&amp;-</code></td>
   </tr>
   <tr>
     <td><code>∪</code></td>
     <td>U+222A</td>
-    <td><code>|</code> or <code>|-</code></td>
+    <td><code>|-</code></td>
   </tr>
   <tr>
     <td><code>∧</code></td>
@@ -1065,7 +1065,7 @@ Suggested ASCII equivalents of the non-ASCII characters are also given. These ar
   <tr>
     <td><code>¬</code></td>
     <td>U+00AC</td>
-    <td><code>~</code> or <code>~-</code></td>
+    <td><code>~-</code></td>
   </tr>
   <tr>
     <td><code>≠</code></td>
@@ -1108,7 +1108,3 @@ Suggested ASCII equivalents of the non-ASCII characters are also given. These ar
     <td><code>inf</code></td>
   </tr>
 </table>
-
-When `|` can be parsed as either a union operator or a guard delimiter in a clause, an editor or preprocessor can prefer the guard delimiter interpretation, because a union expression can always be made unambiguous by surrounding it with parens.
-
-The alternative bigram ASCII equivalents for `∘` `∩` `∪` `¬`, namely `.-` `&-` `|-` `~-`, can be used to avoid the need for parsing the context before translation, for example when using Emacs abbrev mode.
