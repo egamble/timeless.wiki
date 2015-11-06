@@ -957,8 +957,8 @@ The fourth definition has no explicit type assertions, thereby allowing the seco
 ```
 zip =
 {[] ↦ const [],
- x1 : xs1 ↦ {[] ↦ [],
-              x2 : xs2 ↦ (x1, x2) : zip xs1 xs2}}
+ x1:xs1 ↦ {[] ↦ [],
+            x2:xs2 ↦ (x1,x2) : zip xs1 xs2}}
 ```
 
 # Source files
