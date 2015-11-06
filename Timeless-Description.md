@@ -44,6 +44,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Evaluation and backtracking](#evaluation-and-backtracking)
   * [Unification](#unification)
   * [Type checking and inference](#type-checking-and-inference)
+  * [Type declarations](#type-declarations)
   * [Type policy](#type-policy)
 * [Predefined functions](#predefined-functions)
   * [Predefined sets](#predefined-sets)
@@ -74,6 +75,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Superset](#superset)
   * [Library prefix functions](#library-prefix-functions)
     * [Identity](#identity)
+    * [Constant function](#constant-function)
     * [Increment and decrement](#increment-and-decrement)
     * [Conditional](#conditional)
     * [Boolean negation](#boolean-negation)
@@ -148,15 +150,15 @@ Timeless source files, and input and output streams to Timeless programs, have U
 
 ## Atom separation
 
-Atoms in Timeless comprise: names (including operator names), literal numbers, literal characters, and literal strings. Atoms must be separated from each other by `()[]{},|↦⟼`, or by at least one of the four allowed whitespace characters: newline (line feed), tab, space, and _nospace_ (ZERO WIDTH SPACE, U+200B).
-
-Some examples in this document may appear to have operator names adjacent to other names with no intervening whitespace. Such names are assumed to be separated by invisible _nospace_ characters.
+Atoms in Timeless comprise: names (including operator names), literal numbers, literal characters, and literal strings. Atoms must be separated from each other by `()[]{},|↦⟼`, or by at least one of: newline (line feed), tab, and space.
 
 ## Names
 
-Names (including operator names) are composed of any Unicode characters except `()[]{},|↦⟼`. Names are case sensitive. Names can't start with a digit, a backslash, or a single or double quote.
+Names (including operator names) are composed of any Unicode characters except newline, tab, and space. Names are case sensitive.
 
-There is only one namespace, unlike in Haskell. Thus, prefix fn and operator names are drawn from the same namespace.
+Names that contain characters which could be incorrectly parsed must be declared with <code>#name &lt;<i>name</i>&gt; &lt;<i>name</i>&gt; …</code>, where `#name` is the first token on a line. Names declared with `#infix<|a|l|r>` don't have to be declared with `#name`.
+
+There is only one namespace, unlike in Haskell. Thus, prefix function and operator names are drawn from the same namespace.
 
 The name consisting of a single underscore is used as a wild card in patterns.
 
@@ -174,7 +176,7 @@ There is no radix specifier; all finite number literals are decimal.
 
 ## Character and string syntax
 
-Character literals consist of a backslash preceding the character itself for all characters including Unicode characters. Four characters have alternative literal forms: `\newline`, `\tab`, `\space`, and `\nospace`. `\nospace` is the Unicode character ZERO WIDTH SPACE (U+200B).
+Character literals consist of a backslash preceding the character itself for all characters including Unicode characters. Three characters have alternative literal forms: `\newline`, `\tab`, and `\space`.
 
 String literals are delimited by either single or double quotes. Any characters, including whitespace and Unicode characters, may be included in a string literal. Within the string literal, single or double quotes (depending on the delimiters) and backslashes are escaped with a preceding backslash.
 
@@ -214,7 +216,7 @@ The literal empty sequence `[]` and literal empty strings `''` and `""` are tech
 
 ## Application syntax
 
-Prefix function application is denoted by adjacency, with intervening whitespace if necessary or desired. Intervening whitespace is necessary when both the fn and its argument are atoms. Such whitespace can consist of _nospace_ characters.
+Prefix function application is denoted by adjacency, with intervening whitespace if necessary or desired. Intervening whitespace is necessary when both the fn and its argument are atoms.
 
 Application denoted by adjacency is left-associative. Parens around the application argument are allowed, but are only necessary for overriding left-associativity. Application by adjacency has higher precedence than all operators.
 
@@ -232,7 +234,7 @@ As in Haskell, partial application of operators is denoted by left and right sec
 
 There are two exceptions to the interpretation of <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> as a section:
 
-First, the prefix unary fn `-` (numeric negation) can be distinguished from the binary operator `-`, if necessary, by surrounding both the prefix `-` and its argument with parens, e.g. `(- x)`. As in Haskell, this is an exception to the section interpretation, so that `(- x)` is not a right section of the operator `-`. As with the section interpretation, parens are not necessary in some cases.
+First, the prefix unary fn `-` (numeric negation) can be distinguished from the binary operator `-`, if necessary, by surrounding both the prefix `-` and its argument with parens, e.g. `(-x)`. As in Haskell, this is an exception to the section interpretation, so that `(-x)` is not a right section of the operator `-`. As with the section interpretation, parens are not necessary in some cases.
 
 Second, <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> in a pattern, where <code>&lt;<i>op</i>&gt;</code> is a predefined comparison operator, is not interpreted as a right section, but rather as an [embedded assertion](#embedded-assertions) with an implied `_` on the left side. As with the section interpretation, parens are not necessary in some cases.
 
@@ -369,7 +371,7 @@ Note that the predefined numeric and equality operators `= ≠ < > ≤ ≥` are 
 
 ## Comments
 
-Characters following a `#` on a line are comments, except for `#use` and `#infix<|a|l|r>`.
+Characters following a `#` on a line are comments, except for `#use`, `#name`, and `#infix<|a|l|r>`.
 
 # Semantics
 
@@ -381,7 +383,9 @@ Sets, sequences and strings can be applied, as they are functions. Tuples of fns
 
 An operation `x ∈ S`, where `S` is a set, is evaluated by applying `S` to `x`, then returning `true` if the application succeeds and `false` if it fails.
 
-Evaluation of `⊂` operations hasn't been worked out yet, but necessarily has to be handled differently for different kinds of sets, e.g. predefined sets, sets of constants, power sets, etc.
+Evaluation of `⊂` operations is handled differently for different kinds of sets, e.g. predefined sets, sets of constants, power sets, etc.
+
+Some `∈` and `⊂` operations can't be easily evaluated and are instead treated as [type declarations](#type declarations).
 
 ## Function comprehension semantics
 
@@ -409,13 +413,13 @@ The domain of a function is the union of the domains of the clauses of the funct
 
 The scope of bindings of the unbound names in a guard expression extends only to the value expression in the same clause, not the rest of the function definition.
 
-The value expression can have multiple values for a given argument value. For example, the function `{a ++ b ↦ a}` is multi-valued.
+The value expression can have multiple values for a given argument value. For example, the function `{a++b ↦ a}` is multi-valued.
 
 ## Shadowing and closures
 
 If a name is bound in an outer context, it retains that binding in all inner contexts. Thus, shadowing of a name in an outer context by a name in an inner context is not possible in Timeless.
 
-However, another kind of shadowing is possible. Fn and set comprehensions are closures in the sense that they are evaluated in the lexical context where they were defined, rather than the lexical context where they are used. Therefore, if a name is unbound in the definition context, it remains unbound at the start of evaluation, even if the name is bound in the context around the evaluation. For example, if `foo = {n ↦ n + 1}` and `bar = {n ↦ foo(n + 10)}`, when evaluating `bar(1)` the `n` in `foo` is not bound to `1`.
+However, another kind of shadowing is possible. Fn and set comprehensions are closures in the sense that they are evaluated in the lexical context where they were defined, rather than the lexical context where they are used. Therefore, if a name is unbound in the definition context, it remains unbound at the start of evaluation, even if the name is bound in the context around the evaluation. For example, if `foo = {n ↦ n+1}` and `bar = {n ↦ foo(n+10)}`, when evaluating `bar(1)` the `n` in `foo` is not bound to `1`.
 
 Accidental use of bound names can be avoided in an editor if free names are highlighted. Define the _container_ of an expression to be the comprehension that most proximally contains the expression. A name is defined to be _free_ if it doesn't appear outside its container, except in other comprehensions. Such free names could be highlighted. Names at top level that are not predefined could also be highlighted.
 
@@ -451,20 +455,20 @@ Examples:
     <td><code>{n | n ∈ Int ∧ i = inc n ↦ i}</code></td>
   </tr>
   <tr>
-    <td><code>{x > 0 ↦ - x}</code></td>
-    <td><code>{x | x > 0 ↦ - x}</code></td>
+    <td><code>{x>0 ↦ -x}</code></td>
+    <td><code>{x | x>0 ↦ -x}</code></td>
   </tr>
   <tr>
-    <td><code>{(a ∈ Str, b ∈ Str) ↦ a ++ b}</code></td>
-    <td><code>{(a, b) | a ∈ Str ∧ b ∈ Str ↦ a ++ b}</code></td>
+    <td><code>{(a ∈ Str, b ∈ Str) ↦ a++b}</code></td>
+    <td><code>{(a,b) | a ∈ Str ∧ b ∈ Str ↦ a++b}</code></td>
   </tr>
   <tr>
-    <td><code>{(a, b) ∈ (Str, Str) ↦ a ++ b}</code></td>
-    <td><code>{(a, b) | (a, b) ∈ (Str, Str) ↦ a ++ b}</code></td>
+    <td><code>{(a,b) ∈ (Str,Str) ↦ a++b}</code></td>
+    <td><code>{(a,b) | (a,b) ∈ (Str,Str) ↦ a++b}</code></td>
   </tr>
   <tr>
-    <td><code>{[a, b] ∈ [Str, Str] ↦ a ++ b}</code></td>
-    <td><code>{[a, b] | [a, b] ∈ [Str, Str] ↦ a ++ b}</code></td>
+    <td><code>{[a,b] ∈ [Str,Str] ↦ a++b}</code></td>
+    <td><code>{[a,b] | [a,b] ∈ [Str,Str] ↦ a++b}</code></td>
   </tr>
 </table>
 
@@ -520,6 +524,14 @@ In some cases a Timeless compiler could, theoretically, do static type checking 
 
 References in this document to "inference" refer to a theoretical static type checker.
 
+## Type declarations
+
+When `f` in an assertion `f ∈ S` is a function whose membership in `S` can't be easily checked, the compiler will instead treat the assertion as a type declaration and use it to check that applications `f x` are well-formed.
+
+Likewise, an assertion `S ⊂ T` that can't be easily checked will instead be treated as a type declaration and used to check that operations such as `x ∈ S` are well-formed.
+
+The well-formedness checks derived from type declarations may be done at either compile time or evaluation time. The derived checks are semantically meaningful, meaning the checks can control program flow, so if the compiler can't figure out how to do either compile time or evaluation time checks, it will generate a compile error.
+
 ## Type policy
 
 There is a trade-off in Timeless, as in other dynamically-typed languages, between three approaches to typing a function definition:
@@ -558,7 +570,7 @@ An editor could optionally optionally omit such operations, or highlight them ra
 
 ### Cons
 
-`:` is cons for sequences, including strings. `:` is right-associative, so `[a, b, c]` is equivalent to `a:b:c:[]`.
+`:` is cons for sequences, including strings. `:` is right-associative, so `[a,b,c]` is equivalent to `a:b:c:[]`.
 
 A non-character object can be cons'ed onto a string.
 
@@ -566,7 +578,7 @@ A non-character object can be cons'ed onto a string.
 
 ```
 #infixr 7 :
-(:) = {x ↦ {s ↦ [x] ++ s}}
+(:) = {x ↦ {s ↦ [x]++s}}
 ```
 
 ### Concatenation
@@ -582,7 +594,7 @@ A non-string sequence can be concat'ed with a string.
 
 (++) =
 {[] ↦ {s ∈ Seq ↦ s},
- x : xs ↦ {s ↦ x : (xs ++ s)}}
+ x:xs ↦ {s ↦ x : (xs++s)}}
 ```
 
 ### Union and intersection
@@ -601,7 +613,7 @@ The numeric and equality comparison operators `= ≠ < > ≤ ≥` can be chained
 
 `∈`, `∉` and `⊂` are _member of_, _not member of_ and _subset of_.
 
-The right side of `∈` and `∉`, and each side of `⊂`, must be a set. Tuples of sets are considered Cartesian products of sets, which enables assertions such as `(n, s) ∈ (Int, Str)`.
+The right side of `∈` and `∉`, and each side of `⊂`, must be a set. Tuples of sets are considered Cartesian products of sets, which enables assertions such as `(n,s) ∈ (Int,Str)`.
 
 ### Boolean operators
 
@@ -611,7 +623,7 @@ The right side of `∈` and `∉`, and each side of `⊂`, must be a set. Tuples
 
 ### Numeric negation
 
-There is a prefix unary fn `-` (numeric negation) which be distinguished from the binary operator `-`, if necessary, by surrounding both the prefix `-` and its argument with parens, e.g. `(- x)`. As in Haskell, this is an exception to the section syntax, so that `(- x)` is not a right section of the operator `-`.
+There is a prefix unary fn `-` (numeric negation) which be distinguished from the binary operator `-`, if necessary, by surrounding both the prefix `-` and its argument with parens, e.g. `(-x)`. As in Haskell, this is an exception to the section syntax, so that `(-x)` is not a right section of the operator `-`.
 
 ### Domain and image
 
@@ -619,7 +631,7 @@ There is a prefix unary fn `-` (numeric negation) which be distinguished from th
 
 `Dm` and `Im` can be applied to sequences, including strings.
 
-The image of `a .. b` is the set of integers or characters from `a` to `b`. The image of a sequence is exactly the elements of the sequence.
+The image of `a..b` is the set of integers or characters from `a` to `b`. The image of a sequence is exactly the elements of the sequence.
 
 ### Cardinality
 
@@ -640,7 +652,7 @@ These are definitions of fns that can be written in terms of predefined Timeless
 ### Natural numbers
 
 ```
-Nat = {n ∈ Int | n ≥ 0}
+Nat = {n ∈ Int | n≥0}
 ```
 
 ### Sets of sets or sequences
@@ -696,7 +708,7 @@ The library infix functions, a.k.a. operators, defined so far are: `∘ $ .. -- 
 ```
 ### Range
 
-`a .. b` generates a sequence of integers or characters from `a` to `b` inclusive. `a` and `b` must have the same type. `..` is non-associative.
+`a..b` generates a sequence of integers or characters from `a` to `b` inclusive. `a` and `b` must have the same type. `..` is non-associative.
 
 The right side of an integer-valued range can be `∞`.
 
@@ -706,12 +718,12 @@ The right side of an integer-valued range can be `∞`.
 (..) =
 {a ∈ Int ↦
  {a ↦ [a],
-  b ∈ Int | a < b ⟼ a : (inc a .. b)},
+  b ∈ Int | a < b ⟼ a : (inc a..b)},
 
  c ∈. Char ↦
  {c ↦ [c],
   d ∈. Char | (a = charInt c) ∧ (b = charInt d) ∧ a < b ⟼
-   c : (intChar(inc a) .. d)}}
+   c : (intChar(inc a)..d)}}
 ```
 
 ### Set difference
@@ -768,14 +780,20 @@ The right side of an integer-valued range can be `∞`.
 ### Identity
 
 ```
-identity = {x ↦ x}
+id = {x ↦ x}
+```
+
+### Constant function
+
+```
+const = {x ↦ {y ↦ x}}
 ```
 
 ### Increment and decrement
 
 ```
-inc = {x ↦ x + 1}
-dec = {x ↦ x - 1}
+inc = {x ↦ x+1}
+dec = {x ↦ x-1}
 ```
 
 ### Conditional
@@ -803,7 +821,7 @@ if =
 ### Logical implication
 
 ```
-implies = {p ↦ {q ↦ ¬ p ∨ q}}
+implies = {p ↦ {q ↦ ¬p ∨ q}}
 ```
 
 ### Flip
@@ -821,17 +839,17 @@ flip = {f ↦ {a ↦ {b ↦ f b a}}}
 ### Sequence extraction
 
 ```
-first = {x : _ ↦ x}
+first = {x:_ ↦ x}
 ```
 
 ```
-rest = {_ : s ↦ s}
+rest = {_:s ↦ s}
 ```
 
 Three equivalent definitions of `second`:
 
 ```
-second = {_ : x : _ ↦ x}
+second = {_:x:_ ↦ x}
 ```
 
 ```
@@ -858,15 +876,15 @@ take =
 map =
 {f ↦
  {[] ↦ [],
-  x : xs  ↦ f x : map f xs}}
+  x:xs  ↦ f x : map f xs}}
 ```
 
 ```
 filter =
 {S ↦
  {[] ↦ [],
-  x : xs | r = filter S xs
-   (| x ∈ S  ↦ x : r
+  x:xs | r = filter S xs
+   (| x ∈ S  ↦ x:r
     |        ↦ r)
  }
 }
@@ -876,9 +894,9 @@ filter =
 remove =
 {S ↦
  {[] ↦ [],
-  x : xs | r = remove S xs
+  x:xs | r = remove S xs
    (| x ∈ S  ↦ r
-    |        ↦ x : r)
+    |        ↦ x:r)
  }
 }
 ```
@@ -887,7 +905,7 @@ remove =
 foldl =
 {f ↦ {z ↦
  {[] ↦ z,
-  x : xs  ↦ foldl f (f z x) xs}}}
+  x:xs  ↦ foldl f (f z x) xs}}}
 
 reduce = foldl
 ```
@@ -896,42 +914,53 @@ reduce = foldl
 foldr =
 {f ↦ {z ↦
  {[] ↦ z,
-  x : xs  ↦ f x (foldr f z xs)}}}
+  x:xs  ↦ f x (foldr f z xs)}}}
 ```
 
 ```
 mapcat =
 {f ↦ {s ↦
- reduce ++ [] (map f s)}}
+ reduce (++) [] (map f s)}}
 ```
 
 ### Zip
 
-Three definitions of `zip` are given, illustrating three approaches to [type policy](#type-policy).
+Four definitions of `zip` are given, illustrating various approaches to [type policy](#type-policy).
 
+The first two definitions use simple type assertions that cover all cases.
 
 ```
 zip =
 {s1 ∈ Seq ↦
  {s2 ∈ Seq
-  | s1 = [] ∨
-    s2 = [] ↦ []
-  | s1 = x1 : xs1 ∧
-    s2 = x2 : xs2
-    ↦ (x1, x2) : zip xs1 xs2}}
+  | s1 = [] ∨ s2 = []  ↦ []
+  | s1 = x1:xs1 ∧ s2 = x2:xs2  ↦ (x1,x2) : zip xs1 xs2}}
 ```
+
+```
+zip ∈ Seq → Seq
+zip =
+{[] ↦ const [],
+ x1:xs1 ↦
+  {[] ↦ [],
+   x2:xs2  ↦ (x1,x2) : zip xs1 xs2}}
+```
+
+The third definition is an example of declaring a type only for a case that isn't implicitly typed, but where the function has an overall non-dependent type.
 
 ```
 zip =
 {[] ↦ {∈ Seq ↦ []},
- x1 : xs1 ↦
+ x1:xs1 ↦
   {[] ↦ [],
-   x2 : xs2  ↦ (x1, x2) : zip xs1 xs2}}
+   x2:xs2  ↦ (x1,x2) : zip xs1 xs2}}
 ```
+
+The fourth definition has no explicit type assertions, thereby allowing the second argument to be a non-sequence if the first argument is `[]`, which means the function has a dependent type.
 
 ```
 zip =
-{[] ↦ {_ ↦ []},
+{[] ↦ const [],
  x1 : xs1 ↦
   {[] ↦ [],
    x2 : xs2  ↦ (x1, x2) : zip xs1 xs2}}
@@ -941,11 +970,11 @@ zip =
 
 A Timeless source file contains global (top-level) assertions of the form <code>&lt;<i>name</i>&gt; &lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;</code>, where <code>&lt;<i>op</i>&gt;</code> is one of `= ∈ ⊂`. The assertions are order-independent.
 
-`∈` and `⊂` top-level assertions are treated as tests rather than declarations.
+`∈` and `⊂` top-level assertions are treated as [type declarations](#type-declarations).
 
 Eventually, the compiler may allow more kinds of global assertions, including destructuring assertions and other operators than `= ∈ ⊂`.
 
-Top-level assertions must be separated by whitespace that includes at least one newline. If the right side of a top-level assertion is an application that isn't surrounded by parens, there must not be a newline between the fn and argument of the application.
+Top-level assertions must be separated by at least one newline. If the right side of a top-level assertion is an application that isn't surrounded by parens, there must not be a newline between the fn and argument of the application.
 
 Timeless source files typically have a `.tl` extension.
 
@@ -1080,10 +1109,6 @@ For reference, the Unicode code points of all the non-ASCII characters in Timele
     <td><code>∞</code></td>
     <td>U+221E</td>
   </tr>
-  <tr>
-    <td><i>nospace</i></td>
-    <td>U+200B</td>
-  </tr>
 </table>
 
 ## ASCII equivalents
@@ -1163,12 +1188,8 @@ Suggested ASCII equivalents of the non-ASCII characters of Timeless syntax are g
     <td><code>∞</code></td>
     <td><code>inf</code></td>
   </tr>
-  <tr>
-    <td><i>nospace</i></td>
-    <td><code>&#96;</code> or <code>&#96;-</code></td>
-  </tr>
 </table>
 
 When `|` can be parsed as either a union operator or a guard delimiter in a clause, an editor or preprocessor can prefer the guard delimiter interpretation, because a union expression can always be made unambiguous by surrounding it with parens.
 
-The alternative bigram ASCII equivalents for `∘` `∩` `∪` `¬` and _nospace_, namely `.-` `&-` `|-` `~-` and <code>&#96;-</code>, can be used to avoid the need for parsing the context before translation, for example when using Emacs abbrev mode.
+The alternative bigram ASCII equivalents for `∘` `∩` `∪` `¬`, namely `.-` `&-` `|-` `~-`, can be used to avoid the need for parsing the context before translation, for example when using Emacs abbrev mode.
