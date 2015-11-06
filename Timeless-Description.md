@@ -725,7 +725,7 @@ The right side of an integer-valued range can be `∞`.
   d | a = charInt c ∧
       b = charInt d ∧
       a<b
-  ↦ c : (intChar(inc a)..d)}}
+    ↦ c : (intChar(inc a)..d)}}
 ```
 
 ### Set difference
