@@ -847,8 +847,6 @@ second = {_:x:_ ↦ x}
 second = {s | len s ≥ 2 ↦ first(rest s)}
 ```
 
-Unlike Clojure, fns such as `first` and `rest` require sequences of length ≥ 1. In general, restricting the domain as much as possible allows better well-formedness checking.
-
 The Timeless compiler can infer that `s` has length ≥ 2 from the domains of `first` and `rest`, so the definition of `second` can be simply:
 
 ```
