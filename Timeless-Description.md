@@ -166,9 +166,7 @@ By convention, names of sets or fns whose values are sets begin with an upper ca
 
 ## Number syntax
 
-Number literals consist of an optional sign followed by decimal digits, followed optionally by a decimal point and more decimal digits.
-
-The sign of a number can't be confused with infix operators `+` and `-` or prefix `-`, because no whitespace separates the sign character from the mantissa.
+Number literals consist of an optional negative sign followed by decimal digits, followed optionally by a decimal point and more decimal digits.
 
 There is no radix specifier; all finite number literals are decimal.
 
@@ -385,7 +383,7 @@ An operation `x ∈ S`, where `S` is a set, is evaluated by applying `S` to `x`,
 
 Evaluation of `⊂` operations is handled differently for different kinds of sets, e.g. predefined sets, sets of constants, power sets, etc.
 
-Some `∈` and `⊂` operations can't be easily evaluated and are instead treated as [type declarations](#type declarations).
+Some `∈` and `⊂` operations can't be easily evaluated and are instead treated as [type declarations](#type-declarations).
 
 ## Function comprehension semantics
 
@@ -530,7 +528,7 @@ When `f` in an assertion `f ∈ S` is a function whose membership in `S` can't b
 
 Likewise, an assertion `S ⊂ T` that can't be easily checked will instead be treated as a type declaration and used to check that operations such as `x ∈ S` are well-formed.
 
-The well-formedness checks derived from type declarations may be done at either compile time or evaluation time. The derived checks are semantically meaningful, meaning the checks can control program flow, so if the compiler can't figure out how to do either compile time or evaluation time checks, it will generate a compile error.
+The well-formedness checks derived from type declarations may be done at either compile time or evaluation time. The derived checks are semantically meaningful, meaning the checks can alter program flow, so if the compiler can't figure out how to do either compile-time or evaluation-time derived checks, it will generate a compile error.
 
 ## Type policy
 
