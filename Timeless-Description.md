@@ -944,7 +944,7 @@ zip =
    x2:xs2  ↦ (x1,x2) : zip xs1 xs2}}
 ```
 
-The third definition is an example of declaring a type only for a case that isn't implicitly typed, but where the function has an overall non-dependent type.
+The third definition is an example of declaring a type only for the case that isn't implicitly typed, where the function has an overall non-dependent type.
 
 ```
 zip =
@@ -954,7 +954,7 @@ zip =
    x2:xs2  ↦ (x1,x2) : zip xs1 xs2}}
 ```
 
-The fourth definition has no explicit type assertions, thereby allowing the second argument to be a non-sequence if the first argument is `[]`, which means the function has a dependent type.
+The fourth definition has no explicit type assertions, thereby allowing the second argument to be a non-sequence when the first argument is `[]`, which means the function has a dependent type.
 
 ```
 zip =
