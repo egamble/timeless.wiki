@@ -1009,156 +1009,102 @@ fact =
 
 For reference, the Unicode code points of all the non-ASCII characters in Timeless syntax are given below.
 
+Suggested ASCII equivalents of the non-ASCII characters are also given. These are not recognized by the Timeless compiler, but could be recognized, for example, by a Timeless-specific editor mode, or by a preprocessor, and translated into the correct non-ASCII syntax.
+
 <table>
+  <tr>
+    <th>character</th>
+    <th>code point</th>
+    <th>ASCII equivalent</th>
+  </tr>
   <tr>
     <td><code>↦</code></td>
     <td>U+21A6</td>
-  </tr>
-  <tr>
-    <td><code>⟼</code></td>
-    <td>U+27FC</td>
-  </tr>
-  <tr>
-    <td><code>→</code></td>
-    <td>U+2192</td>
-  </tr>
-  <tr>
-    <td><code>⇸</code></td>
-    <td>U+21F8</td>
-  </tr>
-  <tr>
-    <td><code>∘</code></td>
-    <td>U+2218</td>
-  </tr>
-  <tr>
-    <td><code>∩</code></td>
-    <td>U+2229</td>
-  </tr>
-  <tr>
-    <td><code>∪</code></td>
-    <td>U+222A</td>
-  </tr>
-  <tr>
-    <td><code>∧</code></td>
-    <td>U+2227</td>
-  </tr>
-  <tr>
-    <td><code>∨</code></td>
-    <td>U+2228</td>
-  </tr>
-  <tr>
-    <td><code>¬</code></td>
-    <td>U+00AC</td>
-  </tr>
-  <tr>
-    <td><code>≠</code></td>
-    <td>U+2260</td>
-  </tr>
-  <tr>
-    <td><code>≤</code></td>
-    <td>U+2264</td>
-  </tr>
-  <tr>
-    <td><code>≥</code></td>
-    <td>U+2265</td>
-  </tr>
-  <tr>
-    <td><code>∈</code></td>
-    <td>U+2208</td>
-  </tr>
-  <tr>
-    <td><code>∉</code></td>
-    <td>U+2209</td>
-  </tr>
-  <tr>
-    <td><code>⊂</code></td>
-    <td>U+2282</td>
-  </tr>
-  <tr>
-    <td><code>⊃</code></td>
-    <td>U+2283</td>
-  </tr>
-  <tr>
-    <td><code>∞</code></td>
-    <td>U+221E</td>
-  </tr>
-</table>
-
-## ASCII equivalents
-
-Suggested ASCII equivalents of the non-ASCII characters of Timeless syntax are given below. These are not recognized by the Timeless compiler, but could be recognized, for example, by a Timeless-specific editor mode, or by a preprocessor, and translated into the correct non-ASCII syntax.
-
-<table>
-  <tr>
-    <td><code>↦</code></td>
     <td><code>=&gt;</code></td>
   </tr>
   <tr>
     <td><code>⟼</code></td>
+    <td>U+27FC</td>
     <td><code>==&gt;</code></td>
   </tr>
   <tr>
     <td><code>→</code></td>
+    <td>U+2192</td>
     <td><code>-&gt;</code></td>
   </tr>
   <tr>
     <td><code>⇸</code></td>
+    <td>U+21F8</td>
     <td><code>+&gt;</code></td>
   </tr>
   <tr>
     <td><code>∘</code></td>
+    <td>U+2218</td>
     <td><code>.</code> or <code>.-</code></td>
   </tr>
   <tr>
     <td><code>∩</code></td>
+    <td>U+2229</td>
     <td><code>&amp;</code> or <code>&amp;-</code></td>
   </tr>
   <tr>
     <td><code>∪</code></td>
+    <td>U+222A</td>
     <td><code>|</code> or <code>|-</code></td>
   </tr>
   <tr>
     <td><code>∧</code></td>
+    <td>U+2227</td>
     <td><code>&amp;&amp;</code></td>
   </tr>
   <tr>
     <td><code>∨</code></td>
+    <td>U+2228</td>
     <td><code>||</code></td>
   </tr>
   <tr>
     <td><code>¬</code></td>
+    <td>U+00AC</td>
     <td><code>~</code> or <code>~-</code></td>
   </tr>
   <tr>
     <td><code>≠</code></td>
+    <td>U+2260</td>
     <td><code>/=</code></td>
   </tr>
   <tr>
     <td><code>≤</code></td>
+    <td>U+2264</td>
     <td><code>&lt;=</code></td>
   </tr>
   <tr>
     <td><code>≥</code></td>
+    <td>U+2265</td>
     <td><code>&gt;=</code></td>
   </tr>
   <tr>
     <td><code>∈</code></td>
+    <td>U+2208</td>
     <td><code>&lt;-</code></td>
   </tr>
   <tr>
     <td><code>∉</code></td>
+    <td>U+2209</td>
     <td><code>/&lt;-</code></td>
   </tr>
   <tr>
     <td><code>⊂</code></td>
+    <td>U+2282</td>
     <td><code>&lt;&lt;</code></td>
   </tr>
   <tr>
     <td><code>⊃</code></td>
+    <td>U+2283</td>
     <td><code>&gt;&gt;</code></td>
   </tr>
   <tr>
     <td><code>∞</code></td>
+    <td>U+221E</td>
     <td><code>inf</code></td>
   </tr>
 </table>
