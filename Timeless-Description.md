@@ -194,7 +194,7 @@ The literal syntax for tuples is <code>(&lt;<i>expr</i>&gt;, &lt;<i>expr</i>&gt;
 
 Function comprehension syntax is <code>{&lt;<i>clause</i>&gt;, …}</code>.
 
-<code>&lt;<i>clause</i>&gt;</code> is either <code>&lt;<i>pattern</i>&gt; ↦ &lt;<i>value</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt; &lt;<i>case</i>&gt;<sup>+</sup></code>.
+<code>&lt;<i>clause</i>&gt;</code> is either <code>&lt;<i>pattern</i>&gt;<sup>+</sup> ↦ &lt;<i>value</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt;<sup>+</sup> &lt;<i>case</i>&gt;<sup>+</sup></code>.
 
 <code>&lt;<i>case</i>&gt;</code> is either <code>| &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;</code> or <code>| &lt;<i>guard</i>&gt; (&lt;<i>case</i>&gt;<sup>+</sup>)</code>.
 
@@ -392,6 +392,8 @@ Within a clause, <code>&lt;<i>guard</i>&gt;</code> is a boolean-valued expressio
 A clause with more than one <code>&lt;<i>case</i>&gt;</code> is semantically equivalent to multiple clauses sharing the same <code>&lt;<i>pattern</i>&gt;</code>, each with a single <code>&lt;<i>case</i>&gt;</code>, but potentially more efficient.
 
 A <code>&lt;<i>guard</i>&gt;</code> followed by parentheses surrounding multiple cases is equivalent to adding the <code>&lt;<i>guard</i>&gt;</code> to the guard of each case with an `∧` operation, but potentially more efficient.
+
+A clause with more than one <code>&lt;<i>pattern</i>&gt;</code> is semantically equivalent to a clause with the first pattern whose value is a function with the remaining patterns. E.g. <code>&lt;<i>pattern1</i>&gt; &lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;</code> is equivalent to <code>&lt;<i>pattern1</i>&gt; ↦ {&lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;}</code>. This is an exception to the usual interpretation of adjacency as function application.
 
 Because of those equivalences, it suffices to describe only the semantics of clauses in the form <code>&lt;<i>pattern</i>&gt; | &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;</code>.
 
