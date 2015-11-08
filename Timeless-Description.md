@@ -949,8 +949,7 @@ zip =
 {[] _ ↦ [],
  _ [] ↦ [],
  (x:xs) (y:ys) ↦ (x,y) : zip xs ys
-}
-∩∩ {(∈ Seq) (∈ Seq)}
+} ∩∩ {(∈ Seq) (∈ Seq)}
 ```
 
 The next definition is an example of declaring a type only for the cases that aren't implicitly typed, where the function has an overall non-dependent type.
