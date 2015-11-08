@@ -615,9 +615,9 @@ The intersection operator can operate on non-set functions. The domain of `f ∩
 
 For the purpose of definition, we assume there is a prefix function `runion` such that `runion 1 = (∪)`, `runion 2 = (∪∪)`, etc.
 
-The domain of `runion n f g` is the union of the domains of `f` and `g` and the value of `runion n f g x` when `x` is in the domains of both `f` and `g` is `runion (n-1) (f x) (g x)`.
+The domain of `runion n f g` is the union of the domains of `f` and `g`, and the value of `runion n f g x` when `x` is in the domains of both `f` and `g` is `runion (n-1) (f x) (g x)`.
 
-For a fn or set comprehension with `n` patterns in each clause, <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>runion n {&lt;<i>clause1</i>&gt;} {&lt;<i>clause2</i>&gt;}</code>. Similarly for three or more patterns in each clause.
+For a fn or set comprehension with `n` patterns in each clause, <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>runion n {&lt;<i>clause1</i>&gt;} {&lt;<i>clause2</i>&gt;}</code>.
 
 Recursive intersection is defined similarly to recursive union. Recursive intersection can be used to limit the domains of patterns in a multiple-pattern fn comprehension.
 
