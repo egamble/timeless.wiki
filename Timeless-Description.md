@@ -102,7 +102,7 @@ There are five fundamental types of objects: numbers, booleans, characters, func
 
 Numbers, initially anyway, comprise integers (probably longs or bigints) and floats (probably doubles). For simplicity, a float and an integer with the same numerical value are considered equal in Timeless. The set of numbers `Num` thus (conceptually anyway) includes each numerical value only once, and `Int ⊂ Num`.
 
-There is a numeric value `∞` representing the cardinality of infinite sets. In Timeless all infinite sets are considered to have the same cardinality. E.g. `len Obj = ∞`. `∞` is greater than all other numbers. `∞` is in the sets `Int` and `Num`.
+There is a numeric value `∞` representing the cardinality of infinite sets. In Timeless all infinite sets are considered to have the same cardinality. E.g. `len Any = ∞`. `∞` is greater than all other numbers. `∞` is in the sets `Int` and `Num`.
 
 ## Booleans
 
@@ -134,7 +134,7 @@ Strings are sequences of characters. Strings can be applied in the same way as o
 
 ## Sets
 
-Sets are functions that map domain values to `true`. There are both predefined and user-defined sets. Predefined sets include `Obj`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Seq`, and `Str`. Sets are primarily useful in assertions.
+Sets are functions that map domain values to `true`. There are both predefined and user-defined sets. Predefined sets include `U`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Seq`, and `Str`. Sets are primarily useful in assertions.
 
 ## Tuples
 
@@ -381,7 +381,7 @@ Sets, sequences and strings can be applied, as they are functions. Tuples of fns
 
 ## Set membership semantics
 
-An operation `x ∈ S`, where `S` is a set, is evaluated by applying `S ∪ {Obj ↦ false}` to `x`. A well-formedness error in the expressions that produce the left and right side values of the `∈` operation will cause the operation to fail rather than return `false`.
+An operation `x ∈ S`, where `S` is a set, is evaluated by applying `S ∪ {_ ↦ false}` to `x`. A well-formedness error in the expressions that produce the left and right side values of the `∈` operation will cause the operation to fail rather than return `false`.
 
 Evaluation of `⊂` operations is handled differently for different kinds of sets, e.g. predefined sets, sets of constants, power sets, etc.
 
@@ -554,7 +554,7 @@ Predefined fns are built in to the Timeless compiler, i.e. they are not themselv
 
 ## Predefined sets
 
-The names of the predefined sets are: `Obj`, `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Seq`, `Str`.
+The names of the predefined sets are: `U`, `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Seq`, `Str`.
 
 There is no predefined set of all tuples, as there are no functions that operate on tuples of all arities. However, tuples of fns are in `Fn`, and tuples of sets are in `Set`.
 
@@ -903,7 +903,7 @@ remove =
 ```
 
 ```
-foldl ∈ (Obj ⇸ Fn) → Obj → Seq → Seq
+foldl ∈ (U ⇸ Fn) → U → Seq → Seq
 foldl =
 {_ z [] ↦ z,
  f z (x:xs) ↦ foldl f (f z x) xs}
@@ -912,14 +912,14 @@ reduce = foldl
 ```
 
 ```
-foldr ∈ (Obj ⇸ Fn) → Obj → Seq → Seq
+foldr ∈ (U ⇸ Fn) → U → Seq → Seq
 foldr =
 {_ z [] ↦ z,
  f z (x:xs) ↦ f x (foldr f z xs)}
 ```
 
 ```
-mapcat ∈ (Obj ⇸ Seq) → Seq → Seq
+mapcat ∈ (U ⇸ Seq) → Seq → Seq
 mapcat = {f s ↦ reduce (++) [] (map f s)}
 ```
 
@@ -937,7 +937,7 @@ zip =
 ```
 
 ```
-zip ∈ Seq → Seq → SeqOf (Obj,Obj)
+zip ∈ Seq → Seq → SeqOf (U,U)
 zip =
 {[] _ ↦ [],
  _ [] ↦ [],
