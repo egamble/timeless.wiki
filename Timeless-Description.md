@@ -925,9 +925,9 @@ mapcat = {f s ↦ reduce (++) [] (map f s)}
 
 ### Zip
 
-Four definitions of `zip` are given, illustrating various approaches to [type policy](#type-policy).
+Several definitions of `zip` are given, illustrating various approaches to [type policy](#type-policy).
 
-The first two definitions use simple type assertions that cover all cases.
+The first three definitions use simple type assertions that cover all cases.
 
 ```
 zip =
@@ -944,7 +944,16 @@ zip =
  (x:xs) (y:ys) ↦ (x,y) : zip xs ys}
 ```
 
-The third definition is an example of declaring a type only for the cases that aren't implicitly typed, where the function has an overall non-dependent type.
+```
+zip =
+{[] _ ↦ [],
+ _ [] ↦ [],
+ (x:xs) (y:ys) ↦ (x,y) : zip xs ys
+}
+∩∩ {(∈ Seq) (∈ Seq)}
+```
+
+The next definition is an example of declaring a type only for the cases that aren't implicitly typed, where the function has an overall non-dependent type.
 
 ```
 zip =
@@ -953,7 +962,7 @@ zip =
  (x:xs) (y:ys) ↦ (x,y) : zip xs ys}
 ```
 
-The fourth definition has no explicit type assertions, thereby allowing one argument to be a non-sequence when the other argument is `[]`, which means the function has a dependent type.
+The last definition has no explicit type assertions, thereby allowing one argument to be a non-sequence when the other argument is `[]`, which means the function has a dependent type.
 
 ```
 zip =
