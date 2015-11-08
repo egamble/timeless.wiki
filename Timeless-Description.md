@@ -53,6 +53,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Cons](#cons)
     * [Concatenation](#concatenation)
     * [Union and intersection](#union-and-intersection)
+      * [Recursive union and intersection](#recursive-union-and-intersection)
     * [Numeric comparison](#numeric-comparison)
     * [Set comparison](#set-comparison)
     * [Boolean operators](#boolean-operators)
@@ -199,11 +200,13 @@ Function comprehension syntax is <code>{&lt;<i>clause</i>&gt;, …}</code>.
 
 The last <code>&lt;<i>case</i>&gt;</code> in a <code>&lt;<i>case</i>&gt;<sup>+</sup></code> can be <code>| ↦ &lt;<i>value</i>&gt;</code>.
 
+All clauses in a function comprehension must have the same number of <code>&lt;<i>pattern</i>&gt;</code>s.
+
 The character `⟼` is an alternative to `↦`.
 
 ## Set comprehension syntax
 
-In a fn comprehension, a clause that omits <code>↦ &lt;<i>value</i>&gt;</code> implicitly maps to `true`. If all clauses implicitly or explicitly map to `true`, the fn is a set.
+Set comprehensions have the same syntax as fn comprehensions except that all clauses omit <code>↦ &lt;<i>value</i>&gt;</code>.
 
 ## Empty function
 
@@ -382,7 +385,7 @@ An operation `x ∈ S`, where `S` is a set, is evaluated by applying `S ∪ {Obj
 
 Evaluation of `⊂` operations is handled differently for different kinds of sets, e.g. predefined sets, sets of constants, power sets, etc.
 
-Some `∈` and `⊂` operations can't be easily evaluated and are instead treated as [type declarations](#type-declarations).
+A `∈` or `⊂` operation where the left side is an unbound name (or tuple containing unbound names) is treated as a [type declaration](#type-declarations).
 
 ## Function comprehension semantics
 
@@ -392,7 +395,7 @@ A clause with more than one <code>&lt;<i>case</i>&gt;</code> is semantically equ
 
 A <code>&lt;<i>guard</i>&gt;</code> followed by parentheses surrounding multiple cases is equivalent to adding the <code>&lt;<i>guard</i>&gt;</code> to the guard of each case with an `∧` operation, but potentially more efficient.
 
-A clause with more than one <code>&lt;<i>pattern</i>&gt;</code> is semantically equivalent to a clause with the first pattern whose value is a function with the remaining patterns. E.g. <code>&lt;<i>pattern1</i>&gt; &lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;</code> is equivalent to <code>&lt;<i>pattern1</i>&gt; ↦ {&lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;}</code>. This is an exception to the usual interpretation of adjacency as function application.
+A single clause with more than one <code>&lt;<i>pattern</i>&gt;</code> is semantically equivalent to a clause with the first pattern whose value is a function with the remaining patterns. E.g. <code>&lt;<i>pattern1</i>&gt; &lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;</code> is equivalent to <code>&lt;<i>pattern1</i>&gt; ↦ {&lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;}</code>. This is an exception to the usual interpretation of adjacency as function application.
 
 Because of those equivalences, it suffices to describe only the semantics of clauses in the form <code>&lt;<i>pattern</i>&gt; | &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;</code>.
 
@@ -408,7 +411,9 @@ An expression is _well-formed_ with respect to a set of bindings if for every fu
 
 Each clause is effectively a separate function definition. The domain of a clause in normal form is all the potential values of <code>&lt;<i>arg name</i>&gt;</code> for which the unbound names in the guard expression (outside of any contained comprehensions) have at least one set of bindings that make the guard and value expressions both well-formed and true.
 
-The domain of a function is the union of the domains of the clauses of the function. The domain contributions from each clause in a function can overlap (i.e., have non-empty intersection). The first clause wins when more than one clause applies to a value.
+The domain of a function comprehension with a single pattern in each clause is the union of the domains of the clauses. The domain contributions from each clause in a function can overlap (i.e., have non-empty intersection). The first clause wins when more than one clause applies to a value.
+
+A function comprehension with multiple patterns in each of multiple clauses represents the [recursive union](#recursive-union-and-intersection) of the clauses.
 
 The scope of bindings of the unbound names in a guard expression extends only to the value expression in the same clause, not the rest of the function definition.
 
@@ -525,11 +530,9 @@ References in this document to "inference" refer to a theoretical static type ch
 
 ## Type declarations
 
-When `f` in an assertion `f ∈ S` is a function whose membership in `S` can't be easily checked, the compiler will instead treat the assertion as a type declaration and use it to check that applications `f x` are well-formed.
+When the left side of a `∈` or `⊂` assertion is an unbound name in the current context, or a tuple containing unbound names, the assertion is called a type declaration and treated as a constraint on the name. An `=` assertion binding the unbound name must either satisfy the constraint, or the bound value is coerced into satisfying it. In particular, a function is coerced into satisfying a constraint by limiting its domain, and if necessary the domain of its values, etc.
 
-Likewise, an assertion `S ⊂ T` that can't be easily checked will instead be treated as a type declaration and used to check that operations such as `x ∈ S` are well-formed.
-
-The well-formedness checks derived from type declarations may be done at either compile time or evaluation time. The derived checks are semantically meaningful, meaning the checks can alter program flow, so if the compiler can't figure out how to do either compile-time or evaluation-time derived checks, it will generate a compile error.
+In practice, a function is not actually modified to satisfy a type declaration. Instead, additional well-formedness checks on expressions involving the function are derived from the type declaration. These may be done at either compile time or evaluation time. The derived checks are semantically meaningful, meaning the checks can alter program flow, so the compiler must produce an error if it can't figure out how to do either compile-time or evaluation-time derived checks.
 
 ## Type policy
 
@@ -598,11 +601,25 @@ A non-string sequence can be concat'ed with a string.
 
 ### Union and intersection
 
-`∩` and `∪` are intersection and union of sets.
+`∪` and `∩` are union and intersection of sets.
 
-The union operator `∪` can also operate on non-set functions. The domain of `f ∪ g`, where `f` and `g` are fns, is the union of the domains of `f` and `g`. When the domains of `f` and `g` overlap, the values of `f` take precedence over those of `g`. This implies that <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>{&lt;<i>clause1</i>&gt;} ∪ {&lt;<i>clause2</i>&gt;}</code> for all fn comprehensions, including set comprehensions.
+The union operator `∪` can operate on non-set functions. The domain of `f ∪ g` is the union of the domains of `f` and `g`. When the domains of `f` and `g` overlap, the values of `f` take precedence over those of `g`. This implies that for a fn or set comprehension with a single pattern in each clause, <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>{&lt;<i>clause1</i>&gt;} ∪ {&lt;<i>clause2</i>&gt;}</code>.
 
 `∪` can be used to add missing keys to a fn so that it can be passed to another fn. E.g. if the argument to `f` must be a fn with keys `'foo'` and `'bar'`, then a fn `g` which may be missing keys `'foo'` or `'bar'` can be passed as an argument to `f` with some default values for the missing keys as `f (g ∪ {'foo' ↦ {}, 'bar' ↦ {}})`.
+
+The intersection operator can operate on non-set functions. The domain of `f ∩ g` is the intersection of the domains of `f` and `g`. The values of `f` take precedence over those of `g`.
+
+#### Recursive union and intersection
+
+`∪∪`,`∪∪∪`,`∪∪∪∪` etc. and `∩∩`,`∩∩∩`,`∩∩∩∩` etc. are recursive union and intersection of functions.
+
+For the purpose of definition, we assume there is a prefix function `runion` such that `runion 1 = (∪)`, `runion 2 = (∪∪)`, etc.
+
+The domain of `runion n f g` is the union of the domains of `f` and `g` and the value of `runion n f g x` when `x` is in the domains of both `f` and `g` is `runion (n-1) (f x) (g x)`.
+
+For a fn or set comprehension with `n` patterns in each clause, <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>runion n {&lt;<i>clause1</i>&gt;} {&lt;<i>clause2</i>&gt;}</code>. Similarly for three or more patterns in each clause.
+
+Recursive intersection is defined similarly to recursive union. Recursive intersection can be used to limit the domains of patterns in a multiple-pattern fn comprehension.
 
 ### Numeric comparison
 
