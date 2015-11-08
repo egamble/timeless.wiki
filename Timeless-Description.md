@@ -385,7 +385,7 @@ An operation `x ∈ S`, where `S` is a set, is evaluated by applying `S ∪ {Obj
 
 Evaluation of `⊂` operations is handled differently for different kinds of sets, e.g. predefined sets, sets of constants, power sets, etc.
 
-A `∈` or `⊂` operation where the left side is an unbound name (or tuple containing unbound names) is treated as a [type declaration](#type-declarations).
+A `∈` or `⊂` operation where the left side is an unbound name (or a tuple containing unbound names) is treated as a [type declaration](#type-declarations).
 
 ## Function comprehension semantics
 
