@@ -405,7 +405,7 @@ For comprehensions with single patterns, the compiler puts each clause into _nor
 
 <code>&lt;<i>arg name</i>&gt; | &lt;<i>pattern</i>&gt; = &lt;<i>arg name</i>&gt; ∧ &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;</code>.
 
-Because of this rewriting of clause structure, it further suffices to describe only the semantics of clauses in normal form, i.e. whose pattern is a single unbound name.
+Because of this rewriting of clause structure, it suffices to describe only the semantics of clauses in normal form, i.e. whose pattern is a single unbound name.
 
 When a clause in normal form is applied to a value `v`, <code>&lt;<i>arg name</i>&gt;</code> is bound to the value `v` within the the guard and value expressions.
 
