@@ -903,7 +903,7 @@ remove =
 ```
 
 ```
-foldl ∈ (U ⇸ Fn) → U → Seq → Seq
+foldl ∈ (U ⇸ U ⇸ U) → U → Seq → Seq
 foldl =
 {_ z [] ↦ z,
  f z (x:xs) ↦ foldl f (f z x) xs}
@@ -912,7 +912,7 @@ reduce = foldl
 ```
 
 ```
-foldr ∈ (U ⇸ Fn) → U → Seq → Seq
+foldr ∈ (U ⇸ U ⇸ U) → U → Seq → Seq
 foldr =
 {_ z [] ↦ z,
  f z (x:xs) ↦ f x (foldr f z xs)}
