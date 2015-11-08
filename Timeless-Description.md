@@ -435,7 +435,7 @@ A function comprehension with no patterns is equivalent to the same comprehensio
 
 ## Set comprehension semantics
 
-Set comprehensions have the same semantics as fn comprehensions where every clause has an implicit `true` value.
+Set comprehensions have the same semantics as fn comprehensions, but where every clause has an implicit `true` value.
 
 ## Shadowing and closures
 
