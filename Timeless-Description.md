@@ -196,7 +196,7 @@ Function comprehension syntax is <code>{&lt;<i>clause</i>&gt;, …}</code>.
 
 <code>&lt;<i>clause</i>&gt;</code> is either <code>&lt;<i>pattern</i>&gt;<sup>+</sup> ↦ &lt;<i>value</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt;<sup>+</sup> &lt;<i>case</i>&gt;<sup>+</sup></code>.
 
-<code>&lt;<i>case</i>&gt;</code> is either <code>| &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;</code> or <code>| &lt;<i>guard</i>&gt; (&lt;<i>case</i>&gt;<sup>+</sup>)</code>.
+<code>&lt;<i>case</i>&gt;</code> is either <code>| &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;</code> or <code>| &lt;<i>guard</i>&gt; ( &lt;<i>case</i>&gt;<sup>+</sup> )</code>.
 
 The last <code>&lt;<i>case</i>&gt;</code> in a <code>&lt;<i>case</i>&gt;<sup>+</sup></code> can be <code>| ↦ &lt;<i>value</i>&gt;</code>.
 
