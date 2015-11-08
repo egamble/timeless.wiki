@@ -932,8 +932,8 @@ The first three definitions use simple type assertions that cover all cases.
 ```
 zip =
 {(a ∈ Seq) (b ∈ Seq)
-  | a = [] ∨ b = []      ↦ []
-  | a = x:xs ∧ b = y:ys  ↦ (x,y) : zip xs ys}
+  | a=[] ∨ b=[]      ↦ []
+  | a=x:xs ∧ b=y:ys  ↦ (x,y) : zip xs ys}
 ```
 
 ```
