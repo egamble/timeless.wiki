@@ -39,6 +39,10 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Application semantics](#application-semantics)
   * [Set membership semantics](#set-membership-semantics)
   * [Function comprehension semantics](#function-comprehension-semantics)
+    * [Function comprehensions with a single pattern](#function-comprehensions-with-a-single-pattern)
+    * [Function comprehensions with multiple patterns](#function-comprehensions-with-multiple-patterns)
+    * [Function comprehensions with no patterns](#function-comprehensions-with-no-patterns)
+  * [Set comprehension semantics](#set-comprehension-semantics)
   * [Shadowing and closures](#shadowing-and-closures)
   * [Embedded assertions](#embedded-assertions)
   * [Evaluation and backtracking](#evaluation-and-backtracking)
@@ -194,19 +198,21 @@ The literal syntax for tuples is <code>(&lt;<i>expr</i>&gt;, &lt;<i>expr</i>&gt;
 
 Function comprehension syntax is <code>{&lt;<i>clause</i>&gt;, …}</code>.
 
-<code>&lt;<i>clause</i>&gt;</code> is either <code>&lt;<i>pattern</i>&gt;<sup>+</sup> ↦ &lt;<i>value</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt;<sup>+</sup> &lt;<i>case</i>&gt;<sup>+</sup></code>.
+<code>&lt;<i>clause</i>&gt;</code> is either <code>&lt;<i>pattern</i>&gt;<sup>*</sup> ↦ &lt;<i>value</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt;<sup>*</sup> &lt;<i>case</i>&gt;<sup>+</sup></code>.
 
-<code>&lt;<i>case</i>&gt;</code> is either <code>| &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;</code> or <code>| &lt;<i>guard</i>&gt; ( &lt;<i>case</i>&gt;<sup>+</sup> )</code>.
+<code>&lt;<i>case</i>&gt;</code> is <code>| &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;</code>.
 
-The last <code>&lt;<i>case</i>&gt;</code> in a <code>&lt;<i>case</i>&gt;<sup>+</sup></code> can be <code>| ↦ &lt;<i>value</i>&gt;</code>.
+The last <code>&lt;<i>case</i>&gt;</code> can be <code>| ↦ &lt;<i>value</i>&gt;</code>.
 
 All clauses in a function comprehension must have the same number of <code>&lt;<i>pattern</i>&gt;</code>s.
+
+Adjacent patterns are an exception to the usual interpretation of adjacency as function application.
 
 The character `⟼` is an alternative to `↦`.
 
 ## Set comprehension syntax
 
-Set comprehensions have the same syntax as fn comprehensions except that all clauses omit <code>↦ &lt;<i>value</i>&gt;</code>.
+Set comprehensions have the same syntax as fn comprehensions except that each clause has at most one case and all clauses omit <code>↦ &lt;<i>value</i>&gt;</code>. Every clause has the implicit value `true`.
 
 ## Empty function
 
@@ -389,13 +395,11 @@ A `∈` or `⊂` operation where the left side is an unbound name (or a tuple co
 
 ## Function comprehension semantics
 
-Within a clause, <code>&lt;<i>guard</i>&gt;</code> is a boolean-valued expression. A missing guard expression is `true`. The guard delimiter `|` is often read aloud as "such that".
+### Function comprehensions with single patterns
+
+Within a clause, <code>&lt;<i>guard</i>&gt;</code> is a boolean-valued expression. A missing guard expression is `true`.
 
 A clause with more than one <code>&lt;<i>case</i>&gt;</code> is semantically equivalent to multiple clauses sharing the same <code>&lt;<i>pattern</i>&gt;</code>, each with a single <code>&lt;<i>case</i>&gt;</code>, but potentially more efficient.
-
-A <code>&lt;<i>guard</i>&gt;</code> followed by parentheses surrounding multiple cases is equivalent to adding the <code>&lt;<i>guard</i>&gt;</code> to the guard of each case with an `∧` operation, but potentially more efficient.
-
-A single clause with more than one <code>&lt;<i>pattern</i>&gt;</code> is semantically equivalent to a clause with the first pattern whose value is a function with the remaining patterns. E.g. <code>&lt;<i>pattern1</i>&gt; &lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;</code> is equivalent to <code>&lt;<i>pattern1</i>&gt; ↦ {&lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;}</code>. This is an exception to the usual interpretation of adjacency as function application.
 
 Because of those equivalences, it suffices to describe only the semantics of clauses in the form <code>&lt;<i>pattern</i>&gt; | &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;</code>.
 
@@ -411,13 +415,27 @@ An expression is _well-formed_ with respect to a set of bindings if for every fu
 
 Each clause is effectively a separate function definition. The domain of a clause in normal form is all the potential values of <code>&lt;<i>arg name</i>&gt;</code> for which the unbound names in the guard expression (outside of any contained comprehensions) have at least one set of bindings that make the guard expression both well-formed and true and the value expression well-formed.
 
-The domain of a function comprehension with a single pattern in each clause is the union of the domains of the clauses. The domain contributions from each clause in a function can overlap (i.e., have non-empty intersection). The first clause wins when more than one clause applies to a value.
-
-A function comprehension with multiple patterns in each of multiple clauses represents the [recursive union](#recursive-union-and-intersection) of the clauses.
+For a function comprehension with single patterns, the domain is the union of the domains of the clauses. The domain contributions from each clause can overlap (i.e., have non-empty intersection). The first clause wins when more than one clause applies to a value.
 
 The scope of bindings of the unbound names in a guard expression extends only to the value expression in the same clause, not the rest of the function definition.
 
 The value expression can have multiple values for a given argument value. For example, the function `{a++b ↦ a}` is multi-valued.
+
+### Function comprehensions with multiple patterns
+
+A function comprehension with a single clause with more than one <code>&lt;<i>pattern</i>&gt;</code> is semantically equivalent to a comprehension with a single clause with only the first pattern, where the value is a function with the remaining patterns. E.g. <code>{&lt;<i>pattern1</i>&gt; &lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;}</code> is equivalent to <code>{&lt;<i>pattern1</i>&gt; ↦ {&lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;}}</code>.
+
+A function comprehension with multiple clauses with multiple patterns can be thought of as the [recursive union](#recursive-union-and-intersection) of comprehensions with single clauses and multiple patterns.
+
+In practice, multiple-pattern comprehensions are evaluated in the same way as single-pattern comprehensions, where if any pattern fails to match its argument, evaluation falls through to the next clause.
+
+### Function comprehensions with no patterns
+
+A function comprehension with no patterns is equivalent to the same comprehension with `_` as a pattern for each clause, which is applied to some value which is ignored. E.g. <code>{| &lt;<i>guard</i>&gt; ↦ &lt;<i>value1</i>&gt; | ↦ &lt;<i>value2</i>&gt;}</code> is equivalent to <code>{_ | &lt;<i>guard</i>&gt; ↦ &lt;<i>value1</i>&gt; | ↦ &lt;<i>value2</i>&gt;} true</code>.
+
+## Set comprehension semantics
+
+Set comprehensions have the same semantics as fn comprehensions where every clause has an implicit `true` value.
 
 ## Shadowing and closures
 
@@ -888,18 +906,20 @@ map =
 filter ∈ Set → Seq → Seq
 filter =
 {_ [] ↦ [],
- S (x:xs) | r = filter S xs
-  (| x ∈ S  ↦ x:r
-   |        ↦ r)}
+ S (x:xs) | r = filter S xs ↦
+  {| x ∈ S  ↦ x:r
+   |        ↦ r}
+}
 ```
 
 ```
 remove ∈ Set → Seq → Seq
 remove =
 {_ [] ↦ [],
- S (x:xs) | r = remove S xs
-  (| x ∈ S  ↦ r
-   |        ↦ x:r)}
+ S (x:xs) | r = remove S xs ↦
+  {| x ∈ S  ↦ r
+   |        ↦ x:r}
+}
 ```
 
 ```
