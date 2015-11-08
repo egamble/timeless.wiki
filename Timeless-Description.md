@@ -401,8 +401,6 @@ Within a clause, <code>&lt;<i>guard</i>&gt;</code> is a boolean-valued expressio
 
 A clause with more than one <code>&lt;<i>case</i>&gt;</code> is semantically equivalent to multiple clauses sharing the same <code>&lt;<i>pattern</i>&gt;</code>, each with a single <code>&lt;<i>case</i>&gt;</code>, but potentially more efficient.
 
-Because of those equivalences, it suffices to describe only the semantics of clauses in the form <code>&lt;<i>pattern</i>&gt; | &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;</code>.
-
 The compiler puts each clause into _normal_ form by generating a new name <code>&lt;<i>arg name</i>&gt;</code> and rewriting the clause with a new guard expression as
 
 <code>&lt;<i>arg name</i>&gt; | &lt;<i>pattern</i>&gt; = &lt;<i>arg name</i>&gt; ∧ &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;</code>.
@@ -423,9 +421,9 @@ The value expression can have multiple values for a given argument value. For ex
 
 ### Function comprehensions with multiple patterns
 
-A function comprehension with a single clause with more than one <code>&lt;<i>pattern</i>&gt;</code> is semantically equivalent to a comprehension with a single clause with only the first pattern, where the value is a function with the remaining patterns. E.g. <code>{&lt;<i>pattern1</i>&gt; &lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;}</code> is equivalent to <code>{&lt;<i>pattern1</i>&gt; ↦ {&lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;}}</code>.
+A function comprehension with a single clause with multiple patterns is semantically equivalent to a comprehension with a clause with only the first pattern, where the value is a function with the remaining patterns. E.g. <code>{&lt;<i>pattern1</i>&gt; &lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;}</code> is equivalent to <code>{&lt;<i>pattern1</i>&gt; ↦ {&lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;}}</code>.
 
-A function comprehension with multiple clauses with multiple patterns can be thought of as the [recursive union](#recursive-union-and-intersection) of comprehensions with single clauses and multiple patterns.
+A comprehension with multiple clauses with multiple patterns can be thought of as the [recursive union](#recursive-union-and-intersection) of comprehensions with single clauses and multiple patterns.
 
 In practice, multiple-pattern comprehensions are evaluated in the same way as single-pattern comprehensions, where if any pattern fails to match its argument, evaluation falls through to the next clause.
 
