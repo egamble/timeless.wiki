@@ -530,7 +530,7 @@ References in this document to "inference" refer to a theoretical static type ch
 
 ## Type declarations
 
-When the left side of a `∈` or `⊂` assertion is an unbound name in the current context, or a tuple containing unbound names, the assertion is called a type declaration and treated as a constraint on the name. An `=` assertion binding the unbound name must either satisfy the constraint, or the bound value is coerced into satisfying it. In particular, a function is coerced into satisfying a constraint by limiting its domain, and if necessary the domain of its values, etc.
+When the left side of a `∈` or `⊂` assertion is an unbound name in the current context, or a tuple containing unbound names, the assertion is called a type declaration and treated as a constraint on the name. An `=` assertion binding the unbound name must satisfy the constraint, or the bound value must be coerced into satisfying it. In particular, a function is coerced into satisfying a constraint by limiting its domain, and if necessary the domain of its values, etc.
 
 In practice, a function is not actually modified to satisfy a type declaration. Instead, additional well-formedness checks on expressions involving the function are derived from the type declaration. These may be done at either compile time or evaluation time. The derived checks are semantically meaningful, meaning the checks can alter program flow, so the compiler must produce an error if it can't figure out how to do either compile-time or evaluation-time derived checks.
 
