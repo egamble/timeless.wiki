@@ -96,7 +96,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
 
 # Data types
 
-There are five fundamental types of objects: numbers, booleans, characters, functions (called "fns") and tuples. Sequences are a subtype of functions, and strings are a subtype of sequences. Sets are a subtype of functions.
+There are five fundamental types of objects: numbers, booleans, characters, functions (called "fns") and tuples. Sets and sequences are subtypes of functions, and strings are a subtype of sequences.
 
 ## Numbers
 
