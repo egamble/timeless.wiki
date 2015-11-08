@@ -395,13 +395,13 @@ A `∈` or `⊂` operation where the left side is an unbound name (or a tuple co
 
 ## Function comprehension semantics
 
-### Function comprehensions with single patterns
-
 Within a clause, <code>&lt;<i>guard</i>&gt;</code> is a boolean-valued expression. A missing guard expression is `true`.
 
-A clause with more than one <code>&lt;<i>case</i>&gt;</code> is semantically equivalent to multiple clauses sharing the same <code>&lt;<i>pattern</i>&gt;</code>, each with a single <code>&lt;<i>case</i>&gt;</code>, but potentially more efficient.
+A clause with more than one <code>&lt;<i>case</i>&gt;</code> is semantically equivalent to multiple clauses sharing the same pattern or patterns, each with a single <code>&lt;<i>case</i>&gt;</code>, but potentially more efficient.
 
-The compiler puts each clause into _normal_ form by generating a new name <code>&lt;<i>arg name</i>&gt;</code> and rewriting the clause with a new guard expression as
+### Function comprehensions with single patterns
+
+For comprehensions with single patterns, the compiler puts each clause into _normal_ form by generating a new name <code>&lt;<i>arg name</i>&gt;</code> and rewriting the clause with a new guard expression as
 
 <code>&lt;<i>arg name</i>&gt; | &lt;<i>pattern</i>&gt; = &lt;<i>arg name</i>&gt; ∧ &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;</code>.
 
@@ -411,9 +411,9 @@ When a clause in normal form is applied to a value `v`, <code>&lt;<i>arg name</i
 
 An expression is _well-formed_ with respect to a set of bindings if for every function application in the expression the argument is in the domain of the function.
 
-Each clause is effectively a separate function definition. The domain of a clause in normal form is all the potential values of <code>&lt;<i>arg name</i>&gt;</code> for which the unbound names in the guard expression (outside of any contained comprehensions) have at least one set of bindings that make the guard expression both well-formed and true and the value expression well-formed.
+For single-pattern comprehensions, each clause is effectively a separate function definition. The domain of a clause in normal form is all the potential values of <code>&lt;<i>arg name</i>&gt;</code> for which the unbound names in the guard expression (outside of any contained comprehensions) have at least one set of bindings that make the guard expression both well-formed and true and the value expression well-formed.
 
-For a function comprehension with single patterns, the domain is the union of the domains of the clauses. The domain contributions from each clause can overlap (i.e., have non-empty intersection). The first clause wins when more than one clause applies to a value.
+The domain of the comprehension is the union of the domains of the clauses. The domain contributions from each clause can overlap (i.e., have non-empty intersection). The first clause wins when more than one clause applies to a value.
 
 The scope of bindings of the unbound names in a guard expression extends only to the value expression in the same clause, not the rest of the function definition.
 
