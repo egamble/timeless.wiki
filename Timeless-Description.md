@@ -378,7 +378,7 @@ Sets, sequences and strings can be applied, as they are functions. Tuples of fns
 
 ## Set membership semantics
 
-An operation `x ∈ S`, where `S` is a set, is evaluated by applying `S` to `x`, then returning `true` if the application succeeds and `false` if it fails.
+An operation `x ∈ S`, where `S` is a set, is evaluated by applying `S ∪ {Obj ↦ false}` to `x`. A well-formedness error in the expressions that produce the left and right side values of the `∈` operation will cause the operation to fail rather than return `false`.
 
 Evaluation of `⊂` operations is handled differently for different kinds of sets, e.g. predefined sets, sets of constants, power sets, etc.
 
