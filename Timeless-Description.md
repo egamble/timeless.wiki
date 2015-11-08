@@ -613,7 +613,7 @@ The intersection operator can operate on non-set functions. The domain of `f ∩
 
 `∪∪`,`∪∪∪`,`∪∪∪∪` etc. and `∩∩`,`∩∩∩`,`∩∩∩∩` etc. are recursive union and intersection of functions.
 
-For the purpose of definition, we assume there is a prefix function `runion` such that `runion 1 = (∪)`, `runion 2 = (∪∪)`, etc.
+To define recursive union, we assume there is a prefix function `runion` such that `runion 1 = (∪)`, `runion 2 = (∪∪)`, etc.
 
 The domain of `runion n f g` is the union of the domains of `f` and `g`, and the value of `runion n f g x` when `x` is in the domains of both `f` and `g` is `runion (n-1) (f x) (g x)`.
 
