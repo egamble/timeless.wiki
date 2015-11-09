@@ -1013,7 +1013,7 @@ zip =
  _ [] ↦ [],
  (x:xs) (y:ys) ↦ (x,y) : zip xs ys
 }
-:∈ Seq → Seq → SeqOf (U,U)
+:∈ Seq → Seq → SeqOf(U,U)
 ```
 
 ```
