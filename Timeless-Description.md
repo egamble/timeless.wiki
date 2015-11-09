@@ -204,7 +204,7 @@ Function comprehension syntax is <code>{&lt;<i>clause</i>&gt;, …}</code>.
 
 The last <code>&lt;<i>case</i>&gt;</code> can be <code>| ↦ &lt;<i>value</i>&gt;</code>.
 
-All clauses in a function comprehension must have the same number of <code>&lt;<i>pattern</i>&gt;</code>s.
+All clauses in a function comprehension must have the same number of patterns.
 
 Adjacent patterns are an exception to the usual interpretation of adjacency as function application.
 
