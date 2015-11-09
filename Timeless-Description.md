@@ -645,7 +645,7 @@ The numeric and equality comparison operators `= ≠ < > ≤ ≥` can be chained
 
 The right side of `∈` and `∉`, and each side of `⊂`, must be a set. Tuples of sets are considered Cartesian products of sets, which enables assertions such as `(n,s) ∈ (Int,Str)`.
 
-## Restriction operator
+### Restriction operator
 
 The restriction operator `:∈` coerces the value on the left side, if necessary and if possible, to be a value in the set on the right side. In particular, a function is coerced by limiting its domain, and if necessary the domain of its values, etc.
 
