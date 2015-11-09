@@ -53,13 +53,13 @@ Type checking in Timeless is dynamic because types are specified with assertions
 * [Predefined functions](#predefined-functions)
   * [Predefined sets](#predefined-sets)
   * [Predefined infix functions](#predefined-infix-functions)
-    * [Debugging assertions](#debugging-assertions)
+    * [Optional operations](#optional-operations)
     * [Cons](#cons)
     * [Concatenation](#concatenation)
     * [Union and intersection](#union-and-intersection)
-      * [Recursive union and intersection](#recursive-union-and-intersection)
     * [Numeric comparison](#numeric-comparison)
     * [Set comparison](#set-comparison)
+    * [Restriction operator](#restriction-operator)
     * [Boolean operators](#boolean-operators)
   * [Predefined prefix functions](#predefined-prefix-functions)
     * [Numeric negation](#numeric-negation)
@@ -78,6 +78,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Set difference](#set-difference)
     * [Function type](#function-type)
     * [Superset](#superset)
+    * [Recursive union and intersection](#recursive-union-and-intersection)
   * [Library prefix functions](#library-prefix-functions)
     * [Identity](#identity)
     * [Constant function](#constant-function)
@@ -246,9 +247,9 @@ Second, <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> in a pattern, where
 
 ### Predefined operators
 
-The predefined operators are `* / + - : ++ ∩ ∪ = ≠ < > ≤ ≥ ∈ ∉ ⊂ ∧ ∨`.
+The predefined operators are `* / + - : ++ ∩ ∪ = ≠ < > ≤ ≥ ∈ ∉ ⊂ :∈ ∧ ∨`.
 
-The comparison operators `= ≠ < > ≤ ≥ ∈ ∉ ⊂` can be followed by `.` to indicate a [debugging assertion](#debugging-assertions).
+The comparison operators `= ≠ < > ≤ ≥ ∈ ∉ ⊂` and the restriction operator `:∈` can be followed by `.` to indicate an [optional operation](#optional-operation).
 
 ### User-defined operators
 
@@ -324,10 +325,22 @@ These are the precedence levels and associativity of the predefined operators an
     <td>yes</td>
   </tr>
   <tr>
+    <td><code>∩∩ ∩∩∩ …</code></td>
+    <td>6</td>
+    <td>assoc</td>
+    <td>no</td>
+  </tr>
+  <tr>
     <td><code>∪</code></td>
     <td>5</td>
     <td>assoc</td>
     <td>yes</td>
+  </tr>
+  <tr>
+    <td><code>∪∪ ∪∪∪ …</code></td>
+    <td>5</td>
+    <td>assoc</td>
+    <td>no</td>
   </tr>
   <tr>
     <td><code>--</code></td>
@@ -390,8 +403,6 @@ Sets, sequences and strings can be applied, as they are functions. Tuples of fns
 An operation `x ∈ S`, where `S` is a set, is evaluated by applying `S ∪ {_ ↦ false}` to `x`. A well-formedness error in the expressions that produce the left and right side values of the `∈` operation will cause the operation to fail rather than return `false`.
 
 Evaluation of `⊂` operations is handled differently for different kinds of sets, e.g. predefined sets, sets of constants, power sets, etc.
-
-A `∈` or `⊂` operation where the left side is an unbound name (or a tuple containing unbound names) is treated as a [type declaration](#type-declarations).
 
 ## Function comprehension semantics
 
@@ -544,12 +555,6 @@ In some cases a Timeless compiler could, theoretically, do static type checking 
 
 References in this document to "inference" refer to a theoretical static type checker.
 
-## Type declarations
-
-When the left side of a `∈` or `⊂` assertion is an unbound name in the current context, or a tuple containing unbound names, the assertion is called a type declaration and treated as a constraint on the name. An `=` assertion binding the unbound name must satisfy the constraint, or the bound value must be coerced into satisfying it. In particular, a function is coerced into satisfying a constraint by limiting its domain, and if necessary the domain of its values, etc.
-
-In practice, a function is not actually modified to satisfy a type declaration. Instead, additional well-formedness checks on expressions involving the function are derived from the type declaration. These may be done at either compile time or evaluation time. The derived checks are semantically meaningful, meaning the checks can alter program flow, so the compiler must produce an error if it can't figure out how to do either compile-time or evaluation-time derived checks.
-
 ## Type policy
 
 There is a trade-off in Timeless, as in other dynamically-typed languages, between three approaches to typing a function definition:
@@ -576,15 +581,15 @@ There is no predefined set of all tuples, as there are no functions that operate
 
 ## Predefined infix functions
 
-The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ = ≠ < > ≤ ≥ ∈ ∉ ⊂ ∧ ∨`.
+The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ = ≠ < > ≤ ≥ ∈ ∉ ⊂ :∈ ∧ ∨`.
 
-### Debugging assertions
+### Optional operations
 
-The predefined comparison operators can be followed by `.`, i.e. `=. ≠. <. >. ≤. ≥. ∈. ∉. ⊂.`, to indicate to the compiler that the operation is a debugging assertion and can be omitted without changing the semantics of the program. A compiler option switches evaluation of such operations on and off.
+The predefined comparison operators and the restriction operator can be followed by `.`, i.e. `=. ≠. <. >. ≤. ≥. ∈. ∉. ⊂. :∈.`, to indicate to the compiler that the operation is optional and can be omitted without changing the semantics of the program. Optional operations can be useful for both debugging and documentation. A compiler option can switch evaluation of such operations on and off.
 
-Debugging assertions can be [embedded](#embedded-assertions) in patterns. When embedded debugging assertions are not evaluated, the compiler treats them as having been replaced by their left sides.
+Optional comparison assertions can be [embedded](#embedded-assertions) in patterns. When embedded optional assertions are not evaluated, the compiler treats them as having been replaced by their left sides.
 
-An editor could optionally optionally omit such operations, or highlight them rather than display the `.` suffix.
+An editor could optionally omit such operations, or highlight them rather than display the `.` suffix.
 
 ### Cons
 
@@ -609,10 +614,10 @@ A non-string sequence can be concat'ed with a string.
 
 ```
 #infixa 7 ++
-(++) ∈ Seq → Seq → Seq
 (++) =
 {[]     s ↦ s,
  (x:xs) s ↦ x : (xs++s)}
+:∈ Seq → Seq → Seq
 ```
 
 ### Union and intersection
@@ -625,18 +630,6 @@ The union operator `∪` can operate on non-set functions. The domain of `f ∪ 
 
 The intersection operator can operate on non-set functions. The domain of `f ∩ g` is the intersection of the domains of `f` and `g`. The values of `f` take precedence over those of `g`.
 
-#### Recursive union and intersection
-
-`∪∪`,`∪∪∪`,`∪∪∪∪` etc. and `∩∩`,`∩∩∩`,`∩∩∩∩` etc. are recursive union and intersection of functions.
-
-To define recursive union, we assume there is a prefix function `runion` such that `runion 1 = (∪)`, `runion 2 = (∪∪)`, etc.
-
-The domain of `runion n f g` is the union of the domains of `f` and `g`, and the value of `runion n f g x` when `x` is in the domains of both `f` and `g` is `runion (n-1) (f x) (g x)`.
-
-For a fn or set comprehension with `n` patterns in each clause, <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>runion n {&lt;<i>clause1</i>&gt;} {&lt;<i>clause2</i>&gt;}</code>.
-
-Recursive intersection is defined similarly to recursive union. Recursive intersection can be used to limit the domains of patterns in a multiple-pattern fn comprehension.
-
 ### Numeric comparison
 
 The numeric and equality comparison operators `= ≠ < > ≤ ≥` can be chained. For example, `a ≤ b = c < d` is equivalent to `a ≤ b ∧ b = c ∧ c < d`.
@@ -646,6 +639,12 @@ The numeric and equality comparison operators `= ≠ < > ≤ ≥` can be chained
 `∈`, `∉` and `⊂` are _member of_, _not member of_ and _subset of_.
 
 The right side of `∈` and `∉`, and each side of `⊂`, must be a set. Tuples of sets are considered Cartesian products of sets, which enables assertions such as `(n,s) ∈ (Int,Str)`.
+
+## Restriction operator
+
+The restriction operator `:∈` coerces the value on the left side, if necessary and if possible, to be a value in the set on the right side. In particular, a function is coerced by limiting its domain, and if necessary the domain of its values, etc.
+
+In practice, a function is not actually modified to satisfy the restriction operation. Instead, additional well-formedness checks on expressions involving the function are derived from the restriction. These may be done at either compile time or evaluation time. The derived checks are semantically meaningful, meaning the checks can alter program flow, so the compiler must produce an error if it can't figure out how to do either compile-time or evaluation-time derived checks.
 
 ### Boolean operators
 
@@ -746,18 +745,19 @@ The right side of an integer-valued range can be `∞`.
 
 ```
 #infix 8 ..
-(..) ∈ (Int → Int → SeqOf Int) ∪ (Char → Char → SeqOf Char)
 (..) =
 {a ∈ Int ↦
  {a ↦ [a],
   b | a<b ↦ a : (inc a..b)},
 
- c ∈. Char ↦
+ c ↦
  {c ↦ [c],
   d | a = charInt c ∧
       b = charInt d ∧
       a<b
     ↦ c : (intChar(inc a)..d)}}
+
+:∈ (Int → Int → SeqOf Int) ∪ (Char → Char → SeqOf Char)
 ```
 
 ### Set difference
@@ -766,8 +766,7 @@ The right side of an integer-valued range can be `∞`.
 
 ```
 #infixl 4 --
-(--) ∈. Set → Set → Set
-(--) = {A B ↦ {x ∈ A | x ∉ B}}
+(--) = {A B ↦ {x ∈ A | x ∉ B}} :∈ Set → Set → Set
 ```
 
 ### Function type
@@ -803,6 +802,47 @@ The right side of an integer-valued range can be `∞`.
 #infix 3 ⊃
 (⊃) = flip (⊂)
 ```
+
+### Recursive union and intersection
+
+`∪∪`,`∪∪∪`,`∪∪∪∪` etc. and `∩∩`,`∩∩∩`,`∩∩∩∩` etc. are recursive union and intersection of functions.
+
+The recursive union and intersection operators are defined in terms of `runion` and `rintersection`:
+
+```
+#infixa 5 ∪∪
+#infixa 5 ∪∪∪
+(∪∪) = runion 2
+(∪∪∪) = runion 3
+# etc.
+```
+
+```
+#infixa 6 ∩∩
+#infixa 6 ∩∩∩
+(∩∩) = rintersection 2
+(∩∩∩) = rintersection 3
+# etc.
+```
+
+```
+runion =
+{1 f g ↦ f ∪ g,
+ n f g ↦
+ {x ∈ Dm f ∩ Dm g ↦ runion (n-1) (f x) (g x),
+  x ∈ Dm f ↦ f x,
+  x ∈ Dm g ↦ g x}}
+:∈ Int ⇸ Fn ⇸ Fn ⇸ Fn
+```
+
+```
+rintersection =
+{1 f g ↦ f ∩ g,
+ n f g ↦ {x ∈ Dm f ∩ Dm g ↦ rintersection (n-1) (f x) (g x)}}
+:∈ Int ⇸ Fn ⇸ Fn ⇸ Fn
+```
+
+For a fn or set comprehension with `n` patterns in each clause, <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>runion n {&lt;<i>clause1</i>&gt;} {&lt;<i>clause2</i>&gt;}</code>.
 
 ## Library prefix functions
 
@@ -885,60 +925,64 @@ second = {s ↦ first (rest s)}
 ```
 
 ```
-take ∈ Nat → Seq → Seq
 take =
 {0 _ ↦ [],
  n (x:xs) ↦ x : take (dec n) xs}
+
+:∈ Nat → Seq → Seq
 ```
 
 ### Higher order sequence functions
 
 ```
-map ∈ Fn → Seq → Seq
 map =
 {_ [] ↦ [],
  f (x:xs) ↦ f x : map f xs}
+
+:∈ Fn → Seq → Seq
 ```
 
 ```
-filter ∈ Set → Seq → Seq
 filter =
 {_ [] ↦ [],
  S (x:xs) | r = filter S xs ↦
   {| x ∈ S  ↦ x:r
    |        ↦ r}
 }
+:∈ Set → Seq → Seq
 ```
 
 ```
-remove ∈ Set → Seq → Seq
 remove =
 {_ [] ↦ [],
  S (x:xs) | r = remove S xs ↦
   {| x ∈ S  ↦ r
    |        ↦ x:r}
 }
+:∈ Set → Seq → Seq
 ```
 
 ```
-foldl ∈ (U ⇸ U ⇸ U) → U → Seq → Seq
 foldl =
 {_ z [] ↦ z,
  f z (x:xs) ↦ foldl f (f z x) xs}
+
+:∈ (U ⇸ U ⇸ U) → U → Seq → Seq
 
 reduce = foldl
 ```
 
 ```
-foldr ∈ (U ⇸ U ⇸ U) → U → Seq → Seq
 foldr =
 {_ z [] ↦ z,
  f z (x:xs) ↦ f x (foldr f z xs)}
+
+:∈ (U ⇸ U ⇸ U) → U → Seq → Seq
 ```
 
 ```
-mapcat ∈ (U ⇸ Seq) → Seq → Seq
 mapcat = {f s ↦ reduce (++) [] (map f s)}
+:∈ (U ⇸ Seq) → Seq → Seq
 ```
 
 ### Zip
@@ -955,11 +999,12 @@ zip =
 ```
 
 ```
-zip ∈ Seq → Seq → SeqOf (U,U)
 zip =
 {[] _ ↦ [],
  _ [] ↦ [],
- (x:xs) (y:ys) ↦ (x,y) : zip xs ys}
+ (x:xs) (y:ys) ↦ (x,y) : zip xs ys
+}
+:∈ Seq → Seq → SeqOf (U,U)
 ```
 
 ```
@@ -967,7 +1012,8 @@ zip =
 {[] _ ↦ [],
  _ [] ↦ [],
  (x:xs) (y:ys) ↦ (x,y) : zip xs ys
-} ∩∩ {(∈ Seq) (∈ Seq)}
+}
+∩∩ {(∈ Seq) (∈ Seq)}
 ```
 
 The next definition is an example of declaring a type only for the cases that aren't implicitly typed, where the function has an overall non-dependent type.
@@ -990,13 +1036,9 @@ zip =
 
 # Source files
 
-A Timeless source file contains global (top-level) assertions of the form <code>&lt;<i>name</i>&gt; &lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;</code>, where <code>&lt;<i>op</i>&gt;</code> is one of `= ∈ ⊂`. The assertions are order-independent.
+A Timeless source file contains global (top-level) assertions of the form <code>&lt;<i>name</i>&gt; = &lt;<i>expr</i>&gt;</code>. The assertions are order-independent.
 
-`∈` and `⊂` top-level assertions are treated as [type declarations](#type-declarations).
-
-Eventually, the compiler may allow more kinds of global assertions, including destructuring assertions and other operators than `= ∈ ⊂`.
-
-Top-level assertions must be separated by at least one newline. If the right side of a top-level assertion is an application that isn't surrounded by parens, there must not be a newline between the fn and argument of the application.
+Top-level assertions must be separated by at least one newline.
 
 Timeless source files typically have a `.tl` extension.
 
@@ -1032,11 +1074,11 @@ fact =
 ```
 
 ```
-fact ∈ Nat → Nat
 fact =
 {0 ↦ 1,
  n ↦ n * fact (dec n)
 }
+:∈ Nat → Nat
 ```
 
 # Non-ASCII syntactic elements
