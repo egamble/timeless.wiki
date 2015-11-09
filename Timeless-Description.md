@@ -360,6 +360,12 @@ These are the precedence levels and associativity of the predefined operators an
     <td>yes</td>
   </tr>
   <tr>
+    <td><code>:∈</code></td>
+    <td>3</td>
+    <td>left-assoc</td>
+    <td>yes</td>
+  </tr>
+  <tr>
     <td><code>⊃</code></td>
     <td>3</td>
     <td>non-assoc</td>
