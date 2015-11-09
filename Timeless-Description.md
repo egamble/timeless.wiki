@@ -198,7 +198,7 @@ The literal syntax for tuples is <code>(&lt;<i>expr</i>&gt;, &lt;<i>expr</i>&gt;
 
 Function comprehension syntax is <code>{&lt;<i>clause</i>&gt;, …}</code>.
 
-<code>&lt;<i>clause</i>&gt;</code> is either <code>&lt;<i>pattern</i>&gt;<sup>*</sup> ↦ &lt;<i>value</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt;<sup>*</sup> &lt;<i>case</i>&gt;<sup>+</sup></code>.
+<code>&lt;<i>clause</i>&gt;</code> is either <code>&lt;<i>pattern</i>&gt;* ↦ &lt;<i>value</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt;* &lt;<i>case</i>&gt;<sup>+</sup></code>.
 
 <code>&lt;<i>case</i>&gt;</code> is <code>| &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;</code>.
 
