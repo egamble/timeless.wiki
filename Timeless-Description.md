@@ -48,7 +48,6 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Evaluation and backtracking](#evaluation-and-backtracking)
   * [Unification](#unification)
   * [Type checking and inference](#type-checking-and-inference)
-  * [Type declarations](#type-declarations)
   * [Type policy](#type-policy)
 * [Predefined functions](#predefined-functions)
   * [Predefined sets](#predefined-sets)
