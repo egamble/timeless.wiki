@@ -762,7 +762,8 @@ The right side of an integer-valued range can be `∞`.
       a<b
     ↦ c : (intChar(inc a)..d)}}
 
-:∈ (Int → Int → SeqOf Int) ∪ (Char → Char → SeqOf Char)
+:∈ (Int → Int ⇸ SeqOf Int) ∪ (Char → Char ⇸ SeqOf Char)
+# The second argument is a dependent type.
 ```
 
 ### Set difference
@@ -837,14 +838,14 @@ runion =
  {x ∈ Dm f ∩ Dm g ↦ runion (n-1) (f x) (g x),
   x ∈ Dm f ↦ f x,
   x ∈ Dm g ↦ g x}}
-:∈ Int ⇸ Fn ⇸ Fn ⇸ Fn
+:∈ Dm(1..∞) → Fn ⇸ Fn ⇸ Fn
 ```
 
 ```
 rintersection =
 {1 f g ↦ f ∩ g,
  n f g ↦ {x ∈ Dm f ∩ Dm g ↦ rintersection (n-1) (f x) (g x)}}
-:∈ Int ⇸ Fn ⇸ Fn ⇸ Fn
+:∈ Dm(1..∞) → Fn ⇸ Fn ⇸ Fn
 ```
 
 For a fn or set comprehension with `n` patterns in each clause, <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>runion n {&lt;<i>clause1</i>&gt;} {&lt;<i>clause2</i>&gt;}</code>.
