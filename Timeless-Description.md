@@ -731,7 +731,7 @@ The library infix functions, a.k.a. operators, defined so far are: `∘ $ .. -- 
 
 ```
 #infixa 10 ∘
-(∘) = {f g ↦ {x ↦ f (g x)}}
+(∘) = {f g x ↦ f (g x)}
 ```
 
 ### Function application operator
