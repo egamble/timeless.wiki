@@ -839,6 +839,7 @@ runion =
    {x ∈ Dm f ∩ Dm g ↦ runion (n-1) (f x) (g x),
     x ∈ Dm f ↦ f x,
     x ∈ Dm g ↦ g x}}}
+    
 :∈ Dm(1..∞) → Fn ⇸ Fn ⇸ Fn
 ```
 
@@ -848,6 +849,7 @@ rintersection =
  n ↦
   {f g ↦
    {x ∈ Dm f ∩ Dm g ↦ rintersection (n-1) (f x) (g x)}}}
+   
 :∈ Dm(1..∞) → Fn ⇸ Fn ⇸ Fn
 ```
 
