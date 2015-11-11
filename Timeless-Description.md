@@ -762,8 +762,8 @@ The right side of an integer-valued range can be `∞`.
       a<b
     ↦ c : (intChar(inc a)..d)}}
 
-:∈ (Int → Int ⇸ SeqOf Int) ∪ (Char → Char ⇸ SeqOf Char)
 # The second argument is a dependent type.
+:∈ Int ∪ Char → Int ∪ Char ⇸ SeqOf(Int ∪ Char)
 ```
 
 ### Set difference
