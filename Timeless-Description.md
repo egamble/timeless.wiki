@@ -56,6 +56,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Cons](#cons)
     * [Concatenation](#concatenation)
     * [Union and intersection](#union-and-intersection)
+    * [Function type](#function-type)
     * [Numeric comparison](#numeric-comparison)
     * [Set comparison](#set-comparison)
     * [Restriction operator](#restriction-operator)
@@ -75,7 +76,6 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Function application operator](#function-application-operator)
     * [Range](#range)
     * [Set difference](#set-difference)
-    * [Function type](#function-type)
     * [Superset](#superset)
     * [Recursive union and intersection](#recursive-union-and-intersection)
   * [Library prefix functions](#library-prefix-functions)
@@ -246,7 +246,7 @@ Second, <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> in a pattern, where
 
 ### Predefined operators
 
-The predefined operators are `* / + - : ++ ∩ ∪ = ≠ < > ≤ ≥ ∈ ∉ ⊂ :∈ ∧ ∨`.
+The predefined operators are `* / + - : ++ ∩ ∪ → ⇸ = ≠ < > ≤ ≥ ∈ ∉ ⊂ :∈ ∧ ∨`.
 
 The comparison operators `= ≠ < > ≤ ≥ ∈ ∉ ⊂` and the restriction operator `:∈` can be followed by `.` to indicate an [optional operation](#optional-operation).
 
@@ -342,15 +342,15 @@ These are the precedence levels and associativity of the predefined operators an
     <td>no</td>
   </tr>
   <tr>
-    <td><code>--</code></td>
-    <td>4</td>
-    <td>left-assoc</td>
-    <td>no</td>
-  </tr>
-  <tr>
     <td><code>→ ⇸</code></td>
     <td>4</td>
     <td>right-assoc</td>
+    <td>yes</td>
+  </tr>
+  <tr>
+    <td><code>--</code></td>
+    <td>4</td>
+    <td>left-assoc</td>
     <td>no</td>
   </tr>
   <tr>
@@ -586,7 +586,7 @@ There is no predefined set of all tuples, as there are no functions that operate
 
 ## Predefined infix functions
 
-The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ = ≠ < > ≤ ≥ ∈ ∉ ⊂ :∈ ∧ ∨`.
+The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ → ⇸ = ≠ < > ≤ ≥ ∈ ∉ ⊂ :∈ ∧ ∨`.
 
 ### Optional operations
 
@@ -634,6 +634,14 @@ The union operator `∪` can operate on non-set functions. The domain of `f ∪ 
 `∪` can be used to add missing keys to a fn so that it can be passed to another fn. E.g. if the argument to `f` must be a fn with keys `'foo'` and `'bar'`, then a fn `g` which may be missing keys `'foo'` or `'bar'` can be passed as an argument to `f` with some default values for the missing keys as `f (g ∪ {'foo' ↦ {}, 'bar' ↦ {}})`.
 
 The intersection operator can operate on non-set functions. The domain of `f ∩ g` is the intersection of the domains of `f` and `g`. The values of `f` take precedence over those of `g`.
+
+### Function type
+
+`A → B` is the set of all fns with domain `A` and codomain `B`. Thus, if `f ∈ A → B`, `f` is a total function from `A` into `B`.
+
+`A ⇸ B` is the set of all fns with domain a subset of `A` and codomain `B`. Thus, if `f ∈ A ⇸ B`, `f` is a partial function from `A` into `B`.
+
+`→` and `⇸` are right-associative.
 
 ### Numeric comparison
 
@@ -773,31 +781,6 @@ The right side of an integer-valued range can be `∞`.
 ```
 #infixl 4 --
 (--) = {A B ↦ {x ∈ A | x ∉ B}} :∈ Set → Set → Set
-```
-
-### Function type
-
-`A → B` is the set of all fns with domain `A` and codomain `B`. Thus, if `f ∈ A → B`, `f` is a total function from `A` into `B`.
-
-`A ⇸ B` is the set of all fns with domain a subset of `A` and codomain `B`. Thus, if `f ∈ A ⇸ B`, `f` is a partial function from `A` into `B`.
-
-`→` and `⇸` are right-associative.
-
-```
-#infixr 4 →
-
-(→) =
-{(A ∈. Set) (B ∈. Set) ↦
- {f ∈. Fn | Dm f = A ∧ Im f ⊂ B}}
-```
-
-```
-#infixr 4 ⇸
-
-(⇸) =
-{(A ∈. Set) (B ∈. Set) ↦
- {f ∈. Fn | Dm f ⊂ A ∧ Im f ⊂ B}}
-
 ```
 
 ### Superset
