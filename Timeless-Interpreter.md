@@ -1,20 +1,25 @@
 Initially, Timeless is interpreted rather than compiled. The interpreter runs an S-expression form of Timeless. The interpreter is written in Clojure.
 
-A parser written in Timeless will convert Timeless code to an AST, then output the AST in the S-expression syntax.
+A parser written in Timeless will convert Timeless code to an AST, then output the AST in the first S-expression syntax described below.
 
-To bootstrap the parser, the first version will be written directly in the S-expression syntax. Subsequent versions of the parser will be written in regular Timeless syntax.
+To bootstrap the parser, the first version will be written directly in the second S-expression syntax described below. Subsequent versions of the parser will be written in regular Timeless syntax.
 
 The plan is to eventually write one or more compilers in Timeless that compile to fairly efficient languages, e.g. C, Go, Swift, or even x86 assembly language.
 
 # S-expression syntax
 
-The S-expression syntax is is an alternative syntax for Timeless, designed to be easy for the interpreter to read. The syntax is particularly designed to be compatible with the Clojure `read` function, so that the syntax matches Clojure literal syntax for lists, keywords, symbols, numbers, characters, strings, and booleans.
+There are actually two very similar S-expression syntaxes for Timeless. The first is easier for the parser to produce, the second is easier for the interpreter to run. Clojure code transforms one into the other. Files containing Timeless code in the two S-expression formats have extensions `.tls1` and `.tls2`.
+
+Both S-expression syntaxes are designed to be compatible with the Clojure `read` function, so that the syntaxes match Clojure literal syntax for lists, keywords, symbols, numbers, characters, strings, and booleans.
 
 Clojure symbols can contain non-ASCII characters, so that a name such as `∈` is a valid symbol.
 
-The S-exp syntax is described here as a list of informal parser rules for converting regular Timeless syntax to equivalent S-expressions. These rules don't work with the [ASCII equivalents](Timeless-Description#ascii-equivalents).
+## First S-expression format
+
+The first S-exp format is described here as a list of informal parser rules for converting regular Timeless syntax to equivalent S-expressions. These rules don't work with the [ASCII equivalents](Timeless-Description#ascii-equivalents).
 
 * Function applications `f x` become `(f x)`.
+* Repeated funtion applications `f x y z` or `((f x) y) z` become `(f x y z)`.
 * Infix operations `x <op> y` become `(<op> x y)`.
 * `- x` and `(- x)` become `(:neg x)`.
 * Left sections `x <op>` or `(x <op>)` become `(<op> x)`.
@@ -22,10 +27,11 @@ The S-exp syntax is described here as a list of informal parser rules for conver
 * Other right sections `<op> y` or `(<op> y)` become `(:right <op> y)`.
 * `(<expr>)` becomes whatever `<expr>` becomes.
 * Empty fns `{}` become `:emptyfn`.
-* Set comprehensions: `{a | b, c}` becomes `(∪ (:fn a true b) (:fn c true))`. Singleton clauses are not wrapped in unions.
-* Fn comprehension clauses with multiple guards: `{a | b ↦ c | ↦ d}` becomes `{a ↦ {_ | b ↦ c, _ ↦ d} nil}`.
-* Parenthesized cases: `{a | b (| c ↦ d | ↦ e)}` becomes `{a | b ↦ {_ | c ↦ d, _ ↦ e} nil}`.
-* Fn comprehensions: `{a ↦ b, c | d ↦ e}` becomes `(∪ (:fn a b) (:fn c e d))`. Singleton clauses are not wrapped in unions.
+* Fn comprehensions with single patterns: `{a | b ↦ c | ↦ d, e ↦ f}` becomes `(:fn (:clause (a) (:guard b c) (:guard true e)) (:clause (e) (:guard true f)))`.
+* Fn comprehensions with multiple patterns: `{a b | c ↦ d | ↦ e, f g ↦ h}` becomes `(:fn (:clause (a b) (:guard c d) (:guard true e)) (:clause (f g) (:guard true h)))`.
+* Fn comprehensions with no patterns: `{| a ↦ b | ↦ c}` becomes `(:fn (:clause () (:guard a b) (:guard true c)))`.
+* Set comprehensions with single patterns: `{a | b, c}` becomes `(:fn (:clause (a) (:guard b true)) (:clause (c) (:guard true true)))`.
+* Set comprehensions with multiple patterns: `{a b | c, d e}` becomes `(:fn (:clause (a b) (:guard c true)) (:clause (d e) (:guard true true)))`.
 * Seq literals: `[a, b, c]` becomes `(:seq a b c)`.
 * Tuple literals: `(a, b, c)` becomes `(:tup a b c)`.
 * `:` becomes `:cons`.
@@ -36,14 +42,23 @@ The S-exp syntax is described here as a list of informal parser rules for conver
 * Boolean literals don't change, as they're already in Clojure read syntax.
 * Chained numeric and equality operators are expanded. E.g. `a < b = c > d` becomes `(∧ (∧ (< a b) (= b c)) (> c d))`.
 * `#use foo` becomes `(:use "foo")`.
+* Top level `=` assertions `a = b <newline> c = d` become `(= a b) (= c d)`.
 
-Every list that represents function application has a fn expression and either one or two arguments. This is not true of lists that don't represent application, i.e. lists whose first element is `:fn :seq :tup :right :use`.
+## Second S-expression format
 
-Files containing Timeless code in S-expression format have extension `.tls`.
+Guards continue to have the format `(:guard <guard> <value>)`, although they will be transformed as described below. A `<guard>` that fails or returns `false` causes the `:guard` expression to fail.
 
-# Transformations
+Comprehensions have the new format `(:fn (<name or tuple of names>*) <type> <value>)`. `<type>` can be `nil` if no `:∈` is specified.
 
-After reading code in S-expression format, the interpreter performs various transformations on the syntax tree before interpreting the program. Eventually, these transformations will be done in Timeless code as post-processing on the AST before outputting in the S-expression format.
+A new construct `(:val <value>+)`. Values are tried in turn until one of them returns one or more values instead of failing.
+
+Comprehensions with single patterns, all of which are constant expressions, become `(:map <kv>+)` where `<kv>` is `<key> <value>`.
+
+There is a binding construct `(:let (<binding>+) <value>)` where `<binding>` is `<name or tuple of names> <binding value>`. All the bindings are in scope for all the bindings, allowing mutual recursion.
+
+# Transforming from first to second S-expression format
+
+The first format is transformed to the second in the following ways.
 
 ## Miscellaneous transformations
 
@@ -57,11 +72,18 @@ Definition of *destructuring assertion*:  an `=` expression with unbound names i
 Several transformations are made on each clause:
 
 1. Operations and right sections that can be interpreted as [embedded assertions](Timeless-Description#embedded-assertions) are moved from the pattern to the guard.
-2. Clauses are normalized, meaning a pattern must be either a free name or a constant expression w.r.t. the context. If a pattern is anything else it's moved to an equality assertion in the guard. A constant pattern gets a metadata tag :const.
-3. Destructuring assertions that have multiple destructures (whether nested or on opposite sides of the `=`) are decomposed into separate assertions. Non-destructuring expressions are moved out of both sides of destructuring assertions into separate `=` assertions. E.g. `(= (:tup a b) (f x))` changes to `(∧ (= gen1 (f x)) (= (:tup a b) gen1))` and `(= (:tup a (f x)) b)` changes to `(∧ (= gen2 (f x)) (= (:tup a gen2) b))`. This is so backtracking can happen separately for failures in the destructuring and non-destructuring parts of the assertion.
-4. Assertions in guards are re-ordered, and binding `=` assertions flipped if necessary, so that names to be bound are only on the left side. Binding assertions are changed from `(= a b)` to `(:= a b)`, and made . Assertions are re-ordered so that, left-to-right, free names are satisfied as early as possible, for efficiency in backtracking. Currently, reordering of recursive binding assertions is only done for simple recursion, not mutual recursion. An exception is thrown if reordering is not possible with the current algorithm.
+2. Fns with single patterns and only constant expressions become `(:map <kv>+)`.
+3. In all other fns, clauses are normalized, meaning patterns must be free names. If a pattern is anything else it's moved to an equality assertion in the guard.
+4. Destructuring assertions that have multiple destructures (whether nested or on opposite sides of the `=`) are decomposed into separate assertions. Non-destructuring expressions are moved out of both sides of destructuring assertions into separate `=` assertions. E.g. `(= (:tup a b) (f x))` changes to `(∧ (= gen1 (f x)) (= (:tup a b) gen1))` and `(= (:tup a (f x)) b)` changes to `(∧ (= gen2 (f x)) (= (:tup a gen2) b))`. This is so backtracking can happen separately for failures in the destructuring and non-destructuring parts of the assertion.
+5. Assertions in guards are re-ordered, and binding `=` assertions flipped if necessary, so that names to be bound are only on the left side. Binding assertions are changed from `(= a b)` to `(:= a b)`, and made . Assertions are re-ordered so that, left-to-right, free names are satisfied as early as possible, for efficiency in backtracking. Reordering takes into account mutual recursion.
+6. Multiple `<guard>`s are wrapped in a `:val`, with a `:let` around that if pattern bindings are necessary.
+7. `:=` assertions are replaced with nested `:let`s and `:guard`s, with multiple bindings in each `:let` if possible.
+8. New `:fn`s are generated, except for fns with no patterns. The `<type>` comes from `:∈`, if present.
+9. All top level assertions are combined into a single `:let`, the first value of which is `stdout`.
 
 # Runtime evaluation
+
+TODO: Update this section to work with the new second S-exp format. In particular, backtracking happens only for multi-valued `:let` bindings.
 
 Evaluation of a fn comprehension applied to a value produces one of three results: a _fail_ message (represented by `nil` currently, but eventually, optionally, as a map with line/col and other info), a return value, or a lazy sequence of multiple return values. Evaluation proceeds as follows.
 
@@ -71,21 +93,7 @@ Evaluation of a membership assertion with a set comprehension on the right is si
 
 # Errors
 
-In most cases a failure in evaluation produces a _fail_ message rather than throwing an error, because the failure represents a domain mismatch that could be semantically meaningful. There are two situations, however, where an error is thrown. The first is when the interpreter or compiler can prove that the evaluation could never succeed, such as when there is an attempt to evaluate an unbound name. The second is when the interpreter doesn't yet know how to evaluate an expression. For example, the interpreter can't yet evaluate `f ∈ A ⇸ B`.
-
-# Evaluation context
-
-There is no shadowing in Timeless, but nonetheless the interpreter must remember which names within a comprehension are free in the original context of the comprehension, so those names can remain free regardless of the evaluation context.
-
-# Limitations
-
-The interpreter is intended to be simple, and has several limitations with respect to a future compiler. In particular, there are expressions that should eventually be understandable by a compiler that the interpreter, at least for now, can't cope with.
-
-Some limitations of the interpreter:
-
-* Top-level assertions other than `<name> = <expr>` are ignored.
-* Guards must be re-orderable so that unbound names (in bindable position, not deeper) are always on the left side of `=` assertions.
-* Unbound names can only occur in certain expressions, namely those listed above in the definition of *destructuring assertion*.
+In most cases a failure in evaluation produces a _fail_ message rather than throwing an error, because the failure represents a domain mismatch that could be semantically meaningful. There are two situations, however, where an error is thrown. The first is when the interpreter or compiler can prove that the evaluation could never succeed, such as when there is an attempt to evaluate an unbound name. The second is when the interpreter doesn't yet know how to evaluate an expression.
 
 # TODO
 
