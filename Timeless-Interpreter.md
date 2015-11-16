@@ -179,5 +179,5 @@ Several transformations are made on fn comprehensions:
 # TODO
 
 1. Write the Timeless parser in TLS.
-2. Implement `#use` as a pre-processing step before parsing Timeless code. Checking for duplicate names and rename to avoid capture.
+2. Implement `#use` as a pre-processing step before parsing Timeless code. Check for duplicate names and rename to avoid capture.
 
