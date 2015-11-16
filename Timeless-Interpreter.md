@@ -104,6 +104,8 @@ Multiple values are returned in a `(:values ...)` lazy Clojure seq. The interpre
 
 Functions that return sequences do so with a `(:seq ...)` construct, which can be lazy, so again, the interpreter doesn't reduce or count such sequences.
 
+Functions that return zero or more values for each of multiple argument values use `mapcat` to join all the values together, which keeps the final `:values` structure lazy. After concatenation, the evaluator can check whether there are zero or one values (without counting, so laziness is preserved) and return _fail_ or the single value if so.
+
 Currently, the interpreter is severely limited by the depth of the call stack in the JVM. This depth can be adjusted, but eventually a solution will have to be found that allows arbitrarily long stdin strings.
 
 The Clojure values for the `:seq`, `:tup` and `:map` constructs are the interpreter's internal representation of these objects.
