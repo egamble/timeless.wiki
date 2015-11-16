@@ -98,9 +98,9 @@ A right section in Timeless, such as `(/ 3)` is written in TLS as `(:fn x (/ x 3
 
 ## Lazy evaluation
 
-The interpreter can ask the evaluator of an expression for each of multiple values in turn.
+Each expression that can return multiple values either fails or returns one value together with a thunk for the remaining values.
 
-For each value, the interpreter can ask for the initial subvalue, together with thunks for the remaining values. For example, if a seq (including a string) is expected, the interpreter can ask for the first value of the seq, together with a thunk for the remainder of the seq. Likewise, the interpreter could ask for a `(:map ...)`, where both the keys and values are thunks.
+For each value, the evaluator returns the initial subvalue, together with thunks for the remaining subvalues. For example, if a seq (including a string) is returned, what is actually returned is the first subvalue of the seq, together with a thunk for the remainder of the seq. Likewise, the evaluator could return a `(:map ...)`, where both the keys and values are thunks.
 
 ## Errors
 
@@ -108,7 +108,7 @@ In most cases a failure in TLS evaluation produces a _fail_ message rather than 
 
 ## Source files
 
-A TLS source file contains a single expression, the first value of which is the `stdout` string. The interpreter evaluates the expression, asking for the first value, then the first element and the remainder thunk. Then it asks for the first element of the remainder thunk, etc.
+A TLS source file contains a single expression, the first value of which is the `stdout` string. The interpreter evaluates the expression, obtaining the first value, then the first element and the remainder thunk. Then it gets the first element of the remainder thunk, etc.
 
 TLS source files have UTF-8 encoding. The file extension is typically `.tls`.
 
@@ -141,11 +141,11 @@ The parser generates an AST and outputs the AST in an intermediate S-expression 
 * Boolean literals don't change, as they're already in Clojure read syntax.
 * Chained numeric and equality operators are expanded. E.g. `a < b = c > d` becomes `(∧ (∧ (< a b) (= b c)) (> c d))`.
 * Top level `=` assertions `a = b <newline> c = d` become `(∧ (= a b) (= c d))`.
-* Fn comprehensions with single patterns: `{a | b ↦ c | ↦ d, e ↦ f}` becomes `(:clauses (a) (:alt (:guard b c) e) (e) f)`.
-* Fn comprehensions with multiple patterns: `{a b | c ↦ d | ↦ e, f g ↦ h}` becomes `(:clauses (a b) (:alt (:guard c d) e) (f g) h)`.
-* Fn comprehensions with no patterns: `{| a ↦ b | ↦ c}` becomes `(:clauses () (:alt (:guard a b) c))`.
-* Set comprehensions with single patterns: `{a | b, c}` becomes `(:clauses (a) (:guard b true) (c) true)`.
-* Set comprehensions with multiple patterns: `{a b | c, d e}` becomes `(:clauses (a b) (:guard c true) (:clause (d e) true))`.
+* Fn comprehensions with single patterns: `{a | b ↦ c | ↦ d, e ↦ f}` becomes `(:fns (a) (:alt (:guard b c) e) (e) f)`.
+* Fn comprehensions with multiple patterns: `{a b | c ↦ d | ↦ e, f g ↦ h}` becomes `(:fns (a b) (:alt (:guard c d) e) (f g) h)`.
+* Fn comprehensions with no patterns: `{| a ↦ b | ↦ c}` becomes `(:fns () (:alt (:guard a b) c))`.
+* Set comprehensions with single patterns: `{a | b, c}` becomes `(:sets (a) (:guard b true) (c) true)`.
+* Set comprehensions with multiple patterns: `{a b | c, d e}` becomes `(:sets (a b) (:guard c true) (:clause (d e) true))`.
 
 ## Transforming an AST into TLS
 
@@ -166,7 +166,7 @@ Several transformations are made on fn comprehensions:
 5. All remaining right sections of the form `(:right <op> y)` are replaced with `(:fn gen (<op> gen y))`.
 6. Clauses are normalized, meaning patterns must be free names. If a pattern is anything else it's moved to an equality assertion in the guard.
 7. Names are substituted so that all clauses use the same argument names.
-8. `(:clauses <clause>+)`, where `<clause>` is `<args> <expr>`, is replaced with `(:fn <arg> (:fn <arg> (:alt <expr>+)))`, with as many nested `:fn`s as there are arguments.
+8. `(:fns <clause>+)`, where `<clause>` is `<args> <expr>`, is replaced with `(:fn <arg> (:fn <arg> (:alt <expr>+)))`, with as many nested `:fn`s as there are arguments. Similarly for `(:sets <clause>+)`.
 9. [Destructuring assertions](Timeless-Description#unification) that have multiple destructures (whether nested or on opposite sides of the `=`) are decomposed into separate assertions.
 10. This step is optional: Non-destructuring expressions are moved out of both sides of destructuring assertions into separate `=` assertions. E.g. `(= (:tup a b) (f x))` changes to `(∧ (= gen1 (f x)) (= (:tup a b) gen1))` and `(= (:tup a (f x)) b)` changes to `(∧ (= gen2 (f x)) (= (:tup a gen2) b))`.
 11. Assertions in guards are re-ordered, and `=` assertions flipped if necessary, so that names to be bound are only on the left side.
