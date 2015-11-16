@@ -38,7 +38,7 @@ Literal seqs and tuples have the syntax `(:seq <expr>*)` and `(:tup <expr> <expr
 
 ## Map literal
 
-A literal fn whose keys are constant expressions is written `(:map <kv>*)`, where `<kv>` is `<key> <expr>`.
+Fn comprehensions with single patterns that are constant expressions, and have no guards, can be written in the form `(:map <clause>*)`, where `<clause>` is `<pattern> <expr>`. `:map` constructs can be used as destructuring expressions when the patterns are atomic literals.
 
 ## Empty fn
 
@@ -157,9 +157,9 @@ The parser generates an AST and outputs the AST in an intermediate S-expression 
 
 ### Comprehension transformations
 
-Several transformations are made on comprehensions:
+Several transformations are made on fn comprehensions:
 
-1. Comprehensions with single patterns, all of which are constant expressions, and no guards, are replaced with `(:map ...)` constructs.
+1. Comprehensions with single patterns, all of which are constant expressions, and no guards, are replaced with `(:map ...)` constructs. This includes destructuring comprehensions.
 2. Comprehensions with no patterns are given single patterns with a gensymed name, and applied to `:empty`.
 3. Guards of the form `(:guard true a)` are replaced by `a`.
 4. Operations and right sections that can be interpreted as [embedded assertions](Timeless-Description#embedded-assertions) are moved from the patterns to the guard.
