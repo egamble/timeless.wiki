@@ -731,7 +731,7 @@ ImOf = {S f ↦ Im {x ∈ S ↦ f x}}
 
 ## Library infix functions
 
-The library infix functions, a.k.a. operators, defined so far are: `∘ $ .. -- → ⇸ ⊃`. 
+The library infix functions, a.k.a. operators, defined so far are: `∘ $ .. -- ⊃ ∪∪ ∪∪∪… ∩∩ ∩∩∩…`. 
 
 ### Function composition
 
