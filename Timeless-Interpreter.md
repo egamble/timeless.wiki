@@ -175,9 +175,3 @@ Several transformations are made on fn comprehensions:
 14. Each `(^ (:= <pattern> <expr>) <assertions>)` is moved out of a guard expression into the body of the `:guard` as either `(:let (<pattern> <expr>) (:guard <assertions> <body>))` or `(:fn <pattern> (:guard <assertions> <body>)) <expr>`. `:let` is chosen if the binding is recursive or known to be single-valued. `:fn` is chosen otherwise. More than one `:=` can be moved into the same `:let`, particularly if the binding expression are mutually recursive.
 15. Any immediately nested `:alt`s are collapsed, e.g. `(:alt (:alt <expr1> <expr2>) <expr3>)` becomes `(:alt <expr1> <expr2> <expr3>)`. This must be done after transforming `:=`s.
 16. The top level assertions are combined into a single `:let`, where the bindings are all the names and definitions except `stdout`. The body of the `:let` is the definition of `stdout`.
-
-# TODO
-
-1. Write the Timeless parser in TLS.
-2. Implement `#use` as a pre-processing step before parsing Timeless code. Check for duplicate names and rename to avoid capture.
-
