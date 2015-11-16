@@ -46,9 +46,9 @@ The empty fn is written `:empty`.
 
 ## Fn comprehensions
 
-Fn comprehensions are written `(:fn <pattern> <expr>)`, where `<pattern>` is any [destructuring expression](Timeless-Description#unification), including `(++ ...)`.
+Fn comprehensions are written `(:fn <pattern> <body>)`, where `<pattern>` is any [destructuring expression](Timeless-Description#unification), including `(++ ...)`.
 
-When a fn comprehension is applied to a value, the names in the pattern are bound, making a new context in which the `<expr>` is evaluated. If the eval of `<expr>` fails, the application also fails.
+When a fn comprehension is applied to a value, the names in the pattern are bound, making a new context in which the `<body>` is evaluated. If the eval of `<body>` fails, the application fails.
 
 A comprehension may return multiple values for a single argument value, either because the pattern has multiple bindings, or the body is multi-valued.
 
@@ -72,9 +72,9 @@ Nested applications may be collapsed into a single list, e.g. `(f x y z)` is equ
 
 ## Let
 
-In addition to fn comprehensions, names can be bound with `(:let (<binding>+) <expr>)`, where `<binding>` is `<pattern> <expr>`. `<pattern>` is any [destructuring expression](Timeless-Description#unification) except `(++ ...)`, which is disallowed because let bindings must have at most one value.
+In addition to fn comprehensions, names can be bound with `(:let (<binding>+) <body>)`, where `<binding>` is `<pattern> <expr>`. `<pattern>` is any [destructuring expression](Timeless-Description#unification) except `(++ ...)`, which is disallowed because let bindings must have at most one value.
 
-Let bindings are only used when the bindings are known or expected to have only one value in the current context. If any binding pattern or binding value expression fails, or if the body value fails, the let fails.
+Let bindings are only used when the bindings are known or expected to have only one value in the current context. If any binding pattern or binding value expression fails, or if the eval of `<body>` fails, the let fails.
 
 If a binding expression may have more than one value, `:let` may not be used to bind the name(s). Instead, use a fn comprehension applied to the binding expression.
 
@@ -84,7 +84,7 @@ The let body can produce multiple values.
 
 ## Guard
 
-The guard construct `(:guard <guard> <expr>)` fails if `<guard>` either fails or evaluates to `false`, or if `<expr>` fails.
+The guard construct `(:guard <guard> <body>)` fails if `<guard>` either fails or evaluates to `false`, or if `<body>` fails.
 
 The guard body can produce multiple values.
 
