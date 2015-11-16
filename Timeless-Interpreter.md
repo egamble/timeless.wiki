@@ -52,7 +52,7 @@ When a fn comprehension is applied to a value, the names in the pattern are boun
 
 A comprehension may return multiple values for a single argument value, either because the pattern has multiple bindings, or the body is multi-valued.
 
-Unlike in Timeless, TLS fn comprehension bound names can shadow outer names.
+Unlike in Timeless, TLS fn comprehensions can shadow outer names.
 
 Fn comprehensions are often surrounded by a `:∈` operation, as in Timeless.
 
