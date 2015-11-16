@@ -46,13 +46,13 @@ The empty fn is written `:empty`.
 
 ## Fn comprehensions
 
-Fn comprehensions are written `(:fn <pattern> <body>)`, where `<pattern>` is any [destructuring expression](Timeless-Description#unification), including `(++ ...)`.
+Fn comprehensions are written `(:fn <pattern> <body>)`, where `<pattern>` is any [destructuring expression](Timeless-Description#unification), including `(++ ...)`. Patterns must be pure in the sense that no bound names are allowed in them, except for the destructuring operators.
 
 When a fn comprehension is applied to a value, the names in the pattern are bound, making a new context in which the `<body>` is evaluated. If the eval of `<body>` fails, the application fails.
 
 A comprehension may return multiple values for a single argument value, either because the pattern has multiple bindings, or the body is multi-valued.
 
-Unlike in Timeless, TLS fn comprehensions can shadow outer names.
+TLS fn comprehensions must not shadow outer names. This rule simplifies the interpreter, because definitions outside the comprehension that are used in the comprehension don't have to be checked for captured names.
 
 Fn comprehensions are often surrounded by a `:∈` operation, as in Timeless.
 
@@ -72,13 +72,15 @@ Nested applications may be collapsed into a single list, e.g. `(f x y z)` is equ
 
 ## Let
 
-In addition to fn comprehensions, names can be bound with `(:let (<binding>+) <body>)`, where `<binding>` is `<pattern> <expr>`. `<pattern>` is any [destructuring expression](Timeless-Description#unification) except `(++ ...)`, which is disallowed because let bindings must have at most one value.
+In addition to fn comprehensions, names can be bound with `(:let (<binding>+) <body>)`, where `<binding>` is `<pattern> <expr>`. `<pattern>` is any [destructuring expression](Timeless-Description#unification) except `(++ ...)`, which is disallowed because let bindings must have at most one value. Patterns must be pure in the sense that no bound names are allowed in them, except for the destructuring operators.
 
 Let bindings are only used when the bindings are known or expected to have only one value in the current context. If any binding pattern or binding value expression fails, or if the eval of `<body>` fails, the let fails.
 
-If a binding expression may have more than one value, `:let` may not be used to bind the name(s). Instead, use a fn comprehension applied to the binding expression.
+If a binding expression may have more than one value, `:let` may not be used to bind the name(s). Instead, use a fn comprehension applied to the binding expression. It is a runtime error (not a failure) for a binding expression to return multiple values.
 
-All the bindings are in scope for all the bindings, allowing mutual recursion. This also means that if a name outside the let is shadowed, there is no way to access the outer name.
+All the bindings are in scope for all the bindings, allowing mutual recursion.
+
+As with fn comprehensions, names bound in a let must not shadow outer names. This rule simplifies the interpreter, because definitions outside the let that are used in the let don't have to be checked for captured names.
 
 The let body can produce multiple values.
 
@@ -96,15 +98,24 @@ The alt construct `(:alt <expr>+)` evaluates each `<expr` in order until one of 
 
 A right section in Timeless, such as `(/ 3)` is written in TLS as `(:fn x (/ x 3))`.
 
-## Lazy evaluation
+## Evaluation
 
-Each expression that can return multiple values either fails or returns one value together with a thunk for the remaining values.
+Multiple values are returned in a `(:values ...)` lazy Clojure seq. The interpreter is careful to not reduce or count the list.
 
-For each value, the evaluator returns the initial subvalue, together with thunks for the remaining subvalues. For example, if a seq (including a string) is returned, what is actually returned is the first subvalue of the seq, together with a thunk for the remainder of the seq. Likewise, the evaluator could return a `(:map ...)`, where both the keys and values are thunks.
+Functions that return sequences do so with a `(:seq ...)` construct, which can be lazy, so again, the interpreter doesn't reduce or count such sequences.
+
+Currently, the interpreter is severely limited by the depth of the call stack in the JVM. This depth can be adjusted, but eventually a solution will have to be found that allows arbitrarily long stdin strings.
+
+The Clojure values for the `:seq`, `:tup` and `:map` constructs are the interpreter's internal representation of these objects.
 
 ## Errors
 
-In most cases a failure in TLS evaluation produces a _fail_ message rather than throwing an error, because the failure represents a domain mismatch that could be semantically meaningful. There are two situations, however, where an error is thrown. The first is when the interpreter can prove that the evaluation could never succeed, such as when there is an attempt to evaluate an unbound name. The second is when the interpreter doesn't yet know how to evaluate an expression.
+In most cases a failure in TLS evaluation produces a _fail_ message rather than throwing an error, because the failure represents a domain mismatch that could be semantically meaningful. There are some situations, however, where an error is thrown, e.g.:
+
+1. A let binding expression returns multiple values.
+2. A name in a let or fn binding is already bound.
+2. There is an attempt to evaluate an unbound name.
+3. The interpreter doesn't yet know how to evaluate an expression.
 
 ## Source files
 
@@ -168,7 +179,7 @@ Several transformations are made on fn comprehensions:
 7. Names are substituted so that all clauses use the same argument names.
 8. `(:fns <clause>+)`, where `<clause>` is `<args> <expr>`, is replaced with `(:fn <arg> (:fn <arg> (:alt <expr>+)))`, with as many nested `:fn`s as there are arguments. Similarly for `(:sets <clause>+)`.
 9. [Destructuring assertions](Timeless-Description#unification) that have multiple destructures (whether nested or on opposite sides of the `=`) are decomposed into separate assertions.
-10. This step is optional: Non-destructuring expressions are moved out of both sides of destructuring assertions into separate `=` assertions. E.g. `(= (:tup a b) (f x))` changes to `(∧ (= gen1 (f x)) (= (:tup a b) gen1))` and `(= (:tup a (f x)) b)` changes to `(∧ (= gen2 (f x)) (= (:tup a gen2) b))`.
+10. Non-destructuring expressions are moved out of both sides of destructuring assertions into separate `=` assertions. E.g. `(= (:tup a b) (f x))` changes to `(∧ (= gen1 (f x)) (= (:tup a b) gen1))` and `(= (:tup a (f x)) b)` changes to `(∧ (= gen2 (f x)) (= (:tup a gen2) b))`.
 11. Assertions in guards are re-ordered, and `=` assertions flipped if necessary, so that names to be bound are only on the left side.
 12. Assertions are reordered so that, left-to-right, free names are satisfied as early as possible, for efficiency in backtracking. Reordering takes into account mutual recursion.
 13. The left-most `=` assertion for each free name is changed to `:=`.
