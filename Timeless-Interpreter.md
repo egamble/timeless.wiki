@@ -1,22 +1,126 @@
-Initially, Timeless is interpreted rather than compiled. The interpreter runs an S-expression form of Timeless. The interpreter is written in Clojure.
+Currently, Timeless is interpreted rather than compiled. The interpreter runs code in an S-expression-based language called TLS, which is closely related to Timeless. The interpreter is written in Clojure.
 
-A parser written in Timeless will convert Timeless code to an AST, then output the AST in the first S-expression syntax described below.
+A parser written in Timeless converts Timeless code to an AST, then outputs the AST in an intermediate S-expression format. Clojure code then transforms the AST into TLS. Eventually, the transformation code will be written in Timeless rather than Clojure, so that no intermediate output format is necessary.
 
-To bootstrap the parser, the first version will be written directly in the second S-expression syntax described below. Subsequent versions of the parser will be written in regular Timeless syntax.
+To bootstrap the parser, the first version will be written in TLS rather than Timeless. After the interpreter is working well, the parser will be re-written in Timeless.
 
-The plan is to eventually write one or more compilers in Timeless that compile to fairly efficient languages, e.g. C, Go, Swift, or even x86 assembly language.
+# TLS
 
-# S-expression syntax
+TLS syntax is designed to be compatible with the Clojure `read` function, so that the syntax matches Clojure literal syntax for lists, keywords, symbols, numbers, characters, strings, and booleans.
 
-There are actually two very similar S-expression syntaxes for Timeless. The first is easier for the parser to produce, the second is easier for the interpreter to run. Clojure code transforms one into the other. Files containing Timeless code in the two S-expression formats have extensions `.tls1` and `.tls2`.
+The [ASCII equivalents](Timeless-Description#ascii-equivalents) are not part of the TLS language, but could be used in a TLS-specific editor mode.
 
-Both S-expression syntaxes are designed to be compatible with the Clojure `read` function, so that the syntaxes match Clojure literal syntax for lists, keywords, symbols, numbers, characters, strings, and booleans.
+## Names
 
-Clojure symbols can contain non-ASCII characters, so that a name such as `∈` is a valid symbol.
+TLS names are read as Clojure symbols or keywords. Clojure symbols can contain non-ASCII characters, so a name such as `∈` is a valid symbol.
 
-## First S-expression format
+All of the predefined names in Timeless, including names of sets, prefix fns, and infix operators, are valid names in TLS, with one exception: The name `:` in Timeless is written as `:cons` in TLS, because the Clojure reader can't read the name `:`.
 
-The first S-exp format is described here as a list of informal parser rules for converting regular Timeless syntax to equivalent S-expressions. These rules don't work with the [ASCII equivalents](Timeless-Description#ascii-equivalents).
+The numeric negation unary function is written `:neg`, whereas the binary subtraction function is written `-`.
+
+The predefined names in Timeless have the same definitions in TLS, except that they are all prefix fns in TLS.
+
+Any name that is valid in Timeless but not readable as a Clojure symbol or keyword can be used in TLS with the construct `(:name <name string>)`, for example the library operator `..` in Timeless becomes `(:name "..")` in TLS.
+
+The name `_` can be used in TLS, but it doesn't have special semantics, unlike in Timeless.
+
+## Atomic literals
+
+Literal numbers, characters, double quote-delimited strings, and booleans are the same as in Timeless, as they already have Clojure read syntax.
+
+Single quote-delimited strings are not allowed, so they have to be converted, with appropriate addition/removal of backslashes, when TLS code is generated from Timeless code.
+
+`∞` is a valid name in TLS, with the same value as in Timeless.
+
+## Seq and tuple
+
+Literal seqs and tuples have the syntax `(:seq <expr>*)` and `(:tup <expr> <expr>+)`.
+
+## Map literal
+
+A literal fn whose keys are constant expressions is written `(:map <kv>*)`, where `<kv>` is `<key> <expr>`.
+
+## Empty fn
+
+The empty fn is written `:empty`.
+
+## Fn comprehensions
+
+Fn comprehensions are written `(:fn <pattern> <expr>)`, where `<pattern>` is any [destructuring expression](Timeless-Description#unification), including `(++ ...)`.
+
+When a fn comprehension is applied to a value, the names in the pattern are bound, making a new context in which the `<expr>` is evaluated. If the eval of `<expr>` fails, the application also fails.
+
+A comprehension may return multiple values for a single argument value, either because the pattern has multiple bindings, or the body is multi-valued.
+
+Unlike in Timeless, TLS fn comprehension bound names can shadow outer names.
+
+Fn comprehensions are often surrounded by a `:∈` operation, as in Timeless.
+
+## Set comprehensions
+
+Set comprehensions have the same syntax as fns, where `<expr>` either evaluates to `true` or fails. The `:fn` may be optionally replaced by `:set`, to aid the interpreter in testing whether the fn is a set.
+
+## Fn applications
+
+Function application is written `(<fn> <expr>)`, where `<fn>` is an expression that evaluates to a fn.
+
+If either `<fn>` or `<expr>` fails, the application fails.
+
+A function applied to multiple values returns zero more values for each of the argument values. Failing on one argument value, but succeeding on others is allowed, and simply means zero values are returned for some argument values. If the application fails on all argument values, the application fails.
+
+Nested applications may be collapsed into a single list, e.g. `(f x y z)` is equivalent to `(((f x) y) z)`.
+
+## Let
+
+In addition to fn comprehensions, names can be bound with `(:let (<binding>+) <expr>)`, where `<binding>` is `<pattern> <expr>`. `<pattern>` is any [destructuring expression](Timeless-Description#unification) except `(++ ...)`, which is disallowed because let bindings must have at most one value.
+
+Let bindings are only used when the bindings are known or expected to have only one value in the current context. If any binding pattern or binding value expression fails, or if the body value fails, the let fails.
+
+If a binding expression may have more than one value, `:let` may not be used to bind the name(s). Instead, use a fn comprehension applied to the binding expression.
+
+All the bindings are in scope for all the bindings, allowing mutual recursion. This also means that if a name outside the let is shadowed, there is no way to access the outer name.
+
+The let body can produce multiple values.
+
+## Guard
+
+The guard construct `(:guard <guard> <expr>)` fails if `<guard>` either fails or evaluates to `false`, or if `<expr>` fails.
+
+The guard body can produce multiple values.
+
+## Alt
+
+The alt construct `(:alt <expr>+)` evaluates each `<expr` in order until one of them doesn't fail. The successful expression can return multiple values. None of the expressions following the successful one are evaluated. If all the expressions fail, the alt construct fails.
+
+## Right sections
+
+A right section in Timeless, such as `(/ 3)` is written in TLS as `(:fn x (/ x 3))`.
+
+## Lazy evaluation
+
+The interpreter can ask the evaluator of an expression for each of multiple values in turn.
+
+For each value, the interpreter can ask for the initial subvalue, together with thunks for the remaining values. For example, if a seq (including a string) is expected, the interpreter can ask for the first value of the seq, together with a thunk for the remainder of the seq. Likewise, the interpreter could ask for a `(:map ...)`, where both the keys and values are thunks.
+
+## Errors
+
+In most cases a failure in TLS evaluation produces a _fail_ message rather than throwing an error, because the failure represents a domain mismatch that could be semantically meaningful. There are two situations, however, where an error is thrown. The first is when the interpreter can prove that the evaluation could never succeed, such as when there is an attempt to evaluate an unbound name. The second is when the interpreter doesn't yet know how to evaluate an expression.
+
+## Source files
+
+A TLS source file contains a single expression, the first value of which is the `stdout` string. The interpreter evaluates the expression, asking for the first value, then the first element and the remainder thunk. Then it asks for the first element of the remainder thunk, etc.
+
+TLS source files have UTF-8 encoding. The file extension is typically `.tls`.
+
+## Importing
+
+For simplicity, it is assumed that `#use` statements in Timeless have already been executed before TLS is generated.
+
+# Transforming Timeless code into TLS
+
+## AST format
+
+The parser generates an AST and outputs the AST in an intermediate S-expression format described below as a list of informal parser rules.
 
 * Function applications `f x` become `(f x)`.
 * Repeated funtion applications `f x y z` or `((f x) y) z` become `(f x y z)`.
@@ -24,79 +128,56 @@ The first S-exp format is described here as a list of informal parser rules for 
 * `- x` and `(- x)` become `(:neg x)`.
 * Left sections `x <op>` or `(x <op>)` become `(<op> x)`.
 * Applied right sections `(<op> y) x` become `(<op> x y)`.
-* Other right sections `<op> y` or `(<op> y)` become `(:right <op> y)`.
+* Other right sections `<op> y` or `(<op> y)` become `(:right <op> y)` temporarily.
 * `(<expr>)` becomes whatever `<expr>` becomes.
-* Empty fns `{}` become `:emptyfn`.
-* Fn comprehensions with single patterns: `{a | b ↦ c | ↦ d, e ↦ f}` becomes `(:fn (:clause (a) (:guard b c) (:guard true e)) (:clause (e) (:guard true f)))`.
-* Fn comprehensions with multiple patterns: `{a b | c ↦ d | ↦ e, f g ↦ h}` becomes `(:fn (:clause (a b) (:guard c d) (:guard true e)) (:clause (f g) (:guard true h)))`.
-* Fn comprehensions with no patterns: `{| a ↦ b | ↦ c}` becomes `(:fn (:clause () (:guard a b) (:guard true c)))`.
-* Set comprehensions with single patterns: `{a | b, c}` becomes `(:fn (:clause (a) (:guard b true)) (:clause (c) (:guard true true)))`.
-* Set comprehensions with multiple patterns: `{a b | c, d e}` becomes `(:fn (:clause (a b) (:guard c true)) (:clause (d e) (:guard true true)))`.
+* Empty fns `{}` become `:empty`.
 * Seq literals: `[a, b, c]` becomes `(:seq a b c)`.
 * Tuple literals: `(a, b, c)` becomes `(:tup a b c)`.
 * `:` becomes `:cons`.
 * Most names don't change, they're read as symbols. Some names will need to be escaped with `(:name "<name>")`.
-* Most character literals don't change, as they're already in Clojure read syntax, but `\nospace` becomes `:nospace`.
+* Character literals don't change, as they're already in Clojure read syntax.
 * Single quote-delimited strings become double quote-delimited strings, with appropriate addition/removal of backslashes.
 * Number literals don't change, including `∞`. Finite numbers are read as longs or doubles. `∞` is read as a symbol.
 * Boolean literals don't change, as they're already in Clojure read syntax.
 * Chained numeric and equality operators are expanded. E.g. `a < b = c > d` becomes `(∧ (∧ (< a b) (= b c)) (> c d))`.
-* `#use foo` becomes `(:use "foo")`.
-* Top level `=` assertions `a = b <newline> c = d` become `(= a b) (= c d)`.
+* Top level `=` assertions `a = b <newline> c = d` become `(∧ (= a b) (= c d))`.
+* Fn comprehensions with single patterns: `{a | b ↦ c | ↦ d, e ↦ f}` becomes `(:clauses (a) (:alt (:guard b c) e) (e) f)`.
+* Fn comprehensions with multiple patterns: `{a b | c ↦ d | ↦ e, f g ↦ h}` becomes `(:clauses (a b) (:alt (:guard c d) e) (f g) h)`.
+* Fn comprehensions with no patterns: `{| a ↦ b | ↦ c}` becomes `(:clauses () (:alt (:guard a b) c))`.
+* Set comprehensions with single patterns: `{a | b, c}` becomes `(:clauses (a) (:guard b true) (c) true)`.
+* Set comprehensions with multiple patterns: `{a b | c, d e}` becomes `(:clauses (a b) (:guard c true) (:clause (d e) true))`.
 
-## Second S-expression format
+## Transforming an AST into TLS
 
-Guards continue to have the format `(:guard <guard> <value>)`, although they will be transformed as described below. A `<guard>` that fails or returns `false` causes the `:guard` expression to fail.
+### Preliminary transformations
 
-Comprehensions have the new format `(:fn (<name or tuple of names>*) <type> <value>)`. `<type>` can be `nil` if no `:∈` is specified.
+1. The intermediate AST is read using Clojure `read`.
+2. Escaped names such as `(:name "..")` are read using the Clojure `symbol` function.
+3. Gensyms replace `_` names.
 
-A new construct `(:val <value>+)`. Values are tried in turn until one of them returns one or more values instead of failing.
+### Comprehension transformations
 
-Comprehensions with single patterns, all of which are constant expressions, become `(:map <kv>+)` where `<kv>` is `<key> <value>`.
+Several transformations are made on comprehensions:
 
-There is a binding construct `(:let (<binding>+) <value>)` where `<binding>` is `<name or tuple of names> <binding value>`. All the bindings are in scope for all the bindings, allowing mutual recursion.
-
-# Transforming from first to second S-expression format
-
-The first format is transformed to the second in the following ways.
-
-## Miscellaneous transformations
-
-1. Escaped names such as `(:name "..")` are read using the Clojure `symbol` function.
-2. Gensyms replace `_` names.
-
-## Comprehension transformations
-
-Definition of *destructuring assertion*:  an `=` expression with unbound names in literal tuples, literal seqs, and `++` and `:` ops. These are currently the only expressions in a destructuring assertion that can contain unbound names. Eventually this definition may be extended to allow destructuring of fns with literal atomic keys.
-
-Several transformations are made on each clause:
-
-1. Operations and right sections that can be interpreted as [embedded assertions](Timeless-Description#embedded-assertions) are moved from the pattern to the guard.
-2. Fns with single patterns and only constant expressions become `(:map <kv>+)`.
-3. In all other fns, clauses are normalized, meaning patterns must be free names. If a pattern is anything else it's moved to an equality assertion in the guard.
-4. Destructuring assertions that have multiple destructures (whether nested or on opposite sides of the `=`) are decomposed into separate assertions. Non-destructuring expressions are moved out of both sides of destructuring assertions into separate `=` assertions. E.g. `(= (:tup a b) (f x))` changes to `(∧ (= gen1 (f x)) (= (:tup a b) gen1))` and `(= (:tup a (f x)) b)` changes to `(∧ (= gen2 (f x)) (= (:tup a gen2) b))`. This is so backtracking can happen separately for failures in the destructuring and non-destructuring parts of the assertion.
-5. Assertions in guards are re-ordered, and binding `=` assertions flipped if necessary, so that names to be bound are only on the left side. Binding assertions are changed from `(= a b)` to `(:= a b)`, and made . Assertions are re-ordered so that, left-to-right, free names are satisfied as early as possible, for efficiency in backtracking. Reordering takes into account mutual recursion.
-6. Multiple `<guard>`s are wrapped in a `:val`, with a `:let` around that if pattern bindings are necessary.
-7. `:=` assertions are replaced with nested `:let`s and `:guard`s, with multiple bindings in each `:let` if possible.
-8. New `:fn`s are generated, except for fns with no patterns. The `<type>` comes from `:∈`, if present.
-9. All top level assertions are combined into a single `:let`, the first value of which is `stdout`.
-
-# Runtime evaluation
-
-TODO: Update this section to work with the new second S-exp format. In particular, backtracking happens only for multi-valued `:let` bindings.
-
-Evaluation of a fn comprehension applied to a value produces one of three results: a _fail_ message (represented by `nil` currently, but eventually, optionally, as a map with line/col and other info), a return value, or a lazy sequence of multiple return values. Evaluation proceeds as follows.
-
-For each clause, evaluate each assertion in turn. Bindings can be multi-valued. If an assertion fails, backtrack to the closest multi-valued assertion (if any, otherwise the clause fails) and move to the next value. If a multi-valued assertion runs out of values, it fails. If all assertions succeed, the output name value is the first (or only) of the multiple values of the clause (and of the fn). If a clause has any values, no other clause is checked. If a clause completely fails (has no values), the next clause is checked. If no clause has any values, the fn application fails.
-
-Evaluation of a membership assertion with a set comprehension on the right is similar to evaluation of a fn comprehension. If all assertions in a clause succeed, for any set of bindings, the set membership is true. If all clauses fail, the set membership is false.
-
-# Errors
-
-In most cases a failure in evaluation produces a _fail_ message rather than throwing an error, because the failure represents a domain mismatch that could be semantically meaningful. There are two situations, however, where an error is thrown. The first is when the interpreter or compiler can prove that the evaluation could never succeed, such as when there is an attempt to evaluate an unbound name. The second is when the interpreter doesn't yet know how to evaluate an expression.
+1. Comprehensions with single patterns, all of which are constant expressions, and no guards, are replaced with `(:map ...)` constructs.
+2. Comprehensions with no patterns are given single patterns with a gensymed name, and applied to `:empty`.
+3. Guards of the form `(:guard true a)` are replaced by `a`.
+4. Operations and right sections that can be interpreted as [embedded assertions](Timeless-Description#embedded-assertions) are moved from the patterns to the guard.
+5. All remaining right sections of the form `(:right <op> y)` are replaced with `(:fn gen (<op> gen y))`.
+6. Clauses are normalized, meaning patterns must be free names. If a pattern is anything else it's moved to an equality assertion in the guard.
+7. Names are substituted so that all clauses use the same argument names.
+8. `(:clauses <clause>+)`, where `<clause>` is `<args> <expr>`, is replaced with `(:fn <arg> (:fn <arg> (:alt <expr>+)))`, with as many nested `:fn`s as there are arguments.
+9. [Destructuring assertions](Timeless-Description#unification) that have multiple destructures (whether nested or on opposite sides of the `=`) are decomposed into separate assertions.
+10. This step is optional: Non-destructuring expressions are moved out of both sides of destructuring assertions into separate `=` assertions. E.g. `(= (:tup a b) (f x))` changes to `(∧ (= gen1 (f x)) (= (:tup a b) gen1))` and `(= (:tup a (f x)) b)` changes to `(∧ (= gen2 (f x)) (= (:tup a gen2) b))`.
+11. Assertions in guards are re-ordered, and `=` assertions flipped if necessary, so that names to be bound are only on the left side.
+12. Assertions are reordered so that, left-to-right, free names are satisfied as early as possible, for efficiency in backtracking. Reordering takes into account mutual recursion.
+13. The left-most `=` assertion for each free name is changed to `:=`.
+14. Each `(^ (:= <pattern> <expr>) <assertions>)` is moved out of a guard expression into the body of the `:guard` as either `(:let (<pattern> <expr>) (:guard <assertions> <body>))` or `(:fn <pattern> (:guard <assertions> <body>)) <expr>`. `:let` is chosen if the binding is recursive or known to be single-valued. `:fn` is chosen otherwise. More than one `:=` can be moved into the same `:let`, particularly if the binding expression are mutually recursive.
+15. Any immediately nested `:alt`s are collapsed, e.g. `(:alt (:alt <expr1> <expr2>) <expr3>)` becomes `(:alt <expr1> <expr2> <expr3>)`. This must be done after transforming `:=`s.
+16. The top level assertions are combined into a single `:let`, where the bindings are all the names and definitions except `stdout`. The body of the `:let` is the definition of `stdout`.
 
 # TODO
 
-Implement `:use`. Assume that checking for duplicate names, and renaming to avoid capture, has already been done.
+1. Write the Timeless parser in TLS.
+2. Implement `#use` as a pre-processing step before parsing Timeless code. Checking for duplicate names and rename to avoid capture.
 
-Modify the interpreter to use Haskell-style thunks for all fn applications, and use atoms in context maps to cache values.
