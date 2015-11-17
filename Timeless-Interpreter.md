@@ -52,7 +52,7 @@ When a fn comprehension is applied to a value, the names in the pattern are boun
 
 A comprehension may return multiple values for a single argument value, either because the pattern has multiple bindings, or the body is multi-valued.
 
-TLS fn comprehensions must not shadow outer names. This rule simplifies the interpreter, because definitions outside the comprehension that are used in the comprehension don't have to be checked for captured names.
+Unlike in Timeless, TLS fn comprehensions may shadow outer names.
 
 Fn comprehensions are often surrounded by a `:∈` operation, as in Timeless.
 
@@ -80,7 +80,7 @@ If a binding expression may have more than one value, `:let` may not be used to 
 
 All the bindings are in scope for all the bindings, allowing mutual recursion.
 
-As with fn comprehensions, names bound in a let must not shadow outer names. This rule simplifies the interpreter, because definitions outside the let that are used in the let don't have to be checked for captured names.
+Unlike in Timeless, names bound in a let may shadow outer names. A shadowed outer name is inaccessible in binding expressions.
 
 The let body can produce multiple values.
 
@@ -98,24 +98,31 @@ The alt construct `(:alt <expr>+)` evaluates each `<expr` in order until one of 
 
 A right section in Timeless, such as `(/ 3)` is written in TLS as `(:fn x (/ x 3))`.
 
-## Evaluation
+## Lazy evaluation
 
 Multiple values are returned in a `(:values ...)` lazy Clojure seq. The interpreter is careful to not reduce or count the list.
 
-Functions that return sequences do so with a `(:seq ...)` construct, which can be lazy, so again, the interpreter doesn't reduce or count such sequences.
+Functions that return sequences do so with a `(:seq ...)` construct, which can be lazy, so again, the interpreter is careful to not reduce or count such sequences.
 
 Functions that return zero or more values for each of multiple argument values use `mapcat` to join all the values together, which keeps the final `:values` structure lazy. After concatenation, the evaluator can check whether there are zero or one values (without counting, so laziness is preserved) and return _fail_ or the single value if so.
 
-Currently, the interpreter is severely limited by the depth of the call stack in the JVM. This depth can be adjusted, but eventually a solution will have to be found that allows arbitrarily long stdin strings.
+Currently, the interpreter is severely limited by the depth of the call stack in the JVM. This depth can be adjusted, but eventually some sort of TCO will have to be employed to allow arbitrarily long stdin strings.
 
-The Clojure values for the `:seq`, `:tup` and `:map` constructs are the interpreter's internal representation of these objects.
+## Context maps
+
+The interpreter keeps the current bindings in a context map, which is a Clojure hashmap from names (symbols or keywords) to atoms containing TLS values.
+
+TLS values are expressions, including `:seq`, `:tup`, `:map`, `:fn`, etc. constructs, which may contain names that are not predefined. Any evaluation that produces an expression that contains a non-predefined name must be a closure.
+
+Closures are expressions that have a metatag `:context` whose value is a context map containing the names in the expression. Only the outermost such expression must be tagged in a closure, but inner expressions may also be closures. Expressions without any non-predefined names may also be tagged.
+
+The values in the atoms of a context map must be closures, unless they contain only atomic literals or predefined names. Context maps wrap TLS values in atoms so the values can be tagged with the current context map after it has been created.
 
 ## Errors
 
 In most cases a failure in TLS evaluation produces a _fail_ message rather than throwing an error, because the failure represents a domain mismatch that could be semantically meaningful. There are some situations, however, where an error is thrown, e.g.:
 
 1. A let binding expression returns multiple values.
-2. A name in a let or fn binding is already bound.
 2. There is an attempt to evaluate an unbound name.
 3. The interpreter doesn't yet know how to evaluate an expression.
 
@@ -182,9 +189,8 @@ Several transformations are made on fn comprehensions:
 8. `(:fns <clause>+)`, where `<clause>` is `<args> <expr>`, is replaced with `(:fn <arg> (:fn <arg> (:alt <expr>+)))`, with as many nested `:fn`s as there are arguments. Similarly for `(:sets <clause>+)`.
 9. [Destructuring assertions](Timeless-Description#unification) that have multiple destructures (whether nested or on opposite sides of the `=`) are decomposed into separate assertions.
 10. Non-destructuring expressions are moved out of both sides of destructuring assertions into separate `=` assertions. E.g. `(= (:tup a b) (f x))` changes to `(∧ (= gen1 (f x)) (= (:tup a b) gen1))` and `(= (:tup a (f x)) b)` changes to `(∧ (= gen2 (f x)) (= (:tup a gen2) b))`.
-11. Assertions in guards are re-ordered, and `=` assertions flipped if necessary, so that names to be bound are only on the left side.
-12. Assertions are reordered so that, left-to-right, free names are satisfied as early as possible, for efficiency in backtracking. Reordering takes into account mutual recursion.
-13. The left-most `=` assertion for each free name is changed to `:=`.
-14. Each `(^ (:= <pattern> <expr>) <assertions>)` is moved out of a guard expression into the body of the `:guard` as either `(:let (<pattern> <expr>) (:guard <assertions> <body>))` or `(:fn <pattern> (:guard <assertions> <body>)) <expr>`. `:let` is chosen if the binding is recursive or known to be single-valued. `:fn` is chosen otherwise. More than one `:=` can be moved into the same `:let`, particularly if the binding expression are mutually recursive.
-15. Any immediately nested `:alt`s are collapsed, e.g. `(:alt (:alt <expr1> <expr2>) <expr3>)` becomes `(:alt <expr1> <expr2> <expr3>)`. This must be done after transforming `:=`s.
-16. The top level assertions are combined into a single `:let`, where the bindings are all the names and definitions except `stdout`. The body of the `:let` is the definition of `stdout`.
+11. Assertions in guards are re-ordered, and `=` assertions flipped if necessary, so that names to be bound are only on the left side. Assertions are reordered so that, left-to-right, free names are satisfied as early as possible, for efficiency in backtracking. Reordering takes into account mutual recursion.
+12. The left-most `=` assertion for each free name is changed to `:=`.
+13. Each `(^ (:= <pattern> <expr>) <assertions>)` is moved out of a guard expression into the body of the `:guard` as either `(:let (<pattern> <expr>) (:guard <assertions> <body>))` or `(:fn <pattern> (:guard <assertions> <body>)) <expr>`. `:let` is chosen if the binding is recursive or known to be single-valued. `:fn` is chosen otherwise. More than one `:=` can be moved into the same `:let`, particularly if the binding expression are mutually recursive.
+14. Any immediately nested `:alt`s are collapsed, e.g. `(:alt (:alt <expr1> <expr2>) <expr3>)` becomes `(:alt <expr1> <expr2> <expr3>)`. This must be done after transforming `:=`s.
+15. The top level assertions are combined into a single `:let`, where the bindings are all the names and definitions except `stdout`. The body of the `:let` is the definition of `stdout`.
