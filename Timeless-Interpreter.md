@@ -20,7 +20,7 @@ The numeric negation unary function is written `:neg`, whereas the binary subtra
 
 The predefined names in Timeless have the same definitions in TLS, except that they are all prefix fns in TLS.
 
-Any name that is valid in Timeless but not readable as a Clojure symbol or keyword can be used in TLS with the construct `(:name <name string>)`, for example the library operator `..` in Timeless becomes `(:name "..")` in TLS.
+Any name that is valid in Timeless but not readable as a Clojure symbol or keyword can be used in TLS with the expression `(:name <name string>)`, for example the library operator `..` in Timeless becomes `(:name "..")` in TLS.
 
 The name `_` can be used in TLS, but it doesn't have special semantics, unlike in Timeless.
 
@@ -38,7 +38,7 @@ Literal seqs and tuples have the syntax `(:seq <expr>*)` and `(:tup <expr> <expr
 
 ## Map literal
 
-Fn comprehensions with single patterns that are constant expressions, and have no guards, can be written in the form `(:map <clause>*)`, where `<clause>` is `<pattern> <expr>`. `:map` constructs can be used as destructuring expressions when the patterns are atomic literals.
+Fn comprehensions with single patterns that are constant expressions, and have no guards, can be written in the form `(:map <clause>*)`, where `<clause>` is `<pattern> <expr>`. `:map` expressions can be used as destructuring expressions when the patterns are atomic literals.
 
 ## Empty fn
 
@@ -86,13 +86,13 @@ The let body can produce multiple values.
 
 ## Guard
 
-The guard construct `(:guard <guard> <body>)` fails if `<guard>` either fails or evaluates to `false`, or if `<body>` fails.
+The guard expression `(:guard <guard> <body>)` fails if `<guard>` either fails or evaluates to `false`, or if `<body>` fails.
 
 The guard body can produce multiple values.
 
 ## Alt
 
-The alt construct `(:alt <expr>+)` evaluates each `<expr` in order until one of them doesn't fail. The successful expression can return multiple values. None of the expressions following the successful one are evaluated. If all the expressions fail, the alt construct fails.
+The alt expression `(:alt <expr>+)` evaluates each `<expr` in order until one of them doesn't fail. The successful expression can return multiple values. None of the expressions following the successful one are evaluated. If all the expressions fail, the alt expression fails.
 
 ## Right sections
 
@@ -114,15 +114,15 @@ The values in the atoms of a context map also have `:context` tags, unless they 
 
 ## Lazy evaluation
 
-Evaluating `(:cons a b)` returns `(:cons x b)` structure, where `x` is the result of evaluating `a`, and `b` remains unevaluated. This allows the cons operation to be lazy. A function applied to a lazy cons may make use of the head value and not the unevaluated tail expression.
+Evaluating `(:cons a b)` returns `(:cons x b)`, where `x` is the result of evaluating `a`, and `b` remains unevaluated. This allows the cons operation to be lazy. A function applied to a lazy cons may make use of the head value and not the unevaluated tail expression.
 
 Evaluating `(++ a b)` returns `(++ x b)`, where `x` is the result of evaluating `a`, and `b` remains unevaluated.
 
-Evaluating a `:seq` construct returns a `:seq` construct where the first value is evaluated, but none of the others. A `:seq` construct may be represented as a lazy Clojure sequence, so the interpreter is careful to not reduce or count `:seq` constructs.
+Evaluating a `:seq` expression returns a `:seq` expression where the first value is evaluated, but none of the others. A `:seq` expression may be represented as a lazy Clojure sequence, so the interpreter is careful to not reduce or count `:seq` expressions.
 
-Evaluating a `:map` construct returns a `:map` construct where the keys are evaluated, but not the value expressions associated with the keys.
+Evaluating a `:map` expression returns a `:map` expression where the keys are evaluated, but not the value expressions associated with the keys.
 
-The value of the top-level expression is a lazy string that can be represented by a `:seq`, `:cons` or `++` construct. The top-level value is sent to stdout character by character, by expanding the result expression non-recursively (or using TCO) and without holding on to the head of the sequence. This allows arbitrarily long output strings.
+The value of the top-level expression is a lazy string that can be represented by a `:seq`, `:cons` or `++` expression. The top-level value is sent to stdout character by character, by expanding the result expression non-recursively (or using TCO) and without holding on to the head of the sequence. This allows arbitrarily long output strings.
 
 ## Errors
 
@@ -185,7 +185,7 @@ The parser generates an AST and outputs the AST in an intermediate S-expression 
 
 Several transformations are made on fn comprehensions:
 
-1. Comprehensions with single patterns, all of which are constant expressions, and no guards, are replaced with `(:map ...)` constructs. This includes destructuring comprehensions.
+1. Comprehensions with single patterns, all of which are constant expressions, and no guards, are replaced with `(:map ...)` expressions. This includes destructuring comprehensions.
 2. Comprehensions with no patterns are given single patterns with a gensymed name, and applied to `:empty`.
 3. Guards of the form `(:guard true a)` are replaced by `a`.
 4. Operations and right sections that can be interpreted as [embedded assertions](Timeless-Description#embedded-assertions) are moved from the patterns to the guard.
