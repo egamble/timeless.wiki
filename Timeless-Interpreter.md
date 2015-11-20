@@ -120,9 +120,9 @@ Evaluating `(++ a b)` returns `(++ x b)`, where `x` is the result of evaluating 
 
 Evaluating a `:seq` expression returns a `:seq` expression where the first value is evaluated, but none of the others. A `:seq` expression may be represented as a lazy Clojure sequence, so the interpreter is careful to not reduce or count `:seq` expressions.
 
-Evaluating a `:map` expression returns a `:map` expression where the keys are evaluated, but not the value expressions associated with the keys.
+Evaluating a `:map` expression returns a `:map` expression where the keys are evaluated, but not the values associated with the keys.
 
-The value of the top-level expression is a lazy string that can be represented by a `:seq`, `:cons` or `++` expression. The top-level value is sent to stdout character by character, by expanding the result expression non-recursively (or using TCO) and without holding on to the head of the sequence. This allows arbitrarily long output strings.
+The value of the top-level expression is a lazy string that can be represented by a `:seq`, `:cons` or `++` expression. The top-level value is sent to stdout character by character, by expanding the sequence non-recursively (or using TCO) and without holding on to the head of the sequence. This allows arbitrarily long output strings.
 
 ## Errors
 
