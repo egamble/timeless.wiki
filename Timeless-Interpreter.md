@@ -98,29 +98,35 @@ The alt construct `(:alt <expr>+)` evaluates each `<expr` in order until one of 
 
 A right section in Timeless, such as `(/ 3)` is written in TLS as `(:fn x (/ x 3))`.
 
-## Lazy evaluation
+## Multiple values
 
 Multiple values are returned in a `(:values ...)` lazy Clojure seq. The interpreter is careful to not reduce or count the list.
 
-Functions that return sequences do so with a `(:seq ...)` construct, which can be lazy, so again, the interpreter is careful to not reduce or count such sequences.
-
 Functions that return zero or more values for each of multiple argument values use `mapcat` to join all the values together, which keeps the final `:values` structure lazy. After concatenation, the evaluator can check whether there are zero or one values (without counting, so laziness is preserved) and return _fail_ or the single value if so.
-
-Currently, the interpreter is severely limited by the depth of the call stack in the JVM. This depth can be adjusted, but eventually some sort of TCO will have to be employed to allow arbitrarily long stdin strings.
 
 ## Context maps
 
-The interpreter keeps the current bindings in a context map, which is a Clojure hashmap from names (symbols or keywords) to atoms containing TLS values.
+The interpreter keeps the current bindings in a context map, which is a Clojure hashmap from names (symbols or keywords) to Clojure atoms containing TLS values.
 
-TLS values are expressions, including `:seq`, `:tup`, `:map`, `:fn`, etc. constructs, which may contain names that are not predefined. Any evaluation that produces an expression that contains a non-predefined name must be a closure.
+All expressions returned by the evaluator, except atomic literals, have a metatag `:context` whose value is a context map. The evaluator will tag the result expression with the current context map if the expression is not already tagged. This is so any non-predefined names in the expression will have their original values, even when the expression is used outside the original binding context.
 
-Closures are expressions that have a metatag `:context` whose value is a context map containing the names in the expression. Only the outermost such expression must be tagged in a closure, but inner expressions may also be closures. Expressions without any non-predefined names may also be tagged.
+The values in the atoms of a context map also have `:context` tags, unless they are atomic literals. Context maps wrap TLS values in atoms so the values can be tagged with the current context map after it has been created.
 
-The values in the atoms of a context map must be closures, unless they contain only atomic literals or predefined names. Context maps wrap TLS values in atoms so the values can be tagged with the current context map after it has been created.
+## Lazy evaluation
+
+Evaluating `(:cons a b)` returns `(:cons x b)` structure, where `x` is the result of evaluating `a`, and `b` remains unevaluated. This allows the cons operation to be lazy. A function applied to a lazy cons may make use of the head value and not the unevaluated tail expression.
+
+Evaluating `(++ a b)` returns `(++ x b)`, where `x` is the result of evaluating `a`, and `b` remains unevaluated.
+
+Evaluating a `:seq` construct returns a `:seq` construct where the first value is evaluated, but none of the others. A `:seq` construct may be represented as a lazy Clojure sequence, so the interpreter is careful to not reduce or count `:seq` constructs.
+
+Evaluating a `:map` construct returns a `:map` construct where the keys are evaluated, but not the value expressions associated with the keys.
+
+The value of the top-level expression is a lazy string that can be represented by a `:seq`, `:cons` or `++` construct. The top-level value is sent to stdout character by character, by expanding the result expression non-recursively (or using TCO) and without holding on to the head of the sequence. This allows arbitrarily long output strings.
 
 ## Errors
 
-In most cases a failure in TLS evaluation produces a _fail_ message rather than throwing an error, because the failure represents a domain mismatch that could be semantically meaningful. There are some situations, however, where an error is thrown, e.g.:
+In most cases a failure in TLS evaluation produces a _fail_ message (represented internally by `nil`) rather than throwing an error, because the failure represents a domain mismatch that could be semantically meaningful. There are some situations, however, where an error is thrown, e.g.:
 
 1. A let binding expression returns multiple values.
 2. There is an attempt to evaluate an unbound name.
