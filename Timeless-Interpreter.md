@@ -102,7 +102,7 @@ A right section in Timeless, such as `(/ 3)` is written in TLS as `(:fn x (/ x 3
 
 Multiple values are returned in a `(:values ...)` lazy Clojure seq. The interpreter is careful to not reduce or count the list.
 
-Functions that return zero or more values for each of multiple argument values use `mapcat` to join all the values together, which keeps the final `:values` structure lazy. After concatenation, the evaluator can check whether there are zero or one values (without counting, so laziness is preserved) and return _fail_ or the single value if so.
+A function application can produce zero or more values for each of multiple argument values, in which case `mapcat` is used to join all the values together, which keeps the final `:values` structure lazy. After concatenation, the evaluator can check whether there are zero or one values (without counting, so laziness is preserved) and return _fail_ or the single value if so.
 
 ## Context maps
 
