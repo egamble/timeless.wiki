@@ -114,15 +114,13 @@ The values in the atoms of a context map also have `:context` tags, unless they 
 
 ## Lazy evaluation
 
-Evaluating `(:cons a b)` returns `(:cons x b)`, where `x` is the result of evaluating `a`, and `b` remains unevaluated. This allows the cons operation to be lazy. A function applied to a lazy cons may make use of the head value and not the unevaluated tail expression.
+Evaluating a `:cons`, `++`, `:seq`, or `:map` expression simply returns the expression unevaluated.
 
-Evaluating `(++ a b)` returns `(++ x b)`, where `x` is the result of evaluating `a`, and `b` remains unevaluated.
+A `++` expression is partially evaluated when matched to a `:cons` pattern.
 
-Evaluating a `:seq` expression returns a `:seq` expression where the first value is evaluated, but none of the others. A `:seq` expression may be represented as a lazy Clojure sequence, so the interpreter is careful to not reduce or count `:seq` expressions.
+The keys of a `:map` expression are evaluated when matched to a `:map` pattern.
 
-Evaluating a `:map` expression returns a `:map` expression where the keys are evaluated, but not the values associated with the keys.
-
-The value of the top-level expression is a lazy string that can be represented by a `:seq`, `:cons` or `++` expression. The top-level value is sent to stdout character by character, by expanding the sequence non-recursively (or using TCO) and without holding on to the head of the sequence. This allows arbitrarily long output strings.
+The value of the top-level expression is a TLS string that can be represented by a literal string or a `:seq`, `:cons`, or `++` expression. The top-level value is sent to stdout character by character, by expanding the sequence non-recursively (or using TCO) and without holding on to the head of the sequence. This allows arbitrarily long output strings.
 
 ## Errors
 
@@ -175,28 +173,21 @@ The parser generates an AST and outputs the AST in an intermediate S-expression 
 
 ## Transforming an AST into TLS
 
-### Preliminary transformations
+The intermediate AST is read using Clojure `read`. The AST is transformed into TLS with these transformations:
 
-1. The intermediate AST is read using Clojure `read`.
-2. Escaped names such as `(:name "..")` are read using the Clojure `symbol` function.
-3. Gensyms replace `_` names.
-
-### Comprehension transformations
-
-Several transformations are made on fn comprehensions:
-
-1. Comprehensions with single patterns, all of which are constant expressions, and no guards, are replaced with `(:map ...)` expressions. This includes destructuring comprehensions.
-2. Comprehensions with no patterns are given single patterns with a gensymed name, and applied to `:empty`.
-3. Guards of the form `(:guard true a)` are replaced by `a`.
-4. Operations and right sections that can be interpreted as [embedded assertions](Timeless-Description#embedded-assertions) are moved from the patterns to the guard.
-5. All remaining right sections of the form `(:right <op> y)` are replaced with `(:fn gen (<op> gen y))`.
-6. Clauses are normalized, meaning patterns must be free names. If a pattern is anything else it's moved to an equality assertion in the guard.
-7. Names are substituted so that all clauses use the same argument names.
-8. `(:fns <clause>+)`, where `<clause>` is `<args> <expr>`, is replaced with `(:fn <arg> (:fn <arg> (:alt <expr>+)))`, with as many nested `:fn`s as there are arguments. Similarly for `(:sets <clause>+)`.
-9. [Destructuring assertions](Timeless-Description#unification) that have multiple destructures (whether nested or on opposite sides of the `=`) are decomposed into separate assertions.
-10. Non-destructuring expressions are moved out of both sides of destructuring assertions into separate `=` assertions. E.g. `(= (:tup a b) (f x))` changes to `(∧ (= gen1 (f x)) (= (:tup a b) gen1))` and `(= (:tup a (f x)) b)` changes to `(∧ (= gen2 (f x)) (= (:tup a gen2) b))`.
-11. Assertions in guards are re-ordered, and `=` assertions flipped if necessary, so that names to be bound are only on the left side. Assertions are reordered so that, left-to-right, free names are satisfied as early as possible, for efficiency in backtracking. Reordering takes into account mutual recursion.
-12. The left-most `=` assertion for each free name is changed to `:=`.
-13. Each `(^ (:= <pattern> <expr>) <assertions>)` is moved out of a guard expression into the body of the `:guard` as either `(:let (<pattern> <expr>) (:guard <assertions> <body>))` or `(:fn <pattern> (:guard <assertions> <body>)) <expr>`. `:let` is chosen if the binding is recursive or known to be single-valued. `:fn` is chosen otherwise. More than one `:=` can be moved into the same `:let`, particularly if the binding expression are mutually recursive.
-14. Any immediately nested `:alt`s are collapsed, e.g. `(:alt (:alt <expr1> <expr2>) <expr3>)` becomes `(:alt <expr1> <expr2> <expr3>)`. This must be done after transforming `:=`s.
-15. The top level assertions are combined into a single `:let`, where the bindings are all the names and definitions except `stdout`. The body of the `:let` is the definition of `stdout`.
+1. `_` names are replaced by gensyms.
+2. Comprehensions with single patterns, all of which are constant expressions, and no guards, are replaced with `(:map ...)` expressions. This includes destructuring comprehensions.
+3. Comprehensions with no patterns are given single patterns with a gensymed name, and applied to `:empty`.
+4. Guards of the form `(:guard true a)` are replaced by `a`.
+5. Operations and right sections that can be interpreted as [embedded assertions](Timeless-Description#embedded-assertions) are moved from the patterns to the guard.
+6. All remaining right sections of the form `(:right <op> y)` are replaced with `(:fn gen (<op> gen y))`.
+7. Clauses are normalized, meaning patterns must be free names. If a pattern is anything else it's moved to an equality assertion in the guard.
+8. Names are substituted so that all clauses use the same argument names.
+9. `(:fns <clause>+)`, where `<clause>` is `<args> <expr>`, is replaced with `(:fn <arg> (:fn <arg> (:alt <expr>+)))`, with as many nested `:fn`s as there are arguments. Similarly for `(:sets <clause>+)`.
+10. [Destructuring assertions](Timeless-Description#unification) that have multiple destructures (whether nested or on opposite sides of the `=`) are decomposed into separate assertions.
+11. Non-destructuring expressions are moved out of both sides of destructuring assertions into separate `=` assertions. E.g. `(= (:tup a b) (f x))` changes to `(∧ (= gen1 (f x)) (= (:tup a b) gen1))` and `(= (:tup a (f x)) b)` changes to `(∧ (= gen2 (f x)) (= (:tup a gen2) b))`.
+12. Assertions in guards are re-ordered, and `=` assertions flipped if necessary, so that names to be bound are only on the left side. Assertions are reordered so that, left-to-right, free names are satisfied as early as possible, for efficiency in backtracking. Reordering takes into account mutual recursion.
+13. The left-most `=` assertion for each free name is changed to `:=`.
+14. Each `(^ (:= <pattern> <expr>) <assertions>)` is moved out of a guard expression into the body of the `:guard` as either `(:let (<pattern> <expr>) (:guard <assertions> <body>))` or `(:fn <pattern> (:guard <assertions> <body>)) <expr>`. `:let` is chosen if the binding is recursive or known to be single-valued. `:fn` is chosen otherwise. More than one `:=` can be moved into the same `:let`, particularly if the binding expression are mutually recursive.
+15. Any immediately nested `:alt`s are collapsed, e.g. `(:alt (:alt <expr1> <expr2>) <expr3>)` becomes `(:alt <expr1> <expr2> <expr3>)`. This must be done after transforming `:=`s.
+16. The top level assertions are combined into a single `:let`, where the bindings are all the names and definitions except `stdout`. The body of the `:let` is the definition of `stdout`.
