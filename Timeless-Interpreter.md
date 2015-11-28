@@ -122,6 +122,8 @@ The keys of a `:map` expression are evaluated when matched to a `:map` pattern.
 
 The value of the top-level expression is a TLS string that can be represented by a literal string or a `:seq`, `:cons`, or `++` expression. The top-level value is sent to stdout character by character, by expanding the sequence non-recursively (or using TCO) and without holding on to the head of the sequence. This allows arbitrarily long output strings.
 
+If the top-level expression is multi-valued, the first value is used.
+
 ## Errors
 
 In most cases a failure in TLS evaluation produces a _fail_ message (represented internally by `nil`) rather than throwing an error, because the failure represents a domain mismatch that could be semantically meaningful. There are some situations, however, where an error is thrown, e.g.:
