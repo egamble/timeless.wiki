@@ -44,9 +44,13 @@ Fn comprehensions with single patterns that are constant expressions, and have n
 
 The empty fn is written `:empty`.
 
+## Patterns
+
+Patterns in `:let`, `:fn`, and `:set` constructs are [destructuring expressions](Timeless-Description#unification). Unlike Timeless patterns, TLS patterns must be pure in the sense that bound names and constant expressions are not allowed, except for the atomic literals in map keys, and the numeric literals in arithmetic sections.
+
 ## Fn comprehensions
 
-Fn comprehensions are written `(:fn <pattern> <body>)`, where `<pattern>` is any [destructuring expression](Timeless-Description#unification), including `(++ ...)`. Patterns must be pure in the sense that no bound names are allowed in them, except for the destructuring operators.
+Fn comprehensions are written `(:fn <pattern> <body>)`.
 
 When a fn comprehension is applied to a value, the names in the pattern are bound, making a new context in which the `<body>` is evaluated. If the eval of `<body>` fails, the application fails.
 
@@ -72,17 +76,15 @@ Nested applications may be collapsed into a single list, e.g. `(f x y z)` is equ
 
 ## Let
 
-In addition to fn comprehensions, names can be bound with `(:let (<binding>+) <body>)`, where `<binding>` is `<pattern> <expr>`. `<pattern>` is any [destructuring expression](Timeless-Description#unification) except `(++ ...)`, which is disallowed because let bindings must have at most one value. Patterns must be pure in the sense that no bound names are allowed in them, except for the destructuring operators.
+In addition to fn comprehensions, names can be bound with `(:let (<binding>+) <body>)`, where `<binding>` is `<pattern> <expr>`.
 
-Let bindings are only used when the bindings are known or expected to have only one value in the current context. If any binding pattern or binding value expression fails, or if the eval of `<body>` fails, the let fails.
-
-If a binding expression may have more than one value, `:let` may not be used to bind the name(s). Instead, use a fn comprehension applied to the binding expression. It is a runtime error (not a failure) for a binding expression to return multiple values.
+If any binding pattern or binding value expression fails, or if the eval of `<body>` fails, the let fails.
 
 All the bindings are in scope for all the bindings, allowing mutual recursion.
 
 Unlike in Timeless, names bound in a let may shadow outer names. A shadowed outer name is inaccessible in binding expressions.
 
-The let body can produce multiple values.
+The let body can produce multiple values. Let bindings can also have multiple values, although the interpreter can't handle all such cases yet.
 
 ## Guard
 
@@ -128,9 +130,8 @@ If the top-level expression is multi-valued, the first value is used.
 
 In most cases a failure in TLS evaluation produces a _fail_ message (represented internally by `nil`) rather than throwing an error, because the failure represents a domain mismatch that could be semantically meaningful. There are some situations, however, where an error is thrown, e.g.:
 
-1. A let binding expression returns multiple values.
-2. There is an attempt to evaluate an unbound name.
-3. The interpreter doesn't yet know how to evaluate an expression.
+1. There is an attempt to evaluate an unbound name.
+2. The interpreter doesn't yet know how to evaluate an expression.
 
 ## Source files
 
