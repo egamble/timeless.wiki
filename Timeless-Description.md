@@ -120,7 +120,7 @@ Characters are boxed Unicode code points. The predefined fn `charInt` can conver
 
 Functions ("fns") always have arity one. Higher arity fns are represented by fns returning fns (i.e. currying).
 
-Functions in Timeless normally have only one result value for each value in their domains, but it is possible for Timeless functions to be multi-valued. In a strict sense, such "functions" are actually relations or predicates. An example of such a multi-valued fn is:
+Functions in Timeless normally have only one result value for each value in their domains, but it is possible for Timeless functions to be multivalued. In a strict sense, such "functions" are actually relations or predicates. An example of such a multivalued fn is:
 
 `
 {a ++ b ↦ a}
@@ -433,7 +433,7 @@ The domain of the comprehension is the union of the domains of the clauses. The 
 
 The scope of bindings of the unbound names in a guard expression extends only to the value expression in the same clause, not the rest of the function definition.
 
-The value expression can have multiple values for a given argument value. For example, the function `{a++b ↦ a}` is multi-valued.
+The value expression can have multiple values for a given argument value. For example, the function `{a++b ↦ a}` is multivalued.
 
 ### Function comprehensions with multiple patterns
 
@@ -528,7 +528,7 @@ There is no _cut_ operator in Timeless, for now at least.
 
 ## Unification
 
-`=` operations in guard expressions and at top level are evaluated by attempting to unify the expression, meaning to find bindings for the unbound names on both sides of the operation that make both sides of the expression well-formed and satisfy the rest of the guard expression (or the rest of the top-level assertions). There may be multiple satisfying sets of bindings, which cause a function to be multi-valued.
+`=` operations in guard expressions and at top level are evaluated by attempting to unify the expression, meaning to find bindings for the unbound names on both sides of the operation that make both sides of the expression well-formed and satisfy the rest of the guard expression (or the rest of the top-level assertions). There may be multiple satisfying sets of bindings, which cause a function to be multivalued.
 
 An implication of the evaluation semantics of `=` operations is that `=` plays both of the roles that in other languages would be called assignment and equality testing.
 

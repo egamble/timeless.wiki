@@ -46,7 +46,7 @@ The empty fn is written `:empty`.
 
 ## Patterns
 
-Patterns in `:let`, `:fn`, and `:set` constructs are [destructuring expressions](Timeless-Description#unification). Unlike Timeless patterns, TLS patterns must be pure in the sense that bound names and constant expressions are not allowed, except for the atomic literals in map keys, and the numeric literals in arithmetic sections.
+Patterns in `:fn`, and `:set` constructs are [destructuring expressions](Timeless-Description#unification). Unlike Timeless patterns, TLS patterns must be pure in the sense that bound names and constant expressions are not allowed, except for the atomic literals in map keys, and the numeric literals in arithmetic sections.
 
 ## Fn comprehensions
 
@@ -54,7 +54,7 @@ Fn comprehensions are written `(:fn <pattern> <body>)`.
 
 When a fn comprehension is applied to a value, the names in the pattern are bound, making a new context in which the `<body>` is evaluated. If the eval of `<body>` fails, the application fails.
 
-A comprehension may return multiple values for a single argument value, either because the pattern has multiple bindings, or the body is multi-valued.
+A comprehension may return multiple values for a single argument value, either because the pattern contains a `++` expression, or the body is multivalued.
 
 Unlike in Timeless, TLS fn comprehensions may shadow outer names.
 
@@ -76,15 +76,15 @@ Nested applications may be collapsed into a single list, e.g. `(f x y z)` is equ
 
 ## Let
 
-In addition to fn comprehensions, names can be bound with `(:let (<binding>+) <body>)`, where `<binding>` is `<pattern> <expr>`.
+In addition to fn comprehensions, names can be bound with `(:let (<binding>+) <body>)`, where `<binding>` is `<name> <expr>`.
 
-If any binding pattern or binding value expression fails, or if the eval of `<body>` fails, the let fails.
+If any binding value expression fails, or if the eval of `<body>` fails, the let fails.
 
-Binding values may use names bound later in the binding list, allowing mutual recursion, although the names required for expansion to fit a pattern (tuple, seq, cons, etc.) must be defined earlier in the binding list.
+All the names in the binding list are in scope for all the binding value expressions, allowing both self-recursion and mutual recursion.
 
 Unlike in Timeless, names bound in a let may shadow outer names. A shadowed outer name is inaccessible in binding expressions.
 
-The let body can produce multiple values, but let bindings may not have multiple values. The `++` destructuring pattern is not allowed in a let.
+The let body can produce multiple values, but let bindings may not have multiple values.
 
 ## Guard
 
@@ -124,7 +124,7 @@ The keys of a `:map` expression are evaluated when matched to a `:map` pattern.
 
 The value of the top-level expression is a TLS string that can be represented by a literal string or a `:seq`, `:cons`, or `++` expression. The top-level value is sent to stdout character by character, by expanding the sequence non-recursively (or using TCO) and without holding on to the head of the sequence. This allows arbitrarily long output strings.
 
-If the top-level expression is multi-valued, the first value is used.
+If the top-level expression is multivalued, the first value is used.
 
 ## Errors
 
@@ -191,6 +191,6 @@ The intermediate AST is read using Clojure `read`. The AST is transformed into T
 11. Non-destructuring expressions are moved out of both sides of destructuring assertions into separate `=` assertions. E.g. `(= (:tup a b) (f x))` changes to `(∧ (= gen1 (f x)) (= (:tup a b) gen1))` and `(= (:tup a (f x)) b)` changes to `(∧ (= gen2 (f x)) (= (:tup a gen2) b))`.
 12. Assertions in guards are re-ordered, and `=` assertions flipped if necessary, so that names to be bound are only on the left side. Assertions are reordered so that, left-to-right, free names are satisfied as early as possible, for efficiency in backtracking. Reordering takes into account mutual recursion.
 13. The left-most `=` assertion for each free name is changed to `:=`.
-14. Each `(^ (:= <pattern> <expr>) <assertions>)` is moved out of a guard expression into the body of the `:guard` as either `(:let (<pattern> <expr>) (:guard <assertions> <body>))` or `(:fn <pattern> (:guard <assertions> <body>)) <expr>`. `:let` is chosen if the binding is recursive or known to be single-valued. `:fn` is chosen otherwise. More than one `:=` can be moved into the same `:let`, particularly if the binding expression are mutually recursive.
+14. Each `(^ (:= <pattern> <expr>) <assertions>)` is moved out of a guard expression into the body of the `:guard` as either `(:let (<name> <expr>) (:guard <assertions> <body>))` or `(:fn <pattern> (:guard <assertions> <body>)) <expr>`. `:let` is chosen if the binding is recursive, `:fn` is chosen otherwise. More than one `:=` can be moved into the same `:let`, necessarily so if the binding expression are mutually recursive. The interpreter can't (currently) handle recursive bindings that are either destructuring or multivalued.
 15. Any immediately nested `:alt`s are collapsed, e.g. `(:alt (:alt <expr1> <expr2>) <expr3>)` becomes `(:alt <expr1> <expr2> <expr3>)`. This must be done after transforming `:=`s.
 16. The top level assertions are combined into a single `:let`, where the bindings are all the names and definitions except `stdout`. The body of the `:let` is the definition of `stdout`.
