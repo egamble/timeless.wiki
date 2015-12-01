@@ -80,11 +80,11 @@ In addition to fn comprehensions, names can be bound with `(:let (<binding>+) <b
 
 If any binding pattern or binding value expression fails, or if the eval of `<body>` fails, the let fails.
 
-All the bindings are in scope for all the bindings, allowing mutual recursion.
+Binding values may use names bound later in the binding list, allowing mutual recursion, although the names required for expansion to fit a pattern (tuple, seq, cons, etc.) must be defined earlier in the binding list.
 
 Unlike in Timeless, names bound in a let may shadow outer names. A shadowed outer name is inaccessible in binding expressions.
 
-The let body can produce multiple values. Let bindings can also have multiple values, although the interpreter can't handle all such cases yet.
+The let body can produce multiple values, but let bindings may not have multiple values. The `++` destructuring pattern is not allowed in a let.
 
 ## Guard
 
