@@ -84,7 +84,7 @@ All the names in the binding list are in scope for all the binding value express
 
 Unlike in Timeless, names bound in a let may shadow outer names. A shadowed outer name is inaccessible in binding expressions.
 
-The let body can produce multiple values, but let bindings may not have multiple values.
+Let bindings and the let body can have multiple values.
 
 ## Guard
 
@@ -191,6 +191,6 @@ The intermediate AST is read using Clojure `read`. The AST is transformed into T
 11. Non-destructuring expressions are moved out of both sides of destructuring assertions into separate `=` assertions. E.g. `(= (:tup a b) (f x))` changes to `(∧ (= gen1 (f x)) (= (:tup a b) gen1))` and `(= (:tup a (f x)) b)` changes to `(∧ (= gen2 (f x)) (= (:tup a gen2) b))`.
 12. Assertions in guards are re-ordered, and `=` assertions flipped if necessary, so that names to be bound are only on the left side. Assertions are reordered so that, left-to-right, free names are satisfied as early as possible, for efficiency in backtracking. Reordering takes into account mutual recursion.
 13. The left-most `=` assertion for each free name is changed to `:=`.
-14. Each `(^ (:= <pattern> <expr>) <assertions>)` is moved out of a guard expression into the body of the `:guard` as either `(:let (<name> <expr>) (:guard <assertions> <body>))` or `(:fn <pattern> (:guard <assertions> <body>)) <expr>`. `:let` is chosen if the binding is recursive, `:fn` is chosen otherwise. More than one `:=` can be moved into the same `:let`, necessarily so if the binding expression are mutually recursive. The interpreter can't (currently) handle recursive bindings that are either destructuring or multivalued.
+14. Each `(^ (:= <pattern> <expr>) <assertions>)` is moved out of a guard expression into the body of the `:guard` as either `(:let (<name> <expr>) (:guard <assertions> <body>))` or `(:fn <pattern> (:guard <assertions> <body>)) <expr>`. `:let` is chosen if the binding is recursive, `:fn` is chosen otherwise. More than one `:=` can be moved into the same `:let`, necessarily so if the binding expression are mutually recursive. The interpreter can't (currently) handle destructuring recursive bindings.
 15. Any immediately nested `:alt`s are collapsed, e.g. `(:alt (:alt <expr1> <expr2>) <expr3>)` becomes `(:alt <expr1> <expr2> <expr3>)`. This must be done after transforming `:=`s.
-16. The top level assertions are combined into a single `:let`, where the bindings are all the names and definitions except `stdout`. The body of the `:let` is the definition of `stdout`.
+16. The top level assertions are combined into a single `:let`, where the bindings are all the names and definitions. The body of the `:let` is just the name `stdout`.
