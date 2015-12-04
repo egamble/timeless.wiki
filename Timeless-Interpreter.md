@@ -126,6 +126,8 @@ The value of the top-level expression is a TLS string that can be represented by
 
 If the top-level expression is multivalued, the first value is used.
 
+Evaluating a character-, boolean-, or number-valued predefined function application or operation simply returns the expression unevaluated. Such expressions remain unevaluated until they are used as an argument in an evaluated expression.
+
 ## Errors
 
 In most cases a failure in TLS evaluation produces a _fail_ message (represented internally by `nil`) rather than throwing an error, because the failure represents a domain mismatch that could be semantically meaningful. There are some situations, however, where an error is thrown, e.g.:
