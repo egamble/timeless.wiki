@@ -38,7 +38,7 @@ Literal seqs and tuples have the syntax `(:seq <expr>*)` and `(:tup <expr> <expr
 
 ## Map literal
 
-Fn comprehensions with single patterns that are constant expressions, and have no guards, can be written in the form `(:map <clause>*)`, where `<clause>` is `<pattern> <expr>`. `:map` expressions can be used as destructuring expressions when the patterns are atomic literals.
+Fn comprehensions with single patterns that are atomic literals can be written in the form `(:map <clause>*)`, where `<clause>` is `<pattern> <expr>`. `:map` expressions can be used as destructuring expressions.
 
 ## Empty fn
 
@@ -181,7 +181,7 @@ The parser generates an AST and outputs the AST in an intermediate S-expression 
 The intermediate AST is read using Clojure `read`. The AST is transformed into TLS with these transformations:
 
 1. `_` names are replaced by gensyms.
-2. Comprehensions with single patterns, all of which are constant expressions, and no guards, are replaced with `(:map ...)` expressions. This includes destructuring comprehensions.
+2. Comprehensions with single patterns, all of which are atomic literals, are replaced with `(:map ...)` expressions. This includes destructuring comprehensions.
 3. Comprehensions with no patterns are given single patterns with a gensymed name, and applied to `:empty`.
 4. Guards of the form `(:guard true a)` are replaced by `a`.
 5. Operations and right sections that can be interpreted as [embedded assertions](Timeless-Description#embedded-assertions) are moved from the patterns to the guard.
