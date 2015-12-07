@@ -38,19 +38,17 @@ Literal seqs and tuples have the syntax `(:seq <expr>*)` and `(:tup <expr> <expr
 
 ## Map literal
 
-Fn comprehensions with single patterns that are atomic literals can be written in the form `(:map <clause>*)`, where `<clause>` is `<pattern> <expr>`. `:map` expressions can be used as destructuring expressions.
+Fn comprehensions with single patterns that are constant expressions, i.e. where all names are bound, can be written in the form `(:map <clause>*)`, where `<clause>` is `<pattern> <expr>`. `:map` expressions with patterns that are atomic literals can be used as destructuring expressions.
 
-## Empty fn
+## Set literal
 
-The empty fn is written `:empty`.
-
-## Patterns
-
-Patterns in `:fn`, and `:set` constructs are [destructuring expressions](Timeless-Description#unification). Unlike Timeless patterns, TLS patterns must be pure in the sense that bound names and constant expressions are not allowed, except for the atomic literals in map keys, and the numeric literals in arithmetic sections.
+Set comprehensions with single patterns that are constant expressions, i.e. where all names are bound, can be written in the form `(:set <pattern>*)`.
 
 ## Fn comprehensions
 
-Fn comprehensions are written `(:fn <pattern> <body>)`.
+Fn comprehensions other than `:map` constructs are written as `(:fn <pattern> <body>)`.
+
+Patterns in `:fn` constructs are [destructuring expressions](Timeless-Description#unification). Unlike Timeless patterns, TLS patterns must be pure in the sense that bound names and constant expressions are not allowed, except for the atomic literals in map keys, and the numeric literals in arithmetic sections.
 
 When a fn comprehension is applied to a value, the names in the pattern are bound, making a new context in which the `<body>` is evaluated. If the eval of `<body>` fails, the application fails.
 
@@ -62,11 +60,15 @@ Fn comprehensions are often surrounded by a `:∈` operation, as in Timeless.
 
 ## Set comprehensions
 
-Set comprehensions have the same syntax as fns, where `<expr>` either evaluates to `true` or fails. The `:fn` may be optionally replaced by `:set`, to aid the interpreter in testing whether the fn is a set.
+Set comprehensions other than `:set` constructs have the same syntax as fn comprehensions, where `<expr>` either evaluates to `true` or fails.
+
+## Empty fn
+
+The empty fn can be written `:empty`. Other equivalent ways of writing the empty fn are `""`, `(:seq)`, `(:map)`, and `(:set)`.
 
 ## Fn applications
 
-Function application is written `(<fn> <expr>)`, where `<fn>` is an expression that evaluates to a fn.
+Function application is written `(<fn> <expr>)`, where `<fn>` is an expression that evaluates to a function (which could be a set).
 
 If either `<fn>` or `<expr>` fails, the application fails.
 
@@ -173,7 +175,7 @@ The parser generates an AST and outputs the AST in an intermediate S-expression 
 * Fn comprehensions with single patterns: `{a | b ↦ c | ↦ d, e ↦ f}` becomes `(:fns (a) (:alt (:guard b c) e) (e) f)`.
 * Fn comprehensions with multiple patterns: `{a b | c ↦ d | ↦ e, f g ↦ h}` becomes `(:fns (a b) (:alt (:guard c d) e) (f g) h)`.
 * Fn comprehensions with no patterns: `{| a ↦ b | ↦ c}` becomes `(:fns () (:alt (:guard a b) c))`.
-* Set comprehensions with single patterns: `{a | b, c}` becomes `(:sets (a) (:guard b true) (c) true)`.
+* Set comprehensions with single patterns: `{a | b, c}` becomes `(:fns (a) (:guard b true) (c) true)`.
 * Set comprehensions with multiple patterns: `{a b | c, d e}` becomes `(:sets (a b) (:guard c true) (:clause (d e) true))`.
 
 ## Transforming an AST into TLS
@@ -181,14 +183,15 @@ The parser generates an AST and outputs the AST in an intermediate S-expression 
 The intermediate AST is read using Clojure `read`. The AST is transformed into TLS with these transformations:
 
 1. `_` names are replaced by gensyms.
-2. Comprehensions with single patterns, all of which are atomic literals, are replaced with `(:map ...)` expressions. This includes destructuring comprehensions.
+2. `:fns` comprehensions with single patterns, all of which are constant expressions, are replaced with `(:map ...)` expressions. This includes destructuring comprehensions.
+2. `:sets` comprehensions with single patterns, all of which are constant expressions, are replaced with `(:set ...)` expressions.
 3. Comprehensions with no patterns are given single patterns with a gensymed name, and applied to `:empty`.
 4. Guards of the form `(:guard true a)` are replaced by `a`.
 5. Operations and right sections that can be interpreted as [embedded assertions](Timeless-Description#embedded-assertions) are moved from the patterns to the guard.
 6. All remaining right sections of the form `(:right <op> y)` are replaced with `(:fn gen (<op> gen y))`.
 7. Clauses are normalized, meaning patterns must be free names. If a pattern is anything else it's moved to an equality assertion in the guard.
 8. Names are substituted so that all clauses use the same argument names.
-9. `(:fns <clause>+)`, where `<clause>` is `<args> <expr>`, is replaced with `(:fn <arg> (:fn <arg> (:alt <expr>+)))`, with as many nested `:fn`s as there are arguments. Similarly for `(:sets <clause>+)`.
+9. `(:fns <clause>+)` and `(:sets <clause>+)`, where `<clause>` is `<args> <expr>`, is replaced with `(:fn <arg> (:fn <arg> (:alt <expr>+)))`, with as many nested `:fn`s as there are arguments.
 10. [Destructuring assertions](Timeless-Description#unification) that have multiple destructures (whether nested or on opposite sides of the `=`) are decomposed into separate assertions.
 11. Non-destructuring expressions are moved out of both sides of destructuring assertions into separate `=` assertions. E.g. `(= (:tup a b) (f x))` changes to `(∧ (= gen1 (f x)) (= (:tup a b) gen1))` and `(= (:tup a (f x)) b)` changes to `(∧ (= gen2 (f x)) (= (:tup a gen2) b))`.
 12. Assertions in guards are re-ordered, and `=` assertions flipped if necessary, so that names to be bound are only on the left side. Assertions are reordered so that, left-to-right, free names are satisfied as early as possible, for efficiency in backtracking. Reordering takes into account mutual recursion.
@@ -196,3 +199,5 @@ The intermediate AST is read using Clojure `read`. The AST is transformed into T
 14. Each `(^ (:= <pattern> <expr>) <assertions>)` is moved out of a guard expression into the body of the `:guard` as either `(:let (<name> <expr>) (:guard <assertions> <body>))` or `(:fn <pattern> (:guard <assertions> <body>)) <expr>`. `:let` is chosen if the binding is recursive, `:fn` is chosen otherwise. More than one `:=` can be moved into the same `:let`, necessarily so if the binding expression are mutually recursive. The interpreter can't (currently) handle destructuring recursive bindings.
 15. Any immediately nested `:alt`s are collapsed, e.g. `(:alt (:alt <expr1> <expr2>) <expr3>)` becomes `(:alt <expr1> <expr2> <expr3>)`. This must be done after transforming `:=`s.
 16. The top level assertions are combined into a single `:let`, where the bindings are all the names and definitions. The body of the `:let` is just the name `stdout`.
+
+Eventually these transformations may be altered in various ways to produce more efficient TLS code. The hand-transformed example programs set a goal for automatic transformation.
