@@ -118,17 +118,15 @@ The values in the atoms of a context map also have `:context` tags, unless they 
 
 ## Lazy evaluation
 
-Evaluating a `:cons`, `++`, `:seq`, or `:map` expression simply returns the expression unevaluated.
+Evaluating a `:cons`, `++`, `:seq`, `:map`, `:set`, `:fn`, `:alt`, or `:values` expression simply returns the expression unevaluated.
 
-A `++` expression is partially evaluated when matched to a `:cons` pattern.
+All other expressions are fully evaluated.
 
-The keys of a `:map` expression are evaluated when matched to a `:map` pattern.
+Unevaluated expressions are evaluated as much as necessary when matched to patterns.
 
 The value of the top-level expression is a TLS string that can be represented by a literal string or a `:seq`, `:cons`, or `++` expression. The top-level value is sent to stdout character by character, by expanding the sequence non-recursively (or using TCO) and without holding on to the head of the sequence. This allows arbitrarily long output strings.
 
 If the top-level expression is multivalued, the first value is used.
-
-Evaluating a character-, boolean-, or number-valued predefined function application or operation simply returns the expression unevaluated. Such expressions remain unevaluated until they are used as an argument in an evaluated expression.
 
 ## Errors
 
