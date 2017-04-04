@@ -605,7 +605,7 @@ A non-character object can be cons'ed onto a string.
 
 ```
 #infixr 7 :
-(:) = {x s ↦ [x]++s}
+(:) = {x ↦ s ↦ [x]++s}
 ```
 
 ### Concatenation
