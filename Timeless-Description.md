@@ -158,15 +158,13 @@ Atoms in Timeless comprise: names (including operator names), literal numbers, l
 
 ## Names
 
-Names (including operator names) are composed of any Unicode characters except the characters that separate atoms. Names are case sensitive.
-
-Names that contain characters which could be incorrectly parsed must be declared with <code>#name &lt;<i>name1</i>&gt; &lt;<i>name2</i>&gt; …</code>, where `#name` is the first token on a line. Names declared with `#infix<|a|l|r>` don't have to be declared with `#name`.
+Names (including operator names) are composed of any Unicode characters, but names that contain characters which could be incorrectly parsed must be declared with <code>#name &lt;<i>name1</i>&gt; &lt;<i>name2</i>&gt; …</code>, where `#name` is the first token on a line. Names declared with `#infix<|a|l|r>` don't have to be declared with `#name`.
 
 There is only one namespace, unlike in Haskell. Thus, prefix function and operator names are drawn from the same namespace.
 
 The name consisting of a single underscore is used as a wild card in patterns.
 
-By convention, names of sets or fns whose values are sets begin with an upper case letter.
+Names are case sensitive. By convention, names of sets or fns whose values are sets begin with an upper case letter.
 
 ## Number syntax
 
