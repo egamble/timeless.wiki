@@ -45,7 +45,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Set comprehension semantics](#set-comprehension-semantics)
   * [Shadowing and closures](#shadowing-and-closures)
   * [Embedded assertions](#embedded-assertions)
-  * [Binding names](#binding-names)
+  * [Binding of names](#binding-of-names)
   * [Evaluation and backtracking](#evaluation-and-backtracking)
   * [Type checking and inference](#type-checking-and-inference)
   * [Type policy](#type-policy)
