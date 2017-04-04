@@ -514,9 +514,9 @@ To describe the binding of names in normalized clauses it suffices to describe t
 
 An implication of the evaluation semantics of `=` operations is that `=` plays both of the roles that in other languages would be called assignment and equality testing.
 
-Either or both sides of an `=` expression may be any expression with only bound names.
+Either or both sides of an `=` operation may be any expression with only bound names.
 
-An expression on either side of an `=` expression that has any unbound names must be one of the so-called _destructuring_ expressions:
+If the expression on either side of an `=` operation has any unbound names it must be one of the so-called _destructuring_ expressions:
 
 * `:` operations,
 * `++` operations,
