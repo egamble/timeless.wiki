@@ -210,7 +210,7 @@ The character `⟼` is an alternative to `↦`.
 
 ## Set comprehension syntax
 
-Set comprehensions are fn comprehensions without value expressions, because all the domain values map to `true`. Each clause in a set comprehension is either <code>&lt;<i>pattern</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt; | &lt;<i>guard</i>&gt;</code>.
+Set comprehensions are fn comprehensions without value expressions. Each clause in a set comprehension is either <code>&lt;<i>pattern</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt; | &lt;<i>guard</i>&gt;</code>.
 
 ## Empty function
 
