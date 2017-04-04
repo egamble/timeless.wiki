@@ -45,8 +45,8 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Set comprehension semantics](#set-comprehension-semantics)
   * [Shadowing and closures](#shadowing-and-closures)
   * [Embedded assertions](#embedded-assertions)
+  * [Binding names](#binding-names)
   * [Evaluation and backtracking](#evaluation-and-backtracking)
-  * [Unification](#unification)
   * [Type checking and inference](#type-checking-and-inference)
   * [Type policy](#type-policy)
 * [Predefined functions](#predefined-functions)
@@ -138,7 +138,7 @@ Strings are sequences of characters. Strings can be applied in the same way as o
 
 ## Sets
 
-Sets are functions that map domain values to `true`. There are both predefined and user-defined sets. Predefined sets include `U`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Seq`, and `Str`. Sets are primarily useful in assertions.
+Sets are functions that map all domain values to `true`. There are both predefined and user-defined sets. Predefined sets include `U`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Seq`, and `Str`. Sets are primarily useful in assertions.
 
 ## Tuples
 
@@ -210,7 +210,7 @@ The character `⟼` is an alternative to `↦`.
 
 ## Set comprehension syntax
 
-Set comprehensions have the same syntax as fn comprehensions except that each clause has at most one case and all clauses omit <code>↦ &lt;<i>value</i>&gt;</code>. Every clause has the implicit value `true`.
+Set comprehensions are fn comprehensions without value expressions, because all the domain values map to `true`. Each clause in a set comprehension is either <code>&lt;<i>pattern</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt; | &lt;<i>guard</i>&gt;</code>.
 
 ## Empty function
 
@@ -403,7 +403,7 @@ Sets, sequences and strings can be applied, as they are functions. Tuples of fns
 
 ## Set membership semantics
 
-An operation `x ∈ S`, where `S` is a set, is evaluated by applying `S ∪ {_ ↦ false}` to `x`. A well-formedness error in the expressions that produce the left and right side values of the `∈` operation will cause the operation to fail rather than return `false`.
+A set is a fn that maps all domain values to `true`. An operation `x ∈ S`, where `S` is a set, is evaluated by applying `S ∪ {_ ↦ false}` to `x`. A well-formedness error in the expressions that produce the left and right side values of the `∈` operation will cause the operation to fail rather than return `false`.
 
 Evaluation of `⊂` operations is handled differently for different kinds of sets, e.g. predefined sets, sets of constants, power sets, etc.
 
@@ -506,6 +506,33 @@ Examples:
   </tr>
 </table>
 
+## Binding names
+
+To describe the binding of names in normalized clauses it suffices to describe the unification of `=` operations in guard expressions.
+
+`=` operations in guard expressions and at top level are evaluated by attempting to unify the expression, meaning to find bindings for the unbound names on both sides of the operation that make both sides of the expression well-formed and satisfy the rest of the guard expression (or the rest of the top-level assertions). There may be multiple satisfying sets of bindings, which cause a function to be multivalued.
+
+An implication of the evaluation semantics of `=` operations is that `=` plays both of the roles that in other languages would be called assignment and equality testing.
+
+Either or both sides of an `=` expression may be any expression with only bound names.
+
+An expression on either side of an `=` expression that has any unbound names must be one of the so-called _destructuring_ expressions:
+
+* `:` operations,
+* `++` operations,
+* sequence literals,
+* tuple literals,
+* fn comprehensions without guards and with single patterns that are atomic literals, i.e. literal numbers, booleans, characters and strings,
+* operations of the form `f ∪ _`, where `f` is a destructuring fn comprehension,
+* `+ - * /` operations, where one side is a literal number,
+* unary `-`.
+
+Destructuring expressions can contain unbound names, other destructuring expressions, and any expression with only bound names.
+
+A destructuring fn comprehension `f` can only unify with a fn whose domain is equal to the domain of `f`. An operation `f ∪ _`, where `f` is a destructuring fn comprehension, will unify with any fn whose domain is a superset of the domain of `f`.
+
+Currently, only `++` destructuring operations can have multiple bindings.
+
 ## Evaluation and backtracking
 
 The semantics of expression evaluation are as follows.
@@ -523,29 +550,6 @@ When evaluating function applications where the fn is composed of more than one 
 A _fail_ message can propagate all the way to the outermost evaluation context, which indicates a programming error. The outermost context is either the REPL or the evaluation of `stdout`.
 
 There is no _cut_ operator in Timeless, for now at least.
-
-## Unification
-
-`=` operations in guard expressions and at top level are evaluated by attempting to unify the expression, meaning to find bindings for the unbound names on both sides of the operation that make both sides of the expression well-formed and satisfy the rest of the guard expression (or the rest of the top-level assertions). There may be multiple satisfying sets of bindings, which cause a function to be multivalued.
-
-An implication of the evaluation semantics of `=` operations is that `=` plays both of the roles that in other languages would be called assignment and equality testing.
-
-Currently, unification of expressions with unbound names is limited to the so-called _destructuring_ expressions:
-
-* `:` operations,
-* `++` operations,
-* sequence literals,
-* tuple literals,
-* fn comprehensions without guards and with single patterns that are atomic literals, i.e. literal numbers, booleans, characters and strings,
-* operations of the form `f ∪ _`, where `f` is a destructuring fn comprehension,
-* `+ - * /` operations, where one side is a literal number,
-* unary `-`.
-
-Destructuring expressions can contain unbound names, other destructuring expressions, and any expression with only bound names.
-
-A destructuring fn comprehension `f` can only unify with a fn whose domain is equal to the domain of `f`. An operation `f ∪ _`, where `f` is a destructuring fn comprehension, will unify with any fn whose domain is a superset of the domain of `f`.
-
-Currently, only `++` destructuring operations can have multiple bindings.
 
 ## Type checking and inference
 
