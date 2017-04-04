@@ -158,7 +158,7 @@ Atoms in Timeless comprise: names (including operator names), literal numbers, l
 
 ## Names
 
-Names (including operator names) are composed of any Unicode characters except newline, tab, and space. Names are case sensitive.
+Names (including operator names) are composed of any Unicode characters except the characters that separate atoms. Names are case sensitive.
 
 Names that contain characters which could be incorrectly parsed must be declared with <code>#name &lt;<i>name1</i>&gt; &lt;<i>name2</i>&gt; …</code>, where `#name` is the first token on a line. Names declared with `#infix<|a|l|r>` don't have to be declared with `#name`.
 
@@ -198,15 +198,13 @@ The literal syntax for tuples is <code>(&lt;<i>expr</i>&gt;, &lt;<i>expr</i>&gt;
 
 Function comprehension syntax is <code>{&lt;<i>clause</i>&gt;, …}</code>.
 
-<code>&lt;<i>clause</i>&gt;</code> is either <code>&lt;<i>pattern</i>&gt;* ↦ &lt;<i>value</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt;* &lt;<i>case</i>&gt;<sup>+</sup></code>.
+<code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt; <i>(</i>↦ &lt;<i>pattern</i>&gt;<i>)</i>* ↦ &lt;<i>value</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt; <i>(</i>↦ &lt;<i>pattern</i>&gt;<i>)</i>* &lt;<i>case</i>&gt;<sup>+</sup></code> or <code>&lt;<i>case</i>&gt;<sup>+</sup></code>.
 
 <code>&lt;<i>case</i>&gt;</code> is <code>| &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;</code>.
 
 The last <code>&lt;<i>case</i>&gt;</code> can be <code>| ↦ &lt;<i>value</i>&gt;</code>.
 
 All clauses in a function comprehension must have the same number of patterns.
-
-Adjacent patterns are an exception to the usual interpretation of adjacency as function application.
 
 The character `⟼` is an alternative to `↦`.
 
