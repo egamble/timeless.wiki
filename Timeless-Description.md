@@ -435,7 +435,7 @@ The value expression can have multiple values for a given argument value. For ex
 
 ### Function comprehensions with multiple patterns
 
-A function comprehension with a single clause with multiple patterns is semantically equivalent to a comprehension with a clause with only the first pattern, where the value is a comprehension with the remaining patterns. E.g. <code>{&lt;<i>pattern1</i>&gt; &lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;}</code> is equivalent to <code>{&lt;<i>pattern1</i>&gt; ↦ {&lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;}}</code>.
+A function comprehension with a single clause with multiple patterns is semantically equivalent to a comprehension with a clause with only the first pattern, where the value is a comprehension with the remaining patterns. E.g. <code>{&lt;<i>pattern1</i>&gt; ↦ &lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;}</code> is equivalent to <code>{&lt;<i>pattern1</i>&gt; ↦ {&lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;}}</code>.
 
 A comprehension with multiple clauses with multiple patterns can be thought of as the [recursive union](#recursive-union-and-intersection) of comprehensions with single clauses and multiple patterns.
 
@@ -443,7 +443,7 @@ In practice, multiple-pattern comprehensions are evaluated in the same way as si
 
 ### Function comprehensions with no patterns
 
-A function comprehension with no patterns is equivalent to the same comprehension with `_` as a pattern for each clause, which is applied to some value which is ignored. E.g. <code>{| &lt;<i>guard</i>&gt; ↦ &lt;<i>value1</i>&gt; | ↦ &lt;<i>value2</i>&gt;}</code> is equivalent to <code>{_ | &lt;<i>guard</i>&gt; ↦ &lt;<i>value1</i>&gt; | ↦ &lt;<i>value2</i>&gt;} true</code>.
+A function comprehension with cases but no patterns is equivalent to the same comprehension with `_` as a pattern for each clause, which is applied to some value which is ignored. E.g. <code>{| &lt;<i>guard</i>&gt; ↦ &lt;<i>value1</i>&gt; | ↦ &lt;<i>value2</i>&gt;}</code> is equivalent to <code>{_ | &lt;<i>guard</i>&gt; ↦ &lt;<i>value1</i>&gt; | ↦ &lt;<i>value2</i>&gt;} true</code>.
 
 ## Set comprehension semantics
 
@@ -619,8 +619,8 @@ A non-string sequence can be concat'ed with a string.
 ```
 #infixa 7 ++
 (++) =
-{[]     s ↦ s,
- (x:xs) s ↦ x : (xs++s)}
+{[]   ↦ s ↦ s,
+ x:xs ↦ s ↦ x:(xs++s)}
 :∈ Seq → Seq → Seq
 ```
 
@@ -725,7 +725,7 @@ SeqOf = {S ↦ {s ∈ Seq ∩ (Nat ⇸ S)}
 `ImOf` applied to a set `S` and a fn `f` returns the image of `S` under `f`:
 
 ```
-ImOf = {S f ↦ Im {x ∈ S ↦ f x}}
+ImOf = {S ↦ f ↦ Im {x ∈ S ↦ f x}}
 ```
 
 ## Library infix functions
@@ -738,7 +738,7 @@ The library infix functions, a.k.a. operators, defined so far are: `∘ $ .. -- 
 
 ```
 #infixa 10 ∘
-(∘) = {f g x ↦ f (g x)}
+(∘) = {f ↦ g ↦ x ↦ f (g x)}
 ```
 
 ### Function application operator
@@ -747,7 +747,7 @@ The library infix functions, a.k.a. operators, defined so far are: `∘ $ .. -- 
 
 ```
 #infixr 0 $
-($) = {f x ↦ f x}
+($) = {f ↦ x ↦ f x}
 ```
 ### Range
 
@@ -779,7 +779,7 @@ The right side of an integer-valued range can be `∞`.
 
 ```
 #infixl 4 --
-(--) = {A B ↦ {x ∈ A | x ∉ B}} :∈ Set → Set → Set
+(--) = {A ↦ B ↦ {x ∈ A | x ∉ B}} :∈ Set → Set → Set
 ```
 
 ### Superset
@@ -817,7 +817,7 @@ The recursive union and intersection operators are defined in terms of `runion` 
 runion =
 {1 ↦ (∪),
  n ↦
-  {f g ↦
+  {f ↦ g ↦
    {x ∈ Dm f ∩ Dm g ↦ runion (n-1) (f x) (g x),
     x ∈ Dm f ↦ f x,
     x ∈ Dm g ↦ g x}}}
@@ -829,7 +829,7 @@ runion =
 rintersection =
 {1 ↦ (∩),
  n ↦
-  {f g ↦
+  {f ↦ g ↦
    {x ∈ Dm f ∩ Dm g ↦ rintersection (n-1) (f x) (g x)}}}
    
 :∈ Dm(1..∞) → Fn ⇸ Fn ⇸ Fn
@@ -848,7 +848,7 @@ id = {x ↦ x}
 ### Constant function
 
 ```
-const = {x ↦ {y ↦ x}}
+const = {x ↦ y ↦ x}
 ```
 
 ### Increment and decrement
@@ -866,7 +866,7 @@ Note that `=` operations in the condition expression are equality tests, not ass
 
 ```
 if =
-{cond then else
+{cond ↦ then ↦ else
  | cond ↦ then
  |      ↦ else}
 ```
@@ -882,13 +882,13 @@ if =
 ### Logical implication
 
 ```
-implies = {p q ↦ ¬p ∨ q}
+implies = {p ↦ q ↦ ¬p ∨ q}
 ```
 
 ### Flip
 
 ```
-flip = {f ↦ {a b ↦ f b a}}
+flip = {f ↦ a ↦ b ↦ f b a}
 ```
 
 ### Sequence extraction
@@ -919,8 +919,8 @@ second = {s ↦ first (rest s)}
 
 ```
 take =
-{0 _ ↦ [],
- n (x:xs) ↦ x : take (dec n) xs}
+{0 ↦ _ ↦ [],
+ n ↦ x:xs ↦ x : take (dec n) xs}
 
 :∈ Nat → Seq → Seq
 ```
@@ -929,16 +929,16 @@ take =
 
 ```
 map =
-{_ [] ↦ [],
- f (x:xs) ↦ f x : map f xs}
+{_ ↦ [] ↦ [],
+ f ↦ x:xs ↦ f x : map f xs}
 
 :∈ Fn → Seq → Seq
 ```
 
 ```
 filter =
-{_ [] ↦ [],
- S (x:xs) | r = filter S xs ↦
+{_ ↦ [] ↦ [],
+ S ↦ x:xs | r = filter S xs ↦
   {| x ∈ S  ↦ x:r
    |        ↦ r}
 }
@@ -947,8 +947,8 @@ filter =
 
 ```
 remove =
-{_ [] ↦ [],
- S (x:xs) | r = remove S xs ↦
+{_ ↦ [] ↦ [],
+ S ↦ x:xs | r = remove S xs ↦
   {| x ∈ S  ↦ r
    |        ↦ x:r}
 }
@@ -957,8 +957,8 @@ remove =
 
 ```
 foldl =
-{_ z [] ↦ z,
- f z (x:xs) ↦ foldl f (f z x) xs}
+{_ ↦ z ↦ [] ↦ z,
+ f ↦ z ↦ x:xs ↦ foldl f (f z x) xs}
 
 :∈ (U ⇸ U ⇸ U) → U → Seq → Seq
 
@@ -967,14 +967,14 @@ reduce = foldl
 
 ```
 foldr =
-{_ z [] ↦ z,
- f z (x:xs) ↦ f x (foldr f z xs)}
+{_ ↦ z ↦ [] ↦ z,
+ f ↦ z ↦ x:xs ↦ f x (foldr f z xs)}
 
 :∈ (U ⇸ U ⇸ U) → U → Seq → Seq
 ```
 
 ```
-mapcat = {f s ↦ reduce (++) [] (map f s)}
+mapcat = {f ↦ s ↦ reduce (++) [] (map f s)}
 :∈ (U ⇸ Seq) → Seq → Seq
 ```
 
@@ -986,25 +986,25 @@ The first three definitions use simple type assertions that cover all cases.
 
 ```
 zip =
-{(a ∈ Seq) (b ∈ Seq)
+{a ∈ Seq ↦ b ∈ Seq
   | a=[] ∨ b=[]      ↦ []
   | a=x:xs ∧ b=y:ys  ↦ (x,y) : zip xs ys}
 ```
 
 ```
 zip =
-{[] _ ↦ [],
- _ [] ↦ [],
- (x:xs) (y:ys) ↦ (x,y) : zip xs ys
+{[] ↦ _ ↦ [],
+ _ ↦ [] ↦ [],
+ x:xs ↦ y:ys ↦ (x,y) : zip xs ys
 }
 :∈ Seq → Seq → SeqOf(U,U)
 ```
 
 ```
 zip =
-{[] _ ↦ [],
- _ [] ↦ [],
- (x:xs) (y:ys) ↦ (x,y) : zip xs ys
+{[] ↦ _ ↦ [],
+ _ ↦ [] ↦ [],
+ x:xs ↦ y:ys ↦ (x,y) : zip xs ys
 }
 ∩∩ {(∈ Seq) (∈ Seq)}
 ```
@@ -1013,18 +1013,18 @@ The next definition is an example of declaring a type only for the cases that ar
 
 ```
 zip =
-{[] (∈ Seq) ↦ [],
- (∈ Seq) [] ↦ [],
- (x:xs) (y:ys) ↦ (x,y) : zip xs ys}
+{[] ↦ ∈ Seq ↦ [],
+ ∈ Seq ↦ [] ↦ [],
+ x:xs ↦ y:ys ↦ (x,y) : zip xs ys}
 ```
 
 The last definition has no explicit type assertions, thereby allowing one argument to be a non-sequence when the other argument is `[]`, which means the function has a dependent type.
 
 ```
 zip =
-{[] _ ↦ [],
- _ [] ↦ [],
- (x:xs) (y:ys) ↦ (x,y) : zip xs ys}
+{[] ↦ _ ↦ [],
+ _ ↦ [] ↦ [],
+ x:xs ↦ y:ys ↦ (x,y) : zip xs ys}
 ```
 
 # Source files
