@@ -506,7 +506,7 @@ Examples:
   </tr>
 </table>
 
-## Binding names
+## Binding of names
 
 To describe the binding of names in normalized clauses it suffices to describe the unification of `=` operations in guard expressions.
 
