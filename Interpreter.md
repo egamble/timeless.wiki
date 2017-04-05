@@ -8,7 +8,7 @@ To bootstrap the parser, the first version will be written in TLS rather than Ti
 
 TLS syntax is designed to be compatible with the Clojure `read` function, so that the syntax matches Clojure literal syntax for lists, keywords, symbols, numbers, characters, strings, and booleans.
 
-The [ASCII equivalents](Timeless-Description#ascii-equivalents) are not part of the TLS language, but could be used in a TLS-specific editor mode.
+The [ASCII equivalents](Language#ascii-equivalents) are not part of the TLS language, but could be used in a TLS-specific editor mode.
 
 ## Names
 
@@ -48,7 +48,7 @@ Set comprehensions with single patterns that are constant expressions, i.e. wher
 
 Fn comprehensions other than `:map` constructs are written as `(:fn <pattern> <body>)`.
 
-Patterns in `:fn` constructs are [destructuring expressions](Timeless-Description#unification). Unlike Timeless patterns, TLS patterns must be pure in the sense that bound names and constant expressions are not allowed, except for the atomic literals in map keys, and the numeric literals in arithmetic sections.
+Patterns in `:fn` constructs are [destructuring expressions](Language#binding-of-names). Unlike Timeless patterns, TLS patterns must be pure in the sense that bound names and constant expressions are not allowed, except for the atomic literals in map keys, and the numeric literals in arithmetic sections.
 
 When a fn comprehension is applied to a value, the names in the pattern are bound, making a new context in which the `<body>` is evaluated. If the eval of `<body>` fails, the application fails.
 
@@ -185,12 +185,12 @@ The intermediate AST is read using Clojure `read`. The AST is transformed into T
 2. `:sets` comprehensions with single patterns, all of which are constant expressions, are replaced with `(:set ...)` expressions.
 3. Comprehensions with no patterns are given single patterns with a gensymed name, and applied to `:empty`.
 4. Guards of the form `(:guard true a)` are replaced by `a`.
-5. Operations and right sections that can be interpreted as [embedded assertions](Timeless-Description#embedded-assertions) are moved from the patterns to the guard.
+5. Operations and right sections that can be interpreted as [embedded assertions](Language#embedded-assertions) are moved from the patterns to the guard.
 6. All remaining right sections of the form `(:right <op> y)` are replaced with `(:fn gen (<op> gen y))`.
 7. Clauses are normalized, meaning patterns must be free names. If a pattern is anything else it's moved to an equality assertion in the guard.
 8. Names are substituted so that all clauses use the same argument names.
 9. `(:fns <clause>+)` and `(:sets <clause>+)`, where `<clause>` is `<args> <expr>`, is replaced with `(:fn <arg> (:fn <arg> (:alt <expr>+)))`, with as many nested `:fn`s as there are arguments.
-10. [Destructuring assertions](Timeless-Description#unification) that have multiple destructures (whether nested or on opposite sides of the `=`) are decomposed into separate assertions.
+10. [Destructuring assertions](Language#binding-of-names) that have multiple destructures (whether nested or on opposite sides of the `=`) are decomposed into separate assertions.
 11. Non-destructuring expressions are moved out of both sides of destructuring assertions into separate `=` assertions. E.g. `(= (:tup a b) (f x))` changes to `(∧ (= gen1 (f x)) (= (:tup a b) gen1))` and `(= (:tup a (f x)) b)` changes to `(∧ (= gen2 (f x)) (= (:tup a gen2) b))`.
 12. Assertions in guards are re-ordered, and `=` assertions flipped if necessary, so that names to be bound are only on the left side. Assertions are reordered so that, left-to-right, free names are satisfied as early as possible, for efficiency in backtracking. Reordering takes into account mutual recursion.
 13. The left-most `=` assertion for each free name is changed to `:=`.
