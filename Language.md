@@ -52,7 +52,6 @@ Type checking in Timeless is dynamic because types are specified with assertions
 * [Predefined functions](#predefined-functions)
   * [Predefined sets](#predefined-sets)
   * [Predefined infix functions](#predefined-infix-functions)
-    * [Optional operations](#optional-operations)
     * [Cons](#cons)
     * [Concatenation](#concatenation)
     * [Union and intersection](#union-and-intersection)
@@ -77,7 +76,6 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Range](#range)
     * [Set difference](#set-difference)
     * [Superset](#superset)
-    * [Recursive union and intersection](#recursive-union-and-intersection)
   * [Library prefix functions](#library-prefix-functions)
     * [Identity](#identity)
     * [Constant function](#constant-function)
@@ -243,8 +241,6 @@ Second, <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> in a pattern, where
 ### Predefined operators
 
 The predefined operators are `* / + - : ++ ∩ ∪ → ⇸ = ≠ < > ≤ ≥ ∈ ∉ ⊂ :∈ ∧ ∨`.
-
-The comparison operators `= ≠ < > ≤ ≥ ∈ ∉ ⊂` and the restriction operator `:∈` can be followed by `.` to indicate an [optional operation](#optional-operation).
 
 ### User-defined operators
 
@@ -435,7 +431,7 @@ The value expression can have multiple values for a given argument value. For ex
 
 A function comprehension with a single clause with multiple patterns is semantically equivalent to a comprehension with a clause with only the first pattern, where the value is a comprehension with the remaining patterns. E.g. <code>{&lt;<i>pattern1</i>&gt; ↦ &lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;}</code> is equivalent to <code>{&lt;<i>pattern1</i>&gt; ↦ {&lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt; ↦ &lt;<i>value</i>&gt;}}</code>.
 
-A comprehension with multiple clauses with multiple patterns can be thought of as the [recursive union](#recursive-union-and-intersection) of comprehensions with single clauses and multiple patterns.
+A comprehension with multiple clauses with multiple patterns can be thought of as the [recursive union](../Extensions#recursive-union-and-intersection) of comprehensions with single clauses and multiple patterns.
 
 In practice, multiple-pattern comprehensions are evaluated in the same way as single-pattern comprehensions, where if any pattern fails to match its argument, evaluation falls through to the next clause.
 
@@ -588,14 +584,6 @@ There is no predefined set of all tuples, as there are no functions that operate
 ## Predefined infix functions
 
 The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ → ⇸ = ≠ < > ≤ ≥ ∈ ∉ ⊂ :∈ ∧ ∨`.
-
-### Optional operations
-
-The predefined comparison operators and the restriction operator can be followed by `.`, i.e. `=. ≠. <. >. ≤. ≥. ∈. ∉. ⊂. :∈.`, to indicate to the compiler that the operation is optional and can be omitted without changing the semantics of the program. Optional operations can be useful for both debugging and documentation. A compiler option can switch evaluation of such operations on and off.
-
-Optional comparison assertions can be [embedded](#embedded-assertions) in patterns. When embedded optional assertions are not evaluated, the compiler treats them as having been replaced by their left sides.
-
-An editor could optionally omit such operations, or highlight them rather than display the `.` suffix.
 
 ### Cons
 
@@ -792,52 +780,6 @@ The right side of an integer-valued range can be `∞`.
 #infix 3 ⊃
 (⊃) = flip (⊂)
 ```
-
-### Recursive union and intersection
-
-`∪∪`,`∪∪∪`,`∪∪∪∪` etc. and `∩∩`,`∩∩∩`,`∩∩∩∩` etc. are recursive union and intersection of functions.
-
-The recursive union and intersection operators are defined in terms of `runion` and `rintersection`:
-
-```
-#infixa 5 ∪∪
-#infixa 5 ∪∪∪
-(∪∪) = runion 2
-(∪∪∪) = runion 3
-# etc.
-```
-
-```
-#infixa 6 ∩∩
-#infixa 6 ∩∩∩
-(∩∩) = rintersection 2
-(∩∩∩) = rintersection 3
-# etc.
-```
-
-```
-runion =
-{1 ↦ (∪),
- n ↦
-  {f ↦ g ↦
-   {x ∈ Dm f ∩ Dm g ↦ runion (n-1) (f x) (g x),
-    x ∈ Dm f ↦ f x,
-    x ∈ Dm g ↦ g x}}}
-    
-:∈ Dm(1..∞) → Fn ⇸ Fn ⇸ Fn
-```
-
-```
-rintersection =
-{1 ↦ (∩),
- n ↦
-  {f ↦ g ↦
-   {x ∈ Dm f ∩ Dm g ↦ rintersection (n-1) (f x) (g x)}}}
-   
-:∈ Dm(1..∞) → Fn ⇸ Fn ⇸ Fn
-```
-
-For a fn or set comprehension with `n` patterns in each clause, <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>runion n {&lt;<i>clause1</i>&gt;} {&lt;<i>clause2</i>&gt;}</code>.
 
 ## Library prefix functions
 
