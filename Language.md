@@ -162,7 +162,7 @@ There is only one namespace, unlike in Haskell. Thus, prefix function and operat
 
 The name consisting of a single underscore `_` is used as a wild card in patterns.
 
-Names are case sensitive. By convention, names of sets or fns whose values are sets begin with an upper case letter.
+Names are case sensitive. By convention, names of sets, or fns whose values are sets, begin with an upper case letter.
 
 ## Number syntax
 
