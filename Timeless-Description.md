@@ -984,7 +984,7 @@ mapcat = {f ↦ s ↦ reduce (++) [] (map f s)}
 
 Several definitions of `zip` are given, illustrating various approaches to [type policy](#type-policy).
 
-The first three definitions use simple type assertions that cover all cases.
+The first two definitions use simple type assertions that cover all cases.
 
 ```
 zip =
@@ -1000,15 +1000,6 @@ zip =
  x:xs ↦ y:ys ↦ (x,y) : zip xs ys
 }
 :∈ Seq → Seq → SeqOf(U,U)
-```
-
-```
-zip =
-{[] ↦ _ ↦ [],
- _ ↦ [] ↦ [],
- x:xs ↦ y:ys ↦ (x,y) : zip xs ys
-}
-∩∩ {∈ Seq ↦ Seq}
 ```
 
 The next definition is an example of declaring a type only for the cases that aren't implicitly typed, where the function has an overall non-dependent type.
