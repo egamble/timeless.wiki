@@ -148,7 +148,7 @@ The set `Fn` includes tuples of fns, which are considered to be fns that can be 
 
 ## UTF-8 encoding
 
-Timeless source files, and input and output streams to Timeless programs, have UTF-8 encoding. Some syntactic elements in Timeless are non-ASCII Unicode characters.
+Timeless source files, and input and output streams to Timeless programs, have UTF-8 encoding. Some syntactic elements in Timeless are [non-ASCII Unicode characters](#non-ascii-syntactic-elements).
 
 ## Atom separation
 
