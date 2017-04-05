@@ -160,7 +160,7 @@ Names (including operator names) may be composed of any Unicode characters excep
 
 There is only one namespace, unlike in Haskell. Thus, prefix function and operator names are drawn from the same namespace.
 
-The name consisting of a single underscore is used as a wild card in patterns.
+The name consisting of a single underscore `_` is used as a wild card in patterns.
 
 Names are case sensitive. By convention, names of sets or fns whose values are sets begin with an upper case letter.
 
