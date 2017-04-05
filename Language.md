@@ -319,7 +319,7 @@ These are the precedence levels and associativity of the predefined operators an
     <td><code>∩∩ ∩∩∩ …</code></td>
     <td>6</td>
     <td>assoc</td>
-    <td>[possibly](Extensions#recursive-union-and-intersection)</td>
+    <td><a href="Extensions#recursive-union-and-intersection">possibly</a></td>
   </tr>
   <tr>
     <td><code>∪</code></td>
@@ -331,7 +331,7 @@ These are the precedence levels and associativity of the predefined operators an
     <td><code>∪∪ ∪∪∪ …</code></td>
     <td>5</td>
     <td>assoc</td>
-    <td>[possibly](Extensions#recursive-union-and-intersection)</td>
+    <td><a href="Extensions#recursive-union-and-intersection">possibly</a></td>
   </tr>
   <tr>
     <td><code>→ ⇸</code></td>
