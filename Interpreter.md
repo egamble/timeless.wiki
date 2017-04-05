@@ -8,7 +8,7 @@ To bootstrap the parser, the first version will be written in TLS rather than Ti
 
 TLS syntax is designed to be compatible with the Clojure `read` function, so that the syntax matches Clojure literal syntax for lists, keywords, symbols, numbers, characters, strings, and booleans.
 
-The [ASCII equivalents](Language#ascii-equivalents) are not part of the TLS language, but could be used in a TLS-specific editor mode.
+The [ASCII equivalents](Language#non-ascii-syntactic-elements) are not part of the TLS language, but could be used in a TLS-specific editor mode.
 
 ## Names
 
