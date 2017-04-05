@@ -403,7 +403,7 @@ Evaluation of `⊂` operations is handled differently for different kinds of set
 
 ## Function comprehension semantics
 
-Within a clause, <code>&lt;<i>guard</i>&gt;</code> is a boolean-valued expression. A missing guard expression is `true`.
+Within a [clause](#function-comprehension-syntax), <code>&lt;<i>guard</i>&gt;</code> is a boolean-valued expression. A missing guard expression is `true`.
 
 A clause with more than one <code>&lt;<i>case</i>&gt;</code> is semantically equivalent to multiple clauses sharing the same pattern or patterns, each with a single <code>&lt;<i>case</i>&gt;</code>, but potentially more efficient.
 
