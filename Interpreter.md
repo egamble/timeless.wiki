@@ -171,10 +171,9 @@ The parser generates an AST and outputs the AST in an intermediate S-expression 
 * Chained numeric and equality operators are expanded. E.g. `a < b = c > d` becomes `(∧ (∧ (< a b) (= b c)) (> c d))`.
 * Top level `=` assertions `a = b <newline> c = d` become `(∧ (= a b) (= c d))`.
 * Fn comprehensions with single patterns: `{a | b ↦ c | ↦ d, e ↦ f}` becomes `(:fns (a) (:alt (:guard b c) e) (e) f)`.
-* Fn comprehensions with multiple patterns: `{a b | c ↦ d | ↦ e, f g ↦ h}` becomes `(:fns (a b) (:alt (:guard c d) e) (f g) h)`.
+* Fn comprehensions with multiple patterns: `{a ↦ b | c ↦ d | ↦ e, f ↦ g ↦ h}` becomes `(:fns (a b) (:alt (:guard c d) e) (f g) h)`.
 * Fn comprehensions with no patterns: `{| a ↦ b | ↦ c}` becomes `(:fns () (:alt (:guard a b) c))`.
 * Set comprehensions with single patterns: `{a | b, c}` becomes `(:fns (a) (:guard b true) (c) true)`.
-* Set comprehensions with multiple patterns: `{a b | c, d e}` becomes `(:sets (a b) (:guard c true) (:clause (d e) true))`.
 
 ## Transforming an AST into TLS
 
@@ -182,14 +181,13 @@ The intermediate AST is read using Clojure `read`. The AST is transformed into T
 
 1. `_` names are replaced by gensyms.
 2. `:fns` comprehensions with single patterns, all of which are constant expressions, are replaced with `(:map ...)` expressions. This includes destructuring comprehensions.
-2. `:sets` comprehensions with single patterns, all of which are constant expressions, are replaced with `(:set ...)` expressions.
 3. Comprehensions with no patterns are given single patterns with a gensymed name, and applied to `:empty`.
 4. Guards of the form `(:guard true a)` are replaced by `a`.
 5. Operations and right sections that can be interpreted as [embedded assertions](Language#embedded-assertions) are moved from the patterns to the guard.
 6. All remaining right sections of the form `(:right <op> y)` are replaced with `(:fn gen (<op> gen y))`.
 7. Clauses are normalized, meaning patterns must be free names. If a pattern is anything else it's moved to an equality assertion in the guard.
 8. Names are substituted so that all clauses use the same argument names.
-9. `(:fns <clause>+)` and `(:sets <clause>+)`, where `<clause>` is `<args> <expr>`, is replaced with `(:fn <arg> (:fn <arg> (:alt <expr>+)))`, with as many nested `:fn`s as there are arguments.
+9. `(:fns <clause>+)`, where `<clause>` is `<args> <expr>`, is replaced with `(:fn <arg> (:fn <arg> (:alt <expr>+)))`, with as many nested `:fn`s as there are arguments.
 10. [Destructuring assertions](Language#binding-of-names) that have multiple destructures (whether nested or on opposite sides of the `=`) are decomposed into separate assertions.
 11. Non-destructuring expressions are moved out of both sides of destructuring assertions into separate `=` assertions. E.g. `(= (:tup a b) (f x))` changes to `(∧ (= gen1 (f x)) (= (:tup a b) gen1))` and `(= (:tup a (f x)) b)` changes to `(∧ (= gen2 (f x)) (= (:tup a gen2) b))`.
 12. Assertions in guards are re-ordered, and `=` assertions flipped if necessary, so that names to be bound are only on the left side. Assertions are reordered so that, left-to-right, free names are satisfied as early as possible, for efficiency in backtracking. Reordering takes into account mutual recursion.
