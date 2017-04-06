@@ -907,7 +907,7 @@ reduce = foldl
 foldr =
 {_        ↦ z ↦ []   ↦ z,
  f        ↦ z ↦ x:xs ↦ f x (foldr f z xs)} :∈
- (U⇸U⇸U) → U  → Seq  → Seq
+ (U⇸U⇸U)  → U → Seq  → Seq
 ```
 
 ```
