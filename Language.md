@@ -1086,7 +1086,7 @@ Suggested ASCII equivalents of the non-ASCII characters are also given. These ar
   <tr>
     <td><code>∉</code></td>
     <td>U+2209</td>
-    <td><code>/&lt;-</code></td>
+    <td><code>/&lt;</code></td>
   </tr>
   <tr>
     <td><code>⊂</code></td>
