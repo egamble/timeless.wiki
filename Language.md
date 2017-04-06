@@ -750,13 +750,14 @@ The right side of an integer-valued range can be `∞`.
 (..) =
 {a ∈ Int ⟼
  {a ⟼ [a],
-  b | a<b ⟼ a : (inc a..b)},
+  b | a<b
+    ⟼ a : (inc a..b)},
 
  c ⟼
  {c ⟼ [c],
-  d | a = charInt c ∧
-      b = charInt d ∧
-      a<b
+  d | a<b ∧
+      a = charInt c ∧
+      b = charInt d
     ⟼ c : (intChar(inc a)..d)}}
 
 # The second argument is a dependent type.
@@ -770,7 +771,7 @@ The right side of an integer-valued range can be `∞`.
 ```
 #infixl 4 --
 (--) =
-{A   ⟼ B   ⟼ {x ∈ A | x ∉ B}} :∈
+{A ⟼ B ⟼ {x ∈ A | x ∉ B}} :∈
  Set → Set → Set
 ```
 
@@ -813,7 +814,7 @@ Note that `=` operations in the condition expression are equality tests, not ass
 ```
 if =
 {cond ⟼ then ⟼ else | cond ⟼ then
-                    |      ⟼ else}
+                       |      ⟼ else}
 ```
 
 ### Boolean negation
@@ -864,8 +865,8 @@ second = {s ⟼ first (rest s)}
 
 ```
 take =
-{0   ⟼ _    ⟼ [],
- n   ⟼ x:xs ⟼ x : take (dec n) xs} :∈
+{0 ⟼ _  ⟼ [],
+ n ⟼ x:xs ⟼ x : take (dec n) xs} :∈
  Nat → Seq  → Seq
 ```
 
@@ -873,31 +874,31 @@ take =
 
 ```
 map =
-{_  ⟼ []    ⟼ [],
- f  ⟼ x:xs  ⟼ f x : map f xs} :∈
+{_ ⟼ []   ⟼ [],
+ f ⟼ x:xs ⟼ f x : map f xs} :∈
  Fn → Seq   → Seq
 ```
 
 ```
 filter =
-{_   ⟼ []                     ⟼ [],
- S   ⟼ x:xs | r = filter S xs ⟼ {| x ∈ S ⟼ x:r
-                                 |       ⟼ r}} :∈
+{_ ⟼ []                     ⟼ [],
+ S ⟼ x:xs | r = filter S xs ⟼ {| x ∈ S ⟼ x:r
+                                  |       ⟼ r}} :∈
  Set → Seq                    → Seq
 ```
 
 ```
 remove =
-{_   ⟼ []                     ⟼ [],
- S   ⟼ x:xs | r = remove S xs ⟼ {| x ∈ S ⟼ r
-                                 |       ⟼ x:r}} :∈
+{_ ⟼ []                     ⟼ [],
+ S ⟼ x:xs | r = remove S xs ⟼ {| x ∈ S ⟼ r
+                                  |       ⟼ x:r}} :∈
  Set → Seq                    → Seq
 ```
 
 ```
 foldl =
-{_       ⟼ z  ⟼ []   ⟼ z,
- f       ⟼ z  ⟼ x:xs ⟼ foldl f (f z x) xs} :∈
+{_     ⟼ z ⟼ []   ⟼ z,
+ f     ⟼ z ⟼ x:xs ⟼ foldl f (f z x) xs} :∈
  (U⇸U⇸U) → U  → Seq  → Seq
 
 reduce = foldl
@@ -905,14 +906,14 @@ reduce = foldl
 
 ```
 foldr =
-{_        ⟼ z ⟼ []   ⟼ z,
- f        ⟼ z ⟼ x:xs ⟼ f x (foldr f z xs)} :∈
+{_      ⟼ z ⟼ []   ⟼ z,
+ f      ⟼ z ⟼ x:xs ⟼ f x (foldr f z xs)} :∈
  (U⇸U⇸U)  → U → Seq  → Seq
 ```
 
 ```
 mapcat =
-{f       ⟼ s   ⟼ reduce (++) [] (map f s)} :∈
+{f     ⟼ s ⟼ reduce (++) [] (map f s)} :∈
  (U⇸Seq) → Seq → Seq
 ```
 
@@ -925,14 +926,14 @@ The first two definitions use simple type assertions that cover all cases.
 ```
 zip =
 {a ∈ Seq ⟼ b ∈ Seq | a=[] ∨ b=[]     ⟼ []
-                   | a=x:xs ∧ b=y:ys ⟼ (x,y) : zip xs ys}
+                     | a=x:xs ∧ b=y:ys ⟼ (x,y) : zip xs ys}
 ```
 
 ```
 zip =
-{[]    ⟼ _    ⟼ [],
- _     ⟼ []   ⟼ [],
- x:xs  ⟼ y:ys ⟼ (x,y) : zip xs ys} :∈
+{[]   ⟼ _    ⟼ [],
+ _    ⟼ []   ⟼ [],
+ x:xs ⟼ y:ys ⟼ (x,y) : zip xs ys} :∈
  Seq   → Seq  → SeqOf(U,U)
 ```
 
