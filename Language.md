@@ -1014,19 +1014,19 @@ Suggested ASCII equivalents of the non-ASCII characters are also given. These ar
     <th>ASCII equivalent</th>
   </tr>
   <tr>
-    <td><code>↦</code></td>
-    <td>U+21A6</td>
-    <td><code>=&gt;</code></td>
-  </tr>
-  <tr>
     <td><code>⟼</code></td>
     <td>U+27FC</td>
-    <td><code>==&gt;</code></td>
+    <td><code>-&gt;</code></td>
+  </tr>
+  <tr>
+    <td><code>↦</code></td>
+    <td>U+21A6</td>
+    <td><code>_&gt;</code></td>
   </tr>
   <tr>
     <td><code>→</code></td>
     <td>U+2192</td>
-    <td><code>-&gt;</code></td>
+    <td><code>=&gt;</code></td>
   </tr>
   <tr>
     <td><code>⇸</code></td>
