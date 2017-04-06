@@ -873,8 +873,8 @@ take =
 
 ```
 map =
-{_  ↦ []   ↦ [],
- f  ↦ x:xs ↦ f x : map f xs} :∈
+{_  ↦ []    ↦ [],
+ f  ↦ x:xs  ↦ f x : map f xs} :∈
  Fn → Seq   → Seq
 ```
 
@@ -882,15 +882,15 @@ map =
 filter =
 {_   ↦ []                     ↦ [],
  S   ↦ x:xs | r = filter S xs ↦ {| x ∈ S ↦ x:r
-                                  |       ↦ r}} :∈
- Set → Seq                     → Seq
+                                 |       ↦ r}} :∈
+ Set → Seq                    → Seq
 ```
 
 ```
 remove =
-{_  ↦ []                     ↦ [],
- S  ↦ x:xs | r = remove S xs ↦ {| x ∈ S ↦ r
-                                 |       ↦ x:r}} :∈
+{_   ↦ []                     ↦ [],
+ S   ↦ x:xs | r = remove S xs ↦ {| x ∈ S ↦ r
+                                |       ↦ x:r}} :∈
  Set → Seq                    → Seq
 ```
 
@@ -898,7 +898,7 @@ remove =
 foldl =
 {_       ↦ z  ↦ []   ↦ z,
  f       ↦ z  ↦ x:xs ↦ foldl f (f z x) xs} :∈
- (U⇸U⇸U) → U  → Seq   → Seq
+ (U⇸U⇸U) → U  → Seq  → Seq
 
 reduce = foldl
 ```
