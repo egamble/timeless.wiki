@@ -812,9 +812,8 @@ Note that `=` operations in the condition expression are equality tests, not ass
 
 ```
 if =
-{cond ↦ then ↦ else
- | cond ↦ then
- |      ↦ else}
+{cond ↦ then ↦ else | cond ↦ then
+                     |      ↦ else}
 ```
 
 ### Boolean negation
