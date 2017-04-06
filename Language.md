@@ -152,7 +152,7 @@ Timeless source files, and input and output streams to Timeless programs, have U
 
 ## Atom separation
 
-Atoms in Timeless comprise: names (including operator names), literal numbers, literal characters, and literal strings. Atoms must be separated from each other by `()[]{},|↦⟼`, or by at least one of newline (line feed), tab, or space.
+Atoms in Timeless comprise: names (including operator names), literal numbers, literal characters, and literal strings. Atoms must be separated from each other by `()[]{},|⟼↦`, or by at least one of newline (line feed), tab, or space.
 
 ## Names
 
@@ -814,7 +814,7 @@ Note that `=` operations in the condition expression are equality tests, not ass
 ```
 if =
 {cond ⟼ then ⟼ else | cond ⟼ then
-                       |      ⟼ else}
+                        |      ⟼ else}
 ```
 
 ### Boolean negation
@@ -865,9 +865,9 @@ second = {s ⟼ first (rest s)}
 
 ```
 take =
-{0 ⟼ _  ⟼ [],
+{0 ⟼ _   ⟼ [],
  n ⟼ x:xs ⟼ x : take (dec n) xs} :∈
- Nat → Seq  → Seq
+ Nat → Seq   → Seq
 ```
 
 ### Higher order sequence functions
@@ -876,15 +876,15 @@ take =
 map =
 {_ ⟼ []   ⟼ [],
  f ⟼ x:xs ⟼ f x : map f xs} :∈
- Fn → Seq   → Seq
+ Fn  → Seq    → Seq
 ```
 
 ```
 filter =
 {_ ⟼ []                     ⟼ [],
  S ⟼ x:xs | r = filter S xs ⟼ {| x ∈ S ⟼ x:r
-                                  |       ⟼ r}} :∈
- Set → Seq                    → Seq
+                                   |       ⟼ r}} :∈
+ Set → Seq                      → Seq
 ```
 
 ```
@@ -899,7 +899,7 @@ remove =
 foldl =
 {_     ⟼ z ⟼ []   ⟼ z,
  f     ⟼ z ⟼ x:xs ⟼ foldl f (f z x) xs} :∈
- (U⇸U⇸U) → U  → Seq  → Seq
+ (U⇸U⇸U) → U   → Seq    → Seq
 
 reduce = foldl
 ```
@@ -908,7 +908,7 @@ reduce = foldl
 foldr =
 {_      ⟼ z ⟼ []   ⟼ z,
  f      ⟼ z ⟼ x:xs ⟼ f x (foldr f z xs)} :∈
- (U⇸U⇸U)  → U → Seq  → Seq
+ (U⇸U⇸U)  → U  → Seq    → Seq
 ```
 
 ```
@@ -934,7 +934,7 @@ zip =
 {[]   ⟼ _    ⟼ [],
  _    ⟼ []   ⟼ [],
  x:xs ⟼ y:ys ⟼ (x,y) : zip xs ys} :∈
- Seq   → Seq  → SeqOf(U,U)
+ Seq    → Seq   → SeqOf(U,U)
 ```
 
 The next definition is an example of declaring a type only for the cases that aren't implicitly typed, where the function has an overall non-dependent type.
