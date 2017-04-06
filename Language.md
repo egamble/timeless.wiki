@@ -890,7 +890,7 @@ filter =
 remove =
 {_   ↦ []                     ↦ [],
  S   ↦ x:xs | r = remove S xs ↦ {| x ∈ S ↦ r
-                                |       ↦ x:r}} :∈
+                                 |       ↦ x:r}} :∈
  Set → Seq                    → Seq
 ```
 
