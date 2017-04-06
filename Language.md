@@ -609,9 +609,9 @@ A non-string sequence can be concat'ed with a string.
 ```
 #infixa 7 ++
 (++) =
-{[]   ↦ s ↦ s,
- x:xs ↦ s ↦ x:(xs++s)}
-:∈ Seq → Seq → Seq
+{[]   ↦ s  ↦ s,
+ x:xs ↦ s  ↦ x:(xs++s)} :∈
+ Seq  → Seq → Seq
 ```
 
 ### Union and intersection
@@ -769,7 +769,9 @@ The right side of an integer-valued range can be `∞`.
 
 ```
 #infixl 4 --
-(--) = {A ↦ B ↦ {x ∈ A | x ∉ B}} :∈ Set → Set → Set
+(--) =
+{A   ↦ B   ↦ {x ∈ A | x ∉ B}} :∈
+ Set → Set → Set
 ```
 
 ### Superset
@@ -863,10 +865,9 @@ second = {s ↦ first (rest s)}
 
 ```
 take =
-{0 ↦ _ ↦ [],
- n ↦ x:xs ↦ x : take (dec n) xs}
-
-:∈ Nat → Seq → Seq
+{0   ↦ _    ↦ [],
+ n   ↦ x:xs ↦ x : take (dec n) xs} :∈
+ Nat → Seq  → Seq
 ```
 
 ### Higher order sequence functions
