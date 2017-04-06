@@ -873,53 +873,47 @@ take =
 
 ```
 map =
-{_ ↦ [] ↦ [],
- f ↦ x:xs ↦ f x : map f xs}
-
-:∈ Fn → Seq → Seq
+{_  ↦ []   ↦ [],
+ f  ↦ x:xs ↦ f x : map f xs} :∈
+ Fn → Seq   → Seq
 ```
 
 ```
 filter =
-{_ ↦ [] ↦ [],
- S ↦ x:xs | r = filter S xs ↦
-  {| x ∈ S  ↦ x:r
-   |        ↦ r}
-}
-:∈ Set → Seq → Seq
+{_   ↦ []                     ↦ [],
+ S   ↦ x:xs | r = filter S xs ↦ {| x ∈ S ↦ x:r
+                                  |       ↦ r}} :∈
+ Set → Seq                     → Seq
 ```
 
 ```
 remove =
-{_ ↦ [] ↦ [],
- S ↦ x:xs | r = remove S xs ↦
-  {| x ∈ S  ↦ r
-   |        ↦ x:r}
-}
-:∈ Set → Seq → Seq
+{_  ↦ []                     ↦ [],
+ S  ↦ x:xs | r = remove S xs ↦ {| x ∈ S ↦ r
+                                 |       ↦ x:r}} :∈
+ Set → Seq                    → Seq
 ```
 
 ```
 foldl =
-{_ ↦ z ↦ [] ↦ z,
- f ↦ z ↦ x:xs ↦ foldl f (f z x) xs}
-
-:∈ (U ⇸ U ⇸ U) → U → Seq → Seq
+{_       ↦ z  ↦ []   ↦ z,
+ f       ↦ z  ↦ x:xs ↦ foldl f (f z x) xs} :∈
+ (U⇸U⇸U) → U  → Seq   → Seq
 
 reduce = foldl
 ```
 
 ```
 foldr =
-{_ ↦ z ↦ [] ↦ z,
- f ↦ z ↦ x:xs ↦ f x (foldr f z xs)}
-
-:∈ (U ⇸ U ⇸ U) → U → Seq → Seq
+{_        ↦ z ↦ []   ↦ z,
+ f        ↦ z ↦ x:xs ↦ f x (foldr f z xs)} :∈
+ (U⇸U⇸U) → U  → Seq  → Seq
 ```
 
 ```
-mapcat = {f ↦ s ↦ reduce (++) [] (map f s)}
-:∈ (U ⇸ Seq) → Seq → Seq
+mapcat =
+{f       ↦ s   ↦ reduce (++) [] (map f s)} :∈
+ (U⇸Seq) → Seq → Seq
 ```
 
 ### Zip
@@ -930,35 +924,35 @@ The first two definitions use simple type assertions that cover all cases.
 
 ```
 zip =
-{a ∈ Seq ↦ b ∈ Seq
-  | a=[] ∨ b=[]      ↦ []
-  | a=x:xs ∧ b=y:ys  ↦ (x,y) : zip xs ys}
+{a ∈ Seq ↦
+ b ∈ Seq | a=[] ∨ b=[]      ↦ []
+         | a=x:xs ∧ b=y:ys  ↦ (x,y) : zip xs ys}
 ```
 
 ```
 zip =
-{[] ↦ _ ↦ [],
- _ ↦ [] ↦ [],
- x:xs ↦ y:ys ↦ (x,y) : zip xs ys
+{[]    ↦ _    ↦ [],
+ _     ↦ []   ↦ [],
+ x:xs  ↦ y:ys ↦ (x,y) : zip xs ys
 }
-:∈ Seq → Seq → SeqOf(U,U)
+:∈ Seq → Seq  → SeqOf(U,U)
 ```
 
 The next definition is an example of declaring a type only for the cases that aren't implicitly typed, where the function has an overall non-dependent type.
 
 ```
 zip =
-{[] ↦ ∈ Seq ↦ [],
- ∈ Seq ↦ [] ↦ [],
- x:xs ↦ y:ys ↦ (x,y) : zip xs ys}
+{[]    ↦ ∈ Seq ↦ [],
+ ∈ Seq ↦ []    ↦ [],
+ x:xs  ↦ y:ys  ↦ (x,y) : zip xs ys}
 ```
 
 The last definition has no explicit type assertions, thereby allowing one argument to be a non-sequence when the other argument is `[]`, which means the function has a dependent type.
 
 ```
 zip =
-{[] ↦ _ ↦ [],
- _ ↦ [] ↦ [],
+{[]   ↦ _    ↦ [],
+ _    ↦ []   ↦ [],
  x:xs ↦ y:ys ↦ (x,y) : zip xs ys}
 ```
 
@@ -997,7 +991,7 @@ Examples:
 
 ```
 fact =
-{0 ↦ 1,
+{0       ↦ 1,
  n ∈ Nat ↦ n * fact (dec n)}
 ```
 
