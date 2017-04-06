@@ -755,9 +755,9 @@ The right side of an integer-valued range can be `∞`.
 
  c ⟼
  {c ⟼ [c],
-  d | a<b ∧
-      a = charInt c ∧
-      b = charInt d
+  d | a<b
+      ∧ a = charInt c
+      ∧ b = charInt d
     ⟼ c : (intChar(inc a)..d)}}
 
 # The second argument is a dependent type.
@@ -998,7 +998,7 @@ fact =
 fact =
 {0   ⟼ 1,
  n   ⟼ n * fact (dec n)} :∈
- Nat → Nat
+ Nat   → Nat
 ```
 
 # Non-ASCII syntactic elements
