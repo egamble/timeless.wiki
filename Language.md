@@ -925,7 +925,7 @@ The first two definitions use simple type assertions that cover all cases.
 ```
 zip =
 {a ∈ Seq ↦ b ∈ Seq | a=[] ∨ b=[]     ↦ []
-                    | a=x:xs ∧ b=y:ys ↦ (x,y) : zip xs ys}
+                   | a=x:xs ∧ b=y:ys ↦ (x,y) : zip xs ys}
 ```
 
 ```
@@ -933,7 +933,7 @@ zip =
 {[]    ↦ _    ↦ [],
  _     ↦ []   ↦ [],
  x:xs  ↦ y:ys ↦ (x,y) : zip xs ys} :∈
- Seq   → Seq   → SeqOf(U,U)
+ Seq   → Seq  → SeqOf(U,U)
 ```
 
 The next definition is an example of declaring a type only for the cases that aren't implicitly typed, where the function has an overall non-dependent type.
