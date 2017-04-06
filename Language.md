@@ -1105,4 +1105,4 @@ Suggested ASCII equivalents of the non-ASCII characters are also given. These ar
   </tr>
 </table>
 
-For editing and display, it would be useful to find a monospaced font that includes the non-ASCII characters of Timeless syntax, and modify the font so that the four arrow characters `⟼↦→⇸` take exactly two spaces.
+For editing and display, it would be useful to find a monospaced font that includes the non-ASCII characters, and modify the font so that the four arrow characters `⟼↦→⇸` take exactly two spaces.
