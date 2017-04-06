@@ -865,9 +865,9 @@ second = {s ⟼ first (rest s)}
 
 ```
 take =
-{0 ⟼ _   ⟼ [],
+{0 ⟼ _    ⟼ [],
  n ⟼ x:xs ⟼ x : take (dec n) xs} :∈
- Nat → Seq   → Seq
+ Nat → Seq    → Seq
 ```
 
 ### Higher order sequence functions
@@ -892,14 +892,14 @@ remove =
 {_ ⟼ []                     ⟼ [],
  S ⟼ x:xs | r = remove S xs ⟼ {| x ∈ S ⟼ r
                                   |       ⟼ x:r}} :∈
- Set → Seq                    → Seq
+ Set → Seq                     → Seq
 ```
 
 ```
 foldl =
 {_     ⟼ z ⟼ []   ⟼ z,
  f     ⟼ z ⟼ x:xs ⟼ foldl f (f z x) xs} :∈
- (U⇸U⇸U) → U   → Seq    → Seq
+ (U⇸U⇸U) → U  → Seq    → Seq
 
 reduce = foldl
 ```
@@ -934,7 +934,7 @@ zip =
 {[]   ⟼ _    ⟼ [],
  _    ⟼ []   ⟼ [],
  x:xs ⟼ y:ys ⟼ (x,y) : zip xs ys} :∈
- Seq    → Seq   → SeqOf(U,U)
+ Seq    → Seq    → SeqOf(U,U)
 ```
 
 The next definition is an example of declaring a type only for the cases that aren't implicitly typed, where the function has an overall non-dependent type.
