@@ -1021,7 +1021,7 @@ Suggested ASCII equivalents of the non-ASCII characters are also given. These ar
   <tr>
     <td><code>↦</code></td>
     <td>U+21A6</td>
-    <td></td>
+    <td><code>-&gt;</code></td>
   </tr>
   <tr>
     <td><code>→</code></td>
