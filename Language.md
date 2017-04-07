@@ -1081,22 +1081,22 @@ ASCII equivalents of the non-ASCII characters are also given, which are accepted
   <tr>
     <td><code>∈</code></td>
     <td>U+2208</td>
-    <td><code>&lt;&lt;</code></td>
+    <td><code>@</code></td>
   </tr>
   <tr>
     <td><code>∉</code></td>
     <td>U+2209</td>
-    <td><code>!&lt;&lt;</code></td>
+    <td><code>!@</code></td>
   </tr>
   <tr>
     <td><code>⊂</code></td>
     <td>U+2282</td>
-    <td><code>&lt;&lt;&lt;</code></td>
+    <td><code>&lt;&lt;</code></td>
   </tr>
   <tr>
     <td><code>⊃</code></td>
     <td>U+2283</td>
-    <td><code>&gt;&gt;&gt;</code></td>
+    <td><code>&gt;&gt;</code></td>
   </tr>
   <tr>
     <td><code>∞</code></td>
@@ -1106,3 +1106,4 @@ ASCII equivalents of the non-ASCII characters are also given, which are accepted
 </table>
 
 For editing and display, it would be useful to make a monospaced font that displays each non-ASCII Timeless character with the width of exactly one, two or three spaces. The four arrows `⟼↦→⇸` would have identical width, probably two spaces. `⟼` and `↦` would be indistinguishable. The ASCII equivalents would display the same way as their corresponding non-ASCII characters, using a ligature mechanism.
+x >> f x
