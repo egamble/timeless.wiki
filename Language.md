@@ -1041,12 +1041,12 @@ ASCII equivalents of the non-ASCII characters are also given, which are accepted
   <tr>
     <td><code>∩</code></td>
     <td>U+2229</td>
-    <td><code>&lt;&amp;&gt;</code></td>
+    <td><code>&amp;&amp;&amp;</code></td>
   </tr>
   <tr>
     <td><code>∪</code></td>
     <td>U+222A</td>
-    <td><code>&lt;|&gt;</code></td>
+    <td><code>|||</code></td>
   </tr>
   <tr>
     <td><code>∧</code></td>
