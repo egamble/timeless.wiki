@@ -1106,4 +1106,3 @@ ASCII equivalents of the non-ASCII characters are also given, which are accepted
 </table>
 
 For editing and display, it would be useful to make a monospaced font that displays each non-ASCII Timeless character with the width of exactly one, two or three spaces. The four arrows `⟼↦→⇸` would have identical width, probably two spaces. `⟼` and `↦` would be indistinguishable. The ASCII equivalents would display the same way as their corresponding non-ASCII characters, using a ligature mechanism.
-x >> f x
