@@ -1,4 +1,4 @@
-Timeless is a functional, side effect-free, [non-strict](http://en.wikipedia.org/wiki/Strict_programming_language) language. The syntax and semantics of Timeless are inspired by naïve set theory, by mathematical notation, by other functional languages including Haskell, and by Prolog.
+Timeless is a functional, side effect-free, [non-strict](http://en.wikipedia.org/wiki/Strict_programming_language) language. The syntax and semantics of Timeless are inspired by mathematical notation, by naïve set theory, by other functional languages including Haskell, and by Prolog.
 
 Because Timeless is side effect-free and non-strict, the compiler is free to lazily evaluate expressions, and to make any substitutions of expressions with other provably-equivalent expressions.
 
