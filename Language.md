@@ -1036,7 +1036,7 @@ Suggested ASCII equivalents of the non-ASCII characters are also given. These ar
   <tr>
     <td><code>∘</code></td>
     <td>U+2218</td>
-    <td><code>.-</code></td>
+    <td><code>.</code></td>
   </tr>
   <tr>
     <td><code>∩</code></td>
