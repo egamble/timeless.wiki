@@ -1021,7 +1021,7 @@ Suggested ASCII equivalents of the non-ASCII characters are also given. These ar
   <tr>
     <td><code>↦</code></td>
     <td>U+21A6</td>
-    <td><code>_&gt;</code></td>
+    <td></td>
   </tr>
   <tr>
     <td><code>→</code></td>
@@ -1041,12 +1041,12 @@ Suggested ASCII equivalents of the non-ASCII characters are also given. These ar
   <tr>
     <td><code>∩</code></td>
     <td>U+2229</td>
-    <td><code>&amp;-</code></td>
+    <td><code>&amp;&amp;&amp;</code></td>
   </tr>
   <tr>
     <td><code>∪</code></td>
     <td>U+222A</td>
-    <td><code>|-</code></td>
+    <td><code>|||</code></td>
   </tr>
   <tr>
     <td><code>∧</code></td>
@@ -1061,12 +1061,12 @@ Suggested ASCII equivalents of the non-ASCII characters are also given. These ar
   <tr>
     <td><code>¬</code></td>
     <td>U+00AC</td>
-    <td><code>~-</code></td>
+    <td><code>~</code></td>
   </tr>
   <tr>
     <td><code>≠</code></td>
     <td>U+2260</td>
-    <td><code>/=</code></td>
+    <td><code>!=</code></td>
   </tr>
   <tr>
     <td><code>≤</code></td>
@@ -1081,22 +1081,22 @@ Suggested ASCII equivalents of the non-ASCII characters are also given. These ar
   <tr>
     <td><code>∈</code></td>
     <td>U+2208</td>
-    <td><code>&lt;-</code></td>
+    <td><code>&lt;&lt;</code></td>
   </tr>
   <tr>
     <td><code>∉</code></td>
     <td>U+2209</td>
-    <td><code>/&lt;</code></td>
+    <td><code>!&lt;&lt;</code></td>
   </tr>
   <tr>
     <td><code>⊂</code></td>
     <td>U+2282</td>
-    <td><code>&lt;&lt;</code></td>
+    <td><code>&lt;&lt;&lt;</code></td>
   </tr>
   <tr>
     <td><code>⊃</code></td>
     <td>U+2283</td>
-    <td><code>&gt;&gt;</code></td>
+    <td><code>&gt;&gt;&gt;</code></td>
   </tr>
   <tr>
     <td><code>∞</code></td>
