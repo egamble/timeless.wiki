@@ -340,7 +340,7 @@ These are the precedence levels and associativity of the predefined operators an
     <td>yes</td>
   </tr>
   <tr>
-    <td><code>--</code></td>
+    <td><code>\</code></td>
     <td>4</td>
     <td>left-assoc</td>
     <td>no</td>
@@ -720,7 +720,7 @@ ImOf = {S ⟼ f ⟼ Im {x ∈ S ⟼ f x}}
 
 ## Library infix functions
 
-The library infix functions, a.k.a. operators, defined so far are: `∘ $ .. -- ⊃`. 
+The library infix functions, a.k.a. operators, defined so far are: `∘ $ .. \ ⊃`. 
 
 ### Function composition
 
@@ -766,11 +766,11 @@ The right side of an integer-valued range can be `∞`.
 
 ### Set difference
 
-`--` is set difference, a.k.a. relative complement of sets.
+`\` is set difference, a.k.a. relative complement of sets.
 
 ```
-#infixl 4 --
-(--) =
+#infixl 4 \
+(\) =
 {A ⟼ B ⟼ {x ∈ A | x ∉ B}} :∈
  Set → Set → Set
 ```
