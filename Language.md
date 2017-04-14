@@ -148,11 +148,11 @@ The set `Fn` includes tuples of fns, which are considered to be fns that can be 
 
 ## UTF-8 encoding
 
-Timeless source files, and input and output streams to Timeless programs, have UTF-8 encoding. Some syntactic elements in Timeless are [non-ASCII Unicode characters](#non-ascii-syntactic-elements).
+Timeless source files, and input and output streams to Timeless programs, have UTF-8 encoding. Some syntactic elements in Timeless can be [non-ASCII Unicode characters](#non-ascii-syntactic-elements).
 
 ## Atom separation
 
-Atoms in Timeless comprise: names (including operator names), literal numbers, literal characters, and literal strings. Atoms must be separated from each other by `()[]{},|->↦`, or by at least one of newline (line feed), tab, or space.
+Atoms in Timeless comprise: names (including operator names), literal numbers, literal characters, and literal strings. Atoms must be separated from each other by `()[]{},|`, the arrow `->`, or by at least one of newline (line feed), tab, or space.
 
 ## Names
 
