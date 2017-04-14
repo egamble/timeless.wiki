@@ -121,7 +121,7 @@ Functions ("fns") always have arity one. Higher arity fns are represented by fns
 Functions in Timeless normally have only one result value for each value in their domains, but it is possible for Timeless functions to be multivalued. In a strict sense, such "functions" are actually relations or predicates. An example of such a multivalued fn is:
 
 `
-{a ++ b -> a}
+{a++b -> a}
 `
 
 Timeless functions take both of the roles that in other languages are played by two distinct types: lambdas (first class functions) and dictionaries (associative arrays).
@@ -465,28 +465,28 @@ Examples:
     <th>is equivalent to</th>
   </tr>
   <tr>
-    <td><code>{∈ Int}</code></td>
-    <td><code>{n | n ∈ Int}</code></td>
+    <td><code>{∈Int}</code></td>
+    <td><code>{n | n∈Int}</code></td>
   </tr>
   <tr>
-    <td><code>{_ ∈ Int}</code></td>
-    <td><code>{n | n ∈ Int}</code></td>
+    <td><code>{_∈Int}</code></td>
+    <td><code>{n | n∈Int}</code></td>
   </tr>
   <tr>
-    <td><code>{n ∈ Int -> inc n}</code></td>
-    <td><code>{n | n ∈ Int -> inc n}</code></td>
+    <td><code>{n∈Int -> inc n}</code></td>
+    <td><code>{n | n∈Int -> inc n}</code></td>
   </tr>
   <tr>
-    <td><code>{n ∈ Int | i = inc n -> i}</code></td>
-    <td><code>{n | n ∈ Int ∧ i = inc n -> i}</code></td>
+    <td><code>{n∈Int | i = inc n -> i}</code></td>
+    <td><code>{n | n∈Int ∧ i = inc n -> i}</code></td>
   </tr>
   <tr>
     <td><code>{x>0 -> -x}</code></td>
     <td><code>{x | x>0 -> -x}</code></td>
   </tr>
   <tr>
-    <td><code>{(a ∈ Str, b ∈ Str) -> a++b}</code></td>
-    <td><code>{(a,b) | a ∈ Str ∧ b ∈ Str -> a++b}</code></td>
+    <td><code>{(a∈Str, b∈Str) -> a++b}</code></td>
+    <td><code>{(a,b) | a∈Str ∧ b∈Str -> a++b}</code></td>
   </tr>
   <tr>
     <td><code>{(a,b) ∈ (Str,Str) -> a++b}</code></td>
@@ -684,7 +684,7 @@ These are definitions of fns that can be written in terms of predefined Timeless
 ### Natural numbers
 
 ```
-Nat = {n ∈ Int | n≥0}
+Nat = {n∈Int | n≥0}
 ```
 
 ### Sets of sets or sequences
@@ -700,13 +700,13 @@ SetOf = {S -> {T | T ⊂ S}}
 ```
 
 ```
-SeqOf = {S -> {s ∈ Seq | Im s ⊂ S}}
+SeqOf = {S -> {s∈Seq | Im s ⊂ S}}
 ```
 
 Alternatively:
 
 ```
-SeqOf = {S -> {s ∈ Seq ∩ (Nat ~> S)}
+SeqOf = {S -> {s∈Seq ∩ (Nat ~> S)}
 ```
 
 ### Image of a set under a function
@@ -714,7 +714,7 @@ SeqOf = {S -> {s ∈ Seq ∩ (Nat ~> S)}
 `ImOf` applied to a set `S` and a fn `f` returns the image of `S` under `f`:
 
 ```
-ImOf = {S -> f -> Im {x ∈ S -> f x}}
+ImOf = {S -> f -> Im {x∈S -> f x}}
 ```
 
 ## Library infix functions
@@ -747,7 +747,7 @@ The right side of an integer-valued range can be `∞`.
 ```
 #infix 8 ..
 (..) =
-{a ∈ Int ->
+{a∈Int ->
  {a       -> [a],
   b | a<b -> a:(inc a..b)},
 
@@ -769,7 +769,7 @@ The right side of an integer-valued range can be `∞`.
 ```
 #infixl 4 \
 (\) =
-  {A   -> B   -> {x ∈ A | x ∉ B}}
+  {A   -> B   -> {x∈A | x∉B}}
 
 :∈ Set => Set => Set
 ```
@@ -931,8 +931,8 @@ The first two definitions use simple type assertions that cover all cases.
 
 ```
 zip =
-  {a ∈ Seq -> b ∈ Seq | a=[] ∨ b=[]     -> []
-                      | a=x:xs ∧ b=y:ys -> (x,y) : zip xs ys}
+  {a∈Seq -> b∈Seq | a=[] ∨ b=[]     -> []
+                  | a=x:xs ∧ b=y:ys -> (x,y) : zip xs ys}
 ```
 
 ```
@@ -948,9 +948,9 @@ The next definition is an example of declaring a type only for the cases that ar
 
 ```
 zip =
-  {[]    -> ∈ Seq -> [],
-   ∈ Seq -> []    -> [],
-   x:xs  -> y:ys  -> (x,y) : zip xs ys}
+  {[]   -> ∈Seq -> [],
+   ∈Seq -> []   -> [],
+   x:xs -> y:ys -> (x,y) : zip xs ys}
 ```
 
 The last definition has no explicit type assertions, thereby allowing one argument to be a non-sequence when the other argument is `[]`, which means the function has a dependent type.
@@ -997,8 +997,8 @@ Examples:
 
 ```
 fact =
-  {0       -> 1,
-   n ∈ Nat -> n * fact (dec n)}
+  {0     -> 1,
+   n∈Nat -> n * fact (dec n)}
 ```
 
 ```
