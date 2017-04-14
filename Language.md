@@ -609,6 +609,7 @@ A non-string sequence can be concat'ed with a string.
 (++) =
   {[]   -> s    -> s,
    x:xs -> s    -> x:(xs++s)}
+
 :∈ Seq  => Seq  => Seq
 ```
 
@@ -769,6 +770,7 @@ The right side of an integer-valued range can be `∞`.
 #infixl 4 \
 (\) =
   {A   -> B   -> {x ∈ A | x ∉ B}}
+
 :∈ Set => Set => Set
 ```
 
@@ -864,6 +866,7 @@ second = {s -> first (rest s)}
 take =
   {0   -> _    -> [],
    n   -> x:xs -> x : take (dec n) xs}
+
 :∈ Nat => Seq  => Seq
 ```
 
@@ -873,6 +876,7 @@ take =
 map =
   {_  -> []   -> [],
    f  -> x:xs -> f x : map f xs}
+
 :∈ Fn => Seq  => Seq
 ```
 
@@ -881,6 +885,7 @@ filter =
   {_   -> []                     -> [],
    S   -> x:xs | r = filter S xs -> {| x ∈ S -> x:r
                                    |       -> r}}
+
 :∈ Set => Seq                    => Seq
 ```
 
@@ -889,6 +894,7 @@ remove =
   {_   -> []                     -> [],
    S   -> x:xs | r = remove S xs -> {| x ∈ S -> r
                                      |       -> x:r}}
+
 :∈ Set => Seq                    => Seq
 ```
 
@@ -896,6 +902,7 @@ remove =
 foldl =
   {_         -> z  -> []   -> z,
    f         -> z  -> x:xs -> foldl f (f z x) xs}
+
 :∈ (U~>U~>U) => U  => Seq  => Seq
 
 reduce = foldl
@@ -905,12 +912,14 @@ reduce = foldl
 foldr =
   {_         -> z -> []   -> z,
    f         -> z -> x:xs -> f x (foldr f z xs)}
+
 :∈ (U~>U~>U) => U => Seq  => Seq
 ```
 
 ```
 mapcat =
   {f        -> s   -> reduce (++) [] (map f s)}
+
 :∈ (U~>Seq) => Seq => Seq
 ```
 
@@ -922,8 +931,8 @@ The first two definitions use simple type assertions that cover all cases.
 
 ```
 zip =
-{a ∈ Seq -> b ∈ Seq | a=[] ∨ b=[]     -> []
-                    | a=x:xs ∧ b=y:ys -> (x,y) : zip xs ys}
+  {a ∈ Seq -> b ∈ Seq | a=[] ∨ b=[]     -> []
+                      | a=x:xs ∧ b=y:ys -> (x,y) : zip xs ys}
 ```
 
 ```
@@ -931,6 +940,7 @@ zip =
   {[]   -> _    -> [],
    _    -> []   -> [],
    x:xs -> y:ys -> (x,y) : zip xs ys}
+
 :∈ Seq  => Seq  => SeqOf(U,U)
 ```
 
@@ -995,6 +1005,7 @@ fact =
 fact =
   {0   -> 1,
    n   -> n * fact (dec n)}
+
 :∈ Nat => Nat
 ```
 
