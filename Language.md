@@ -121,7 +121,7 @@ Functions ("fns") always have arity one. Higher arity fns are represented by fns
 Functions in Timeless normally have only one result value for each value in their domains, but it is possible for Timeless functions to be multivalued. In a strict sense, such "functions" are actually relations or predicates. An example of such a multivalued fn is:
 
 `
-{a ++ b ⟼ a}
+{a ++ b -> a}
 `
 
 Timeless functions take both of the roles that in other languages are played by two distinct types: lambdas (first class functions) and dictionaries (associative arrays).
@@ -152,7 +152,7 @@ Timeless source files, and input and output streams to Timeless programs, have U
 
 ## Atom separation
 
-Atoms in Timeless comprise: names (including operator names), literal numbers, literal characters, and literal strings. Atoms must be separated from each other by `()[]{},|⟼↦`, or by at least one of newline (line feed), tab, or space.
+Atoms in Timeless comprise: names (including operator names), literal numbers, literal characters, and literal strings. Atoms must be separated from each other by `()[]{},|->↦`, or by at least one of newline (line feed), tab, or space.
 
 ## Names
 
@@ -194,19 +194,17 @@ The literal syntax for tuples is <code>(&lt;<i>expr</i>&gt;, &lt;<i>expr</i>&gt;
 
 Function comprehension syntax is <code>{&lt;<i>clause</i>&gt;, …}</code>.
 
-<code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt; <i>(</i>⟼ &lt;<i>pattern</i>&gt;<i>)</i>* ⟼ &lt;<i>value</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt; <i>(</i>⟼ &lt;<i>pattern</i>&gt;<i>)</i>* &lt;<i>case</i>&gt;<sup>+</sup></code> or just <code>&lt;<i>case</i>&gt;<sup>+</sup></code>.
+<code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt; <i>(</i>-> &lt;<i>pattern</i>&gt;<i>)</i>* -> &lt;<i>value</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt; <i>(</i>-> &lt;<i>pattern</i>&gt;<i>)</i>* &lt;<i>case</i>&gt;<sup>+</sup></code> or just <code>&lt;<i>case</i>&gt;<sup>+</sup></code>.
 
-<code>&lt;<i>case</i>&gt;</code> is <code>| &lt;<i>guard</i>&gt; ⟼ &lt;<i>value</i>&gt;</code>.
+<code>&lt;<i>case</i>&gt;</code> is <code>| &lt;<i>guard</i>&gt; -> &lt;<i>value</i>&gt;</code>.
 
-The last <code>&lt;<i>case</i>&gt;</code> can be <code>| ⟼ &lt;<i>value</i>&gt;</code>.
+The last <code>&lt;<i>case</i>&gt;</code> can be <code>| -> &lt;<i>value</i>&gt;</code>.
 
 All clauses in a function comprehension must have the same number of patterns.
 
-The character `↦` is an alternative to `⟼`.
-
 ## Set comprehension syntax
 
-Set comprehensions are fn comprehensions that omit the <code>⟼ &lt;<i>value</i>&gt;</code> expressions, since all the domain values map to `true`. Each clause in a set comprehension is either <code>&lt;<i>pattern</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt; | &lt;<i>guard</i>&gt;</code>.
+Set comprehensions are fn comprehensions that omit the <code>-> &lt;<i>value</i>&gt;</code> expressions, since all the domain values map to `true`. Each clause in a set comprehension is either <code>&lt;<i>pattern</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt; | &lt;<i>guard</i>&gt;</code>.
 
 ## Empty function
 
@@ -226,11 +224,11 @@ Operators are curried binary fns with infix syntax.
 
 ### Using operators as prefix functions
 
-An operator can be surrounded by parens for use as a curried binary prefix fn. Such a fn is a first-class object which can be applied, to which other fns can be applied, and to which names can be bound. E.g., `a / b` is equivalent to `(/) a b`. An operator immediately surrounded by a comprehension or a literal tuple or sequence doesn't need surrounding parens to be considered a prefix fn. E.g., `[*,/]` and `{0 ⟼ *, 1 ⟼ /}`.
+An operator can be surrounded by parens for use as a curried binary prefix fn. Such a fn is a first-class object which can be applied, to which other fns can be applied, and to which names can be bound. E.g., `a / b` is equivalent to `(/) a b`. An operator immediately surrounded by a comprehension or a literal tuple or sequence doesn't need surrounding parens to be considered a prefix fn. E.g., `[*,/]` and `{0 -> *, 1 -> /}`.
 
 ### Partial application of operators
 
-As in Haskell, partial application of operators is denoted by left and right sections. E.g., `a / b` is equivalent to `(a /) b` and `(/ b) a`. Such sections represent first-class function objects which can be applied, to which other fns can be applied, and to which names can be bound. A section immediately surrounded by a comprehension or a literal tuple or sequence doesn't need surrounding parens to be considered a prefix fn. E.g., `[a *, a /]` and `{0 ⟼ a *, 1 ⟼ a /}`.
+As in Haskell, partial application of operators is denoted by left and right sections. E.g., `a / b` is equivalent to `(a /) b` and `(/ b) a`. Such sections represent first-class function objects which can be applied, to which other fns can be applied, and to which names can be bound. A section immediately surrounded by a comprehension or a literal tuple or sequence doesn't need surrounding parens to be considered a prefix fn. E.g., `[a *, a /]` and `{0 -> a *, 1 -> a /}`.
 
 There are two exceptions to the interpretation of <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> as a section:
 
@@ -240,7 +238,7 @@ Second, <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> in a pattern, where
 
 ### Predefined operators
 
-The predefined operators are `* / + - : ++ ∩ ∪ → ⇸ = ≠ < > ≤ ≥ ∈ ∉ ⊂ :∈ ∧ ∨`.
+The predefined operators are `* / + - : ++ ∩ ∪ => ~> = ≠ < > ≤ ≥ ∈ ∉ ⊂ :∈ ∧ ∨`.
 
 ### User-defined operators
 
@@ -334,7 +332,7 @@ These are the precedence levels and associativity of the predefined operators an
     <td><a href="Extensions#recursive-union-and-intersection">possibly</a></td>
   </tr>
   <tr>
-    <td><code>→ ⇸</code></td>
+    <td><code>=> ~></code></td>
     <td>4</td>
     <td>right-assoc</td>
     <td>yes</td>
@@ -397,7 +395,7 @@ Sets, sequences and strings can be applied, as they are functions. Tuples of fns
 
 ## Set membership semantics
 
-A set is a fn that maps all domain values to `true`. An operation `x ∈ S`, where `S` is a set, is evaluated by applying `S ∪ {_ ⟼ false}` to `x`. A well-formedness error in the expressions that produce the left and right side values of the `∈` operation will cause the operation to fail rather than return `false`.
+A set is a fn that maps all domain values to `true`. An operation `x ∈ S`, where `S` is a set, is evaluated by applying `S ∪ {_ -> false}` to `x`. A well-formedness error in the expressions that produce the left and right side values of the `∈` operation will cause the operation to fail rather than return `false`.
 
 Evaluation of `⊂` operations is handled differently for different kinds of sets, e.g. predefined sets, sets of constants, power sets, etc.
 
@@ -411,7 +409,7 @@ A clause with more than one <code>&lt;<i>case</i>&gt;</code> is semantically equ
 
 For comprehensions with single patterns, the compiler puts each clause into _normal_ form by generating a new name <code>&lt;<i>arg name</i>&gt;</code> and rewriting the clause with a new guard expression as
 
-<code>&lt;<i>arg name</i>&gt; | &lt;<i>pattern</i>&gt; = &lt;<i>arg name</i>&gt; ∧ &lt;<i>guard</i>&gt; ⟼ &lt;<i>value</i>&gt;</code>.
+<code>&lt;<i>arg name</i>&gt; | &lt;<i>pattern</i>&gt; = &lt;<i>arg name</i>&gt; ∧ &lt;<i>guard</i>&gt; -> &lt;<i>value</i>&gt;</code>.
 
 Because of this rewriting of clause structure, it suffices to describe only the semantics of clauses in normal form, i.e. whose pattern is a single unbound name.
 
@@ -425,11 +423,11 @@ The domain of the comprehension is the union of the domains of the clauses. The 
 
 The scope of bindings of the unbound names in a guard expression extends only to the value expression in the same clause, not the rest of the function definition.
 
-The value expression can have multiple values for a given argument value. For example, the function `{a++b ⟼ a}` is multivalued.
+The value expression can have multiple values for a given argument value. For example, the function `{a++b -> a}` is multivalued.
 
 ### Function comprehensions with multiple patterns
 
-A function comprehension with a single clause with multiple patterns is semantically equivalent to a comprehension with a clause with only the first pattern, where the value is a comprehension with the remaining patterns. E.g. <code>{&lt;<i>pattern1</i>&gt; ⟼ &lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt; ⟼ &lt;<i>value</i>&gt;}</code> is equivalent to <code>{&lt;<i>pattern1</i>&gt; ⟼ {&lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt; ⟼ &lt;<i>value</i>&gt;}}</code>.
+A function comprehension with a single clause with multiple patterns is semantically equivalent to a comprehension with a clause with only the first pattern, where the value is a comprehension with the remaining patterns. E.g. <code>{&lt;<i>pattern1</i>&gt; -> &lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt; -> &lt;<i>value</i>&gt;}</code> is equivalent to <code>{&lt;<i>pattern1</i>&gt; -> {&lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt; -> &lt;<i>value</i>&gt;}}</code>.
 
 A comprehension with multiple clauses with multiple patterns can be thought of as the [recursive union](Extensions#recursive-union-and-intersection) of comprehensions with single clauses and multiple patterns.
 
@@ -437,7 +435,7 @@ In practice, multiple-pattern comprehensions are evaluated in the same way as si
 
 ### Function comprehensions with no patterns
 
-A function comprehension with cases but no patterns is equivalent to the same comprehension with `_` as a pattern for each clause, which is applied to some value which is ignored. E.g. <code>{| &lt;<i>guard</i>&gt; ⟼ &lt;<i>value1</i>&gt; | ⟼ &lt;<i>value2</i>&gt;}</code> is equivalent to <code>{_ | &lt;<i>guard</i>&gt; ⟼ &lt;<i>value1</i>&gt; | ⟼ &lt;<i>value2</i>&gt;} true</code>.
+A function comprehension with cases but no patterns is equivalent to the same comprehension with `_` as a pattern for each clause, which is applied to some value which is ignored. E.g. <code>{| &lt;<i>guard</i>&gt; -> &lt;<i>value1</i>&gt; | -> &lt;<i>value2</i>&gt;}</code> is equivalent to <code>{_ | &lt;<i>guard</i>&gt; -> &lt;<i>value1</i>&gt; | -> &lt;<i>value2</i>&gt;} true</code>.
 
 ## Set comprehension semantics
 
@@ -447,7 +445,7 @@ Set comprehensions have the same semantics as fn comprehensions, but where every
 
 If a name is bound in an outer context, it retains that binding in all inner contexts. Thus, shadowing of a name in an outer context by a name in an inner context is not possible in Timeless.
 
-However, another kind of shadowing is possible. Fn and set comprehensions are closures in the sense that they are evaluated in the lexical context where they were defined, rather than the lexical context where they are used. Therefore, if a name is unbound in the definition context, it remains unbound at the start of evaluation, even if the name is bound in the context around the evaluation. For example, if `foo = {n ⟼ n+1}` and `bar = {n ⟼ foo(n+10)}`, when evaluating `bar(1)` the `n` in `foo` is not bound to `1`.
+However, another kind of shadowing is possible. Fn and set comprehensions are closures in the sense that they are evaluated in the lexical context where they were defined, rather than the lexical context where they are used. Therefore, if a name is unbound in the definition context, it remains unbound at the start of evaluation, even if the name is bound in the context around the evaluation. For example, if `foo = {n -> n+1}` and `bar = {n -> foo(n+10)}`, when evaluating `bar(1)` the `n` in `foo` is not bound to `1`.
 
 Accidental use of bound names can be avoided in an editor if free names are highlighted. Define the _container_ of an expression to be the comprehension that most proximally contains the expression. A name is defined to be _free_ if it doesn't appear outside its container, except in other comprehensions. Such free names could be highlighted. Names at top level that are not predefined could also be highlighted.
 
@@ -475,28 +473,28 @@ Examples:
     <td><code>{n | n ∈ Int}</code></td>
   </tr>
   <tr>
-    <td><code>{n ∈ Int ⟼ inc n}</code></td>
-    <td><code>{n | n ∈ Int ⟼ inc n}</code></td>
+    <td><code>{n ∈ Int -> inc n}</code></td>
+    <td><code>{n | n ∈ Int -> inc n}</code></td>
   </tr>
   <tr>
-    <td><code>{n ∈ Int | i = inc n ⟼ i}</code></td>
-    <td><code>{n | n ∈ Int ∧ i = inc n ⟼ i}</code></td>
+    <td><code>{n ∈ Int | i = inc n -> i}</code></td>
+    <td><code>{n | n ∈ Int ∧ i = inc n -> i}</code></td>
   </tr>
   <tr>
-    <td><code>{x>0 ⟼ -x}</code></td>
-    <td><code>{x | x>0 ⟼ -x}</code></td>
+    <td><code>{x>0 -> -x}</code></td>
+    <td><code>{x | x>0 -> -x}</code></td>
   </tr>
   <tr>
-    <td><code>{(a ∈ Str, b ∈ Str) ⟼ a++b}</code></td>
-    <td><code>{(a,b) | a ∈ Str ∧ b ∈ Str ⟼ a++b}</code></td>
+    <td><code>{(a ∈ Str, b ∈ Str) -> a++b}</code></td>
+    <td><code>{(a,b) | a ∈ Str ∧ b ∈ Str -> a++b}</code></td>
   </tr>
   <tr>
-    <td><code>{(a,b) ∈ (Str,Str) ⟼ a++b}</code></td>
-    <td><code>{(a,b) | (a,b) ∈ (Str,Str) ⟼ a++b}</code></td>
+    <td><code>{(a,b) ∈ (Str,Str) -> a++b}</code></td>
+    <td><code>{(a,b) | (a,b) ∈ (Str,Str) -> a++b}</code></td>
   </tr>
   <tr>
-    <td><code>{[a,b] ∈ [Str,Str] ⟼ a++b}</code></td>
-    <td><code>{[a,b] | [a,b] ∈ [Str,Str] ⟼ a++b}</code></td>
+    <td><code>{[a,b] ∈ [Str,Str] -> a++b}</code></td>
+    <td><code>{[a,b] | [a,b] ∈ [Str,Str] -> a++b}</code></td>
   </tr>
 </table>
 
@@ -583,7 +581,7 @@ There is no predefined set of all tuples, as there are no functions that operate
 
 ## Predefined infix functions
 
-The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ → ⇸ = ≠ < > ≤ ≥ ∈ ∉ ⊂ :∈ ∧ ∨`.
+The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ => ~> = ≠ < > ≤ ≥ ∈ ∉ ⊂ :∈ ∧ ∨`.
 
 ### Cons
 
@@ -595,7 +593,7 @@ A non-character object can be cons'ed onto a string.
 
 ```
 #infixr 7 :
-(:) = {x ⟼ s ⟼ [x]++s}
+(:) = {x -> s -> [x]++s}
 ```
 
 ### Concatenation
@@ -609,9 +607,9 @@ A non-string sequence can be concat'ed with a string.
 ```
 #infixa 7 ++
 (++) =
-{[]   ⟼ s  ⟼ s,
- x:xs ⟼ s  ⟼ x:(xs++s)} :∈
- Seq    → Seq  → Seq
+{[]   -> s    -> s,
+ x:xs -> s    -> x:(xs++s)} :∈
+ Seq  => Seq  => Seq
 ```
 
 ### Union and intersection
@@ -620,17 +618,17 @@ A non-string sequence can be concat'ed with a string.
 
 The union operator `∪` can operate on non-set functions. The domain of `f ∪ g` is the union of the domains of `f` and `g`. When the domains of `f` and `g` overlap, the values of `f` take precedence over those of `g`. This implies that for a fn or set comprehension with a single pattern in each clause, <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>{&lt;<i>clause1</i>&gt;} ∪ {&lt;<i>clause2</i>&gt;}</code>.
 
-`∪` can be used to add missing keys to a fn so that it can be passed to another fn. E.g. if the argument to `f` must be a fn with keys `'foo'` and `'bar'`, then a fn `g` which may be missing keys `'foo'` or `'bar'` can be passed as an argument to `f` with some default values for the missing keys as `f (g ∪ {'foo' ⟼ {}, 'bar' ⟼ {}})`.
+`∪` can be used to add missing keys to a fn so that it can be passed to another fn. E.g. if the argument to `f` must be a fn with keys `'foo'` and `'bar'`, then a fn `g` which may be missing keys `'foo'` or `'bar'` can be passed as an argument to `f` with some default values for the missing keys as `f (g ∪ {'foo' -> {}, 'bar' -> {}})`.
 
 The intersection operator can operate on non-set functions. The domain of `f ∩ g` is the intersection of the domains of `f` and `g`. The values of `f` take precedence over those of `g`.
 
 ### Function type
 
-`A → B` is the set of all fns with domain `A` and codomain `B`. Thus, if `f ∈ A → B`, `f` is a total function from `A` into `B`.
+`A => B` is the set of all fns with domain `A` and codomain `B`. Thus, if `f ∈ A => B`, `f` is a total function from `A` into `B`.
 
-`A ⇸ B` is the set of all fns with domain a subset of `A` and codomain `B`. Thus, if `f ∈ A ⇸ B`, `f` is a partial function from `A` into `B`.
+`A ~> B` is the set of all fns with domain a subset of `A` and codomain `B`. Thus, if `f ∈ A ~> B`, `f` is a partial function from `A` into `B`.
 
-`→` and `⇸` are right-associative.
+`=>` and `~>` are right-associative.
 
 ### Numeric comparison
 
@@ -697,17 +695,17 @@ Nat = {n ∈ Int | n≥0}
 * `SeqOf Int` is the set of sequences with integer values
 
 ```
-SetOf = {S ⟼ {T | T ⊂ S}}
+SetOf = {S -> {T | T ⊂ S}}
 ```
 
 ```
-SeqOf = {S ⟼ {s ∈ Seq | Im s ⊂ S}}
+SeqOf = {S -> {s ∈ Seq | Im s ⊂ S}}
 ```
 
 Alternatively:
 
 ```
-SeqOf = {S ⟼ {s ∈ Seq ∩ (Nat ⇸ S)}
+SeqOf = {S -> {s ∈ Seq ∩ (Nat ~> S)}
 ```
 
 ### Image of a set under a function
@@ -715,7 +713,7 @@ SeqOf = {S ⟼ {s ∈ Seq ∩ (Nat ⇸ S)}
 `ImOf` applied to a set `S` and a fn `f` returns the image of `S` under `f`:
 
 ```
-ImOf = {S ⟼ f ⟼ Im {x ∈ S ⟼ f x}}
+ImOf = {S -> f -> Im {x ∈ S -> f x}}
 ```
 
 ## Library infix functions
@@ -728,7 +726,7 @@ The library infix functions, a.k.a. operators, defined so far are: `∘ $ .. \ �
 
 ```
 #infixa 10 ∘
-(∘) = {f ⟼ g ⟼ x ⟼ f (g x)}
+(∘) = {f -> g -> x -> f (g x)}
 ```
 
 ### Function application operator
@@ -737,7 +735,7 @@ The library infix functions, a.k.a. operators, defined so far are: `∘ $ .. \ �
 
 ```
 #infixr 0 $
-($) = {f ⟼ x ⟼ f x}
+($) = {f -> x -> f x}
 ```
 ### Range
 
@@ -748,20 +746,19 @@ The right side of an integer-valued range can be `∞`.
 ```
 #infix 8 ..
 (..) =
-{a ∈ Int ⟼
- {a ⟼ [a],
-  b | a<b
-    ⟼ a : (inc a..b)},
+{a ∈ Int ->
+ {a       -> [a],
+  b | a<b -> a:(inc a..b)},
 
- c ⟼
- {c ⟼ [c],
+ c ->
+ {c -> [c],
   d | a<b
-      ∧ a = charInt c
-      ∧ b = charInt d
-    ⟼ c : (intChar(inc a)..d)}}
+      ∧ a=charInt c
+      ∧ b=charInt d
+    -> c:(intChar(inc a)..d)}}
 
 # The second argument is a dependent type.
-:∈ Int ∪ Char → Int ∪ Char ⇸ SeqOf(Int ∪ Char)
+:∈ Int ∪ Char => Int ∪ Char ~> SeqOf(Int ∪ Char)
 ```
 
 ### Set difference
@@ -771,8 +768,8 @@ The right side of an integer-valued range can be `∞`.
 ```
 #infixl 4 \
 (\) =
-{A ⟼ B ⟼ {x ∈ A | x ∉ B}} :∈
- Set → Set → Set
+{A   -> B   -> {x ∈ A | x ∉ B}} :∈
+ Set => Set => Set
 ```
 
 ### Superset
@@ -789,20 +786,20 @@ The right side of an integer-valued range can be `∞`.
 ### Identity
 
 ```
-id = {x ⟼ x}
+id = {x -> x}
 ```
 
 ### Constant function
 
 ```
-const = {x ⟼ y ⟼ x}
+const = {x -> y -> x}
 ```
 
 ### Increment and decrement
 
 ```
-inc = {x ⟼ x+1}
-dec = {x ⟼ x-1}
+inc = {x -> x+1}
+dec = {x -> x-1}
 ```
 
 ### Conditional
@@ -813,108 +810,108 @@ Note that `=` operations in the condition expression are equality tests, not ass
 
 ```
 if =
-{cond ⟼ then ⟼ else | cond ⟼ then
-                        |      ⟼ else}
+{cond -> then -> else | cond -> then
+                      |      -> else}
 ```
 
 ### Boolean negation
 
 ```
 ¬ =
-{true  ⟼ false,
- false ⟼ true}
+{true  -> false,
+ false -> true}
 ```
 
 ### Logical implication
 
 ```
-implies = {p ⟼ q ⟼ ¬p ∨ q}
+implies = {p -> q -> ¬p ∨ q}
 ```
 
 ### Flip
 
 ```
-flip = {f ⟼ a ⟼ b ⟼ f b a}
+flip = {f -> a -> b -> f b a}
 ```
 
 ### Sequence extraction
 
 ```
-first = {x:_ ⟼ x}
+first = {x:_ -> x}
 ```
 
 ```
-rest = {_:xs ⟼ xs}
+rest = {_:xs -> xs}
 ```
 
 Three equivalent definitions of `second`:
 
 ```
-second = {_:x:_ ⟼ x}
+second = {_:x:_ -> x}
 ```
 
 ```
-second = {s | len s ≥ 2 ⟼ first (rest s)}
+second = {s | len s ≥ 2 -> first (rest s)}
 ```
 
 The Timeless compiler can infer that `s` has length ≥ 2 from the domains of `first` and `rest`, so the definition of `second` can be simply:
 
 ```
-second = {s ⟼ first (rest s)}
+second = {s -> first (rest s)}
 ```
 
 ```
 take =
-{0 ⟼ _    ⟼ [],
- n ⟼ x:xs ⟼ x : take (dec n) xs} :∈
- Nat → Seq    → Seq
+{0   -> _    -> [],
+ n   -> x:xs -> x : take (dec n) xs} :∈
+ Nat => Seq  => Seq
 ```
 
 ### Higher order sequence functions
 
 ```
 map =
-{_ ⟼ []   ⟼ [],
- f ⟼ x:xs ⟼ f x : map f xs} :∈
- Fn  → Seq    → Seq
+{_  -> []   -> [],
+ f  -> x:xs -> f x : map f xs} :∈
+ Fn => Seq  => Seq
 ```
 
 ```
 filter =
-{_ ⟼ []                     ⟼ [],
- S ⟼ x:xs | r = filter S xs ⟼ {| x ∈ S ⟼ x:r
-                                   |       ⟼ r}} :∈
- Set → Seq                      → Seq
+{_   -> []                     -> [],
+ S   -> x:xs | r = filter S xs -> {| x ∈ S -> x:r
+                                   |       -> r}} :∈
+ Set => Seq                    => Seq
 ```
 
 ```
 remove =
-{_ ⟼ []                     ⟼ [],
- S ⟼ x:xs | r = remove S xs ⟼ {| x ∈ S ⟼ r
-                                  |       ⟼ x:r}} :∈
- Set → Seq                     → Seq
+{_   -> []                     -> [],
+ S   -> x:xs | r = remove S xs -> {| x ∈ S -> r
+                                   |       -> x:r}} :∈
+ Set => Seq                    => Seq
 ```
 
 ```
 foldl =
-{_     ⟼ z ⟼ []   ⟼ z,
- f     ⟼ z ⟼ x:xs ⟼ foldl f (f z x) xs} :∈
- (U⇸U⇸U) → U  → Seq    → Seq
+{_         -> z  -> []   -> z,
+ f         -> z  -> x:xs -> foldl f (f z x) xs} :∈
+ (U~>U~>U) => U  => Seq  => Seq
 
 reduce = foldl
 ```
 
 ```
 foldr =
-{_      ⟼ z ⟼ []   ⟼ z,
- f      ⟼ z ⟼ x:xs ⟼ f x (foldr f z xs)} :∈
- (U⇸U⇸U)  → U  → Seq    → Seq
+{_         -> z -> []   -> z,
+ f         -> z -> x:xs -> f x (foldr f z xs)} :∈
+ (U~>U~>U) => U => Seq  => Seq
 ```
 
 ```
 mapcat =
-{f     ⟼ s ⟼ reduce (++) [] (map f s)} :∈
- (U⇸Seq) → Seq → Seq
+{f        -> s   -> reduce (++) [] (map f s)} :∈
+ (U~>Seq) => Seq => Seq
 ```
 
 ### Zip
@@ -925,34 +922,34 @@ The first two definitions use simple type assertions that cover all cases.
 
 ```
 zip =
-{a ∈ Seq ⟼ b ∈ Seq | a=[] ∨ b=[]     ⟼ []
-                     | a=x:xs ∧ b=y:ys ⟼ (x,y) : zip xs ys}
+{a ∈ Seq -> b ∈ Seq | a=[] ∨ b=[]     -> []
+                    | a=x:xs ∧ b=y:ys -> (x,y) : zip xs ys}
 ```
 
 ```
 zip =
-{[]   ⟼ _    ⟼ [],
- _    ⟼ []   ⟼ [],
- x:xs ⟼ y:ys ⟼ (x,y) : zip xs ys} :∈
- Seq    → Seq    → SeqOf(U,U)
+{[]   -> _    -> [],
+ _    -> []   -> [],
+ x:xs -> y:ys -> (x,y) : zip xs ys} :∈
+ Seq  => Seq  => SeqOf(U,U)
 ```
 
 The next definition is an example of declaring a type only for the cases that aren't implicitly typed, where the function has an overall non-dependent type.
 
 ```
 zip =
-{[]    ⟼ ∈ Seq ⟼ [],
- ∈ Seq ⟼ []    ⟼ [],
- x:xs  ⟼ y:ys  ⟼ (x,y) : zip xs ys}
+{[]    -> ∈ Seq -> [],
+ ∈ Seq -> []    -> [],
+ x:xs  -> y:ys  -> (x,y) : zip xs ys}
 ```
 
 The last definition has no explicit type assertions, thereby allowing one argument to be a non-sequence when the other argument is `[]`, which means the function has a dependent type.
 
 ```
 zip =
-{[]   ⟼ _    ⟼ [],
- _    ⟼ []   ⟼ [],
- x:xs ⟼ y:ys ⟼ (x,y) : zip xs ys}
+{[]   -> _    -> [],
+ _    -> []   -> [],
+ x:xs -> y:ys -> (x,y) : zip xs ys}
 ```
 
 # Source files
@@ -990,15 +987,15 @@ Examples:
 
 ```
 fact =
-{0       ⟼ 1,
- n ∈ Nat ⟼ n * fact (dec n)}
+{0       -> 1,
+ n ∈ Nat -> n * fact (dec n)}
 ```
 
 ```
 fact =
-{0   ⟼ 1,
- n   ⟼ n * fact (dec n)} :∈
- Nat   → Nat
+{0   -> 1,
+ n   -> n * fact (dec n)} :∈
+ Nat => Nat
 ```
 
 # Non-ASCII syntactic elements
@@ -1014,26 +1011,6 @@ ASCII equivalents of the non-ASCII characters are also given, which are accepted
     <th>ASCII equivalent</th>
   </tr>
   <tr>
-    <td><code>⟼</code></td>
-    <td>U+27FC</td>
-    <td><code>-&gt;</code></td>
-  </tr>
-  <tr>
-    <td><code>↦</code></td>
-    <td>U+21A6</td>
-    <td><code>-&gt;</code></td>
-  </tr>
-  <tr>
-    <td><code>→</code></td>
-    <td>U+2192</td>
-    <td><code>=&gt;</code></td>
-  </tr>
-  <tr>
-    <td><code>⇸</code></td>
-    <td>U+21F8</td>
-    <td><code>+&gt;</code></td>
-  </tr>
-  <tr>
     <td><code>∘</code></td>
     <td>U+2218</td>
     <td><code>.</code></td>
@@ -1041,12 +1018,12 @@ ASCII equivalents of the non-ASCII characters are also given, which are accepted
   <tr>
     <td><code>∩</code></td>
     <td>U+2229</td>
-    <td><code>&amp;i</code></td>
+    <td><code>&amp;-</code></td>
   </tr>
   <tr>
     <td><code>∪</code></td>
     <td>U+222A</td>
-    <td><code>|u</code></td>
+    <td><code>|+</code></td>
   </tr>
   <tr>
     <td><code>∧</code></td>
@@ -1061,7 +1038,7 @@ ASCII equivalents of the non-ASCII characters are also given, which are accepted
   <tr>
     <td><code>¬</code></td>
     <td>U+00AC</td>
-    <td><code>~</code></td>
+    <td><code>!</code></td>
   </tr>
   <tr>
     <td><code>≠</code></td>
@@ -1104,5 +1081,3 @@ ASCII equivalents of the non-ASCII characters are also given, which are accepted
     <td><code>inf</code></td>
   </tr>
 </table>
-
-For editing and display, it would be useful to make a monospaced font that displays each non-ASCII Timeless character with the width of exactly one, two or three spaces. The four arrows `⟼↦→⇸` would have identical width, probably two spaces. `⟼` and `↦` would be indistinguishable. The ASCII equivalents would display the same way as their corresponding non-ASCII characters, using a ligature mechanism.
