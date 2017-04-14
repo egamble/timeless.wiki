@@ -121,7 +121,7 @@ Functions ("fns") always have arity one. Higher arity fns are represented by fns
 Functions in Timeless normally have only one result value for each value in their domains, but it is possible for Timeless functions to be multivalued. In a strict sense, such "functions" are actually relations or predicates. An example of such a multivalued fn is:
 
 `
-{a ++ b -> a}
+{a++b -> a}
 `
 
 Timeless functions take both of the roles that in other languages are played by two distinct types: lambdas (first class functions) and dictionaries (associative arrays).
