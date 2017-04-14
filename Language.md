@@ -607,9 +607,9 @@ A non-string sequence can be concat'ed with a string.
 ```
 #infixa 7 ++
 (++) =
-{[]   -> s    -> s,
- x:xs -> s    -> x:(xs++s)} :∈
- Seq  => Seq  => Seq
+  {[]   -> s    -> s,
+   x:xs -> s    -> x:(xs++s)}
+:∈ Seq  => Seq  => Seq
 ```
 
 ### Union and intersection
@@ -768,8 +768,8 @@ The right side of an integer-valued range can be `∞`.
 ```
 #infixl 4 \
 (\) =
-{A   -> B   -> {x ∈ A | x ∉ B}} :∈
- Set => Set => Set
+  {A   -> B   -> {x ∈ A | x ∉ B}}
+:∈ Set => Set => Set
 ```
 
 ### Superset
@@ -810,16 +810,16 @@ Note that `=` operations in the condition expression are equality tests, not ass
 
 ```
 if =
-{cond -> then -> else | cond -> then
-                      |      -> else}
+  {cond -> then -> else | cond -> then
+                        |      -> else}
 ```
 
 ### Boolean negation
 
 ```
 ¬ =
-{true  -> false,
- false -> true}
+  {true  -> false,
+   false -> true}
 ```
 
 ### Logical implication
@@ -862,56 +862,56 @@ second = {s -> first (rest s)}
 
 ```
 take =
-{0   -> _    -> [],
- n   -> x:xs -> x : take (dec n) xs} :∈
- Nat => Seq  => Seq
+  {0   -> _    -> [],
+   n   -> x:xs -> x : take (dec n) xs}
+:∈ Nat => Seq  => Seq
 ```
 
 ### Higher order sequence functions
 
 ```
 map =
-{_  -> []   -> [],
- f  -> x:xs -> f x : map f xs} :∈
- Fn => Seq  => Seq
+  {_  -> []   -> [],
+   f  -> x:xs -> f x : map f xs}
+:∈ Fn => Seq  => Seq
 ```
 
 ```
 filter =
-{_   -> []                     -> [],
- S   -> x:xs | r = filter S xs -> {| x ∈ S -> x:r
-                                   |       -> r}} :∈
- Set => Seq                    => Seq
+  {_   -> []                     -> [],
+   S   -> x:xs | r = filter S xs -> {| x ∈ S -> x:r
+                                   |       -> r}}
+:∈ Set => Seq                    => Seq
 ```
 
 ```
 remove =
-{_   -> []                     -> [],
- S   -> x:xs | r = remove S xs -> {| x ∈ S -> r
-                                   |       -> x:r}} :∈
- Set => Seq                    => Seq
+  {_   -> []                     -> [],
+   S   -> x:xs | r = remove S xs -> {| x ∈ S -> r
+                                     |       -> x:r}}
+:∈ Set => Seq                    => Seq
 ```
 
 ```
 foldl =
-{_         -> z  -> []   -> z,
- f         -> z  -> x:xs -> foldl f (f z x) xs} :∈
- (U~>U~>U) => U  => Seq  => Seq
+  {_         -> z  -> []   -> z,
+   f         -> z  -> x:xs -> foldl f (f z x) xs}
+:∈ (U~>U~>U) => U  => Seq  => Seq
 
 reduce = foldl
 ```
 
 ```
 foldr =
-{_         -> z -> []   -> z,
- f         -> z -> x:xs -> f x (foldr f z xs)} :∈
- (U~>U~>U) => U => Seq  => Seq
+  {_         -> z -> []   -> z,
+   f         -> z -> x:xs -> f x (foldr f z xs)}
+:∈ (U~>U~>U) => U => Seq  => Seq
 ```
 
 ```
 mapcat =
-{f        -> s   -> reduce (++) [] (map f s)} :∈
- (U~>Seq) => Seq => Seq
+  {f        -> s   -> reduce (++) [] (map f s)}
+:∈ (U~>Seq) => Seq => Seq
 ```
 
 ### Zip
@@ -928,28 +928,28 @@ zip =
 
 ```
 zip =
-{[]   -> _    -> [],
- _    -> []   -> [],
- x:xs -> y:ys -> (x,y) : zip xs ys} :∈
- Seq  => Seq  => SeqOf(U,U)
+  {[]   -> _    -> [],
+   _    -> []   -> [],
+   x:xs -> y:ys -> (x,y) : zip xs ys}
+:∈ Seq  => Seq  => SeqOf(U,U)
 ```
 
 The next definition is an example of declaring a type only for the cases that aren't implicitly typed, where the function has an overall non-dependent type.
 
 ```
 zip =
-{[]    -> ∈ Seq -> [],
- ∈ Seq -> []    -> [],
- x:xs  -> y:ys  -> (x,y) : zip xs ys}
+  {[]    -> ∈ Seq -> [],
+   ∈ Seq -> []    -> [],
+   x:xs  -> y:ys  -> (x,y) : zip xs ys}
 ```
 
 The last definition has no explicit type assertions, thereby allowing one argument to be a non-sequence when the other argument is `[]`, which means the function has a dependent type.
 
 ```
 zip =
-{[]   -> _    -> [],
- _    -> []   -> [],
- x:xs -> y:ys -> (x,y) : zip xs ys}
+  {[]   -> _    -> [],
+   _    -> []   -> [],
+   x:xs -> y:ys -> (x,y) : zip xs ys}
 ```
 
 # Source files
@@ -987,15 +987,15 @@ Examples:
 
 ```
 fact =
-{0       -> 1,
- n ∈ Nat -> n * fact (dec n)}
+  {0       -> 1,
+   n ∈ Nat -> n * fact (dec n)}
 ```
 
 ```
 fact =
-{0   -> 1,
- n   -> n * fact (dec n)} :∈
- Nat => Nat
+  {0   -> 1,
+   n   -> n * fact (dec n)}
+:∈ Nat => Nat
 ```
 
 # Non-ASCII syntactic elements
