@@ -706,7 +706,7 @@ SeqOf = {S -> {s ∈ Seq | Im s ⊂ S}}
 Alternatively:
 
 ```
-SeqOf = {S -> {s ∈ Seq ∩ (Nat ~> S)}
+SeqOf = {S -> Seq ∩ (Nat ~> S)}
 ```
 
 ### Image of a set under a function
@@ -738,28 +738,25 @@ The library infix functions, a.k.a. operators, defined so far are: `∘ $ .. \ �
 #infixr 0 $
 ($) = {f -> x -> f x}
 ```
+
 ### Range
 
-`a..b` generates a sequence of integers or characters from `a` to `b` inclusive. `a` and `b` must have the same type. `..` is non-associative.
+`a..b` generates a sequence of integers or characters from `a` to `b` inclusive, where `a≤b` or `intChar a ≤ intChar b`. `a` and `b` must have the same type. `..` is non-associative.
 
-The right side of an integer-valued range can be `∞`.
+The right side of an integer-valued range can be `∞`, which is allowed because of lazy evaluation.
 
 ```
 #infix 8 ..
 (..) =
-{a ∈ Int ->
- {a       -> [a],
-  b | a<b -> a:(inc a..b)},
+  {m ∈ Int ->
+    {m             -> [m],
+     n ∈ Int | m<n -> m:(inc m..n)},
 
- c ->
- {c -> [c],
-  d | a<b
-      ∧ a=charInt c
-      ∧ b=charInt d
-    -> c:(intChar(inc a)..d)}}
-
-# The second argument is a dependent type.
-:∈ Int ∪ Char => Int ∪ Char ~> SeqOf(Int ∪ Char)
+   c ∈ Char ->
+    {c              -> [c],
+     d ∈ Char | m=charInt c
+              ∧ n=charInt d
+              ∧ m<n -> c:(intChar(inc m)..d)}}
 ```
 
 ### Set difference
