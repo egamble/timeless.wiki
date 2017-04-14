@@ -38,24 +38,24 @@ The recursive union and intersection operators are pre-defined for practicality,
 
 ```
 runion =
-{1 ↦ (∪),
- n ↦
-  {f ↦ g ↦
-   {x ∈ Dm f ∩ Dm g ↦ runion (n-1) (f x) (g x),
-    x ∈ Dm f ↦ f x,
-    x ∈ Dm g ↦ g x}}}
+{1 -> (∪),
+ n ->
+  {f -> g ->
+   {x ∈ Dm f ∩ Dm g -> runion (n-1) (f x) (g x),
+    x ∈ Dm f        -> f x,
+    x ∈ Dm g        -> g x}}}
     
-:∈ Dm(1..∞) → Fn ⇸ Fn ⇸ Fn
+:∈ Dm(1..∞) => Fn ~> Fn ~> Fn
 ```
 
 ```
 rintersection =
-{1 ↦ (∩),
- n ↦
-  {f ↦ g ↦
-   {x ∈ Dm f ∩ Dm g ↦ rintersection (n-1) (f x) (g x)}}}
+{1 -> (∩),
+ n ->
+  {f -> g ->
+   {x ∈ Dm f ∩ Dm g -> rintersection (n-1) (f x) (g x)}}}
    
-:∈ Dm(1..∞) → Fn ⇸ Fn ⇸ Fn
+:∈ Dm(1..∞) => Fn ~> Fn ~> Fn
 ```
 
 For a fn or set comprehension with `n` patterns in each clause, <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>runion n {&lt;<i>clause1</i>&gt;} {&lt;<i>clause2</i>&gt;}</code>.
