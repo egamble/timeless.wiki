@@ -40,8 +40,8 @@ The recursive union and intersection operators are pre-defined for practicality,
 runion =
   {1        -> (∪),
    n        -> {f -> g  -> {x ∈ Dm f ∩ Dm g -> runion (n-1) (f x) (g x),
-                             x ∈ Dm f        -> f x,
-                             x ∈ Dm g        -> g x}}}
+                            x ∈ Dm f        -> f x,
+                            x ∈ Dm g        -> g x}}}
     
 :∈ Dm(1..∞) => Fn ~> Fn ~> Fn
 ```
