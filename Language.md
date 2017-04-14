@@ -609,6 +609,7 @@ A non-string sequence can be concat'ed with a string.
 (++) =
   {[]   -> s    -> s,
    x:xs -> s    -> x:(xs++s)}
+
 :∈ Seq  => Seq  => Seq
 ```
 
