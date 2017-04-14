@@ -170,9 +170,9 @@ The parser generates an AST and outputs the AST in an intermediate S-expression 
 * Boolean literals don't change, as they're already in Clojure read syntax.
 * Chained numeric and equality operators are expanded. E.g. `a < b = c > d` becomes `(∧ (∧ (< a b) (= b c)) (> c d))`.
 * Top level `=` assertions `a = b <newline> c = d` become `(∧ (= a b) (= c d))`.
-* Fn comprehensions with single patterns: `{a | b ↦ c | ↦ d, e ↦ f}` becomes `(:fns (a) (:alt (:guard b c) e) (e) f)`.
-* Fn comprehensions with multiple patterns: `{a ↦ b | c ↦ d | ↦ e, f ↦ g ↦ h}` becomes `(:fns (a b) (:alt (:guard c d) e) (f g) h)`.
-* Fn comprehensions with no patterns: `{| a ↦ b | ↦ c}` becomes `(:fns () (:alt (:guard a b) c))`.
+* Fn comprehensions with single patterns: `{a | b -> c | -> d, e -> f}` becomes `(:fns (a) (:alt (:guard b c) e) (e) f)`.
+* Fn comprehensions with multiple patterns: `{a -> b | c -> d | -> e, f -> g -> h}` becomes `(:fns (a b) (:alt (:guard c d) e) (f g) h)`.
+* Fn comprehensions with no patterns: `{| a -> b | -> c}` becomes `(:fns () (:alt (:guard a b) c))`.
 * Set comprehensions with single patterns: `{a | b, c}` becomes `(:fns (a) (:guard b true) (c) true)`.
 
 ## Transforming an AST into TLS
