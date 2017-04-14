@@ -1081,3 +1081,6 @@ ASCII equivalents of the non-ASCII characters are also given, which are accepted
     <td><code>inf</code></td>
   </tr>
 </table>
+
+A monospaced ligature font for programmers, such as https://github.com/tonsky/FiraCode, would be useful for editing and displaying Timeless code.
+
