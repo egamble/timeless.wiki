@@ -877,7 +877,7 @@ map =
 filter =
   {_   -> []                     -> [],
    S   -> x:xs | r = filter S xs -> {| x ∈ S -> x:r
-                                   |       -> r}}
+                                     |       -> r}}
 :∈ Set => Seq                    => Seq
 ```
 
