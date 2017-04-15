@@ -152,7 +152,7 @@ Timeless source files, and input and output streams to Timeless programs, have U
 
 ## Atom separation
 
-Atoms in Timeless comprise: names (including operator names), literal numbers, literal characters, and literal strings. Atoms must be separated from each other by `()[]{},|`, the arrow `->`, or by at least one of newline (line feed), tab, or space.
+Atoms in Timeless comprise: names (including operator names), literal numbers, literal characters, and literal strings. Atoms must be separated from each other by `()[]{}`, or delimiters within function comprehensions, or by at least one of newline (line feed), tab, or space.
 
 ## Names
 
