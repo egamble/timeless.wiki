@@ -174,7 +174,7 @@ There is no radix specifier; all finite number literals are decimal.
 
 ## Character and string syntax
 
-Character literals consist of a backslash preceding the character itself for all characters including Unicode characters. Three characters have alternative literal forms: `\newline`, `\tab`, and `\space`.
+Character literals consist of a backtick preceding the character itself for all characters including Unicode characters. Three characters have alternative literal forms: `` `newline``, `` `tab``, and `` `space``.
 
 String literals are delimited by either single or double quotes. Any characters, including whitespace and Unicode characters, may be included in a string literal. Within the string literal, single or double quotes (depending on the delimiters) and backslashes are escaped with a preceding backslash.
 
