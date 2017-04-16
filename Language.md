@@ -1079,5 +1079,7 @@ ASCII equivalents of the non-ASCII characters are also given, which are accepted
   </tr>
 </table>
 
-A monospaced ligature font for programmers, such as https://github.com/tonsky/FiraCode, would be useful for editing and displaying Timeless code.
+A fixed-width ligature font for programmers, such as https://github.com/tonsky/FiraCode, is useful for editing and displaying Timeless code.
+
+It might also be useful for a Timeless mode in Emacs to (optionally) convert the ASCII equivalents to the non-ASCII characters, in a context-sensitive way.
 
