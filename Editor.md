@@ -1,4 +1,4 @@
-## Notes for a Timeless editor
+# Notes for a Timeless editor
 
 Some useful features of an editor for Timeless code, such as a Timeless mode in Emacs.
 
