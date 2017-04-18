@@ -1,6 +1,6 @@
 ## Notes for a Timeless editor
 
-Useful features of a Timeless editor, such as a Timeless mode in Emacs.
+Some useful features of an editor for Timeless code, such as a Timeless mode in Emacs.
 
 - Accidental use of bound names can be avoided if free names are highlighted. Define the _container_ of an expression to be the comprehension that most proximally contains the expression. A name is defined to be _free_ if it doesn't appear outside its container, except in other comprehensions. Such free names could be highlighted. Names at top level that are not predefined could also be highlighted.
 
