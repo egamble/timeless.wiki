@@ -192,7 +192,7 @@ The literal syntax for tuples is <code>(&lt;<i>expr</i>&gt;, &lt;<i>expr</i>&gt;
 
 ## Function comprehension syntax
 
-Function comprehension syntax is <code>{&lt;<i>clause</i>&gt;, …}</code>, where <code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt; <i>(</i>-> &lt;<i>pattern</i>&gt;<i>)</i>* | &lt;<i>guard</i>&gt; -> &lt;<i>value</i>&gt;</code>. Both the pattern part, <code>&lt;<i>pattern</i>&gt; <i>(</i>-> &lt;<i>pattern</i>&gt;<i>)</i>*</code>, and the guard part, <code>| &lt;<i>guard</i>&gt;</code>, may be omitted.
+Function comprehension syntax is <code>{&lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>clause</i>&gt;<i>)</i>*}</code>, where <code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt; <i>(</i>-> &lt;<i>pattern</i>&gt;<i>)</i>* | &lt;<i>guard</i>&gt; -> &lt;<i>value</i>&gt;</code>. Both the pattern part, <code>&lt;<i>pattern</i>&gt; <i>(</i>-> &lt;<i>pattern</i>&gt;<i>)</i>*</code>, and the guard part, <code>| &lt;<i>guard</i>&gt;</code>, may be omitted.
 
 All the clauses within a function comprehension that have any patterns must have the same number of patterns.
 
@@ -429,7 +429,7 @@ In practice, multiple-pattern comprehensions are evaluated in the same way as si
 
 ### Clauses with no patterns
 
-A clause with no patterns has, implicitly, the same patterns, but not the same guard, as the previous clause in the comprehension.
+A clause with no patterns inherits the patterns, including any embedded assertions, from the previous clause in the comprehension. A clause without patterns does not inherit the guard from the previous clause.
 
 As a special case, a comprehension whose first clause has no patterns is equivalent to the same comprehension with `_` as a pattern for each clause, which is applied to some value which is ignored. E.g. <code>{| &lt;<i>guard</i>&gt; -> &lt;<i>value1</i>&gt;, -> &lt;<i>value2</i>&gt;}</code> is equivalent to <code>{_ | &lt;<i>guard</i>&gt; -> &lt;<i>value1</i>&gt;, _ -> &lt;<i>value2</i>&gt;} true</code>.
 
