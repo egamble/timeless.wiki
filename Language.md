@@ -41,7 +41,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Function comprehension semantics](#function-comprehension-semantics)
     * [Function comprehensions with single patterns](#function-comprehensions-with-single-patterns)
     * [Function comprehensions with multiple patterns](#function-comprehensions-with-multiple-patterns)
-    * [Clauses with no patterns](#function-comprehensions-with-no-patterns)
+    * [Clauses with no patterns](#clauses-with-no-patterns)
   * [Set comprehension semantics](#set-comprehension-semantics)
   * [Shadowing and closures](#shadowing-and-closures)
   * [Embedded assertions](#embedded-assertions)
