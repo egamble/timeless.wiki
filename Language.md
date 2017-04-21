@@ -801,8 +801,8 @@ Note that `=` operations in the condition expression are equality tests, not ass
 
 ```
 if =
-  {cond -> then -> else | cond -> then
-                        |      -> else}
+  {cond -> then -> else | cond -> then,
+                               -> else}
 ```
 
 ### Boolean negation
@@ -870,16 +870,16 @@ map =
 ```
 filter =
   {_   -> []                     -> [],
-   S   -> x:xs | r = filter S xs -> {| x ∈ S -> x:r
-                                     |       -> r}}
+   S   -> x:xs | r = filter S xs -> {| x ∈ S -> x:r,
+                                             -> r}}
 :∈ Set => Seq                    => Seq
 ```
 
 ```
 remove =
   {_   -> []                     -> [],
-   S   -> x:xs | r = remove S xs -> {| x ∈ S -> r
-                                     |       -> x:r}}
+   S   -> x:xs | r = remove S xs -> {| x ∈ S -> r,
+                                             -> x:r}}
 :∈ Set => Seq                    => Seq
 ```
 
@@ -913,7 +913,7 @@ The first two definitions use simple type assertions that cover all cases.
 
 ```
 zip =
-  {a ∈ Seq -> b ∈ Seq | a=[] ∨ b=[]     -> []
+  {a ∈ Seq -> b ∈ Seq | a=[] ∨ b=[]     -> [],
                       | a=x:xs ∧ b=y:ys -> (x,y) : zip xs ys}
 ```
 
