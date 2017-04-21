@@ -188,7 +188,7 @@ The literal syntax for sequences is <code>[&lt;<i>expr</i>&gt;, …]</code>.
 
 ## Tuple syntax
 
-The literal syntax for tuples is <code>(&lt;<i>expr</i>&gt;, &lt;<i>expr</i>&gt;, …)</code>. There are no singleton or empty tuples, thus <code>(&lt;<i>expr</i>&gt;)</code> is not a tuple and `()` is not legal syntax.
+The literal syntax for tuples is <code>(&lt;<i>expr</i>&gt;, …)</code>. There are no singleton or empty tuples, thus <code>(&lt;<i>expr</i>&gt;)</code> is not a tuple and `()` is not legal syntax.
 
 ## Function comprehension syntax
 
