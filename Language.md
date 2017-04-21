@@ -41,7 +41,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Function comprehension semantics](#function-comprehension-semantics)
     * [Function comprehensions with single patterns](#function-comprehensions-with-single-patterns)
     * [Function comprehensions with multiple patterns](#function-comprehensions-with-multiple-patterns)
-    * [Function comprehensions with no patterns](#function-comprehensions-with-no-patterns)
+    * [Clauses with no patterns](#function-comprehensions-with-no-patterns)
   * [Set comprehension semantics](#set-comprehension-semantics)
   * [Shadowing and closures](#shadowing-and-closures)
   * [Embedded assertions](#embedded-assertions)
@@ -192,11 +192,9 @@ The literal syntax for tuples is <code>(&lt;<i>expr</i>&gt;, &lt;<i>expr</i>&gt;
 
 ## Function comprehension syntax
 
-Function comprehension syntax is <code>{&lt;<i>clause</i>&gt;, …}</code>, where <code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt; <i>(</i>-> &lt;<i>pattern</i>&gt;<i>)</i>* | &lt;<i>guard</i>&gt; -> &lt;<i>value</i>&gt;</code>. Both the pattern part, <code>&lt;<i>pattern</i>&gt; <i>(</i>-> &lt;<i>pattern</i>&gt;<i>)</i>*</code>, and the guard part, <code>| &lt;<i>guard</i>&gt;</code>, are optional.
+Function comprehension syntax is <code>{&lt;<i>clause</i>&gt;, …}</code>, where <code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt; <i>(</i>-> &lt;<i>pattern</i>&gt;<i>)</i>* | &lt;<i>guard</i>&gt; -> &lt;<i>value</i>&gt;</code>. Both the pattern part, <code>&lt;<i>pattern</i>&gt; <i>(</i>-> &lt;<i>pattern</i>&gt;<i>)</i>*</code>, and the guard part, <code>| &lt;<i>guard</i>&gt;</code>, may be omitted.
 
-All clauses within a function comprehension that have patterns must have the same number of patterns.
-
-If there are at least two clauses, the last clause may be <code>-> &lt;<i>value</i>&gt;</code>.
+All the clauses within a function comprehension that have any patterns must have the same number of patterns.
 
 ## Set comprehension syntax
 
@@ -397,9 +395,9 @@ Evaluation of `⊂` operations is handled differently for different kinds of set
 
 ## Function comprehension semantics
 
-Within a [clause](#function-comprehension-syntax), <code>&lt;<i>guard</i>&gt;</code> is a boolean-valued expression. A missing guard expression is `true`.
+Within a [clause](#function-comprehension-syntax), <code>&lt;<i>guard</i>&gt;</code> is a boolean-valued expression. A missing guard expression is implicitly `true`.
 
-A clause with more than one <code>&lt;<i>case</i>&gt;</code> is semantically equivalent to multiple clauses sharing the same pattern or patterns, each with a single <code>&lt;<i>case</i>&gt;</code>, but potentially more efficient.
+All clauses in a comprehension that have any patterns must have the same number of patterns.
 
 ### Function comprehensions with single patterns
 
@@ -429,9 +427,11 @@ A comprehension with multiple clauses with multiple patterns can be thought of a
 
 In practice, multiple-pattern comprehensions are evaluated in the same way as single-pattern comprehensions, where if any pattern fails to match its argument, evaluation falls through to the next clause.
 
-### Function comprehensions with no patterns
+### Clauses with no patterns
 
-A function comprehension with cases but no patterns is equivalent to the same comprehension with `_` as a pattern for each clause, which is applied to some value which is ignored. E.g. <code>{| &lt;<i>guard</i>&gt; -> &lt;<i>value1</i>&gt; | -> &lt;<i>value2</i>&gt;}</code> is equivalent to <code>{_ | &lt;<i>guard</i>&gt; -> &lt;<i>value1</i>&gt; | -> &lt;<i>value2</i>&gt;} true</code>.
+A clause with no patterns has, implicitly, the same patterns as the previous clause in the comprehension.
+
+As a special case, a comprehension whose first clause has no patterns is equivalent to the same comprehension with `_` as a pattern for each clause, which is applied to some value which is ignored. E.g. <code>{| &lt;<i>guard</i>&gt; -> &lt;<i>value1</i>&gt;, -> &lt;<i>value2</i>&gt;}</code> is equivalent to <code>{_ | &lt;<i>guard</i>&gt; -> &lt;<i>value1</i>&gt;, _ -> &lt;<i>value2</i>&gt;} true</code>.
 
 ## Set comprehension semantics
 
