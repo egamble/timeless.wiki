@@ -742,14 +742,18 @@ The right side of an integer-valued range can be `∞`, which is allowed because
 #infix 8 ..
 (..) =
   {m ∈ Int ->
-    {m             -> [m],
-     n ∈ Int | m<n -> m:(inc m..n)},
+    {m -> [m],
+     n ∈ Int
+       | m<n
+       -> m:(inc m..n)},
 
    c ∈ Char ->
-    {c              -> [c],
-     d ∈ Char | m=charInt c
-              ∧ n=charInt d
-              ∧ m<n -> c:(intChar(inc m)..d)}}
+    {c -> [c],
+     d ∈ Char
+       | m=charInt(c) ∧
+         n=charInt(d) ∧
+         m<n
+       -> c:(intChar(inc m)..d)}}
 ```
 
 ### Set difference
