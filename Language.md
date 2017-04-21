@@ -431,7 +431,7 @@ In practice, multiple-pattern comprehensions are evaluated in the same way as si
 
 ### Clauses with no patterns
 
-A clause with no patterns inherits the patterns, including any embedded assertions, from the previous clause in the comprehension. A clause without patterns does not inherit the guard from the previous clause.
+A clause without patterns inherits the patterns of the preceding clause in the comprehension, including any embedded assertions. A clause without patterns does not inherit the guard of the preceding clause.
 
 As a special case, a comprehension whose first clause has no patterns is equivalent to the same comprehension with `_` as a pattern for each clause, which is applied to some value which is ignored. E.g. <code>{| &lt;<i>guard</i>&gt; -> &lt;<i>value1</i>&gt;, -> &lt;<i>value2</i>&gt;}</code> is equivalent to <code>{_ | &lt;<i>guard</i>&gt; -> &lt;<i>value1</i>&gt;, _ -> &lt;<i>value2</i>&gt;} true</code>.
 
