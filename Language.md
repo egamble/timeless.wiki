@@ -601,9 +601,9 @@ A non-string sequence can be concat'ed with a string.
 ```
 #infixa 7 ++
 (++) =
-  {[]   -> s    -> s,
-   x:xs -> s    -> x:(xs++s)}
-:∈ Seq  => Seq  => Seq
+  {[]   -> s   -> s,
+   x:xs -> s   -> x:(xs++s)}
+:∈ Seq  => Seq => Seq
 ```
 
 ### Union and intersection
