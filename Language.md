@@ -192,11 +192,9 @@ The literal syntax for tuples is <code>(&lt;<i>expr</i>&gt;, &lt;<i>expr</i>&gt;
 
 ## Function comprehension syntax
 
-Function comprehension syntax is <code>{&lt;<i>clause</i>&gt;, …}</code>.
+Function comprehension syntax is <code>{&lt;<i>clause</i>&gt;, …}</code>, where <code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt; <i>(</i>-> &lt;<i>pattern</i>&gt;<i>)</i>* | &lt;<i>guard</i>&gt; -> &lt;<i>value</i>&gt;</code>. Both the pattern part, <code>&lt;<i>pattern</i>&gt; <i>(</i>-> &lt;<i>pattern</i>&gt;<i>)</i>*</code>, and the guard part, <code>| &lt;<i>guard</i>&gt;</code>, are optional.
 
-<code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt; <i>(</i>-> &lt;<i>pattern</i>&gt;<i>)</i>* | &lt;<i>guard</i>&gt; -> &lt;<i>value</i>&gt;</code>. Both <code>&lt;<i>pattern</i>&gt; <i>(</i>-> &lt;<i>pattern</i>&gt;<i>)</i>*</code> and <code>| &lt;<i>guard</i>&gt;</code> are optional.
-
-Clauses that have patterns must all have the same number of patterns.
+All clauses within a function comprehension that have patterns must have the same number of patterns.
 
 If there are at least two clauses, the last clause may be <code>-> &lt;<i>value</i>&gt;</code>.
 
