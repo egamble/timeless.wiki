@@ -654,7 +654,7 @@ There is a prefix unary fn `-` (numeric negation) which be distinguished from th
 
 ### Domain and image
 
-`Dm` returns the domain set of a fn. `Im` returns the image set of a fn, meaning the image of the domain through the fn. The compiler will not always be able to figure out the image of a fn.
+`Dm` returns the domain set of a fn. `Im` returns the image set of a fn, meaning the image of the domain through the fn. Some expressions involving `Dm` and `Im` won't be understandable to the compiler.
 
 `Dm` and `Im` can be applied to sequences, including strings.
 
