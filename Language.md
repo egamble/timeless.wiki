@@ -58,7 +58,6 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Function type](#function-type)
     * [Numeric comparison](#numeric-comparison)
     * [Set comparison](#set-comparison)
-    * [Restriction operator](#restriction-operator)
     * [Boolean operators](#boolean-operators)
   * [Predefined prefix functions](#predefined-prefix-functions)
     * [Numeric negation](#numeric-negation)
@@ -391,7 +390,7 @@ Sets, sequences and strings can be applied, as they are functions. Tuples of fns
 
 ## Set membership semantics
 
-A set is a fn that maps all domain values to `true`. An operation `x ∈ S`, where `S` is a set, is evaluated by applying `S ∪ {_ -> false}` to `x`. A well-formedness error in the expressions that produce the left and right side values of the `∈` operation will cause the operation to fail rather than return `false`.
+A set is a fn that maps all domain values to `true`. An operation `x ∈ S`, where `S` is a set, is evaluated by applying `S ∪ {_ -> false}` to `x`. An `∈` operation is undefined rather than `false` if either of the operands is undefined.
 
 Evaluation of `⊂` operations is handled differently for different kinds of sets, e.g. predefined sets, sets of constants, power sets, etc.
 
@@ -411,9 +410,9 @@ Because of this rewriting of clause structure, it suffices to describe only the 
 
 When a clause in normal form is applied to a value `v`, <code>&lt;<i>arg name</i>&gt;</code> is bound to the value `v` within the the guard and value expressions.
 
-An expression is _well-formed_ with respect to a set of bindings if for every function application in the expression the argument is in the domain of the function.
+An expression is _well-defined_ with respect to a set of bindings if for every function application in the expression the argument is in the domain of the function. An expression that isn't well-defined is said to be _undefined_.
 
-For single-pattern comprehensions, each clause is effectively a separate function definition. The domain of a clause in normal form is all the potential values of <code>&lt;<i>arg name</i>&gt;</code> for which the unbound names in the guard expression (outside of any contained comprehensions) have at least one set of bindings that make the guard expression both well-formed and true and the value expression well-formed.
+For single-pattern comprehensions, each clause is effectively a separate function definition. The domain of a clause in normal form is all the potential values of <code>&lt;<i>arg name</i>&gt;</code> for which the unbound names in the guard expression (outside of any contained comprehensions) have at least one set of bindings that make the guard expression both well-defined and true and the value expression well-defined.
 
 The domain of the comprehension is the union of the domains of the clauses. The domain contributions from each clause can overlap (i.e., have non-empty intersection). The first clause wins when more than one clause applies to a value.
 
@@ -498,7 +497,7 @@ Examples:
 
 To describe the binding of names in normalized clauses it suffices to describe the unification of `=` operations in guard expressions.
 
-`=` operations in guard expressions and at top level are evaluated by attempting to unify the expression, meaning to find bindings for the unbound names on both sides of the operation that make both sides of the expression well-formed and satisfy the rest of the guard expression (or the rest of the top-level assertions). There may be multiple satisfying sets of bindings, which cause a function to be multivalued.
+`=` operations in guard expressions and at top level are evaluated by attempting to unify the expression, meaning to find bindings for the unbound names on both sides of the operation that make both operands well-defined and satisfy the rest of the guard expression (or the rest of the top-level assertions). There may be multiple satisfying sets of bindings, which cause a function to be multivalued.
 
 An implication of the evaluation semantics of `=` operations is that `=` plays both of the roles that in other languages would be called assignment and equality testing.
 
@@ -529,25 +528,25 @@ The top-level assertions can be considered to be joined by `∧` operators into 
 
 Infix operations are evaluated as if they are curried function applications.
 
-Function applications, except for `=` operations, are evaluated by first checking for well-formedness, i.e. that the value is in the domain of the function. If the value is not in the domain, a _fail_ message is returned to the evaluating context of the expression. If the value is in the domain, the first (or only) of the possible application values is returned to the evaluating context. If the evaluating context determines that the returned value is not useful, because it causes a well-formedness error elsewhere, then the next value will be returned, i.e., backtracking occurs. If none of the returned values are useful, a _fail_ message is returned.
+Function applications, except for `=` operations, are evaluated by first checking that the application is well-defined, i.e. that the value is in the domain of the function. If the value is not in the domain, an _undefined_ message is returned to the evaluating context of the expression. If the value is in the domain, the first (or only) of the possible application values is returned to the evaluating context. If the evaluating context determines that the returned value is not useful, because it causes an expression to be undefined, then the next value will be returned, i.e., backtracking occurs. If none of the returned values are useful, an _undefined_ message is returned.
 
 Backtracking can be nested, meaning for each of multiple values in an evaluation context, multiple values may be explored in a sub-context.
 
-When evaluating function applications where the fn is composed of more than one clause (assumed to be in normal form), the guard expression of each clause is evaluated in turn. If a guard expression is not well-formed or is false, the guard expression of the next clause is evaluated. If no guard expression is well-formed and true, then the function application is considered not well-formed and returns a _fail_ message.
+When evaluating function applications where the fn is composed of more than one clause (assumed to be in normal form), the guard expression of each clause is evaluated in turn. If a guard expression is undefined or is false, the guard expression of the next clause is evaluated. If no guard expression is well-defined and true, then the function application returns an _undefined_ message.
 
-A _fail_ message can propagate all the way to the outermost evaluation context, which indicates a programming error. The outermost context is either the REPL or the evaluation of `stdout`.
+An _undefined_ message can propagate all the way to the outermost evaluation context, which indicates a programming error. The outermost context is either the REPL or the evaluation of `stdout`.
 
 There is no _cut_ operator in Timeless, for now at least.
 
 ## Type checking and inference
 
-Type checking is dynamic in Timeless. Explicit type checking is done when evaluating assertions in guard expressions, and implicit type checking is done when checking expressions for well-formedness. Explicit and implicit type "failures" are semantically meaningful, as they control flow in a program. Only when the failures propagate all the way up the call stack to `stdout` or the REPL are the failures considered errors.
+Type checking is dynamic in Timeless. Explicit type checking is done when evaluating assertions in guard expressions, and implicit type checking is done when checking that expressions are well-defined. Explicit and implicit type checks are semantically meaningful, as they control flow in a program. Only when _undefined_ messages propagate all the way up the call stack to `stdout` or the REPL are they considered errors.
 
-Explicit and implicit type checking are treated the same with regard to control flow, because they are equally valid ways of indicating type. Types that would be inferred in a statically-checked language like Haskell are detected in Timeless through well-formedness checks.
+Explicit and implicit type checking are treated the same with regard to control flow, because they are equally valid ways of indicating type. Types that would be inferred in a statically-checked language like Haskell are detected in Timeless through domain checks.
 
 Type checking is necessarily dynamic because assertions can involve objects that are computed, rather than predefined. For example, set membership involving a computed set could be difficult or impossible to check at compile time.
 
-In some cases a Timeless compiler could, theoretically, do static type checking and type inference. To the extent static type analysis is possible, it could be useful for detecting unreachable clauses, finding cases that will propagate failures to `stdout` or the REPL, and optimizing generated code.
+In some cases a Timeless compiler could, theoretically, do static type checking and type inference. To the extent static type analysis is possible, it could be useful for detecting unreachable clauses, finding cases that will propagate _undefined_ messages to `stdout` or the REPL, and optimizing generated code.
 
 References in this document to "inference" refer to a theoretical static type checker.
 
@@ -635,12 +634,6 @@ The numeric and equality comparison operators `= ≠ < > ≤ ≥` can be chained
 `∈`, `∉` and `⊂` are _member of_, _not member of_ and _subset of_.
 
 The right side of `∈` and `∉`, and each side of `⊂`, must be a set. Tuples of sets are considered Cartesian products of sets, which enables assertions such as `(n,s) ∈ (Int,Str)`.
-
-### Restriction operator
-
-The restriction operator `:∈` coerces the value on the left side, if necessary and if possible, to be a value in the set on the right side. In particular, a function is coerced by limiting its domain, and if necessary the domain of its values, etc.
-
-In practice, a function is not actually modified to satisfy the restriction operation. Instead, additional well-formedness checks on expressions involving the function are derived from the restriction. These may be done at either compile time or evaluation time. The derived checks are semantically meaningful, meaning the checks can alter program flow, so the compiler must produce an error if it can't figure out how to do either compile-time or evaluation-time derived checks.
 
 ### Boolean operators
 
@@ -965,9 +958,9 @@ Importing a file brings the imported global (top-level) definitions into the cur
 
 ## Command line programs
 
-When Timeless code is run from the command line (rather than a REPL) there is a pre-defined name `stdin`, which is bound to a lazy string of indefinite length, potentially infinite. The source file must bind the name `stdout` to a string-valued expression, usually involving `stdin`. Simple examples are `stdout = "Hello, world!"` and `stdout = stdin`.
+When Timeless code is run from the command line (rather than a REPL) there is a predefined name `stdin`, which is bound to a lazy string of indefinite length, potentially infinite. The source file must bind the name `stdout` to a string-valued expression, usually involving `stdin`. Simple examples are `stdout = "Hello, world!"` and `stdout = stdin`.
 
-The compiler will arrange to output intermediate results to `stdout` at appropriate times. Regardless of what intermediate results have already been output, if the program reaches a point where there is no well-formed expression to evaluate, the program stops and errors. 
+The compiler will arrange to output intermediate results to `stdout` at appropriate times. Regardless of what intermediate results have already been output, if the program reaches a point where all the remaining expressions to evaluate are undefined, the program stops and errors. 
 
 Only one string is output to `stdout`, even if there is more than one value of the `stdout` expression.
 
