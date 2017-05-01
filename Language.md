@@ -55,7 +55,8 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Cons](#cons)
     * [Concatenation](#concatenation)
     * [Union and intersection](#union-and-intersection)
-    * [Function type](#function-type)
+    * [Constant function](#constant-function)
+    * [Sets of functions](#sets-of-functions)
     * [Numeric comparison](#numeric-comparison)
     * [Set comparison](#set-comparison)
     * [Boolean operators](#boolean-operators)
@@ -68,7 +69,6 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Library sets and set-producing functions](#library-sets-and-set-producing-functions)
     * [Natural numbers](#natural-numbers)
     * [Sets of sets or sequences](#sets-of-sets-or-sequences)
-    * [Image of a set under a function](#image-of-a-set-under-a-function)
   * [Library infix functions](#library-infix-functions)
     * [Function composition](#function-composition)
     * [Function application operator](#function-application-operator)
@@ -337,6 +337,12 @@ These are the precedence levels and associativity of the predefined operators an
     <td>4</td>
     <td>left-assoc</td>
     <td>no</td>
+  </tr>
+  <tr>
+    <td><code>~></code></td>
+    <td>3</td>
+    <td>right-assoc</td>
+    <td>yes</td>
   </tr>
   <tr>
     <td><code>= ≠ &lt; &gt; ≤ ≥ ∈ ∉ ⊂</code></td>
@@ -611,13 +617,26 @@ The union operator `∪` can operate on non-set functions. The domain of `f ∪ 
 
 The intersection operator can operate on non-set functions. The domain of `f ∩ g` is the intersection of the domains of `f` and `g`. The values of `f` take precedence over those of `g`.
 
-### Function type
+### Constant function
 
-`A => B` is the set of all fns with domain `A` and codomain `B`. Thus, if `f ∈ A => B`, `f` is a total function from `A` into `B`.
+`S => c` is the constant function with domain `S` that always returns `c`. It is predefined, but could have been defined as:
 
-`A ~> B` is the set of all fns with domain a subset of `A` and codomain `B`. Thus, if `f ∈ A ~> B`, `f` is a partial function from `A` into `B`.
+```
+#infixa 7 =>
+(=>) = {S -> c -> {∈ S -> c}}
+```
 
-`=>` and `~>` are right-associative.
+A set `S` is equal to `S => true`.
+
+`=>` is right-associative.
+
+### Sets of functions
+
+`A ~> B` is the set of all fns with domain a subset of `A` and image a subset of `B`. Thus, if `f ∈ A ~> B`, `f` is a partial function from `A` into `B`.
+
+`Fn` is equivalent to `U ~> U`.
+
+`~>` is right-associative.
 
 ### Numeric comparison
 
@@ -646,6 +665,10 @@ There is a prefix unary fn `-` (numeric negation) which be distinguished from th
 `Dm` and `Im` can be applied to sequences, including strings.
 
 The image of `a..b` is the set of integers or characters from `a` to `b`. The image of a sequence is exactly the elements of the sequence.
+
+Since sets are functions in Timeless, a set `S` is equal to `Im S`.
+
+One way to express the image of a set `S` under a fn `f` is `Im(f ∩ S)`.
 
 ### Cardinality
 
@@ -689,14 +712,6 @@ Alternatively:
 
 ```
 SeqOf = {S -> Seq ∩ (Nat ~> S)}
-```
-
-### Image of a set under a function
-
-`ImOf` applied to a set `S` and a fn `f` returns the image of `S` under `f`:
-
-```
-ImOf = {S -> f -> Im {x ∈ S -> f x}}
 ```
 
 ## Library infix functions
