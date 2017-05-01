@@ -55,7 +55,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Cons](#cons)
     * [Concatenation](#concatenation)
     * [Union and intersection](#union-and-intersection)
-    * [Constant function](#constant-function)
+    * [Restricted constant function](#restricted-constant-function)
     * [Sets of functions](#sets-of-functions)
     * [Numeric comparison](#numeric-comparison)
     * [Set comparison](#set-comparison)
@@ -617,9 +617,9 @@ The union operator `∪` can operate on non-set functions. The domain of `f ∪ 
 
 The intersection operator can operate on non-set functions. The domain of `f ∩ g` is the intersection of the domains of `f` and `g`. The values of `f` take precedence over those of `g`.
 
-### Constant function
+### Restricted constant function
 
-`S => c` is the constant function with domain `S` that always returns `c`. It is predefined, but could have been defined as:
+`S => c` is the constant function, restricted to domain `S`, that always returns `c`. It is predefined, but could have been defined as:
 
 ```
 #infixa 7 =>
