@@ -55,6 +55,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Cons](#cons)
     * [Concatenation](#concatenation)
     * [Union and intersection](#union-and-intersection)
+    * [Recursive union and intersection](#recursive-union-and-intersection)
     * [Restricted constant function](#restricted-constant-function)
     * [Sets of functions](#sets-of-functions)
     * [Numeric comparison](#numeric-comparison)
@@ -233,7 +234,7 @@ Second, <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> in a pattern, where
 
 ### Predefined operators
 
-The predefined operators are `* / + - : ++ ∩ ∪ => ~> = ≠ < > ≤ ≥ ∈ ∉ ⊂ ∧ ∨`.
+The predefined operators are `* / + - : ++ ∩ ∩2 ∩3… ∪ ∪2 ∪3… => ~> = ≠ < > ≤ ≥ ∈ ∉ ⊂ ∧ ∨`.
 
 ### User-defined operators
 
@@ -309,28 +310,16 @@ These are the precedence levels and associativity of the predefined operators an
     <td>yes</td>
   </tr>
   <tr>
-    <td><code>∩</code></td>
+    <td><code>∩ ∩2 ∩3…</code></td>
     <td>6</td>
     <td>assoc</td>
     <td>yes</td>
   </tr>
   <tr>
-    <td><code>∩∩ ∩∩∩ …</code></td>
-    <td>6</td>
-    <td>assoc</td>
-    <td><a href="Extensions#recursive-union-and-intersection">yes</a></td>
-  </tr>
-  <tr>
-    <td><code>∪</code></td>
+    <td><code>∪ ∪2 ∪3…</code></td>
     <td>5</td>
     <td>assoc</td>
     <td>yes</td>
-  </tr>
-  <tr>
-    <td><code>∪∪ ∪∪∪ …</code></td>
-    <td>5</td>
-    <td>assoc</td>
-    <td><a href="Extensions#recursive-union-and-intersection">yes</a></td>
   </tr>
   <tr>
     <td><code>\</code></td>
@@ -576,7 +565,7 @@ There is no predefined set of all tuples, as there are no functions that operate
 
 ## Predefined infix functions
 
-The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ => ~> = ≠ < > ≤ ≥ ∈ ∉ ⊂ ∧ ∨`.
+The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∩2 ∩3… ∪ ∪2 ∪3… => ~> = ≠ < > ≤ ≥ ∈ ∉ ⊂ ∧ ∨`.
 
 ### Cons
 
@@ -604,7 +593,7 @@ A non-string sequence can be concat'ed with a string.
 (++) =
   {[]   -> s   -> s,
    x:xs -> s   -> x:(xs++s)}
- ∩ Seq  => Seq => Seq
+∩2 Seq  => Seq
 ```
 
 ### Union and intersection
@@ -616,6 +605,44 @@ The union operator `∪` can operate on non-set functions. The domain of `f ∪ 
 `∪` can be used to add missing keys to a fn so that it can be passed to another fn. E.g. if the argument to `f` must be a fn with keys `'foo'` and `'bar'`, then a fn `g` which may be missing keys `'foo'` or `'bar'` can be passed as an argument to `f` with some default values for the missing keys as `f (g ∪ {'foo' -> {}, 'bar' -> {}})`.
 
 The intersection operator can operate on non-set functions. The domain of `f ∩ g` is the intersection of the domains of `f` and `g`. The values of `f` take precedence over those of `g`.
+
+# Recursive union and intersection
+
+`∪2`,`∪3` etc. and `∩2`,`∩3` etc. are recursive union and intersection of functions.
+
+The recursive union and intersection operators are pre-defined, but could be defined in terms of `runion` and `rintersection`:
+
+```
+#infixa 5 ∪2
+#infixa 5 ∪3
+(∪2) = runion 2
+(∪3) = runion 3
+# etc.
+```
+
+```
+#infixa 6 ∩2
+#infixa 6 ∩3
+(∩2) = rintersection 2
+(∩3) = rintersection 3
+# etc.
+```
+
+```
+runion =
+  {1             -> (∪),
+   n ∈ Int | n>1 -> {f -> g  -> {x ∈ Dm f ∩ Dm g -> runion (n-1) (f x) (g x),
+                                 x ∈ Dm f        -> f x,
+                                 x ∈ Dm g        -> g x}}}
+```
+
+```
+rintersection =
+  {1            -> (∩),
+   n ∈ Int | n>1 -> {f -> g  -> {x ∈ Dm f ∩ Dm g -> rintersection (n-1) (f x) (g x)}}}
+```
+
+For a fn or set comprehension with `n` patterns in each clause, <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>runion n {&lt;<i>clause1</i>&gt;} {&lt;<i>clause2</i>&gt;}</code>.
 
 ### Restricted constant function
 
@@ -768,7 +795,7 @@ The right side of an integer-valued range can be `∞`, which is allowed because
 #infixl 4 \
 (\) =
   {A   -> B   -> {x ∈ A | x ∉ B}}
- ∩ Set => Set => Set
+∩2 Set => Set
 ```
 
 ### Superset
@@ -863,7 +890,7 @@ second = {s -> first (rest s)}
 take =
   {0   -> _    -> [],
    n   -> x:xs -> x : take (dec n) xs}
- ∩ Nat => Seq  => Seq
+∩2 Nat => Seq
 ```
 
 ### Higher order sequence functions
@@ -872,7 +899,7 @@ take =
 map =
   {_  -> []   -> [],
    f  -> x:xs -> f x : map f xs}
- ∩ Fn => Seq  => Seq
+∩2 Fn => Seq
 ```
 
 ```
@@ -880,7 +907,7 @@ filter =
   {_   -> []                     -> [],
    S   -> x:xs | r = filter S xs -> {| x ∈ S -> x:r,
                                              -> r}}
- ∩ Set => Seq                    => Seq
+∩2 Set => Seq
 ```
 
 ```
@@ -888,14 +915,14 @@ remove =
   {_   -> []                     -> [],
    S   -> x:xs | r = remove S xs -> {| x ∈ S -> r,
                                              -> x:r}}
- ∩ Set => Seq                    => Seq
+∩2 Set => Seq
 ```
 
 ```
 foldl =
   {_         -> z  -> []   -> z,
    f         -> z  -> x:xs -> foldl f (f z x) xs}
- ∩ (U~>U~>U) => U  => Seq  => Seq
+∩3 (U~>U~>U) => U  => Seq
 
 reduce = foldl
 ```
@@ -904,13 +931,13 @@ reduce = foldl
 foldr =
   {_         -> z -> []   -> z,
    f         -> z -> x:xs -> f x (foldr f z xs)}
- ∩ (U~>U~>U) => U => Seq  => Seq
+∩3 (U~>U~>U) => U => Seq
 ```
 
 ```
 mapcat =
   {f        -> s   -> reduce (++) [] (map f s)}
- ∩ (U~>Seq) => Seq => Seq
+∩2 (U~>Seq) => Seq
 ```
 
 ### Zip
@@ -930,7 +957,7 @@ zip =
   {[]   -> _    -> [],
    _    -> []   -> [],
    x:xs -> y:ys -> (x,y) : zip xs ys}
- ∩ Seq  => Seq  => SeqOf(U,U)
+∩2 Seq  => Seq
 ```
 
 The next definition is an example of declaring a type only for the cases that aren't implicitly typed, where the function has an overall non-dependent type.
@@ -994,7 +1021,7 @@ fact =
 fact =
   {0   -> 1,
    n   -> n * fact (dec n)}
- ∩ Nat => Nat
+ ∩ Nat
 ```
 
 # Non-ASCII syntactic elements
