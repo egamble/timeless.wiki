@@ -573,7 +573,7 @@ The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∩2 ∩
 
 A non-character object can be cons'ed onto a string.
 
-`:` is predefined so it can be used as a pattern, but it could have been defined in terms of `++` as:
+`:` is predefined so it can be used as a pattern, but it could be defined in terms of `++` as:
 
 ```
 #infixr 7 :
@@ -586,7 +586,7 @@ A non-character object can be cons'ed onto a string.
 
 A non-string sequence can be concat'ed with a string.
 
-`++` is predefined so it can be used as a pattern, but it could have been defined in terms of `:` as:
+`++` is predefined so it can be used as a pattern, but it could be defined in terms of `:` as:
 
 ```
 #infixa 7 ++
@@ -638,7 +638,7 @@ runion =
 
 ```
 rintersection =
-  {1            -> (∩),
+  {1             -> (∩),
    n ∈ Int | n>1 -> {f -> g  -> {x ∈ Dm f ∩ Dm g -> rintersection (n-1) (f x) (g x)}}}
 ```
 
@@ -646,7 +646,7 @@ For a fn or set comprehension with `n` patterns in each clause, <code>{&lt;<i>cl
 
 ### Restricted constant function
 
-`S => c` is the constant function, restricted to domain `S`, that always returns `c`. It is predefined, but could have been defined as:
+`S => c` is the constant function, restricted to domain `S`, that always returns `c`. It is predefined, but could be defined as:
 
 ```
 #infixa 7 =>
