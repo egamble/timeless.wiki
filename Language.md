@@ -68,7 +68,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Character conversion](#character-conversion)
 * [Library functions](#library-functions)
   * [Library sets and set-producing functions](#library-sets-and-set-producing-functions)
-    * [Natural numbers](#natural-numbers)
+    * [Sets of integers](#sets-of-integers)
     * [Sets of sets or sequences](#sets-of-sets-or-sequences)
   * [Library infix functions](#library-infix-functions)
     * [Function composition](#function-composition)
@@ -630,16 +630,18 @@ The recursive union and intersection operators are pre-defined, but could be def
 
 ```
 runion =
-  {1             -> (∪),
-   n ∈ Int | n>1 -> {f -> g  -> {x ∈ Dm f ∩ Dm g -> runion (n-1) (f x) (g x),
-                                 x ∈ Dm f        -> f x,
-                                 x ∈ Dm g        -> g x}}}
+  {1 -> (∪),
+   n -> {f -> g  -> {x ∈ Dm f ∩ Dm g -> runion (n-1) (f x) (g x),
+                     x ∈ Dm f        -> f x,
+                     x ∈ Dm g        -> g x}}}
+ ∩ PosInt
 ```
 
 ```
 rintersection =
-  {1             -> (∩),
-   n ∈ Int | n>1 -> {f -> g  -> {x ∈ Dm f ∩ Dm g -> rintersection (n-1) (f x) (g x)}}}
+  {1 -> (∩),
+   n -> {f -> g  -> {x ∈ Dm f ∩ Dm g -> rintersection (n-1) (f x) (g x)}}}
+ ∩ PosInt
 ```
 
 For a fn or set comprehension with `n` patterns in each clause, <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>runion n {&lt;<i>clause1</i>&gt;} {&lt;<i>clause2</i>&gt;}</code>.
@@ -713,10 +715,12 @@ These are definitions of fns that can be written in terms of predefined Timeless
 
 ## Library sets and set-producing functions
 
-### Natural numbers
+### Sets of integers
 
 ```
-Nat = {n ∈ Int | n≥0}
+Nat    = {n ∈ Int | n≥0}
+PosInt = {n ∈ Int | n>0}
+NegInt = {n ∈ Int | n<0}
 ```
 
 ### Sets of sets or sequences
