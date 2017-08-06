@@ -1,4 +1,4 @@
-Some possible extensions to Timeless. This document is written as if these extensions were part of the language, but they might not be useful enough.
+Some possible extensions to Timeless. These extensions might eventually be included in the language specification.
 
 # Table of Contents
 
