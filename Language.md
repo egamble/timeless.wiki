@@ -192,15 +192,19 @@ The literal syntax for tuples is <code>( &lt;<i>expr</i>&gt; <i>(</i>, &lt;<i>ex
 
 ## Function comprehension syntax
 
-Function comprehension syntax is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>clause</i>&gt;<i>)</i>* }</code>, where <code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt; <i>(</i>-> &lt;<i>pattern</i>&gt;<i>)</i>* | &lt;<i>guard</i>&gt; -> &lt;<i>value</i>&gt;</code>.
+Function comprehension syntax is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>clause</i>&gt;<i>)</i>* }</code>, where <code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>clause-pattern</i>&gt; &lt;<i>clause-guard</i>&gt; &lt;<i>clause-value</i>&gt;</code>.
 
-Both the pattern part of a clause, <code>&lt;<i>pattern</i>&gt; <i>(</i>-> &lt;<i>pattern</i>&gt;<i>)</i>*</code>, and the guard part, <code>| &lt;<i>guard</i>&gt;</code>, may be omitted.
+<code>&lt;<i>clause-pattern</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt; <i>(</i>-> &lt;<i>pattern</i>&gt;<i>)</i>*</code>. <code>&lt;<i>clause-guard</i>&gt;</code> is <code>| &lt;<i>guard</i>&gt;</code>. <code>&lt;<i>clause-value</i>&gt;</code> is <code>-> &lt;<i>value</i>&gt;</code>.
+
+Both <code>&lt;<i>clause-pattern</i>&gt;</code> and <code>&lt;<i>clause-guard</i>&gt;</code> may be omitted.
 
 All the clauses within a function comprehension that have any patterns must have the same number of patterns.
 
+The arrow <code>-></code> is not an operator. Syntactically the arrow has lower precedence than all operators.
+
 ## Set comprehension syntax
 
-Set comprehensions are fn comprehensions that omit the <code>-> &lt;<i>value</i>&gt;</code> expressions, since all the domain values map to `true`. Each clause in a set comprehension is either <code>&lt;<i>pattern</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt; | &lt;<i>guard</i>&gt;</code>.
+Set comprehensions are fn comprehensions with clauses that omit the <code>&lt;<i>clause-value</i>&gt;</code> part, since all of a set's domain values map to `true`. Each clause in a set comprehension has only one pattern, so a clause is either <code>&lt;<i>pattern</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt; | &lt;<i>guard</i>&gt;</code>.
 
 ## Empty function
 
