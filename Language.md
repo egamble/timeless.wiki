@@ -194,7 +194,11 @@ The literal syntax for tuples is <code>( &lt;<i>expr</i>&gt; <i>(</i>, &lt;<i>ex
 
 Function comprehension syntax is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>clause</i>&gt;<i>)</i>* }</code>, where <code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>clause-pattern</i>&gt; &lt;<i>clause-guard</i>&gt; &lt;<i>clause-value</i>&gt;</code>.
 
-<code>&lt;<i>clause-pattern</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt; <i>(</i>-> &lt;<i>pattern</i>&gt;<i>)</i>*</code>. <code>&lt;<i>clause-guard</i>&gt;</code> is <code>| &lt;<i>guard</i>&gt;</code>. <code>&lt;<i>clause-value</i>&gt;</code> is <code>-> &lt;<i>value</i>&gt;</code>.
+<code>&lt;<i>clause-pattern</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt; <i>(</i>-> &lt;<i>pattern</i>&gt;<i>)</i>*</code>.
+
+<code>&lt;<i>clause-guard</i>&gt;</code> is <code>| &lt;<i>guard</i>&gt;</code>.
+
+<code>&lt;<i>clause-value</i>&gt;</code> is <code>-> &lt;<i>value</i>&gt;</code>.
 
 Both <code>&lt;<i>clause-pattern</i>&gt;</code> and <code>&lt;<i>clause-guard</i>&gt;</code> may be omitted.
 
