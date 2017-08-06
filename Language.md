@@ -204,7 +204,7 @@ Both <code>&lt;<i>clause-pattern</i>&gt;</code> and <code>&lt;<i>clause-guard</i
 
 All the clauses within a function comprehension that have any patterns must have the same number of patterns.
 
-The arrow <code>-></code> is not an operator. Syntactically the arrow has lower precedence than all operators.
+The arrow <code>-></code> and guard indicator <code>|</code> are not operators. Syntactically they have lower precedence than all operators.
 
 ## Set comprehension syntax
 
