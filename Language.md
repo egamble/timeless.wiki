@@ -208,7 +208,7 @@ The arrow <code>-></code> and guard indicator <code>|</code> are not operators. 
 
 ## Set comprehension syntax
 
-Set comprehensions are fn comprehensions with clauses that omit the <code>&lt;<i>clause-value</i>&gt;</code> part, since all of a set's domain values map to `true`. Each clause in a set comprehension has only one pattern, so a clause is either <code>&lt;<i>pattern</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt; | &lt;<i>guard</i>&gt;</code>.
+Set comprehensions are fn comprehensions with clauses that omit the <code>&lt;<i>clause-value</i>&gt;</code> part, since all of a set's domain values map to `true`. Each clause in a set comprehension has exactly one pattern, so a clause is either <code>&lt;<i>pattern</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt; | &lt;<i>guard</i>&gt;</code>.
 
 ## Empty function
 
