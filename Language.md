@@ -55,8 +55,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Cons](#cons)
     * [Concatenation](#concatenation)
     * [Union and intersection](#union-and-intersection)
-    * [Recursive union and intersection](#recursive-union-and-intersection)
-    * [Restricted constant function](#restricted-constant-function)
+    * [Curried domain restriction](#curried-domain-restriction)
     * [Sets of functions](#sets-of-functions)
     * [Numeric comparison](#numeric-comparison)
     * [Set comparison](#set-comparison)
@@ -202,7 +201,7 @@ Function comprehension syntax is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>
 
 Both <code>&lt;<i>clause-pattern</i>&gt;</code> and <code>&lt;<i>clause-guard</i>&gt;</code> may be omitted.
 
-All the clauses within a function comprehension that have any patterns must have the same number of patterns.
+All the clauses within a function comprehension that have any patterns must have the same number of patterns. A clause with multiple patterns represents a curried function.
 
 The arrow <code>-></code> and guard indicator <code>|</code> are not operators. Syntactically they have lower precedence than all operators.
 
@@ -395,7 +394,7 @@ Evaluation of `⊂` operations is handled differently for different kinds of set
 
 Within a [clause](#function-comprehension-syntax), <code>&lt;<i>guard</i>&gt;</code> is a boolean-valued expression. A missing guard expression is implicitly `true`.
 
-All the clauses within a function comprehension that have any patterns must have the same number of patterns.
+All the clauses within a function comprehension that have any patterns must have the same number of patterns. A clause with multiple patterns represents a curried function.
 
 ### Function comprehensions with single patterns
 
@@ -421,7 +420,7 @@ The value expression can have multiple values for a given argument value. For ex
 
 A function comprehension with a single clause with multiple patterns is semantically equivalent to a comprehension with a clause with only the first pattern, where the value is a comprehension with the remaining patterns. E.g. <code>{&lt;<i>pattern1</i>&gt; -> &lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt; -> &lt;<i>value</i>&gt;}</code> is equivalent to <code>{&lt;<i>pattern1</i>&gt; -> {&lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt; -> &lt;<i>value</i>&gt;}}</code>.
 
-A comprehension with multiple clauses with multiple patterns can be thought of as the [recursive union](Extensions#recursive-union-and-intersection) of comprehensions with single clauses and multiple patterns.
+A comprehension with multiple clauses with multiple patterns can be thought of as the [recursive union](Extensions#recursive-union-and-intersection) of the curried functions represented by each clause.
 
 In practice, multiple-pattern comprehensions are evaluated in the same way as single-pattern comprehensions, where if any pattern fails to match its argument, evaluation falls through to the next clause.
 
@@ -614,47 +613,7 @@ The union operator `∪` can operate on non-set functions. The domain of `f ∪ 
 
 The intersection operator can operate on non-set functions. The domain of `f ∩ g` is the intersection of the domains of `f` and `g`. The values of `f` take precedence over those of `g`.
 
-# Recursive union and intersection
-
-`∪2`,`∪3` etc. and `∩2`,`∩3` etc. are recursive union and intersection of functions.
-
-The recursive union and intersection operators are pre-defined, but could be defined in terms of `runion` and `rintersection`:
-
-```
-#infixa 5 ∪2
-#infixa 5 ∪3
-(∪2) = runion 2
-(∪3) = runion 3
-# etc.
-```
-
-```
-#infixa 6 ∩2
-#infixa 6 ∩3
-(∩2) = rintersection 2
-(∩3) = rintersection 3
-# etc.
-```
-
-```
-runion =
-  {1 -> (∪),
-   n -> {f -> g  -> {x ∈ Dm f ∩ Dm g -> runion (n-1) (f x) (g x),
-                     x ∈ Dm f        -> f x,
-                     x ∈ Dm g        -> g x}}}
- ∩ PosInt
-```
-
-```
-rintersection =
-  {1 -> (∩),
-   n -> {f -> g  -> {x ∈ Dm f ∩ Dm g -> rintersection (n-1) (f x) (g x)}}}
- ∩ PosInt
-```
-
-For a fn or set comprehension with `n` patterns in each clause, <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>runion n {&lt;<i>clause1</i>&gt;} {&lt;<i>clause2</i>&gt;}</code>.
-
-### Restricted constant function
+### Curried domain restriction
 
 `S => c` is the constant function, restricted to domain `S`, that always returns `c`. It is predefined, but could be defined as:
 
