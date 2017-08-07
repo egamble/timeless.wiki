@@ -55,7 +55,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Cons](#cons)
     * [Concatenation](#concatenation)
     * [Union and intersection](#union-and-intersection)
-    * [Curried domain restriction](#curried-domain-restriction)
+    * [Domain restriction](#domain-restriction)
     * [Sets of functions](#sets-of-functions)
     * [Numeric comparison](#numeric-comparison)
     * [Set comparison](#set-comparison)
@@ -613,18 +613,9 @@ The union operator `∪` can operate on non-set functions. The domain of `f ∪ 
 
 The intersection operator can operate on non-set functions. The domain of `f ∩ g` is the intersection of the domains of `f` and `g`. The values of `f` take precedence over those of `g`.
 
-### Curried domain restriction
+### Domain restriction of curried fns
 
-`S => c` is the constant function, restricted to domain `S`, that always returns `c`. It is predefined, but could be defined as:
-
-```
-#infixa 7 =>
-(=>) = {S -> c -> {∈ S -> c}}
-```
-
-A set `S` is equal to `S => true`.
-
-`=>` is right-associative.
+`=>` is the [constant function operator](Recursive-set-operations#constant-function-operator). It is often used to restrict the [domains of a curried function](Recursive-set-operations#domain-restriction-of-curried-functions). For example, `{n ∈ Int -> c ∈ Char -> p ∈ Bool -> foo n c p}` is equivalent to `{n -> c -> p -> foo n c p} ∩ Int => Char => Bool`.
 
 ### Sets of functions
 

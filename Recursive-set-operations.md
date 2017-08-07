@@ -3,7 +3,7 @@
 * [Table of Contents](#table-of-contents)
 * [Recursive union and intersection](#recursive-union-and-intersection)
 * [Universal-arity syntactic sugar](#universal-arity-syntactic-sugar)
-* [Constant function](#constant-function)
+* [Constant function operator](#constant-function-operator)
 * [Domain restriction of curried functions](#domain-restriction-of-curried-functions)
 * [Formal definition of recursive union and intersection](#formal-definition-of-recursive-union-and-intersection)
 
@@ -24,13 +24,13 @@ Timeless does not provide a universal-arity union (or intersection) operator tha
 
 Timeless does provide syntactic sugar `∪` and `∩` which give the illusion of universal-arity union and intersection operators. At compile time, the right-hand side of `∪` and `∩` operations is analyzed to determine an intended arity, and the `∪` or `∩` is replaced by the operator of the determined arity.
 
-If the right side of a `∪` or `∩` operation is a function comprehension, the number of patterns determines the intended arity. If the right side is a `=>` [operation](#constant-function), the number of nested `=>` operators determines the intended arity. Otherwise, the arity is assumed to be one.
+If the right side of a `∪` or `∩` operation is a function comprehension, the number of patterns determines the intended arity. If the right side is a `=>` [operation](#constant-function-operator), the number of nested `=>` operators determines the intended arity. Otherwise, the arity is assumed to be one.
 
 If the right-hand side of a union or intersection operation indicates an arity different from what the programmer intends, the programmer must explicitly indicate the arity of the operator, rather than using `∪` or `∩`.
 
 The main Timeless language description uses `∪` or `∩` in all examples, rather than the operators with explicit arity, but such usage should be understood as syntactic sugar.
 
-# Constant function
+# Constant function operator
 
 `=>` is the constant function operator. `S => c` generates the constant function, restricted to domain `S`, that always returns `c`. `=>` is predefined, but could be defined as:
 
@@ -45,7 +45,7 @@ A set `S` is equal to `S => true`.
 
 # Domain restriction of curried functions
 
-The domain of a non-curried fn can be restricted by intersecting with a set. The domains of each argument of a curried fn can be restricted by recursively intersecting with a [constant fn](#constant-function), the values of which may be constant fns, etc.
+The domain of a non-curried fn can be restricted by intersecting with a set. The domains of each argument of a curried fn can be restricted by recursively intersecting with a [constant fn](#constant-function-operator), the values of which may be constant fns, etc.
 
 For example, `{n ∈ Int -> c ∈ Char -> p ∈ Bool -> foo n c p}` is equivalent to `{n -> c -> p -> foo n c p} ∩ Int => Char => Bool`. Note that in this example, the `∩` [syntactic sugar](#universal-arity-syntactic-sugar) will be replaced at compile time with a `∩3` operator, because the compiler will determine the intended arity to be three, based on the number of nested `=>` operations on the right-hand side of the intersection operation.
 
