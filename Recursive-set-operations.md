@@ -28,7 +28,7 @@ If the right side of a `∪` or `∩` operation is a function comprehension, the
 
 If the right-hand side of a union or intersection operation indicates an arity different from what the programmer intends, the programmer must explicitly indicate the arity of the operator, rather than using `∪` or `∩`.
 
-The main Timeless language description uses `∪` or `∩` in all examples, rather than the operators with explicit arity, but such usage should be understood as syntactic sugar.
+The main Timeless language description uses `∪` or `∩` in all examples, rather than operators with explicit arity, but such usage should be understood as syntactic sugar.
 
 # Constant function operator
 
