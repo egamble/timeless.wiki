@@ -10,7 +10,7 @@
 
 # Recursive union and intersection
 
-`∪1`,`∪2`,`∪3` etc. and `∩1`,`∩2`,`∩3` etc. are recursive union and intersection of functions.
+`∪1`,`∪2`,`∪3` etc. and `∩1`,`∩2`,`∩3` etc. are operators for recursive union and intersection of functions.
 
 Because function objects in Timeless have arity one, to define a function that can be applied to more than one argument, the function must be curried. A curried fn applied to its first argument returns another fn that can be applied to its second argument, etc.
 
