@@ -20,7 +20,7 @@ To extend or restrict curried fns in a manner similar to extending or restrictin
 
 # Universal-arity syntactic sugar
 
-Timeless does not provide a universal-arity union (or intersection) operator that would do the work of the entire family of recursive union (and intersection) operators by recurring exhaustively until no more recursion is possible. Such an operator would not be useful because, in many cases, the final values of curried fns are objects which are themselves fns, such a strings. Such final values are not intended to be combined in a recursive union or intersection.
+Timeless does not provide a universal-arity union (or intersection) operator that would do the work of the entire family of recursive union (or intersection) operators by recurring exhaustively until no more recursion is possible. Such an operator would not be useful because, in many cases, the final values of curried fns are objects which are themselves fns, such a strings. Such final values are not intended to be combined in a recursive union or intersection.
 
 Timeless does provide syntactic sugar, `∪` and `∩`, which gives the illusion of universal-arity union and intersection operators. At compile time, the right-hand side of `∪` and `∩` operations is analyzed to determine an intended arity, and the `∪` or `∩` is replaced by the operator of the determined arity.
 
