@@ -77,7 +77,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Superset](#superset)
   * [Library prefix functions](#library-prefix-functions)
     * [Identity](#identity)
-    * [Constant function](#constant-function)
+    * [Unrestricted constant function](#unrestricted-constant-function)
     * [Increment and decrement](#increment-and-decrement)
     * [Conditional](#conditional)
     * [Boolean negation](#boolean-negation)
@@ -598,9 +598,9 @@ A non-string sequence can be concat'ed with a string.
 ```
 #infixa 7 ++
 (++) =
-  {[]   -> s   -> s,
-   x:xs -> s   -> x:(xs++s)}
-∩  Seq  => Seq
+ {[]   -> s   -> s,
+  x:xs -> s   -> x:(xs++s)}
+∩ Seq  => Seq
 ```
 
 ### Union and intersection
@@ -758,8 +758,8 @@ The right side of an integer-valued range can be `∞`, which is allowed because
 ```
 #infixl 4 \
 (\) =
-  {A   -> B   -> {x ∈ A | x ∉ B}}
-∩2 Set => Set
+ {A   -> B   -> {x ∈ A | x ∉ B}}
+∩ Set => Set
 ```
 
 ### Superset
@@ -779,11 +779,13 @@ The right side of an integer-valued range can be `∞`, which is allowed because
 id = {x -> x}
 ```
 
-### Constant function
+### Unrestricted constant function
 
 ```
 const = {x -> y -> x}
 ```
+
+`const x` is equivalent to `U => x`.
 
 ### Increment and decrement
 
@@ -800,16 +802,16 @@ Note that `=` operations in the condition expression are equality tests, not ass
 
 ```
 if =
-  {cond -> then -> else | cond -> then,
-                               -> else}
+ {cond -> then -> else | cond -> then,
+                              -> else}
 ```
 
 ### Boolean negation
 
 ```
 ¬ =
-  {true  -> false,
-   false -> true}
+ {true  -> false,
+  false -> true}
 ```
 
 ### Logical implication
@@ -852,56 +854,56 @@ second = {s -> first (rest s)}
 
 ```
 take =
-  {0   -> _    -> [],
-   n   -> x:xs -> x : take (dec n) xs}
-∩2 Nat => Seq
+ {0   -> _    -> [],
+  n   -> x:xs -> x : take (dec n) xs}
+∩ Nat => Seq
 ```
 
 ### Higher order sequence functions
 
 ```
 map =
-  {_  -> []   -> [],
-   f  -> x:xs -> f x : map f xs}
-∩2 Fn => Seq
+ {_  -> []   -> [],
+  f  -> x:xs -> f x : map f xs}
+∩ Fn => Seq
 ```
 
 ```
 filter =
-  {_   -> []                     -> [],
-   S   -> x:xs | r = filter S xs -> {| x ∈ S -> x:r,
-                                             -> r}}
-∩2 Set => Seq
+ {_   -> []                     -> [],
+  S   -> x:xs | r = filter S xs -> {| x ∈ S -> x:r,
+                                            -> r}}
+∩ Set => Seq
 ```
 
 ```
 remove =
-  {_   -> []                     -> [],
-   S   -> x:xs | r = remove S xs -> {| x ∈ S -> r,
-                                             -> x:r}}
-∩2 Set => Seq
+ {_   -> []                     -> [],
+  S   -> x:xs | r = remove S xs -> {| x ∈ S -> r,
+                                            -> x:r}}
+∩ Set => Seq
 ```
 
 ```
 foldl =
-  {_         -> z  -> []   -> z,
-   f         -> z  -> x:xs -> foldl f (f z x) xs}
-∩3 (U~>U~>U) => U  => Seq
+ {_         -> z  -> []   -> z,
+  f         -> z  -> x:xs -> foldl f (f z x) xs}
+∩ (U~>U~>U) => U  => Seq
 
 reduce = foldl
 ```
 
 ```
 foldr =
-  {_         -> z -> []   -> z,
-   f         -> z -> x:xs -> f x (foldr f z xs)}
-∩3 (U~>U~>U) => U => Seq
+ {_         -> z -> []   -> z,
+  f         -> z -> x:xs -> f x (foldr f z xs)}
+∩ (U~>U~>U) => U => Seq
 ```
 
 ```
 mapcat =
-  {f        -> s   -> reduce (++) [] (map f s)}
-∩2 (U~>Seq) => Seq
+ {f        -> s   -> reduce (++) [] (map f s)}
+∩ (U~>Seq) => Seq
 ```
 
 ### Zip
@@ -912,34 +914,34 @@ The first two definitions use simple type assertions that cover all cases.
 
 ```
 zip =
-  {a ∈ Seq -> b ∈ Seq | a=[] ∨ b=[]     -> [],
-                      | a=x:xs ∧ b=y:ys -> (x,y) : zip xs ys}
+ {a ∈ Seq -> b ∈ Seq | a=[] ∨ b=[]     -> [],
+                     | a=x:xs ∧ b=y:ys -> (x,y) : zip xs ys}
 ```
 
 ```
 zip =
-  {[]   -> _    -> [],
-   _    -> []   -> [],
-   x:xs -> y:ys -> (x,y) : zip xs ys}
-∩2 Seq  => Seq
+ {[]   -> _    -> [],
+  _    -> []   -> [],
+  x:xs -> y:ys -> (x,y) : zip xs ys}
+∩ Seq  => Seq
 ```
 
 The next definition is an example of declaring a type only for the cases that aren't implicitly typed, where the function has an overall non-dependent type.
 
 ```
 zip =
-  {[]    -> ∈ Seq -> [],
-   ∈ Seq -> []    -> [],
-   x:xs  -> y:ys  -> (x,y) : zip xs ys}
+ {[]    -> ∈ Seq -> [],
+  ∈ Seq -> []    -> [],
+  x:xs  -> y:ys  -> (x,y) : zip xs ys}
 ```
 
 The last definition has no explicit type assertions, thereby allowing one argument to be a non-sequence when the other argument is `[]`, which means the function has a dependent type.
 
 ```
 zip =
-  {[]   -> _    -> [],
-   _    -> []   -> [],
-   x:xs -> y:ys -> (x,y) : zip xs ys}
+ {[]   -> _    -> [],
+  _    -> []   -> [],
+  x:xs -> y:ys -> (x,y) : zip xs ys}
 ```
 
 # Source files
@@ -977,15 +979,15 @@ Examples:
 
 ```
 fact =
-  {0       -> 1,
-   n ∈ Nat -> n * fact (dec n)}
+ {0       -> 1,
+  n ∈ Nat -> n * fact (dec n)}
 ```
 
 ```
 fact =
-  {0   -> 1,
-   n   -> n * fact (dec n)}
- ∩ Nat
+ {0   -> 1,
+  n   -> n * fact (dec n)}
+∩ Nat
 ```
 
 # Non-ASCII syntactic elements
