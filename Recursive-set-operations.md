@@ -47,7 +47,7 @@ A set `S` is equal to `S => true`.
 
 The domain of a non-curried fn can be restricted by intersecting with a set. The domains of each argument of a curried fn can be restricted by recursively intersecting with a [constant fn](#constant-function), the values of which may be constant fns, etc.
 
-For example, `{n ∈ Int -> c ∈ Char -> p ∈ Bool -> foo n c p}` is equivalent to `{n -> c -> p -> foo n c p} ∩ Int => Char => Bool`. Note that in this example, the `∩` [syntactic sugar](#universal-arity-syntactic-sugar) will be replaced at compile time with a `∩3` operator, because the compiler determines the intended arity to be three, based on the number of nested `=>` operations on the right-hand side of the intersection operation.
+For example, `{n ∈ Int -> c ∈ Char -> p ∈ Bool -> foo n c p}` is equivalent to `{n -> c -> p -> foo n c p} ∩ Int => Char => Bool`. Note that in this example, the `∩` [syntactic sugar](#universal-arity-syntactic-sugar) will be replaced at compile time with a `∩3` operator, because the compiler will determine the intended arity to be three, based on the number of nested `=>` operations on the right-hand side of the intersection operation.
 
 # Formal definition of recursive union and intersection
 
