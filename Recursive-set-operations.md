@@ -14,7 +14,7 @@
 
 Because the fundamental function objects in Timeless have arity one, functions of higher arity must be _curried_. A _curried_ fn applied to its first argument returns another fn that can be applied to its second argument, etc.
 
-A non-curried fn can be extended by union with another non-curried fn. Likewise, the domain of a non-curried fn can be restricted by intersection with another non-curried fn.
+The domain of a non-curried fn can be extended or restricted by union or intersection with another non-curried fn.
 
 To extend or restrict curried fns in a similar manner to extension or restriction of non-curried fns, Timeless provides a family of recursive union and intersection operators. The `∪1` and `∩1` operators provide the basic [union and intersection](Language#union-and-intersection) operations for non-curried fns. The `∪2` and `∩2` operators combine curried fns of two arguments, `∪3` and `∩3` combine curried fns of three arguments, etc.
 
