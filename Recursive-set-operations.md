@@ -4,8 +4,8 @@
 * [Recursive union and intersection](#recursive-union-and-intersection)
 * [Universal-arity syntactic sugar](#universal-arity-syntactic-sugar)
 * [Constant function operator](#constant-function-operator)
-* [Domain restriction of curried functions](#domain-restriction-of-curried-functions)
-* [Formal definition of recursive union and intersection](#formal-definition-of-recursive-union-and-intersection)
+* [Domain restriction](#domain-restriction)
+* [Formal definition of recursive set operators](#formal-definition-of-recursive-set-operators)
 
 
 # Recursive union and intersection
@@ -43,13 +43,13 @@ A set `S` is equal to `S => true`.
 
 `=>` is right-associative.
 
-# Domain restriction of curried functions
+# Domain restriction
 
 The domain of a non-curried fn can be restricted by intersecting with a set. The domains of each argument of a curried fn can be restricted by recursively intersecting with a [constant fn](#constant-function-operator), the values of which may be constant fns, etc.
 
 For example, `{n ∈ Int -> c ∈ Char -> p ∈ Bool -> foo n c p}` is equivalent to `{n -> c -> p -> foo n c p} ∩ Int => Char => Bool`. Note that in this example, the `∩` [syntactic sugar](#universal-arity-syntactic-sugar) will be replaced at compile time with a `∩3` operator, because the compiler will determine the intended arity to be three, based on the number of nested `=>` operations on the right-hand side of the intersection operation.
 
-# Formal definition of recursive union and intersection
+# Formal definition of recursive set operators
 
 The recursive union and intersection operators are pre-defined, but could be defined in terms of `runion` and `rintersection`:
 

@@ -420,7 +420,7 @@ The value expression can have multiple values for a given argument value. For ex
 
 A function comprehension with a single clause with multiple patterns is semantically equivalent to a comprehension with a clause with only the first pattern, where the value is a comprehension with the remaining patterns. E.g. <code>{&lt;<i>pattern1</i>&gt; -> &lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt; -> &lt;<i>value</i>&gt;}</code> is equivalent to <code>{&lt;<i>pattern1</i>&gt; -> {&lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt; -> &lt;<i>value</i>&gt;}}</code>.
 
-A comprehension with multiple clauses with multiple patterns can be thought of as the [recursive union](Extensions#recursive-union-and-intersection) of the curried functions represented by each clause.
+A comprehension with multiple clauses with multiple patterns can be thought of as the [recursive union](Recursive-set-operations#recursive-union-and-intersection) of the curried functions represented by each clause.
 
 In practice, multiple-pattern comprehensions are evaluated in the same way as single-pattern comprehensions, where if any pattern fails to match its argument, evaluation falls through to the next clause.
 
@@ -605,17 +605,19 @@ A non-string sequence can be concat'ed with a string.
 
 ### Union and intersection
 
-`∪` and `∩` are union and intersection of sets.
+`∪` and `∩` are union and intersection of functions, including sets.
 
-The union operator `∪` can operate on non-set functions. The domain of `f ∪ g` is the union of the domains of `f` and `g`. When the domains of `f` and `g` overlap, the values of `f` take precedence over those of `g`. This implies that for a fn or set comprehension with a single pattern in each clause, <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>{&lt;<i>clause1</i>&gt;} ∪ {&lt;<i>clause2</i>&gt;}</code>.
+The domain of `f ∪ g` is the union of the domains of `f` and `g`. When the domains of `f` and `g` overlap, the values of `f` take precedence over those of `g`. This implies that for a fn or set comprehension with a single pattern in each clause, <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>{&lt;<i>clause1</i>&gt;} ∪ {&lt;<i>clause2</i>&gt;}</code>.
+
+The domain of `f ∩ g` is the intersection of the domains of `f` and `g`. The values of `f` take precedence over those of `g`.
 
 `∪` can be used to add missing keys to a fn so that it can be passed to another fn. E.g. if the argument to `f` must be a fn with keys `'foo'` and `'bar'`, then a fn `g` which may be missing keys `'foo'` or `'bar'` can be passed as an argument to `f` with some default values for the missing keys as `f (g ∪ {'foo' -> {}, 'bar' -> {}})`.
 
-The intersection operator can operate on non-set functions. The domain of `f ∩ g` is the intersection of the domains of `f` and `g`. The values of `f` take precedence over those of `g`.
+### Domain restriction
 
-### Domain restriction of curried fns
+The intersection operator can be used to restrict the domain of a fn comprehension. For example, `{n ∈ Int -> foo n}` is equivalent to `{n -> foo n} ∩ Int`.
 
-`=>` is the [constant function operator](Recursive-set-operations#constant-function-operator). It is often used to restrict the [domains of a curried function](Recursive-set-operations#domain-restriction-of-curried-functions). For example, `{n ∈ Int -> c ∈ Char -> p ∈ Bool -> foo n c p}` is equivalent to `{n -> c -> p -> foo n c p} ∩ Int => Char => Bool`.
+`=>` is the [constant function operator](Recursive-set-operations#constant-function-operator). It can be used to restrict the [domains of a curried function](Recursive-set-operations#domain-restriction). For example, `{n ∈ Int -> c ∈ Char -> p ∈ Bool -> foo n c p}` is equivalent to `{n -> c -> p -> foo n c p} ∩ Int => Char => Bool`.
 
 ### Sets of functions
 
