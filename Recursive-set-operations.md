@@ -12,7 +12,7 @@
 
 `∪1`,`∪2`,`∪3`, ... and `∩1`,`∩2`,`∩3`, ... are operators for recursive union and intersection of functions.
 
-Because the fundamental function objects in Timeless have arity one, functions of higher arity must be curried. A curried fn applied to its first argument returns another fn that can be applied to its second argument, etc.
+Because the fundamental function objects in Timeless have arity one, functions of higher arity must be _curried_. A _curried_ fn applied to its first argument returns another fn that can be applied to its second argument, etc.
 
 A non-curried fn can be extended by union with another non-curried fn. Likewise, the domain of a non-curried fn can be restricted by intersection with another non-curried fn.
 
