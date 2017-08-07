@@ -16,7 +16,7 @@ Because the fundamental function objects in Timeless have arity one, functions o
 
 The domain of a non-curried fn can be extended or restricted by union or intersection with another non-curried fn.
 
-To extend or restrict curried fns in a manner similar to extending or restricting non-curried fns, Timeless provides a family of recursive union and intersection operators. `∪1` and `∩1` are the basic [union and intersection](Language#union-and-intersection) operators for non-curried fns. `∪2` and `∩2` operators combine curried fns of arity two, `∪3` and `∩3` combine curried fns of arity three, etc.
+To extend or restrict curried fns in a manner similar to extending or restricting non-curried fns, Timeless provides a family of recursive union and intersection operators. `∪1` and `∩1` are the basic [union and intersection](Language#union-and-intersection) operators for non-curried fns. `∪2` and `∩2` operate on curried fns of arity two, `∪3` and `∩3` operate on curried fns of arity three, etc.
 
 # Universal-arity syntactic sugar
 
