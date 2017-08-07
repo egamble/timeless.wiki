@@ -24,7 +24,7 @@ Timeless does not provide a universal-arity union (or intersection) operator tha
 
 Timeless does provide syntactic sugar `∪` and `∩` which give the illusion of universal-arity union and intersection operators. At compile time, the right-hand side of `∪` and `∩` operations is analyzed to determine an intended arity, and the `∪` or `∩` is replaced by the operator of the determined arity.
 
-If the right side of a `∪` or `∩` operation is a function comprehension, the number of patterns in the clauses determines the intended arity. If the right side is a `=>` [operation](#constant-function), the number of nested `=>` operators determines the intended arity. Otherwise, the arity is determined to be one.
+If the right side of a `∪` or `∩` operation is a function comprehension, the number of patterns in the clauses determines the intended arity. If the right side is a `=>` [operation](#constant-function), the number of nested `=>` operators determines the intended arity. Otherwise, the arity is assumed to be one.
 
 If the right-hand side of a union or intersection operation indicates an arity different from what the programmer intends, the programmer must explicitly indicate the arity of the operator, rather than using `∪` or `∩`.
 
