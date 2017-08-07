@@ -241,7 +241,7 @@ Second, <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> in a pattern, where
 
 ### Predefined operators
 
-The predefined operators are `* / + - : ++ ∩ ∩2 ∩3… ∪ ∪2 ∪3… => ~> = ≠ < > ≤ ≥ ∈ ∉ ⊂ ∧ ∨`.
+The predefined operators are `* / + - : ++ ∩ ∪ => ~> = ≠ < > ≤ ≥ ∈ ∉ ⊂ ∧ ∨`.
 
 ### User-defined operators
 
@@ -317,13 +317,13 @@ These are the precedence levels and associativity of the predefined operators an
     <td>yes</td>
   </tr>
   <tr>
-    <td><code>∩ ∩2 ∩3…</code></td>
+    <td><code>∩</code></td>
     <td>6</td>
     <td>assoc</td>
     <td>yes</td>
   </tr>
   <tr>
-    <td><code>∪ ∪2 ∪3…</code></td>
+    <td><code>∪</code></td>
     <td>5</td>
     <td>assoc</td>
     <td>yes</td>
@@ -572,7 +572,7 @@ There is no predefined set of all tuples, as there are no functions that operate
 
 ## Predefined infix functions
 
-The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∩2 ∩3… ∪ ∪2 ∪3… => ~> = ≠ < > ≤ ≥ ∈ ∉ ⊂ ∧ ∨`.
+The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ => ~> = ≠ < > ≤ ≥ ∈ ∉ ⊂ ∧ ∨`.
 
 ### Cons
 
@@ -600,7 +600,7 @@ A non-string sequence can be concat'ed with a string.
 (++) =
   {[]   -> s   -> s,
    x:xs -> s   -> x:(xs++s)}
-∩2 Seq  => Seq
+∩  Seq  => Seq
 ```
 
 ### Union and intersection
