@@ -53,7 +53,7 @@ For example, `{n ∈ Int -> c ∈ Char -> p ∈ Bool -> foo n c p}` is equivalen
 
 # Formal definition of recursive set operators
 
-The recursive union and intersection operators are pre-defined, but could be defined in terms of `runion` and `rintersection`:
+The recursive union and intersection operators are predefined, but could be defined in terms of `runion` and `rintersection`:
 
 ```
 #infixa 5 ∪1
