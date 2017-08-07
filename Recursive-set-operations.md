@@ -77,14 +77,14 @@ The recursive union and intersection operators are predefined, but could be defi
 
 ```
 runion =
-  {1               -> {S -> T -> {x | x ∈ S ∨ x ∈ T}},
-   n ∈ Int | n > 1 -> {f -> g -> {x | x ∈ Dm f ∧ x ∈ Dm g -> runion (n-1) (f x) (g x),
-                                  x ∈ Dm f                -> f x,
-                                  x ∈ Dm g                -> g x}}}
+ {1               -> {S -> T -> {x | x ∈ S ∨ x ∈ T}},
+  n ∈ Int | n > 1 -> {f -> g -> {x | x ∈ Dm f ∧ x ∈ Dm g -> runion (n-1) (f x) (g x),
+                                 x ∈ Dm f                -> f x,
+                                 x ∈ Dm g                -> g x}}}
 ```
 
 ```
 rintersection =
-  {1               -> {S -> T -> {x | x ∈ S ∧ x ∈ T}},
-   n ∈ Int | n > 1 -> {f -> g -> {x | x ∈ Dm f ∧ x ∈ Dm g -> rintersection (n-1) (f x) (g x)}}}
+ {1               -> {S -> T -> {x | x ∈ S ∧ x ∈ T}},
+  n ∈ Int | n > 1 -> {f -> g -> {x | x ∈ Dm f ∧ x ∈ Dm g -> rintersection (n-1) (f x) (g x)}}}
 ```
