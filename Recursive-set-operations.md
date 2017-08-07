@@ -32,7 +32,9 @@ The main Timeless language description uses `∪` or `∩` in all examples, rath
 
 # Constant function operator
 
-`=>` is the constant function operator. `S => c` generates the constant function, restricted to domain `S`, that always returns `c`. `=>` is predefined, but could be defined as:
+`=>` is the constant function operator. `S => c` generates the constant function, restricted to domain `S`, that always returns `c`.
+
+`=>` is predefined, but could be defined as:
 
 ```
 #infixa 7 =>
