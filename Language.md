@@ -37,7 +37,6 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Comments](#comments)
 * [Semantics](#semantics)
   * [Application semantics](#application-semantics)
-  * [Set membership semantics](#set-membership-semantics)
   * [Function comprehension semantics](#function-comprehension-semantics)
     * [Function comprehensions with single patterns](#function-comprehensions-with-single-patterns)
     * [Function comprehensions with multiple patterns](#function-comprehensions-with-multiple-patterns)
@@ -97,7 +96,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
 
 # Data types
 
-There are five fundamental types of objects: numbers, booleans, characters, functions (called "fns") and tuples. Sets and sequences are subtypes of functions, and strings are a subtype of sequences.
+There are six fundamental types of objects: numbers, booleans, characters, functions (called "fns"), sets and tuples. Sequences are a subtype of functions, and strings are a subtype of sequences.
 
 ## Numbers
 
@@ -135,7 +134,7 @@ Strings are sequences of characters. Strings can be applied in the same way as o
 
 ## Sets
 
-Sets are functions that map all domain values to `true`. There are both predefined and user-defined sets. Predefined sets include `U`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Seq`, and `Str`. Sets are primarily useful in assertions.
+There are both predefined and user-defined sets. Predefined sets include `U`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Seq`, and `Str`. Sets are primarily useful in assertions.
 
 ## Tuples
 
@@ -207,13 +206,15 @@ The arrow <code>-></code> and guard indicator <code>|</code> are not operators. 
 
 ## Set comprehension syntax
 
-Set comprehensions are fn comprehensions with clauses that omit the <code>&lt;<i>clause-value</i>&gt;</code> part, since all of a set's domain values map to `true`. Each clause in a set comprehension has exactly one pattern, so a clause is either <code>&lt;<i>pattern</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt; | &lt;<i>guard</i>&gt;</code>.
+Set comprehension syntax is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>clause</i>&gt;<i>)</i>* }</code>, where <code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt; | &lt;<i>guard</i>&gt;</code>.
 
-## Empty function
+## Empty literals
 
-The empty fn (and empty set) is denoted `{}`.
+The literal empty set is denoted `{}`.
 
-The literal empty sequence `[]` and literal empty strings `''` and `""` are technically equal to the empty fn `{}`. Nonetheless, the compiler considers `[]` a sequence and `''` and `""` as strings for purposes of type inference.
+The literal empty sequence `[]` and literal empty strings `''` and `""` are technically equal. Nonetheless, the compiler considers `[]` a sequence and `''` and `""` as strings for purposes of type inference.
+
+There is no literal for empty fns in general.
 
 ## Application syntax
 
@@ -376,19 +377,13 @@ Note that the predefined numeric and equality operators `= ≠ < > ≤ ≥` are 
 
 ## Comments
 
-Characters following a `#` on a line are comments, except for `#use`, `#name`, and `#infix<|a|l|r>`.
+Characters following a `#` on a line are comments, except for `#load`, `#name`, and `#infix<|a|l|r>`.
 
 # Semantics
 
 ## Application semantics
 
-Sets, sequences and strings can be applied, as they are functions. Tuples of fns can be applied to tuples of the same arity.
-
-## Set membership semantics
-
-A set is a fn that maps all domain values to `true`. An operation `x ∈ S`, where `S` is a set, is evaluated by applying `S ∪ {_ -> false}` to `x`. An `∈` operation is undefined rather than `false` if either of the operands is undefined.
-
-Evaluation of `⊂` operations is handled differently for different kinds of sets, e.g. predefined sets, sets of constants, power sets, etc.
+Sequences and strings can be applied, as they are functions. Tuples of fns can be applied to tuples of the same arity.
 
 ## Function comprehension semantics
 
@@ -448,6 +443,8 @@ At compile time, an embedded assertion is replaced in the <code>&lt;<i>pattern</
 
 The left side of an embedded assertion will often be the wildcard name `_`. The left side expression can be omitted entirely if the assertion is surrounded by parens. Thus, <code>(∈ &lt;<i>expr</i>&gt;)</code> in a pattern is equivalent to <code>(_ ∈ &lt;<i>expr</i>&gt;)</code>. This is an exception to the [section interpretation](#partial-application-of-operators) for operators. The parens can be omitted in the same cases that parens can be omitted for right sections.
 
+The left side of an embedded assertion can contain embedded assertions. An embedded assertion that is immediately nested in another embedded assertion must be surrounded with parens.
+
 Examples:
 
 <table>
@@ -474,6 +471,10 @@ Examples:
   <tr>
     <td><code>{x>0 -> -x}</code></td>
     <td><code>{x | x>0 -> -x}</code></td>
+  </tr>
+  <tr>
+    <td><code>{(∈ Int) >0}</code></td>
+    <td><code>{n | n ∈ Int ∧ n > 0}</code></td>
   </tr>
   <tr>
     <td><code>{(a ∈ Str, b ∈ Str) -> a++b}</code></td>
@@ -637,6 +638,8 @@ The numeric and equality comparison operators `= ≠ < > ≤ ≥` can be chained
 
 The right side of `∈` and `∉`, and each side of `⊂`, must be a set. Tuples of sets are considered Cartesian products of sets, which enables assertions such as `(n,s) ∈ (Int,Str)`.
 
+Evaluation of `⊂` operations is handled differently for different kinds of sets, e.g. predefined sets, sets of constants, power sets, etc.
+
 ### Boolean operators
 
 `∧`, `∨` apply only to booleans.
@@ -671,7 +674,7 @@ One way to express the image of a set `S` under a fn `f` is `Im(f ∩ S)`.
 
 # Library functions
 
-These are definitions of fns that can be written in terms of predefined Timeless objects. Such definitions are imported via `#use`. The particular names chosen here are referenced elsewhere in this document, but could be changed as they are not built in to the compiler.
+These are definitions of fns that can be written in terms of predefined Timeless objects. Such definitions are imported via `#load`. The particular names chosen here are referenced elsewhere in this document, but could be changed as they are not built in to the compiler.
 
 ## Library sets and set-producing functions
 
@@ -954,7 +957,7 @@ Timeless source files typically have a `.tl` extension.
 
 ## Importing definitions from another file
 
-If `#use` is the first token on a line, what follows on the line must be a path to one or more Timeless source or object files. The path can be either absolute or relative to the folder containing the current file. The path may contain globs. The path must not include a `.tl` extension. Not including the extension makes paths simpler, but also allows the compiler to import either source or object files.
+If `#load` is the first token on a line, what follows on the line must be a path to one or more Timeless source or object files. The path can be either absolute or relative to the folder containing the current file. The path may contain globs. The path must not include a `.tl` extension. Not including the extension makes paths simpler, but also allows the compiler to import either source or object files.
 
 Importing a file brings the imported global (top-level) definitions into the current namespace. If a name `foo` is defined in the current file, it doesn't affect any name `foo` with local scope in an imported file, but produces an error if there is a top-level `foo` in the imported file.
 
