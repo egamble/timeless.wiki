@@ -427,7 +427,7 @@ As a special case, a comprehension whose first clause has no patterns is equival
 
 ## Set comprehension semantics
 
-Set comprehensions have the same semantics as fn comprehensions, but where every clause has an implicit `true` value.
+Set comprehensions have similar semantics to fn comprehensions, where every clause has one pattern.
 
 ## Shadowing and closures
 
