@@ -949,9 +949,9 @@ zip =
 
 # Source files
 
-A Timeless source file contains global (top-level) assertions of the form <code>&lt;<i>name</i>&gt; = &lt;<i>expr</i>&gt;</code>. The assertions are order-independent.
+A Timeless source file contains global (top-level) assertions. The assertions are order-independent.
 
-Top-level assertions must be separated by at least one newline.
+A newline can terminate an expression at top level. Therefore, if a newline occurs between the left and right sides of a top-level function application, the application must be surrounded by parens.
 
 Timeless source files typically have a `.tl` extension.
 
