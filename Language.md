@@ -473,7 +473,7 @@ Examples:
     <td><code>{x | x>0 -> -x}</code></td>
   </tr>
   <tr>
-    <td><code>{(∈ Int) >0}</code></td>
+    <td><code>{(∈ Int) > 0}</code></td>
     <td><code>{n | n ∈ Int ∧ n > 0}</code></td>
   </tr>
   <tr>
