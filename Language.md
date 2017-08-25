@@ -234,116 +234,98 @@ It is an error for a predefined name to appear in an `#infix<|a|l|r>` declaratio
 
 ### Precedence and associativity table
 
-These are the precedence levels and associativity of the predefined operators and of the library operators defined so far:
+These are the precedence levels and associativity of the predefined operators:
 
 <table>
   <tr>
     <th>operators</th>
     <th>precedence level</th>
     <th>associativity</th>
-    <th>predefined?</th>
   </tr>
   <tr>
     <td><code>∘</code></td>
     <td>11</td>
     <td>assoc</td>
-    <td>no</td>
   </tr>
   <tr>
     <td><code>*</code></td>
     <td>10</td>
     <td>assoc</td>
-    <td>yes</td>
   </tr>
   <tr>
     <td><code>/</code></td>
     <td>10</td>
     <td>left-assoc</td>
-    <td>yes</td>
   </tr>
   <tr>
     <td><code>+</code></td>
     <td>9</td>
     <td>assoc</td>
-    <td>yes</td>
   </tr>
   <tr>
     <td><code>-</code></td>
     <td>9</td>
     <td>left-assoc</td>
-    <td>yes</td>
   </tr>
   <tr>
     <td><code>..</code></td>
     <td>8</td>
     <td>non-assoc</td>
-    <td>no</td>
   </tr>
   <tr>
     <td><code>:</code></td>
     <td>7</td>
     <td>right-assoc</td>
-    <td>yes</td>
   </tr>
   <tr>
     <td><code>++</code></td>
     <td>7</td>
     <td>assoc</td>
-    <td>yes</td>
   </tr>
   <tr>
     <td><code>=></code></td>
     <td>7</td>
     <td>right-assoc</td>
-    <td>yes</td>
   </tr>
   <tr>
     <td><code>∩</code></td>
     <td>6</td>
     <td>assoc</td>
-    <td>yes</td>
   </tr>
   <tr>
     <td><code>∪</code></td>
     <td>5</td>
     <td>assoc</td>
-    <td>yes</td>
   </tr>
   <tr>
     <td><code>\</code></td>
     <td>4</td>
     <td>left-assoc</td>
-    <td>no</td>
   </tr>
   <tr>
     <td><code>~></code></td>
     <td>3</td>
     <td>right-assoc</td>
-    <td>yes</td>
   </tr>
   <tr>
     <td><code>= ≠ &lt; &gt; ≤ ≥ ∈ ∉ ⊂ ⊃</code></td>
     <td>3</td>
     <td>non-assoc</td>
-    <td>yes</td>
   </tr>
   <tr>
     <td><code>∧</code></td>
     <td>2</td>
     <td>assoc</td>
-    <td>yes</td>
   </tr>
   <tr>
     <td><code>∨</code></td>
     <td>1</td>
     <td>assoc</td>
-    <td>yes</td>
   </tr>
   <tr>
     <td><code>$</code></td>
     <td>0</td>
     <td>right-assoc</td>
-    <td>no</td>
   </tr>
 </table>
 
