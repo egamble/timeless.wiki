@@ -178,7 +178,7 @@ Function comprehension syntax is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>
 
 Both <code>&lt;<i>clause-pattern</i>&gt;</code> and <code>&lt;<i>clause-guard</i>&gt;</code> may be omitted.
 
-The <code>&lt;<i>guard</i>&gt;</code> may be written as several boolean expressions separated by newlines, which are joined together by implicit `∧` operators. This implies that if a newline occurs between the left and right sides of a fn application at the top level of the guard, the application must be surrounded by parens.
+The <code>&lt;<i>guard</i>&gt;</code> may be written as several expressions separated by newlines, which are joined together by implicit `∧` operators. This implies that if a newline occurs between the left and right sides of a fn application at the top level of the guard, the application must be surrounded by parens.
 
 All the clauses within a function comprehension that have any patterns must have the same number of patterns. A clause with multiple patterns represents a curried function.
 
