@@ -1,4 +1,4 @@
-These are definitions of fns and sets that can be written in terms of predefined Timeless objects. These definitions could be collected into a library file to be concatenated with other source file before loading.
+These are useful definitions of fns and sets that could be collected into a library file to be concatenated with other source files before loading.
 
 ## Table of Contents
 
