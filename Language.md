@@ -515,7 +515,7 @@ The first approach yields a simple contract which can make programming easier ("
 
 The third approach, omitting type assertions, means the code can be more efficient for all cases, but can also change the the type of the function to a [dependent type](https://en.wikipedia.org/wiki/Dependent_type), making static type checking difficult. Untyped cases can be especially efficient when the value of an argument isn't used, so a lazy value doesn't have to be forced just to check its type.
 
-Functions described in this document generally follow either the first or second approach. The three approaches are illustrated in the definition of [`zip`](#zip).
+Functions described in this document generally follow either the first or second approach. The three approaches are illustrated in the definition of [`zip`](Library#zip).
 
 # Predefined names
 
