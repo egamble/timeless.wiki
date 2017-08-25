@@ -713,7 +713,7 @@ One way to express the image of a set `S` under a fn `f` is `Im(f ∩ S)`.
 
 A Timeless source file contains a single global (top-level) assertion. The top level assertion may be written as several assertions separated by newlines, which are joined together by implicit `∧` operators. This implies that if a newline occurs between the left and right sides of a function application at the top level of a file, the application must be surrounded by parens.
 
-Currently, libraries are included with a source file by concatenating the files before loading. Some useful library definitions are [here](Library).
+Currently, libraries are included by concatenating with a source file before loading. Some useful library definitions are [here](Library).
 
 Other examples of Timeless code are [here](Examples).
 
