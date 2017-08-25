@@ -678,8 +678,6 @@ There is a prefix unary fn `-` (numeric negation) which can be distinguished fro
 
 The image of `a..b` is the set of integers or characters from `a` to `b`. The image of a sequence is exactly the elements of the sequence.
 
-Since sets are functions in Timeless, a set `S` is equal to `Im S`.
-
 One way to express the image of a set `S` under a fn `f` is `Im(f ∩ S)`.
 
 ### Cardinality
