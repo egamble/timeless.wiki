@@ -1,6 +1,4 @@
-These are definitions of fns and sets that can be written in terms of predefined Timeless objects. The particular names chosen here are referenced elsewhere in this document, but could be changed as they are not built in to the compiler.
-
-These definitions can be collected into a library file to be concatenated with other source file before loading.
+These are definitions of fns and sets that can be written in terms of predefined Timeless objects. These definitions could be collected into a library file to be concatenated with other source file before loading.
 
 ## Table of Contents
 
