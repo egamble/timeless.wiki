@@ -5,3 +5,5 @@ Welcome to the Timeless wiki!
 * [Extensions](Extensions)
 * [Interpreter](Interpreter)
 * [Editor](Editor)
+* [Library](Library)
+* [Examples](Examples)

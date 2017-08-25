@@ -48,50 +48,28 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Evaluation and backtracking](#evaluation-and-backtracking)
   * [Type checking and inference](#type-checking-and-inference)
   * [Type policy](#type-policy)
-* [Predefined functions](#predefined-functions)
+* [Predefined names](#predefined-names)
   * [Predefined sets](#predefined-sets)
   * [Predefined infix functions](#predefined-infix-functions)
     * [Cons](#cons)
     * [Concatenation](#concatenation)
     * [Union and intersection](#union-and-intersection)
+    * [Set difference](#set-difference)
     * [Domain restriction](#domain-restriction)
     * [Sets of functions](#sets-of-functions)
     * [Numeric comparison](#numeric-comparison)
     * [Set comparison](#set-comparison)
     * [Boolean operators](#boolean-operators)
-  * [Predefined prefix functions](#predefined-prefix-functions)
-    * [Numeric negation](#numeric-negation)
-    * [Domain and image](#domain-and-image)
-    * [Cardinality](#cardinality)
-    * [Character conversion](#character-conversion)
-* [Library functions](#library-functions)
-  * [Library sets and set-producing functions](#library-sets-and-set-producing-functions)
-    * [Sets of integers](#sets-of-integers)
-    * [Sets of sets or sequences](#sets-of-sets-or-sequences)
-  * [Library infix functions](#library-infix-functions)
     * [Function composition](#function-composition)
     * [Function application operator](#function-application-operator)
     * [Range](#range)
-    * [Set difference](#set-difference)
-    * [Superset](#superset)
-  * [Library prefix functions](#library-prefix-functions)
-    * [Identity](#identity)
-    * [Unrestricted constant function](#unrestricted-constant-function)
-    * [Increment and decrement](#increment-and-decrement)
-    * [Conditional](#conditional)
+  * [Predefined prefix functions](#predefined-prefix-functions)
+    * [Numeric negation](#numeric-negation)
     * [Boolean negation](#boolean-negation)
-    * [Logical implication](#logical-implication)
-    * [Flip](#flip)
-    * [Sequence extraction](#sequence-extraction)
-    * [Higher order sequence functions](#higher-order-sequence-functions)
-    * [Zip](#zip)
+    * [Domain and image](#domain-and-image)
+    * [Cardinality](#cardinality)
+    * [Character conversion](#character-conversion)
 * [Source files](#source-files)
-  * [Importing definitions from another file](#importing-definitions-from-another-file)
-  * [Command line programs](#command-line-programs)
-* [Parser combinators](#parser-combinators)
-  * [A parser that recognizes S-expressions and builds an AST](https://github.com/egamble/timeless/blob/master/src/tl/sexp.tl)
-  * [A parser that recognizes composite-length strings](https://github.com/egamble/timeless/blob/master/src/tl/composite.tl)
-* [Factorial example](#factorial-example)
 * [Non-ASCII syntactic elements](#non-ascii-syntactic-elements)
 
 # Data types
@@ -200,6 +178,8 @@ Function comprehension syntax is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>
 
 Both <code>&lt;<i>clause-pattern</i>&gt;</code> and <code>&lt;<i>clause-guard</i>&gt;</code> may be omitted.
 
+The <code>&lt;<i>guard</i>&gt;</code> may be written as several boolean expressions separated by newlines, which are joined together by implicit `∧` operators. This implies that if a newline occurs between the left and right sides of a fn application at the top level of the guard, the application must be surrounded by parens.
+
 All the clauses within a function comprehension that have any patterns must have the same number of patterns. A clause with multiple patterns represents a curried function.
 
 The arrow <code>-></code> and guard indicator <code>|</code> are not operators. Syntactically they have lower precedence than all operators.
@@ -242,7 +222,7 @@ Second, <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> in a pattern, where
 
 ### Predefined operators
 
-The predefined operators are `* / + - : ++ ∩ ∪ => ~> = ≠ < > ≤ ≥ ∈ ∉ ⊂ ∧ ∨`.
+The predefined operators are `* / + - : ++ ∩ ∪ => ~> = ≠ < > ≤ ≥ ∈ ∉ ⊂ ⊃ ∧ ∨`.
 
 ### User-defined operators
 
@@ -342,16 +322,10 @@ These are the precedence levels and associativity of the predefined operators an
     <td>yes</td>
   </tr>
   <tr>
-    <td><code>= ≠ &lt; &gt; ≤ ≥ ∈ ∉ ⊂</code></td>
+    <td><code>= ≠ &lt; &gt; ≤ ≥ ∈ ∉ ⊂ ⊃</code></td>
     <td>3</td>
     <td>non-assoc</td>
     <td>yes</td>
-  </tr>
-  <tr>
-    <td><code>⊃</code></td>
-    <td>3</td>
-    <td>non-assoc</td>
-    <td>no</td>
   </tr>
   <tr>
     <td><code>∧</code></td>
@@ -377,7 +351,7 @@ Note that the predefined numeric and equality operators `= ≠ < > ≤ ≥` are 
 
 ## Comments
 
-Characters following a `#` on a line are comments, except for `#load`, `#name`, and `#infix<|a|l|r>`.
+Characters following a `#` on a line are comments, except for `#name`, and `#infix<|a|l|r>`.
 
 # Semantics
 
@@ -437,7 +411,7 @@ However, another kind of shadowing is possible. Fn and set comprehensions are cl
 
 ## Embedded assertions
 
-An _embedded assertion_ is an expression of the form <code>&lt;<i>expr1</i>&gt; &lt;<i>op</i>&gt; &lt;<i>expr2</i>&gt;</code>, where <code>&lt;<i>op</i>&gt;</code> is a predefined comparison operator, i.e. `= ≠ < > ≤ ≥ ∉ ∈ ⊂`, within the <code>&lt;<i>pattern</i>&gt;</code> of a clause.
+An _embedded assertion_ is an expression of the form <code>&lt;<i>expr1</i>&gt; &lt;<i>op</i>&gt; &lt;<i>expr2</i>&gt;</code>, where <code>&lt;<i>op</i>&gt;</code> is a predefined comparison operator, i.e. `= ≠ < > ≤ ≥ ∉ ∈ ⊂ ⊃`, within the <code>&lt;<i>pattern</i>&gt;</code> of a clause.
 
 At compile time, an embedded assertion is replaced in the <code>&lt;<i>pattern</i>&gt;</code> with a generated name <code>&lt;<i>name</i>&gt;</code>. The <code>&lt;<i>guard</i>&gt;</code> is then replaced with <code>&lt;<i>guard</i>&gt; ∧ &lt;<i>name</i>&gt; = &lt;<i>expr1</i>&gt; ∧ &lt;<i>name</i>&gt; &lt;<i>op</i>&gt; &lt;<i>expr2</i>&gt;</code>. No expression inside an embedded assertion is treated as an embedded assertion.
 
@@ -561,19 +535,21 @@ The third approach, omitting type assertions, means the code can be more efficie
 
 Functions described in this document generally follow either the first or second approach. The three approaches are illustrated in the definition of [`zip`](#zip).
 
-# Predefined functions
+# Predefined names
 
-Predefined fns are built in to the Timeless compiler, i.e. they are not themselves written in Timeless. Some fns are predefined for efficiency and some because they can't be defined as Timeless code.
+Predefined names are built in to the Timeless language, i.e. they are not themselves written in Timeless. Some names are predefined for efficiency and some because they can't be defined as Timeless code.
+
+Some useful definitions that are not built in to the language are [here](Library).
 
 ## Predefined sets
 
-The names of the predefined sets are: `U`, `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Seq`, `Str`.
+The predefined set names are: `U`, `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Seq`, `Str`.
 
 There is no predefined set of all tuples, as there are no functions that operate on tuples of all arities. However, tuples of fns are in `Fn`, and tuples of sets are in `Set`.
 
 ## Predefined infix functions
 
-The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ => ~> = ≠ < > ≤ ≥ ∈ ∉ ⊂ ∧ ∨`.
+The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ => ~> = ≠ < > ≤ ≥ ∈ ∉ ⊂ ⊃ ∧ ∨`.
 
 ### Cons
 
@@ -581,7 +557,7 @@ The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ => ~
 
 A non-character object can be cons'ed onto a string.
 
-`:` is predefined so it can be used as a pattern, but it could be defined in terms of `++` as:
+`:` is predefined, but it could be defined in terms of `++` as:
 
 ```
 #infixr 7 :
@@ -594,7 +570,7 @@ A non-character object can be cons'ed onto a string.
 
 A non-string sequence can be concat'ed with a string.
 
-`++` is predefined so it can be used as a pattern, but it could be defined in terms of `:` as:
+`++` is predefined, but it could be defined in terms of `:` as:
 
 ```
 #infixa 7 ++
@@ -613,6 +589,19 @@ The domain of `f ∪ g` is the union of the domains of `f` and `g`. When the dom
 The domain of `f ∩ g` is the intersection of the domains of `f` and `g`. The values of `f` take precedence over those of `g`.
 
 `∪` can be used to add missing keys to a fn so that it can be passed to another fn. E.g. if the argument to `f` must be a fn with keys `'foo'` and `'bar'`, then a fn `g` which may be missing keys `'foo'` or `'bar'` can be passed as an argument to `f` with some default values for the missing keys as `f (g ∪ {'foo' -> {}, 'bar' -> {}})`.
+
+### Set difference
+
+`\` is set difference, a.k.a. relative complement of sets.
+
+`\` is predefined, but it could be defined as:
+
+```
+#infixl 4 \
+(\) =
+ {A   -> B   -> {x ∈ A | x ∉ B}}
+∩ Set => Set
+```
 
 ### Domain restriction
 
@@ -634,15 +623,63 @@ The numeric and equality comparison operators `= ≠ < > ≤ ≥` can be chained
 
 ### Set comparison
 
-`∈`, `∉` and `⊂` are _member of_, _not member of_ and _subset of_.
+`∈`, `∉`, `⊂` and `⊃` are _member of_, _not member of_, _subset of_ and _superset of_.
 
-The right side of `∈` and `∉`, and each side of `⊂`, must be a set. Tuples of sets are considered Cartesian products of sets, which enables assertions such as `(n,s) ∈ (Int,Str)`.
+The right side of `∈` and `∉`, and each side of `⊂` and `⊃`, must be a set. Tuples of sets are considered Cartesian products of sets, which enables assertions such as `(n,s) ∈ (Int,Str)`.
 
-Evaluation of `⊂` operations is handled differently for different kinds of sets, e.g. predefined sets, sets of constants, power sets, etc.
+Evaluation of `⊂` and `⊃` operations is handled differently for different kinds of sets, e.g. predefined sets, sets of constants, power sets, etc.
 
 ### Boolean operators
 
 `∧`, `∨` apply only to booleans.
+
+### Function composition
+
+`f ∘ g` is the composition of fns `f` and `g`. Thus `(f ∘ g) x` is equivalent to `f (g x)`. `∘` is associative.
+
+`∘` is predefined, but it could be defined as:
+
+```
+#infixa 10 ∘
+(∘) = {f -> g -> x -> f (g x)}
+```
+
+### Function application operator
+
+`f $ g $ x` is equivalent to `f (g x)`.
+
+`$` is predefined, but it could be defined as:
+
+```
+#infixr 0 $
+($) = {f -> x -> f x}
+```
+
+### Range
+
+`a..b` generates a sequence of integers or characters from `a` to `b` inclusive, where `a≤b` or `intChar a ≤ intChar b`. `a` and `b` must have the same type. `..` is non-associative.
+
+The right side of an integer-valued range can be `∞`, which is allowed because of lazy evaluation.
+
+`..` is predefined, but it could be defined as:
+
+```
+#infix 8 ..
+(..) =
+  {m ∈ Int ->
+    {m -> [m],
+     n ∈ Int
+       | m<n
+       -> m:(inc m..n)},
+
+   c ∈ Char ->
+    {c -> [c],
+     d ∈ Char
+       | m=charInt(c)
+         n=charInt(d)
+         m<n
+       -> c:(intChar(inc m)..d)}}
+```
 
 ## Predefined prefix functions
 
@@ -672,326 +709,15 @@ One way to express the image of a set `S` under a fn `f` is `Im(f ∩ S)`.
 
 `charInt` converts a character to an Unicode code point integer. `intChar` is the inverse of `charInt`.
 
-# Library functions
-
-These are definitions of fns that can be written in terms of predefined Timeless objects. Such definitions are imported via `#load`. The particular names chosen here are referenced elsewhere in this document, but could be changed as they are not built in to the compiler.
-
-## Library sets and set-producing functions
-
-### Sets of integers
-
-```
-Nat    = {n ∈ Int | n≥0}
-PosInt = {n ∈ Int | n>0}
-NegInt = {n ∈ Int | n<0}
-```
-
-### Sets of sets or sequences
-
-`SetOf` and `SeqOf` are fns that are applied to a set and return a set. E.g.:
-
-* `SetOf Num` is the set of sets of numbers
-* `SetOf (SetOf Int)` is the set of sets of sets of integers
-* `SeqOf Int` is the set of sequences with integer values
-
-```
-SetOf = {S -> {T | T ⊂ S}}
-```
-
-```
-SeqOf = {S -> {s ∈ Seq | Im s ⊂ S}}
-```
-
-Alternatively:
-
-```
-SeqOf = {S -> Seq ∩ (Nat ~> S)}
-```
-
-## Library infix functions
-
-The library infix functions, a.k.a. operators, defined so far are: `∘ $ .. \ ⊃`. 
-
-### Function composition
-
-`f ∘ g` is the composition of fns `f` and `g`. Thus `(f ∘ g) x` is equivalent to `f (g x)`. `∘` is associative.
-
-```
-#infixa 10 ∘
-(∘) = {f -> g -> x -> f (g x)}
-```
-
-### Function application operator
-
-`f $ g $ x` is equivalent to `f (g x)`.
-
-```
-#infixr 0 $
-($) = {f -> x -> f x}
-```
-
-### Range
-
-`a..b` generates a sequence of integers or characters from `a` to `b` inclusive, where `a≤b` or `intChar a ≤ intChar b`. `a` and `b` must have the same type. `..` is non-associative.
-
-The right side of an integer-valued range can be `∞`, which is allowed because of lazy evaluation.
-
-```
-#infix 8 ..
-(..) =
-  {m ∈ Int ->
-    {m -> [m],
-     n ∈ Int
-       | m<n
-       -> m:(inc m..n)},
-
-   c ∈ Char ->
-    {c -> [c],
-     d ∈ Char
-       | m=charInt(c) ∧
-         n=charInt(d) ∧
-         m<n
-       -> c:(intChar(inc m)..d)}}
-```
-
-### Set difference
-
-`\` is set difference, a.k.a. relative complement of sets.
-
-```
-#infixl 4 \
-(\) =
- {A   -> B   -> {x ∈ A | x ∉ B}}
-∩ Set => Set
-```
-
-### Superset
-
-`⊃` is _superset of_.
-
-```
-#infix 3 ⊃
-(⊃) = flip (⊂)
-```
-
-## Library prefix functions
-
-### Identity
-
-```
-id = {x -> x}
-```
-
-### Unrestricted constant function
-
-```
-const = {x -> y -> x}
-```
-
-`const x` is equivalent to `U => x`.
-
-### Increment and decrement
-
-```
-inc = {x -> x+1}
-dec = {x -> x-1}
-```
-
-### Conditional
-
-`if` can be a function because Timeless is [non-strict](http://en.wikipedia.org/wiki/Strict_programming_language) and application arguments are lazily evaluated.
-
-Note that `=` operations in the condition expression are equality tests, not assignments.
-
-```
-if =
- {cond -> then -> else | cond -> then,
-                              -> else}
-```
-
-### Boolean negation
-
-```
-¬ =
- {true  -> false,
-  false -> true}
-```
-
-### Logical implication
-
-```
-implies = {p -> q -> ¬p ∨ q}
-```
-
-### Flip
-
-```
-flip = {f -> a -> b -> f b a}
-```
-
-### Sequence extraction
-
-```
-first = {x:_ -> x}
-```
-
-```
-rest = {_:xs -> xs}
-```
-
-Three equivalent definitions of `second`:
-
-```
-second = {_:x:_ -> x}
-```
-
-```
-second = {s | len s ≥ 2 -> first (rest s)}
-```
-
-The Timeless compiler can infer that `s` has length ≥ 2 from the domains of `first` and `rest`, so the definition of `second` can be simply:
-
-```
-second = {s -> first (rest s)}
-```
-
-```
-take =
- {0   -> _    -> [],
-  n   -> x:xs -> x : take (dec n) xs}
-∩ Nat => Seq
-```
-
-### Higher order sequence functions
-
-```
-map =
- {_  -> []   -> [],
-  f  -> x:xs -> f x : map f xs}
-∩ Fn => Seq
-```
-
-```
-filter =
- {_   -> []                     -> [],
-  S   -> x:xs | r = filter S xs -> {| x ∈ S -> x:r,
-                                            -> r}}
-∩ Set => Seq
-```
-
-```
-remove =
- {_   -> []                     -> [],
-  S   -> x:xs | r = remove S xs -> {| x ∈ S -> r,
-                                            -> x:r}}
-∩ Set => Seq
-```
-
-```
-foldl =
- {_         -> z  -> []   -> z,
-  f         -> z  -> x:xs -> foldl f (f z x) xs}
-∩ (U~>U~>U) => U  => Seq
-
-reduce = foldl
-```
-
-```
-foldr =
- {_         -> z -> []   -> z,
-  f         -> z -> x:xs -> f x (foldr f z xs)}
-∩ (U~>U~>U) => U => Seq
-```
-
-```
-mapcat =
- {f        -> s   -> reduce (++) [] (map f s)}
-∩ (U~>Seq) => Seq
-```
-
-### Zip
-
-Several definitions of `zip` are given, illustrating various approaches to [type policy](#type-policy).
-
-The first two definitions use simple type assertions that cover all cases.
-
-```
-zip =
- {a ∈ Seq -> b ∈ Seq | a=[] ∨ b=[]     -> [],
-                     | a=x:xs ∧ b=y:ys -> (x,y) : zip xs ys}
-```
-
-```
-zip =
- {[]   -> _    -> [],
-  _    -> []   -> [],
-  x:xs -> y:ys -> (x,y) : zip xs ys}
-∩ Seq  => Seq
-```
-
-The next definition is an example of declaring a type only for the cases that aren't implicitly typed, where the function has an overall non-dependent type.
-
-```
-zip =
- {[]    -> ∈ Seq -> [],
-  ∈ Seq -> []    -> [],
-  x:xs  -> y:ys  -> (x,y) : zip xs ys}
-```
-
-The last definition has no explicit type assertions, thereby allowing one argument to be a non-sequence when the other argument is `[]`, which means the function has a dependent type.
-
-```
-zip =
- {[]   -> _    -> [],
-  _    -> []   -> [],
-  x:xs -> y:ys -> (x,y) : zip xs ys}
-```
-
 # Source files
 
-A Timeless source file contains global (top-level) assertions. The assertions are order-independent.
+A Timeless source file contains a single global (top-level) assertion. The top level assertion may be written as several assertions separated by newlines, which are joined together by implicit `∧` operators. This implies that if a newline occurs between the left and right sides of a function application at the top level of a file, the application must be surrounded by parens.
 
-A newline can terminate an expression at top level. Therefore, if a newline occurs between the left and right sides of a top-level function application, the application must be surrounded by parens.
+Currently, libraries are included with a source file by concatenating the files before loading. Some useful library definitions are [here](Library).
+
+Other examples of Timeless code are [here](Examples).
 
 Timeless source files typically have a `.tl` extension.
-
-## Importing definitions from another file
-
-If `#load` is the first token on a line, what follows on the line must be a path to one or more Timeless source or object files. The path can be either absolute or relative to the folder containing the current file. The path may contain globs. The path must not include a `.tl` extension. Not including the extension makes paths simpler, but also allows the compiler to import either source or object files.
-
-Importing a file brings the imported global (top-level) definitions into the current namespace. If a name `foo` is defined in the current file, it doesn't affect any name `foo` with local scope in an imported file, but produces an error if there is a top-level `foo` in the imported file.
-
-## Command line programs
-
-When Timeless code is run from the command line (rather than a REPL) there is a predefined name `stdin`, which is bound to a lazy string of indefinite length, potentially infinite. The source file must bind the name `stdout` to a string-valued expression, usually involving `stdin`. Simple examples are `stdout = "Hello, world!"` and `stdout = stdin`.
-
-The compiler will arrange to output intermediate results to `stdout` at appropriate times. Regardless of what intermediate results have already been output, if the program reaches a point where all the remaining expressions to evaluate are undefined, the program stops and errors. 
-
-Only one string is output to `stdout`, even if there is more than one value of the `stdout` expression.
-
-# Parser combinators
-
-Timeless is well suited for writing parser combinators that recognize and transform sequences, e.g. transforming `stdin` to `stdout`. Function or set comprehensions with patterns containing `++` operations can recognize inputs via backtracking search.
-
-Examples:
-
-* [A parser that recognizes S-expressions and builds an AST](https://github.com/egamble/timeless/blob/master/src/tl/sexp.tl)
-* [A parser that recognizes composite-length strings](https://github.com/egamble/timeless/blob/master/src/tl/composite.tl)
-
-# Factorial example
-
-```
-fact =
- {0       -> 1,
-  n ∈ Nat -> n * fact (dec n)}
-```
-
-```
-fact =
- {0   -> 1,
-  n   -> n * fact (dec n)}
-∩ Nat
-```
 
 # Non-ASCII syntactic elements
 
