@@ -666,19 +666,10 @@ The right side of an integer-valued range can be `∞`, which is allowed because
 ```
 #infix 8 ..
 (..) =
-  {m ∈ Int ->
-    {m -> [m],
-     n ∈ Int
-       | m<n
-       -> m:(inc m..n)},
-
-   c ∈ Char ->
-    {c -> [c],
-     d ∈ Char
-       | m=charInt(c)
-         n=charInt(d)
-         m<n
-       -> c:(intChar(inc m)..d)}}
+{m ∈ Int -> n ∈ Int   | m = n -> [m],
+                      | m < n -> m:((inc m)..n),
+ c ∈ Char -> d ∈ Char | c = d -> [c],
+                      | charInt(c) < charInt(d) -> c:(intChar(inc m)..d)}
 ```
 
 ## Predefined prefix functions
@@ -686,6 +677,16 @@ The right side of an integer-valued range can be `∞`, which is allowed because
 ### Numeric negation
 
 There is a prefix unary fn `-` (numeric negation) which be distinguished from the binary operator `-`, if necessary, by surrounding both the prefix `-` and its argument with parens, e.g. `(-x)`. As in Haskell, this is an exception to the section syntax, so that `(-x)` is not a right section of the operator `-`.
+
+### Boolean negation
+
+`¬` applies only to booleans.
+
+`¬` is predefined, but it could be defined as:
+
+```
+¬ = {true -> false, false -> true}
+```
 
 ### Domain and image
 
