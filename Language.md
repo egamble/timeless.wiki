@@ -669,7 +669,7 @@ The right side of an integer-valued range can be `∞`, which is allowed because
 {m ∈ Int -> n ∈ Int   | m = n -> [m],
                       | m < n -> m:((inc m)..n),
  c ∈ Char -> d ∈ Char | c = d -> [c],
-                      | charInt(c) < charInt(d) -> c:(intChar(inc m)..d)}
+                      | charInt c < charInt d -> c:(intChar(inc m)..d)}
 ```
 
 ## Predefined prefix functions
