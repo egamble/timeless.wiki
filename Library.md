@@ -1,4 +1,4 @@
-These are useful definitions of sets and functions that could be collected into a library file to be concatenated with other source files before loading.
+These are useful definitions of sets and functions that can be collected into a library file to be concatenated with other source files before loading.
 
 ## Table of Contents
 
