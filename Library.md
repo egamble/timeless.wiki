@@ -177,7 +177,7 @@ mapcat =
 
 ### Zip
 
-Several definitions of `zip` are given, illustrating various approaches to [type policy](#type-policy).
+Several definitions of `zip` are given, illustrating various approaches to [type policy](Language#type-policy).
 
 The first two definitions use simple type assertions that cover all cases.
 
