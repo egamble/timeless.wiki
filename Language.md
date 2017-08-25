@@ -557,7 +557,7 @@ The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ => ~
 
 A non-character object can be cons'ed onto a string.
 
-`:` is predefined, but it could be defined in terms of `++` as:
+`:` is predefined, but could be defined in terms of `++` as:
 
 ```
 #infixr 7 :
@@ -570,7 +570,7 @@ A non-character object can be cons'ed onto a string.
 
 A non-string sequence can be concat'ed with a string.
 
-`++` is predefined, but it could be defined in terms of `:` as:
+`++` is predefined, but could be defined in terms of `:` as:
 
 ```
 #infixa 7 ++
@@ -594,7 +594,7 @@ The domain of `f ∩ g` is the intersection of the domains of `f` and `g`. The v
 
 `\` is set difference, a.k.a. relative complement of sets.
 
-`\` is predefined, but it could be defined as:
+`\` is predefined, but could be defined as:
 
 ```
 #infixl 4 \
@@ -637,7 +637,7 @@ Evaluation of `⊂` and `⊃` operations is handled differently for different ki
 
 `f ∘ g` is the composition of fns `f` and `g`. Thus `(f ∘ g) x` is equivalent to `f (g x)`. `∘` is associative.
 
-`∘` is predefined, but it could be defined as:
+`∘` is predefined, but could be defined as:
 
 ```
 #infixa 10 ∘
@@ -648,7 +648,7 @@ Evaluation of `⊂` and `⊃` operations is handled differently for different ki
 
 `f $ g $ x` is equivalent to `f (g x)`.
 
-`$` is predefined, but it could be defined as:
+`$` is predefined, but could be defined as:
 
 ```
 #infixr 0 $
@@ -661,7 +661,7 @@ Evaluation of `⊂` and `⊃` operations is handled differently for different ki
 
 The right side of an integer-valued range can be `∞`, which is allowed because of lazy evaluation.
 
-`..` is predefined, but it could be defined as:
+`..` is predefined, but could be defined as:
 
 ```
 #infix 8 ..
@@ -682,7 +682,7 @@ There is a prefix unary fn `-` (numeric negation) which be distinguished from th
 
 `¬` applies only to booleans.
 
-`¬` is predefined, but it could be defined as:
+`¬` is predefined, but could be defined as:
 
 ```
 ¬ = {true -> false, false -> true}
