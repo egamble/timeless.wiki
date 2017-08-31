@@ -415,32 +415,32 @@ Examples:
     <th>is equivalent to</th>
   </tr>
   <tr>
-    <td><code>{∈ Int}</code></td>
-    <td><code>{n | n ∈ Int}</code></td>
+    <td><code>{∈Int}</code></td>
+    <td><code>{n | n ∈Int}</code></td>
   </tr>
   <tr>
-    <td><code>{_ ∈ Int}</code></td>
-    <td><code>{n | n ∈ Int}</code></td>
+    <td><code>{_ ∈Int}</code></td>
+    <td><code>{n | n ∈Int}</code></td>
   </tr>
   <tr>
-    <td><code>{n ∈ Int -> inc n}</code></td>
-    <td><code>{n | n ∈ Int -> inc n}</code></td>
+    <td><code>{n ∈Int -> inc n}</code></td>
+    <td><code>{n | n ∈Int -> inc n}</code></td>
   </tr>
   <tr>
-    <td><code>{n ∈ Int | i = inc n -> i}</code></td>
-    <td><code>{n | n ∈ Int ∧ i = inc n -> i}</code></td>
+    <td><code>{n ∈Int | i = inc n -> i}</code></td>
+    <td><code>{n | n ∈Int ∧ i = inc n -> i}</code></td>
   </tr>
   <tr>
     <td><code>{x>0 -> -x}</code></td>
     <td><code>{x | x>0 -> -x}</code></td>
   </tr>
   <tr>
-    <td><code>{(∈ Int) > 0}</code></td>
-    <td><code>{n | n ∈ Int ∧ n > 0}</code></td>
+    <td><code>{(∈Int) > 0}</code></td>
+    <td><code>{n | n ∈Int ∧ n > 0}</code></td>
   </tr>
   <tr>
-    <td><code>{(a ∈ Str, b ∈ Str) -> a++b}</code></td>
-    <td><code>{(a,b) | a ∈ Str ∧ b ∈ Str -> a++b}</code></td>
+    <td><code>{(a ∈Str, b ∈Str) -> a++b}</code></td>
+    <td><code>{(a,b) | a ∈Str ∧ b ∈Str -> a++b}</code></td>
   </tr>
   <tr>
     <td><code>{(a,b) ∈ (Str,Str) -> a++b}</code></td>
@@ -586,18 +586,18 @@ The domain of `f ∩ g` is the intersection of the domains of `f` and `g`. The v
 ```
 #infixl 4 \
 (\) = Set+>Set ∩
-{A -> B -> {x ∈ A | x ∉ B}}
+{A -> B -> {x ∈A | x ∉B}}
 ```
 
 ### Domain restriction
 
-The intersection operator can be used to restrict the domain of a fn comprehension. For example, `{n ∈ Int -> foo n}` is equivalent to `{n -> foo n} ∩ Int`.
+The intersection operator can be used to restrict the domain of a fn comprehension. For example, `{n ∈Int -> foo n}` is equivalent to `{n -> foo n} ∩ Int`.
 
-`+>` is the [constant function operator](Recursive-set-operations#constant-function-operator). It can be used to restrict the [domains of a curried function](Recursive-set-operations#domain-restriction). For example, `{n ∈ Int -> c ∈ Char -> p ∈ Bool -> foo n c p}` is equivalent to `{n -> c -> p -> foo n c p} ∩ Int +> Char +> Bool`.
+`+>` is the [constant function operator](Recursive-set-operations#constant-function-operator). It can be used to restrict the [domains of a curried function](Recursive-set-operations#domain-restriction). For example, `{n ∈Int -> c ∈Char -> p ∈Bool -> foo n c p}` is equivalent to `{n -> c -> p -> foo n c p} ∩ Int +> Char +> Bool`.
 
 ### Sets of functions
 
-`A ~> B` is the set of all fns with domain a subset of `A` and image a subset of `B`. Thus, if `f ∈ A ~> B`, `f` is a partial function from `A` into `B`.
+`A ~> B` is the set of all fns with domain a subset of `A` and image a subset of `B`. Thus, if `f ∈A ~> B`, `f` is a partial function from `A` into `B`.
 
 `Fn` is equivalent to `U ~> U`.
 
@@ -652,10 +652,10 @@ The right side of an integer-valued range can be `∞`, which is allowed because
 ```
 #infix 8 ..
 (..) =
-{m ∈ Int -> n ∈ Int
+{m ∈Int -> n ∈Int
     | m = n -> [m],
     | m < n -> m:(inc m .. n),
- c ∈ Char -> d ∈ Char
+ c ∈Char -> d ∈Char
     | c = d  -> [c],
     | charInt c < charInt d -> c:(intChar(inc m) .. d)}
 ```
