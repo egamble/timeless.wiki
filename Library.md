@@ -122,8 +122,7 @@ second = {s -> first (rest s)}
 ```
 
 ```
-take =
-Nat+>Seq ∩
+take = Nat+>Seq ∩
 {0 -> _    -> [],
  n -> x:xs -> x : take (dec n) xs}
 ```
@@ -131,31 +130,27 @@ Nat+>Seq ∩
 ### Higher order sequence functions
 
 ```
-map =
-Fn+>Seq ∩
+map = Fn+>Seq ∩
 {_ -> []   -> [],
  f -> x:xs -> f x : map f xs}
 ```
 
 ```
-filter =
-Set+>Seq ∩
+filter = Set+>Seq ∩
 {_ -> []                     -> [],
  S -> x:xs | r = filter S xs -> {| x ∈ S -> x:r,
                                          -> r}}
 ```
 
 ```
-remove =
-Set+>Seq ∩
+remove = Set+>Seq ∩
 {_ -> []                     -> [],
  S -> x:xs | r = remove S xs -> {| x ∈ S -> r,
                                          -> x:r}}
 ```
 
 ```
-foldl =
-(U~>U~>U)+>U+>Seq ∩
+foldl = (U~>U~>U)+>U+>Seq ∩
 {_ -> z -> []   -> z,
  f -> z -> x:xs -> foldl f (f z x) xs}
 
@@ -163,15 +158,13 @@ reduce = foldl
 ```
 
 ```
-foldr =
-(U~>U~>U)+>U+>Seq ∩
+foldr = (U~>U~>U)+>U+>Seq ∩
 {_ -> z -> []   -> z,
  f -> z -> x:xs -> f x (foldr f z xs)}
 ```
 
 ```
-mapcat =
-(U~>Seq)+>Seq ∩
+mapcat = (U~>Seq)+>Seq ∩
 {f -> s -> reduce (++) [] (map f s)}
 ```
 
@@ -183,14 +176,13 @@ The first two definitions use simple type assertions that cover all cases.
 
 ```
 zip =
- {a∈Seq -> b∈Seq | a=[] ∨ b=[] -> [],
-                 | x:xs=a
-                   y:ys=b -> (x,y) : zip xs ys}
+{a∈Seq -> b∈Seq | a=[] ∨ b=[] -> [],
+                | x:xs=a
+                  y:ys=b -> (x,y) : zip xs ys}
 ```
 
 ```
-zip =
-Seq+>Seq ∩
+zip = Seq+>Seq ∩
 {[]   -> _    -> [],
  _    -> []   -> [],
  x:xs -> y:ys -> (x,y) : zip xs ys}
@@ -200,16 +192,16 @@ The next definition is an example of declaring a type only for the cases that ar
 
 ```
 zip =
- {[]   -> ∈Seq -> [],
-  ∈Seq -> []   -> [],
-  x:xs -> y:ys -> (x,y) : zip xs ys}
+{[]   -> ∈Seq -> [],
+ ∈Seq -> []   -> [],
+ x:xs -> y:ys -> (x,y) : zip xs ys}
 ```
 
 The last definition has no explicit type assertions, thereby allowing one argument to be a non-sequence when the other argument is `[]`, which means the function has a dependent type.
 
 ```
 zip =
- {[]   -> _    -> [],
-  _    -> []   -> [],
-  x:xs -> y:ys -> (x,y) : zip xs ys}
+{[]   -> _    -> [],
+ _    -> []   -> [],
+ x:xs -> y:ys -> (x,y) : zip xs ys}
 ```
