@@ -123,7 +123,7 @@ second = {s -> first(rest s)}
 
 ```
 take = Nat+>Seq ∩
-{0 -> _    -> [],
+{0 -> _ -> [],
  n -> x:xs -> x : take(dec n) xs}
 ```
 
@@ -131,27 +131,27 @@ take = Nat+>Seq ∩
 
 ```
 map = Fn+>Seq ∩
-{_ -> []   -> [],
+{_ -> [] -> [],
  f -> x:xs -> f x : map f xs}
 ```
 
 ```
 filter = Set+>Seq ∩
-{_ -> []                     -> [],
- S -> x:xs | r = filter S xs -> {| x ∈S -> x:r,
-                                        -> r}}
+{_ -> [] -> [],
+ S -> x:xs | r = filter S xs -> {| x∈S -> x:r,
+                                       -> r}}
 ```
 
 ```
 remove = Set+>Seq ∩
-{_ -> []                     -> [],
- S -> x:xs | r = remove S xs -> {| x ∈S -> r,
-                                        -> x:r}}
+{_ -> [] -> [],
+ S -> x:xs | r = remove S xs -> {| x∈S -> r,
+                                       -> x:r}}
 ```
 
 ```
 foldl = (U~>U~>U)+>U+>Seq ∩
-{_ -> z -> []   -> z,
+{_ -> z -> [] -> z,
  f -> z -> x:xs -> foldl f (f z x) xs}
 
 reduce = foldl
@@ -159,7 +159,7 @@ reduce = foldl
 
 ```
 foldr = (U~>U~>U)+>U+>Seq ∩
-{_ -> z -> []   -> z,
+{_ -> z -> [] -> z,
  f -> z -> x:xs -> f x (foldr f z xs)}
 ```
 
@@ -176,7 +176,7 @@ The first two definitions use simple type assertions that cover all cases.
 
 ```
 zip =
-{a ∈Seq -> b ∈Seq
+{a∈Seq -> b∈Seq
   | a=[] ∨ b=[] -> [],
   | x:xs=a
     y:ys=b -> (x,y) : zip xs ys}
