@@ -39,7 +39,7 @@ SetOf = {S -> {T | T ⊂ S}}
 ```
 
 ```
-SeqOf = {S -> {s ∈Seq | Im s ⊂ S}}
+SeqOf = {S -> {s∈Seq | Im s ⊂ S}}
 ```
 
 Alternatively:
@@ -138,15 +138,15 @@ map = Fn+>Seq ∩
 ```
 filter = Set+>Seq ∩
 {_ -> [] -> [],
- S -> x:xs | r = filter S xs -> {| x∈S -> x:r,
-                                       -> r}}
+ S -> x:xs | r = filter S xs (| x∈S -> x:r,
+                                    -> r)}
 ```
 
 ```
 remove = Set+>Seq ∩
 {_ -> [] -> [],
- S -> x:xs | r = remove S xs -> {| x∈S -> r,
-                                       -> x:r}}
+ S -> x:xs | r = remove S xs (| x∈S -> r,
+                                    -> x:r)}
 ```
 
 ```

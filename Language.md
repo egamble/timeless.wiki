@@ -182,11 +182,13 @@ Function comprehension syntax is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>
 
 <code>&lt;<i>clause-value</i>&gt;</code> is <code>-> &lt;<i>value</i>&gt;</code>.
 
-Both <code>&lt;<i>clause-pattern</i>&gt;</code> and <code>&lt;<i>clause-guard</i>&gt;</code> may be omitted.
+Both the <code>&lt;<i>clause-pattern</i>&gt;</code> and <code>&lt;<i>clause-guard</i>&gt;</code> may be omitted.
 
 The <code>&lt;<i>guard</i>&gt;</code> may be written as several expressions separated by newlines, which are joined together by implicit `∧` operators. This implies that if a newline occurs between the left and right sides of a fn application at the top level of the guard, the application must be surrounded by parens.
 
-All the clauses within a function comprehension that have any patterns must have the same number of patterns. A clause with multiple patterns represents a curried function.
+A clause with multiple patterns represents a curried function.
+
+All the clauses within a function comprehension that have any patterns must have the same number of patterns. The first clause must have at least one pattern.
 
 The arrow <code>-></code> and guard indicator <code>|</code> are not operators. Syntactically they have lower precedence than all operators.
 
@@ -204,7 +206,7 @@ There is no literal for empty fns in general.
 
 ## Application syntax
 
-Prefix function application is denoted by adjacency, with intervening whitespace if necessary or desired. Intervening whitespace is necessary when both the fn and its argument are atoms.
+Prefix function application is denoted by adjacency, with intervening [whitespace](#whitespace) if necessary or desired.
 
 Application denoted by adjacency is left-associative. Parens around the application argument are allowed, but are only necessary for overriding left-associativity. Application by adjacency has higher precedence than all operators.
 
@@ -385,7 +387,7 @@ In practice, multiple-pattern comprehensions are evaluated in the same way as si
 
 A clause without patterns inherits the patterns of the preceding clause in the comprehension, including any embedded assertions. A clause without patterns does not inherit the guard of the preceding clause.
 
-As a special case, a comprehension whose first clause has no patterns is equivalent to the same comprehension with `_` as a pattern for each clause, which is applied to some value which is ignored. E.g. <code>{| &lt;<i>guard</i>&gt; -> &lt;<i>value1</i>&gt;, -> &lt;<i>value2</i>&gt;}</code> is equivalent to <code>{_ | &lt;<i>guard</i>&gt; -> &lt;<i>value1</i>&gt;, _ -> &lt;<i>value2</i>&gt;} true</code>.
+The first clause must have at least one pattern.
 
 ## Set comprehension semantics
 
@@ -419,16 +421,16 @@ Examples:
     <td><code>{n | n ∈Int}</code></td>
   </tr>
   <tr>
-    <td><code>{_ ∈Int}</code></td>
-    <td><code>{n | n ∈Int}</code></td>
+    <td><code>{_∈Int}</code></td>
+    <td><code>{n | n∈Int}</code></td>
   </tr>
   <tr>
-    <td><code>{n ∈Int -> inc n}</code></td>
-    <td><code>{n | n ∈Int -> inc n}</code></td>
+    <td><code>{n∈Int -> inc n}</code></td>
+    <td><code>{n | n∈Int -> inc n}</code></td>
   </tr>
   <tr>
-    <td><code>{n ∈Int | i = inc n -> i}</code></td>
-    <td><code>{n | n ∈Int ∧ i = inc n -> i}</code></td>
+    <td><code>{n∈Int | i = inc n -> i}</code></td>
+    <td><code>{n | n∈Int ∧ i = inc n -> i}</code></td>
   </tr>
   <tr>
     <td><code>{x>0 -> -x}</code></td>
@@ -436,11 +438,11 @@ Examples:
   </tr>
   <tr>
     <td><code>{(∈Int) > 0}</code></td>
-    <td><code>{n | n ∈Int ∧ n > 0}</code></td>
+    <td><code>{n | n∈Int ∧ n > 0}</code></td>
   </tr>
   <tr>
-    <td><code>{(a ∈Str, b ∈Str) -> a++b}</code></td>
-    <td><code>{(a,b) | a ∈Str ∧ b ∈Str -> a++b}</code></td>
+    <td><code>{(a∈Str, b∈Str) -> a++b}</code></td>
+    <td><code>{(a,b) | a∈Str ∧ b∈Str -> a++b}</code></td>
   </tr>
   <tr>
     <td><code>{(a,b) ∈ (Str,Str) -> a++b}</code></td>
@@ -586,7 +588,7 @@ The domain of `f ∩ g` is the intersection of the domains of `f` and `g`. The v
 ```
 #infixl 4 \
 (\) = Set+>Set ∩
-{A -> B -> {x ∈A | x ∉B}}
+{A -> B -> {x∈A | x∉B}}
 ```
 
 ### Domain restriction
@@ -652,12 +654,12 @@ The right side of an integer-valued range can be `∞`, which is allowed because
 ```
 #infix 8 ..
 (..) =
-{m ∈Int -> n ∈Int
-    | m = n -> [m],
-    | m < n -> m:(inc m .. n),
- c ∈Char -> d ∈Char
-    | c = d  -> [c],
-    | charInt c < charInt d -> c:(intChar(inc m) .. d)}
+{m∈Int -> n∈Int
+  | m = n -> [m],
+  | m < n -> m:(inc m .. n),
+ c∈Char -> d∈Char
+  | c = d  -> [c],
+  | charInt c < charInt d -> c:(intChar(inc m) .. d)}
 ```
 
 ## Predefined prefix functions
