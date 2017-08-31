@@ -371,7 +371,7 @@ The domain of the comprehension is the union of the domains of the clauses. The 
 
 The scope of bindings of the unbound names in a guard expression extends only to the value expression in the same clause, not the rest of the function definition.
 
-The value expression can have multiple values for a given argument value. For example, the function `{a++b --> a}` is multivalued.
+The value expression can have multiple values for a given argument value. For example, the function `{a++b-->a}` is multivalued.
 
 ### Function comprehensions with multiple patterns
 
