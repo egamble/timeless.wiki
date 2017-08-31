@@ -97,7 +97,7 @@ Functions ("fns") always have arity one. Higher arity fns are represented by fns
 Functions in Timeless normally have only one result value for each value in their domains, but it is possible for Timeless functions to be multivalued. In a strict sense, such "functions" are actually relations or predicates. An example of such a multivalued fn is:
 
 `
-{a++b -> a}
+{a++b --> a}
 `
 
 Timeless functions take both of the roles that in other languages are played by two distinct types: lambdas (first class functions) and dictionaries (associative arrays).
@@ -180,7 +180,7 @@ Function comprehension syntax is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>
 
 <code>&lt;<i>guard-form</i>&gt;</code> is <code>| &lt;<i>guard</i>&gt;</code>.
 
-<code>&lt;<i>value-form</i>&gt;</code> is <code>-> &lt;<i>value</i>&gt;</code>.
+<code>&lt;<i>value-form</i>&gt;</code> is <code>--> &lt;<i>value</i>&gt;</code>.
 
 Both the <code>&lt;<i>patterns</i>&gt;</code> and the <code>&lt;<i>guard-form</i>&gt;</code> may be omitted. The <code>&lt;<i>patterns</i>&gt;</code> may not be omitted if the preceding clause had no <code>&lt;<i>guard-form</i>&gt;</code>.
 
@@ -188,7 +188,7 @@ The <code>&lt;<i>guard</i>&gt;</code> may be written as several expressions sepa
 
 A clause with multiple patterns represents a curried function. All the clauses that have patterns within a function comprehension must have the same number of patterns. The first clause must have at least one pattern.
 
-The arrow <code>-></code> and guard indicator <code>|</code> are not operators. Syntactically they have lower precedence than all operators.
+The arrows <code>-></code> and <code>--></code> and guard indicator <code>|</code> are not operators. Syntactically they have lower precedence than all operators.
 
 ## Set comprehension syntax
 
@@ -214,11 +214,11 @@ Operators are curried binary fns with infix syntax.
 
 ### Using operators as prefix functions
 
-An operator can be surrounded by parens for use as a curried binary prefix fn. Such a fn is a first-class object which can be applied, to which other fns can be applied, and to which names can be bound. E.g., `a / b` is equivalent to `(/) a b`. An operator immediately surrounded by a comprehension or a literal tuple or sequence doesn't need surrounding parens to be considered a prefix fn. E.g., `[*,/]` and `{0 -> *, 1 -> /}`.
+An operator can be surrounded by parens for use as a curried binary prefix fn. Such a fn is a first-class object which can be applied, to which other fns can be applied, and to which names can be bound. E.g., `a / b` is equivalent to `(/) a b`. An operator immediately surrounded by a comprehension or a literal tuple or sequence doesn't need surrounding parens to be considered a prefix fn. E.g., `[*,/]` and `{0 --> *, 1 --> /}`.
 
 ### Partial application of operators
 
-As in Haskell, partial application of operators is denoted by left and right sections. E.g., `a / b` is equivalent to `(a /) b` and `(/ b) a`. Such sections represent first-class function objects which can be applied, to which other fns can be applied, and to which names can be bound. A section immediately surrounded by a comprehension or a literal tuple or sequence doesn't need surrounding parens to be considered a prefix fn. E.g., `[a *, a /]` and `{0 -> a *, 1 -> a /}`.
+As in Haskell, partial application of operators is denoted by left and right sections. E.g., `a / b` is equivalent to `(a /) b` and `(/ b) a`. Such sections represent first-class function objects which can be applied, to which other fns can be applied, and to which names can be bound. A section immediately surrounded by a comprehension or a literal tuple or sequence doesn't need surrounding parens to be considered a prefix fn. E.g., `[a *, a /]` and `{0 --> a *, 1 --> a /}`.
 
 There are two exceptions to the interpretation of <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> as a section:
 
@@ -357,7 +357,7 @@ All the clauses within a function comprehension that have any patterns must have
 
 For comprehensions with single patterns, the compiler puts each clause into _normal_ form by generating a new name <code>&lt;<i>arg name</i>&gt;</code> and rewriting the clause with a new guard expression as
 
-<code>&lt;<i>arg name</i>&gt; | &lt;<i>pattern</i>&gt; = &lt;<i>arg name</i>&gt; ∧ &lt;<i>guard</i>&gt; -> &lt;<i>value</i>&gt;</code>.
+<code>&lt;<i>arg name</i>&gt; | &lt;<i>pattern</i>&gt; = &lt;<i>arg name</i>&gt; ∧ &lt;<i>guard</i>&gt; --> &lt;<i>value</i>&gt;</code>.
 
 Because of this rewriting of clause structure, it suffices to describe only the semantics of clauses in normal form, i.e. whose pattern is a single unbound name.
 
@@ -371,11 +371,11 @@ The domain of the comprehension is the union of the domains of the clauses. The 
 
 The scope of bindings of the unbound names in a guard expression extends only to the value expression in the same clause, not the rest of the function definition.
 
-The value expression can have multiple values for a given argument value. For example, the function `{a++b -> a}` is multivalued.
+The value expression can have multiple values for a given argument value. For example, the function `{a++b --> a}` is multivalued.
 
 ### Function comprehensions with multiple patterns
 
-A function comprehension with a single clause with multiple patterns is semantically equivalent to a comprehension with a clause with only the first pattern, where the value is a comprehension with the remaining patterns. E.g. <code>{&lt;<i>pattern1</i>&gt; -> &lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt; -> &lt;<i>value</i>&gt;}</code> is equivalent to <code>{&lt;<i>pattern1</i>&gt; -> {&lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt; -> &lt;<i>value</i>&gt;}}</code>.
+A function comprehension with a single clause with multiple patterns is semantically equivalent to a comprehension with a clause with only the first pattern, where the value is a comprehension with the remaining patterns. E.g. <code>{&lt;<i>pattern1</i>&gt; -> &lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt; --> &lt;<i>value</i>&gt;}</code> is equivalent to <code>{&lt;<i>pattern1</i>&gt; -> {&lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt; --> &lt;<i>value</i>&gt;}}</code>.
 
 A comprehension with multiple clauses with multiple patterns can be thought of as the [recursive union](Recursive-set-operations#recursive-union-and-intersection) of the curried functions represented by each clause.
 
@@ -395,7 +395,7 @@ Set comprehensions have similar semantics to fn comprehensions, where every clau
 
 If a name is bound in an outer context, it retains that binding in all inner contexts. Thus, shadowing of a name in an outer context by a name in an inner context is not possible in Timeless.
 
-However, another kind of shadowing is possible. Fn and set comprehensions are closures in the sense that they are evaluated in the lexical context where they were defined, rather than the lexical context where they are used. Therefore, if a name is unbound in the definition context, it remains unbound at the start of evaluation, even if the name is bound in the context around the evaluation. For example, if `foo = {n -> n+1}` and `bar = {n -> foo(n+10)}`, when evaluating `bar(1)` the `n` in `foo` is not bound to `1`.
+However, another kind of shadowing is possible. Fn and set comprehensions are closures in the sense that they are evaluated in the lexical context where they were defined, rather than the lexical context where they are used. Therefore, if a name is unbound in the definition context, it remains unbound at the start of evaluation, even if the name is bound in the context around the evaluation. For example, if `foo = {n --> n+1}` and `bar = {n --> foo(n+10)}`, when evaluating `bar(1)` the `n` in `foo` is not bound to `1`.
 
 ## Embedded assertions
 
@@ -423,32 +423,32 @@ Examples:
     <td><code>{n | n ∈Int}</code></td>
   </tr>
   <tr>
-    <td><code>{n ∈Int -> inc n}</code></td>
-    <td><code>{n | n ∈Int -> inc n}</code></td>
+    <td><code>{n ∈Int --> inc n}</code></td>
+    <td><code>{n | n ∈Int --> inc n}</code></td>
   </tr>
   <tr>
-    <td><code>{n ∈Int | i = inc n -> i}</code></td>
-    <td><code>{n | n ∈Int ∧ i = inc n -> i}</code></td>
+    <td><code>{n ∈Int | i = inc n --> i}</code></td>
+    <td><code>{n | n ∈Int ∧ i = inc n --> i}</code></td>
   </tr>
   <tr>
-    <td><code>{x>0 -> -x}</code></td>
-    <td><code>{x | x>0 -> -x}</code></td>
+    <td><code>{x>0 --> -x}</code></td>
+    <td><code>{x | x>0 --> -x}</code></td>
   </tr>
   <tr>
     <td><code>{(∈Int) > 0}</code></td>
     <td><code>{n | n ∈Int ∧ n > 0}</code></td>
   </tr>
   <tr>
-    <td><code>{(a ∈Str, b ∈Str) -> a++b}</code></td>
-    <td><code>{(a,b) | a ∈Str ∧ b ∈Str -> a++b}</code></td>
+    <td><code>{(a ∈Str, b ∈Str) --> a++b}</code></td>
+    <td><code>{(a,b) | a ∈Str ∧ b ∈Str --> a++b}</code></td>
   </tr>
   <tr>
-    <td><code>{(a,b) ∈ (Str,Str) -> a++b}</code></td>
-    <td><code>{(a,b) | (a,b) ∈ (Str,Str) -> a++b}</code></td>
+    <td><code>{(a,b) ∈ (Str,Str) --> a++b}</code></td>
+    <td><code>{(a,b) | (a,b) ∈ (Str,Str) --> a++b}</code></td>
   </tr>
   <tr>
-    <td><code>{[a,b] ∈ [Str,Str] -> a++b}</code></td>
-    <td><code>{[a,b] | [a,b] ∈ [Str,Str] -> a++b}</code></td>
+    <td><code>{[a,b] ∈ [Str,Str] --> a++b}</code></td>
+    <td><code>{[a,b] | [a,b] ∈ [Str,Str] --> a++b}</code></td>
   </tr>
 </table>
 
@@ -549,7 +549,7 @@ A non-character object can be cons'ed onto a string.
 
 ```
 #infixr 7 :
-(:) = {x -> s -> [x]++s}
+(:) = {x -> s --> [x]++s}
 ```
 
 ### Concatenation
@@ -563,8 +563,8 @@ A non-string sequence can be concat'ed with a string.
 ```
 #infixa 7 ++
 (++) = Seq+>Seq ∩
-{[]   -> s -> s,
- x:xs -> s -> x:(xs++s)}
+{[]   -> s --> s,
+ x:xs -> s --> x:(xs++s)}
 ```
 
 ### Union and intersection
@@ -575,7 +575,7 @@ The domain of `f ∪ g` is the union of the domains of `f` and `g`. When the dom
 
 The domain of `f ∩ g` is the intersection of the domains of `f` and `g`. The values of `f` take precedence over those of `g`.
 
-`∪` can be used to add missing keys to a fn so that it can be passed to another fn. E.g. if the argument to `f` must be a fn with keys `'foo'` and `'bar'`, then a fn `g` which may be missing keys `'foo'` or `'bar'` can be passed as an argument to `f` with some default values for the missing keys as `f (g ∪ {'foo' -> {}, 'bar' -> {}})`.
+`∪` can be used to add missing keys to a fn so that it can be passed to another fn. E.g. if the argument to `f` must be a fn with keys `'foo'` and `'bar'`, then a fn `g` which may be missing keys `'foo'` or `'bar'` can be passed as an argument to `f` with some default values for the missing keys as `f (g ∪ {'foo' --> {}, 'bar' --> {}})`.
 
 ### Set difference
 
@@ -586,14 +586,14 @@ The domain of `f ∩ g` is the intersection of the domains of `f` and `g`. The v
 ```
 #infixl 4 \
 (\) = Set+>Set ∩
-{A -> B -> {x∈A | x∉B}}
+{A -> B --> {x∈A | x∉B}}
 ```
 
 ### Domain restriction
 
-The intersection operator can be used to restrict the domain of a fn comprehension. For example, `{n ∈Int -> foo n}` is equivalent to `{n -> foo n} ∩ Int`.
+The intersection operator can be used to restrict the domain of a fn comprehension. For example, `{n ∈Int --> foo n}` is equivalent to `{n --> foo n} ∩ Int`.
 
-`+>` is the [constant function operator](Recursive-set-operations#constant-function-operator). It can be used to restrict the [domains of a curried function](Recursive-set-operations#domain-restriction). For example, `{n ∈Int -> c ∈Char -> p ∈Bool -> foo n c p}` is equivalent to `{n -> c -> p -> foo n c p} ∩ Int +> Char +> Bool`.
+`+>` is the [constant function operator](Recursive-set-operations#constant-function-operator). It can be used to restrict the [domains of a curried function](Recursive-set-operations#domain-restriction). For example, `{n ∈Int -> c ∈Char -> p ∈Bool --> foo n c p}` is equivalent to `{n -> c -> p --> foo n c p} ∩ Int +> Char +> Bool`.
 
 ### Sets of functions
 
@@ -627,7 +627,7 @@ Evaluation of `⊂` and `⊃` operations is handled differently for different ki
 
 ```
 #infixa 10 ∘
-(∘) = {f -> g -> x -> f (g x)}
+(∘) = {f -> g -> x --> f (g x)}
 ```
 
 ### Function application operator
@@ -638,7 +638,7 @@ Evaluation of `⊂` and `⊃` operations is handled differently for different ki
 
 ```
 #infixr 0 $
-($) = {f -> x -> f x}
+($) = {f -> x --> f x}
 ```
 
 ### Range
@@ -653,11 +653,11 @@ The right side of an integer-valued range can be `∞`, which is allowed because
 #infix 8 ..
 (..) =
 {m∈Int -> n∈Int
-  | m = n -> [m],
-  | m < n -> m:(inc m .. n),
+  | m = n --> [m],
+  | m < n --> m:(inc m .. n),
  c∈Char -> d∈Char
-  | c = d  -> [c],
-  | charInt c < charInt d -> c:(intChar(inc m) .. d)}
+  | c = d  --> [c],
+  | charInt c < charInt d --> c:(intChar(inc m) .. d)}
 ```
 
 ## Predefined prefix functions
@@ -674,7 +674,7 @@ There is a prefix unary fn `-` (numeric negation) which can be distinguished fro
 
 ```
 #name ¬
-¬ = {true -> false, false -> true}
+¬ = {true --> false, false --> true}
 ```
 
 ### Domain and image
