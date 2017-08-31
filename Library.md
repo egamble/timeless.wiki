@@ -79,8 +79,23 @@ Note that `=` operations in the condition expression are equality tests, not ass
 
 ```
 if =
- {cond -> then -> else | cond -> then,
-                              -> else}
+{cond -> then -> else | cond -> then,
+                             -> else}
+```
+
+Ternary conditional operations:
+
+```
+#infixr 4 ?
+(?) =
+{cond -> (then,else) | cond -> then,
+                            -> else}
+```
+
+```
+#infixr 4 :?
+(:?) =
+{then -> else -> (then,else)}
 ```
 
 ### Logical implication
@@ -138,15 +153,13 @@ map = Fn+>Seq ∩
 ```
 filter = Set+>Seq ∩
 {_ -> [] -> [],
- S -> x:xs | r = filter S xs (| x∈S -> x:r,
-                                    -> r)}
+ S -> x:xs | r = filter S xs -> x∈S ? x:r :? r}
 ```
 
 ```
 remove = Set+>Seq ∩
 {_ -> [] -> [],
- S -> x:xs | r = remove S xs (| x∈S -> r,
-                                    -> x:r)}
+ S -> x:xs | r = remove S xs -> x∈S ? r :? x:r}
 ```
 
 ```
