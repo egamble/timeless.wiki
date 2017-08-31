@@ -35,17 +35,17 @@ NegInt = {(∈Int)<0}
 * `SeqOf Int` is the set of sequences with integer values
 
 ```
-SetOf = {S --> {T | T ⊂ S}}
+SetOf = {S-->{T | T ⊂ S}}
 ```
 
 ```
-SeqOf = {S --> {s∈Seq | Im s ⊂ S}}
+SeqOf = {S-->{s∈Seq | Im s ⊂ S}}
 ```
 
 Alternatively:
 
 ```
-SeqOf = {S --> Seq ∩ (Nat~>S)}
+SeqOf = {S-->Seq ∩ (Nat~>S)}
 ```
 
 ## Functions
@@ -53,13 +53,13 @@ SeqOf = {S --> Seq ∩ (Nat~>S)}
 ### Identity
 
 ```
-id = {x --> x}
+id = {x-->x}
 ```
 
 ### Unrestricted constant function
 
 ```
-const = {x -> y --> x}
+const = {x->y-->x}
 ```
 
 `const x` is equivalent to `U +> x`.
@@ -67,8 +67,8 @@ const = {x -> y --> x}
 ### Increment and decrement
 
 ```
-inc = {x --> x+1}
-dec = {x --> x-1}
+inc = {x-->x+1}
+dec = {x-->x-1}
 ```
 
 ### Conditional
@@ -81,8 +81,8 @@ It isn't necessary to explicitly constrain `cond` to `Bool`.
 
 ```
 if =
-{cond -> then -> else | cond --> then,
-                             --> else}
+{cond->then->else|cond-->then,
+                      -->else}
 ```
 
 Ternary conditional operator:
@@ -90,14 +90,14 @@ Ternary conditional operator:
 ```
 #infixr 0 ?
 (?) =
-{cond -> (then,else) | cond --> then,
-                            --> else}
+{cond->(then,else)|cond-->then,
+                       -->else}
 ```
 
 ```
 #infixr 0 :?
 (:?) =
-{then -> else --> (then,else)}
+{then->else-->(then,else)}
 ```
 
 ### Logical implication
@@ -105,84 +105,84 @@ Ternary conditional operator:
 It isn't necessary to explicitly constrain `p` and `q` to `Bool`.
 
 ```
-implies = {p -> q --> ¬p ∨ q}
+implies = {p->q-->¬p ∨ q}
 ```
 
 ### Flip
 
 ```
-flip = {f -> a -> b --> f b a}
+flip = {f->a->b-->f b a}
 ```
 
 ### Sequence extraction
 
 ```
-first = {x:_ --> x}
+first = {x:_-->x}
 ```
 
 ```
-rest = {_:xs --> xs}
+rest = {_:xs-->xs}
 ```
 
 Three equivalent definitions of `second`:
 
 ```
-second = {_:x:_ --> x}
+second = {_:x:_-->x}
 ```
 
 ```
-second = {s | len s ≥ 2 --> first(rest s)}
+second = {s|len s≥2-->first(rest s)}
 ```
 
 The Timeless compiler can infer that `s` has length ≥ 2 from the domains of `first` and `rest`, so the definition of `second` can be simply:
 
 ```
-second = {s --> first(rest s)}
+second = {s-->first(rest s)}
 ```
 
 ```
 take = Nat+>Seq ∩
-{0 -> _ --> [],
- n -> x:xs --> x: take(dec n) xs}
+{0->_-->[],
+ n->x:xs-->x:take(dec n)xs}
 ```
 
 ### Higher order sequence functions
 
 ```
 map = Fn+>Seq ∩
-{_ -> [] --> [],
- f -> x:xs --> f x : map f xs}
+{_->[]-->[],
+ f->x:xs-->f x:map f xs}
 ```
 
 ```
 filter = Set+>Seq ∩
-{_ -> [] --> [],
- S -> x:xs | r = filter S xs --> x∈S ? x:r :? r}
+{_->[]-->[],
+ S->x:xs|r=filter S xs-->x∈S?x:r:?r}
 ```
 
 ```
 remove = Set+>Seq ∩
-{_ -> [] --> [],
- S -> x:xs | r = remove S xs --> x∈S ? r :? x:r}
+{_->[]-->[],
+ S->x:xs|r=remove S xs-->x∈S?r:?x:r}
 ```
 
 ```
 foldl = (U~>U~>U)+>U+>Seq ∩
-{_ -> z -> [] --> z,
- f -> z -> x:xs --> foldl f (f z x) xs}
+{_->z->[]-->z,
+ f->z->x:xs-->foldl f (f z x) xs}
 
 reduce = foldl
 ```
 
 ```
 foldr = (U~>U~>U)+>U+>Seq ∩
-{_ -> z -> [] --> z,
- f -> z -> x:xs --> f x (foldr f z xs)}
+{_->z->[]-->z,
+ f->z->x:xs-->f x (foldr f z xs)}
 ```
 
 ```
 mapcat = (U~>Seq)+>Seq ∩
-{f -> s --> reduce(++) [] (map f s)}
+{f->s-->reduce(++) [] (map f s)}
 ```
 
 ### Zip
