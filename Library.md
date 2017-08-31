@@ -88,14 +88,14 @@ if =
 Ternary conditional operator:
 
 ```
-#infixr 4 ?
+#infixr 0 ?
 (?) =
 {cond -> (then,else) | cond -> then,
                             -> else}
 ```
 
 ```
-#infixr 4 :?
+#infixr 0 :?
 (:?) =
 {then -> else -> (then,else)}
 ```
