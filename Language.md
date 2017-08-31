@@ -138,11 +138,11 @@ Names are case sensitive. By convention, names of sets, or fns whose values are 
 
 ## Whitespace
 
-Whitespace (newline, tab, and space) is necessary to separate two names, two numbers, or a name and a number, that would otherwise be parsed as a single token.
+Whitespace (newline, tab, and space) is necessary to separate two names, two numbers, or a name and a number, that would otherwise be parsed as a single token. String and character literals don't have to be whitespace-separated.
 
-Note that infix operators, both predefined and user-defined (with `#infix<|a|l|r>`, are exempt from whitespace separation. Names declared with `#name` are also exempt. The name `¬` (and its ASCII equivalent) is also exempt.
+Note that infix operators, both predefined and user-defined (with `#infix<|a|l|r>`, are exempt from whitespace separation. Names declared with `#name` are also exempt. The name `¬` is exempt. The [ASCII equivalents](#non-ascii-syntactic-elements) of exempt names are also exempt.
 
-All other predefined names are not exempt.
+All other predefined names are not exempt from whitespace separation. The number literal `∞` is not exempt.
 
 Newlines are also used to separate assertions in [guards](#function-comprehension-syntax) and at [top-level](#source-files).
 
