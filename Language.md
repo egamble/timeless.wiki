@@ -174,21 +174,19 @@ The literal syntax for tuples is <code>( &lt;<i>expr</i>&gt; <i>(</i>, &lt;<i>ex
 
 ## Function comprehension syntax
 
-Function comprehension syntax is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>clause</i>&gt;<i>)</i>* }</code>, where <code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>clause-pattern</i>&gt; &lt;<i>clause-guard</i>&gt; &lt;<i>clause-value</i>&gt;</code>.
+Function comprehension syntax is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>clause</i>&gt;<i>)</i>* }</code>, where <code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>patterns</i>&gt; &lt;<i>guarded-values</i>&gt;</code>.
 
-<code>&lt;<i>clause-pattern</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt; <i>(</i>-> &lt;<i>pattern</i>&gt;<i>)</i>*</code>.
+<code>&lt;<i>patterns</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt; <i>(</i>-> &lt;<i>pattern</i>&gt;<i>)</i>*</code>.
 
-<code>&lt;<i>clause-guard</i>&gt;</code> is <code>| &lt;<i>guard</i>&gt;</code>.
+<code>&lt;<i>guarded-values</i>&gt;</code> is <code>&lt;<i>guarded-value</i>&gt; <i>(</i>, &lt;<i>guarded-value</i>&gt;<i>)</i>*</code>.
 
-<code>&lt;<i>clause-value</i>&gt;</code> is <code>-> &lt;<i>value</i>&gt;</code>.
+<code>&lt;<i>guarded-value</i>&gt;</code> is <code>| &lt;<i>guard</i>&gt; -> &lt;<i>value</i>&gt;</code> or <code>| &lt;<i>guard</i>&gt; (  &lt;<i>guarded-values</i>&gt; )</code>.
 
-Both the <code>&lt;<i>clause-pattern</i>&gt;</code> and <code>&lt;<i>clause-guard</i>&gt;</code> may be omitted.
+The final <code>&lt;<i>guarded-value</i>&gt;</code> in a <code>&lt;<i>guarded-values</i>&gt;</code> may omit the <code>| &lt;<i>guard</i>&gt;</code>.
 
 The <code>&lt;<i>guard</i>&gt;</code> may be written as several expressions separated by newlines, which are joined together by implicit `∧` operators. This implies that if a newline occurs between the left and right sides of a fn application at the top level of the guard, the application must be surrounded by parens.
 
-A clause with multiple patterns represents a curried function.
-
-All the clauses within a function comprehension that have any patterns must have the same number of patterns. The first clause must have at least one pattern.
+A clause with multiple patterns represents a curried function. All the clauses within a function comprehension must have the same number of patterns.
 
 The arrow <code>-></code> and guard indicator <code>|</code> are not operators. Syntactically they have lower precedence than all operators.
 
