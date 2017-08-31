@@ -77,6 +77,8 @@ dec = {x -> x-1}
 
 Note that `=` operations in the condition expression are equality tests, not assignments.
 
+It isn't necessary to explicitly constrain `cond` to `Bool`.
+
 ```
 if =
 {cond -> then -> else | cond -> then,
@@ -99,6 +101,8 @@ Ternary conditional operator:
 ```
 
 ### Logical implication
+
+It isn't necessary to explicitly constrain `p` and `q` to `Bool`.
 
 ```
 implies = {p -> q -> ¬p ∨ q}
