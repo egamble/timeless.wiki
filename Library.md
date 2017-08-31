@@ -21,9 +21,9 @@ These are useful definitions of sets and functions that can be collected into a 
 ### Sets of integers
 
 ```
-Nat    = {n ∈ Int | n≥0}
-PosInt = {n ∈ Int | n>0}
-NegInt = {n ∈ Int | n<0}
+Nat    = {n ∈Int | n≥0}
+PosInt = {n ∈Int | n>0}
+NegInt = {n ∈Int | n<0}
 ```
 
 ### Sets of sets or sequences
@@ -35,17 +35,17 @@ NegInt = {n ∈ Int | n<0}
 * `SeqOf Int` is the set of sequences with integer values
 
 ```
-SetOf = {S -> {T | T ⊂ S}}
+SetOf = {S -> {T | T ⊂S}}
 ```
 
 ```
-SeqOf = {S -> {s ∈ Seq | Im s ⊂ S}}
+SeqOf = {S -> {s ∈Seq | Im s ⊂S}}
 ```
 
 Alternatively:
 
 ```
-SeqOf = {S -> Seq ∩ (Nat ~> S)}
+SeqOf = {S -> Seq ∩ (Nat~>S)}
 ```
 
 ## Functions
@@ -138,15 +138,15 @@ map = Fn+>Seq ∩
 ```
 filter = Set+>Seq ∩
 {_ -> []                     -> [],
- S -> x:xs | r = filter S xs -> {| x ∈ S -> x:r,
-                                         -> r}}
+ S -> x:xs | r = filter S xs -> {| x ∈S -> x:r,
+                                        -> r}}
 ```
 
 ```
 remove = Set+>Seq ∩
 {_ -> []                     -> [],
- S -> x:xs | r = remove S xs -> {| x ∈ S -> r,
-                                         -> x:r}}
+ S -> x:xs | r = remove S xs -> {| x ∈S -> r,
+                                        -> x:r}}
 ```
 
 ```
