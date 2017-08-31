@@ -228,7 +228,7 @@ Second, <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> in a pattern, where
 
 ### Predefined operators
 
-The predefined operators are `* / + - : ++ ∩ ∪ => ~> = ≠ < > ≤ ≥ ∈ ∉ ⊂ ⊃ ∧ ∨`.
+The predefined operators are `* / + - : ++ ∩ ∪ +> ~> = ≠ < > ≤ ≥ ∈ ∉ ⊂ ⊃ ∧ ∨`.
 
 ### User-defined operators
 
@@ -289,7 +289,7 @@ These are the precedence levels and associativity of the predefined operators:
     <td>assoc</td>
   </tr>
   <tr>
-    <td><code>=></code></td>
+    <td><code>+></code></td>
     <td>7</td>
     <td>right-assoc</td>
   </tr>
@@ -537,7 +537,7 @@ There is no predefined set of all tuples, as there are no functions that operate
 
 ## Predefined infix functions
 
-The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ => ~> = ≠ < > ≤ ≥ ∈ ∉ ⊂ ⊃ ∧ ∨`.
+The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ +> ~> = ≠ < > ≤ ≥ ∈ ∉ ⊂ ⊃ ∧ ∨`.
 
 ### Cons
 
@@ -563,9 +563,10 @@ A non-string sequence can be concat'ed with a string.
 ```
 #infixa 7 ++
 (++) =
- {[]   -> s   -> s,
-  x:xs -> s   -> x:(xs++s)}
-∩ Seq  => Seq
+Seq +> Seq ∩
+
+{[]   -> s -> s,
+ x:xs -> s -> x:(xs++s)}
 ```
 
 ### Union and intersection
@@ -587,15 +588,16 @@ The domain of `f ∩ g` is the intersection of the domains of `f` and `g`. The v
 ```
 #infixl 4 \
 (\) =
- {A   -> B   -> {x ∈ A | x ∉ B}}
-∩ Set => Set
+Set +> Set ∩
+
+{A -> B -> {x ∈ A | x ∉ B}}
 ```
 
 ### Domain restriction
 
 The intersection operator can be used to restrict the domain of a fn comprehension. For example, `{n ∈ Int -> foo n}` is equivalent to `{n -> foo n} ∩ Int`.
 
-`=>` is the [constant function operator](Recursive-set-operations#constant-function-operator). It can be used to restrict the [domains of a curried function](Recursive-set-operations#domain-restriction). For example, `{n ∈ Int -> c ∈ Char -> p ∈ Bool -> foo n c p}` is equivalent to `{n -> c -> p -> foo n c p} ∩ Int => Char => Bool`.
+`+>` is the [constant function operator](Recursive-set-operations#constant-function-operator). It can be used to restrict the [domains of a curried function](Recursive-set-operations#domain-restriction). For example, `{n ∈ Int -> c ∈ Char -> p ∈ Bool -> foo n c p}` is equivalent to `{n -> c -> p -> foo n c p} ∩ Int +> Char +> Bool`.
 
 ### Sets of functions
 
@@ -654,10 +656,12 @@ The right side of an integer-valued range can be `∞`, which is allowed because
 ```
 #infix 8 ..
 (..) =
-{m ∈ Int -> n ∈ Int   | m = n  -> [m],
-                      | m < n  -> m:(inc m .. n),
- c ∈ Char -> d ∈ Char | c = d  -> [c],
-                      | charInt c < charInt d  -> c:(intChar(inc m) .. d)}
+{m ∈ Int -> n ∈ Int
+    | m = n -> [m],
+    | m < n -> m:(inc m .. n),
+ c ∈ Char -> d ∈ Char
+    | c = d  -> [c],
+    | charInt c < charInt d -> c:(intChar(inc m) .. d)}
 ```
 
 ## Predefined prefix functions
@@ -673,6 +677,7 @@ There is a prefix unary fn `-` (numeric negation) which can be distinguished fro
 `¬` is predefined, but could be defined as:
 
 ```
+#name ¬
 ¬ = {true -> false, false -> true}
 ```
 

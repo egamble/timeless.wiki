@@ -21,13 +21,13 @@ Examples:
 
 ```
 fact =
- {0       -> 1,
-  n ∈ Nat -> n * fact (dec n)}
+{0       -> 1,
+ n ∈ Nat -> n * fact (dec n)}
 ```
 
 ```
 fact =
- {0   -> 1,
-  n   -> n * fact (dec n)}
-∩ Nat
+Nat ∩
+{0 -> 1,
+ n -> n * fact (dec n)}
 ```

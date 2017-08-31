@@ -62,7 +62,7 @@ id = {x -> x}
 const = {x -> y -> x}
 ```
 
-`const x` is equivalent to `U => x`.
+`const x` is equivalent to `U +> x`.
 
 ### Increment and decrement
 
@@ -123,56 +123,56 @@ second = {s -> first (rest s)}
 
 ```
 take =
- {0   -> _    -> [],
-  n   -> x:xs -> x : take (dec n) xs}
-∩ Nat => Seq
+Nat+>Seq ∩
+{0 -> _    -> [],
+ n -> x:xs -> x : take (dec n) xs}
 ```
 
 ### Higher order sequence functions
 
 ```
 map =
- {_  -> []   -> [],
-  f  -> x:xs -> f x : map f xs}
-∩ Fn => Seq
+Fn+>Seq ∩
+{_ -> []   -> [],
+ f -> x:xs -> f x : map f xs}
 ```
 
 ```
 filter =
- {_   -> []                     -> [],
-  S   -> x:xs | r = filter S xs -> {| x ∈ S -> x:r,
-                                            -> r}}
-∩ Set => Seq
+Set+>Seq ∩
+{_ -> []                     -> [],
+ S -> x:xs | r = filter S xs -> {| x ∈ S -> x:r,
+                                         -> r}}
 ```
 
 ```
 remove =
- {_   -> []                     -> [],
-  S   -> x:xs | r = remove S xs -> {| x ∈ S -> r,
-                                            -> x:r}}
-∩ Set => Seq
+Set+>Seq ∩
+{_ -> []                     -> [],
+ S -> x:xs | r = remove S xs -> {| x ∈ S -> r,
+                                         -> x:r}}
 ```
 
 ```
 foldl =
- {_         -> z  -> []   -> z,
-  f         -> z  -> x:xs -> foldl f (f z x) xs}
-∩ (U~>U~>U) => U  => Seq
+(U~>U~>U)+>U+>Seq ∩
+{_ -> z -> []   -> z,
+ f -> z -> x:xs -> foldl f (f z x) xs}
 
 reduce = foldl
 ```
 
 ```
 foldr =
- {_         -> z -> []   -> z,
-  f         -> z -> x:xs -> f x (foldr f z xs)}
-∩ (U~>U~>U) => U => Seq
+(U~>U~>U)+>U+>Seq ∩
+{_ -> z -> []   -> z,
+ f -> z -> x:xs -> f x (foldr f z xs)}
 ```
 
 ```
 mapcat =
- {f        -> s   -> reduce (++) [] (map f s)}
-∩ (U~>Seq) => Seq
+(U~>Seq)+>Seq ∩
+{f -> s -> reduce (++) [] (map f s)}
 ```
 
 ### Zip
@@ -183,26 +183,26 @@ The first two definitions use simple type assertions that cover all cases.
 
 ```
 zip =
- {a ∈ Seq -> b ∈ Seq | a=[] ∨ b=[] -> [],
-                     | x:xs=a
-                       y:ys=b -> (x,y) : zip xs ys}
+ {a∈Seq -> b∈Seq | a=[] ∨ b=[] -> [],
+                 | x:xs=a
+                   y:ys=b -> (x,y) : zip xs ys}
 ```
 
 ```
 zip =
- {[]   -> _    -> [],
-  _    -> []   -> [],
-  x:xs -> y:ys -> (x,y) : zip xs ys}
-∩ Seq  => Seq
+Seq+>Seq ∩
+{[]   -> _    -> [],
+ _    -> []   -> [],
+ x:xs -> y:ys -> (x,y) : zip xs ys}
 ```
 
 The next definition is an example of declaring a type only for the cases that aren't implicitly typed, where the function has an overall non-dependent type.
 
 ```
 zip =
- {[]    -> ∈ Seq -> [],
-  ∈ Seq -> []    -> [],
-  x:xs  -> y:ys  -> (x,y) : zip xs ys}
+ {[]   -> ∈Seq -> [],
+  ∈Seq -> []   -> [],
+  x:xs -> y:ys -> (x,y) : zip xs ys}
 ```
 
 The last definition has no explicit type assertions, thereby allowing one argument to be a non-sequence when the other argument is `[]`, which means the function has a dependent type.
