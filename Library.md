@@ -176,9 +176,10 @@ The first two definitions use simple type assertions that cover all cases.
 
 ```
 zip =
-{a∈Seq -> b∈Seq | a=[] ∨ b=[] -> [],
-                | x:xs=a
-                  y:ys=b -> (x,y) : zip xs ys}
+{a ∈ Seq -> b ∈ Seq
+  | a=[] ∨ b=[] -> [],
+  | x:xs=a
+    y:ys=b -> (x,y) : zip xs ys}
 ```
 
 ```
