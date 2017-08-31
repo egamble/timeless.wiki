@@ -18,8 +18,8 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Tuples](#tuples)
 * [Syntax](#syntax)
   * [UTF-8 encoding](#utf-8-encoding)
-  * [Atom separation](#atom-separation)
   * [Names](#names)
+  * [Whitespace](#whitespace)
   * [Number syntax](#number-syntax)
   * [Character and string syntax](#character-and-string-syntax)
   * [Sequence syntax](#sequence-syntax)
@@ -126,10 +126,6 @@ The set `Fn` includes tuples of fns, which are considered to be fns that can be 
 
 Timeless source files, and input and output streams to Timeless programs, have UTF-8 encoding. Some syntactic elements in Timeless can be [non-ASCII Unicode characters](#non-ascii-syntactic-elements).
 
-## Atom separation
-
-Atoms in Timeless comprise: names (including operator names), literal numbers, literal characters, and literal strings. Atoms must be separated from each other by `()[]{}`, or delimiters within function comprehensions, or by at least one of newline (line feed), tab, or space.
-
 ## Names
 
 Names (including operator names) may be composed of any Unicode characters except newline, tab, and space, but names that contain characters which could be incorrectly parsed must be declared with <code>#name &lt;<i>name1</i>&gt; &lt;<i>name2</i>&gt; …</code>, where `#name` is the first token on a line. Names declared with `#infix<|a|l|r>` don't have to be declared with `#name`.
@@ -139,6 +135,16 @@ There is only one namespace, unlike in Haskell. Thus, prefix function and operat
 The name consisting of a single underscore `_` is used as a wild card in patterns.
 
 Names are case sensitive. By convention, names of sets, or fns whose values are sets, begin with an upper case letter.
+
+## Whitespace
+
+Whitespace (newline, tab, and space) is necessary to separate two names, two numbers, or a name and a number, that would otherwise be parsed as a single token.
+
+Note that infix operators, both predefined and user-defined (with `#infix<|a|l|r>`, are exempt from whitespace separation. Names declared with `#name` are also exempt. The name `¬` (and its ASCII equivalent) is also exempt.
+
+All other predefined names are not exempt.
+
+Newlines are used to separate assertions in [guards](#function-comprehension-syntax) and at [top-level](#source-files).
 
 ## Number syntax
 
