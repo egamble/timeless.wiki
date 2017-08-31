@@ -144,7 +144,7 @@ Note that infix operators, both predefined and user-defined (with `#infix<|a|l|r
 
 All other predefined names are not exempt.
 
-Newlines are used to separate assertions in [guards](#function-comprehension-syntax) and at [top-level](#source-files).
+Newlines are also used to separate assertions in [guards](#function-comprehension-syntax) and at [top-level](#source-files).
 
 ## Number syntax
 
