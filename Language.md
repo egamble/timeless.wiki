@@ -419,16 +419,16 @@ Examples:
     <td><code>{n | n ∈Int}</code></td>
   </tr>
   <tr>
-    <td><code>{_∈Int}</code></td>
-    <td><code>{n | n∈Int}</code></td>
+    <td><code>{_ ∈Int}</code></td>
+    <td><code>{n | n ∈Int}</code></td>
   </tr>
   <tr>
-    <td><code>{n∈Int -> inc n}</code></td>
-    <td><code>{n | n∈Int -> inc n}</code></td>
+    <td><code>{n ∈Int -> inc n}</code></td>
+    <td><code>{n | n ∈Int -> inc n}</code></td>
   </tr>
   <tr>
-    <td><code>{n∈Int | i = inc n -> i}</code></td>
-    <td><code>{n | n∈Int ∧ i = inc n -> i}</code></td>
+    <td><code>{n ∈Int | i = inc n -> i}</code></td>
+    <td><code>{n | n ∈Int ∧ i = inc n -> i}</code></td>
   </tr>
   <tr>
     <td><code>{x>0 -> -x}</code></td>
@@ -436,11 +436,11 @@ Examples:
   </tr>
   <tr>
     <td><code>{(∈Int) > 0}</code></td>
-    <td><code>{n | n∈Int ∧ n > 0}</code></td>
+    <td><code>{n | n ∈Int ∧ n > 0}</code></td>
   </tr>
   <tr>
-    <td><code>{(a∈Str, b∈Str) -> a++b}</code></td>
-    <td><code>{(a,b) | a∈Str ∧ b∈Str -> a++b}</code></td>
+    <td><code>{(a ∈Str, b ∈Str) -> a++b}</code></td>
+    <td><code>{(a,b) | a ∈Str ∧ b ∈Str -> a++b}</code></td>
   </tr>
   <tr>
     <td><code>{(a,b) ∈ (Str,Str) -> a++b}</code></td>
