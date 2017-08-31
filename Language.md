@@ -563,8 +563,7 @@ A non-string sequence can be concat'ed with a string.
 ```
 #infixa 7 ++
 (++) =
-Seq +> Seq ∩
-
+Seq+>Seq ∩
 {[]   -> s -> s,
  x:xs -> s -> x:(xs++s)}
 ```
@@ -588,8 +587,7 @@ The domain of `f ∩ g` is the intersection of the domains of `f` and `g`. The v
 ```
 #infixl 4 \
 (\) =
-Set +> Set ∩
-
+Set+>Set ∩
 {A -> B -> {x ∈ A | x ∉ B}}
 ```
 
