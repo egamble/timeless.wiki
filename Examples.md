@@ -26,8 +26,7 @@ fact =
 ```
 
 ```
-fact =
-Nat ∩
+fact = Nat ∩
 {0 -> 1,
  n -> n * fact (dec n)}
 ```
