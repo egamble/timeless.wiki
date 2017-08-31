@@ -83,7 +83,7 @@ if =
                              -> else}
 ```
 
-Ternary conditional operations:
+Ternary conditional operator:
 
 ```
 #infixr 4 ?
