@@ -21,9 +21,9 @@ These are useful definitions of sets and functions that can be collected into a 
 ### Sets of integers
 
 ```
-Nat    = {n ∈Int | n≥0}
-PosInt = {n ∈Int | n>0}
-NegInt = {n ∈Int | n<0}
+Nat    = {(∈Int)≥0}
+PosInt = {(∈Int)>0}
+NegInt = {(∈Int)<0}
 ```
 
 ### Sets of sets or sequences
