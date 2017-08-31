@@ -7,7 +7,7 @@ Some possible extensions to Timeless. These extensions might eventually be inclu
 
 # Optional operations
 
-The predefined comparison operators can be followed by `.`, i.e. `=. ≠. <. >. ≤. ≥. ∈. ∉. ⊂.`, to indicate to the compiler that the operation is optional and can be omitted without changing the semantics of the program. Optional operations can be useful for both debugging and documentation. A compiler option can switch evaluation of such operations on and off.
+The predefined comparison operators can be followed by `.`, i.e. `=. ≠. <. >. ≤. ≥. ∈. ∉. ⊂. ⊃.`, to indicate to the compiler that the operation is optional and can be omitted without changing the semantics of the program. Optional operations can be useful for both debugging and documentation. A compiler option can switch evaluation of such operations on and off.
 
 Optional comparison assertions can be [embedded](Language#embedded-assertions) in patterns. When embedded optional assertions are not evaluated, the compiler treats them as having been replaced by their left sides.
 

@@ -24,7 +24,7 @@ Timeless does not provide a universal-arity union (or intersection) operator tha
 
 Timeless does provide syntactic sugar, `∪` and `∩`, which gives the illusion of universal-arity union and intersection operators. At compile time, the right-hand side of `∪` and `∩` operations is analyzed to determine an intended arity, and the `∪` or `∩` is replaced by the operator of the determined arity.
 
-If the right side of a `∪` or `∩` operation is a function comprehension, the number of patterns determines the intended arity. If the right side is a `=>` [operation](#constant-function-operator), the number of nested `=>` operators (plus one) determines the intended arity. Otherwise, the arity is assumed to be one.
+If the right side of a `∪` or `∩` operation is a function comprehension, the number of patterns determines the intended arity. If the right side is a `+>` [operation](#constant-function-operator), the number of nested `+>` operators (plus one) determines the intended arity. Otherwise, the arity is assumed to be one.
 
 If the right-hand side of a union or intersection operation indicates an arity different from what the programmer intends, the programmer must explicitly indicate the arity of the operator, rather than using `∪` or `∩`.
 
@@ -32,24 +32,24 @@ The main Timeless language description uses `∪` or `∩` in all examples, rath
 
 # Constant function operator
 
-`=>` is the constant function operator. `S => c` generates the constant function, restricted to domain `S`, that always returns `c`.
+`+>` is the constant function operator. `S +> c` generates the constant function, restricted to domain `S`, that always returns `c`.
 
-`=>` is predefined, but could be defined as:
+`+>` is predefined, but could be defined as:
 
 ```
-#infixa 7 =>
-(=>) = {S -> c -> {∈ S -> c}}
+#infixa 7 +>
+(+>) = {S -> c -> ∈S --> c}
 ```
 
-A set `S` is equal to `S => true`.
+A set `S` is equal to `S +> true`.
 
-`=>` is right-associative.
+`+>` is right-associative.
 
 # Domain restriction
 
 The domain of a non-curried fn can be restricted by intersecting with a set. The domains of each argument of a curried fn can be restricted by recursively intersecting with a [constant fn](#constant-function-operator), the values of which may be constant fns, etc.
 
-For example, `{n ∈ Int -> c ∈ Char -> p ∈ Bool -> foo n c p}` is equivalent to `{n -> c -> p -> foo n c p} ∩ Int => Char => Bool`. Note that in this example, the `∩` [syntactic sugar](#universal-arity-syntactic-sugar) will be replaced at compile time with a `∩3` operator, because the compiler will determine the intended arity to be three, based on the number of nested `=>` operations on the right-hand side of the intersection operation.
+For example, `{n ∈ Int -> c ∈ Char -> p ∈ Bool --> foo n c p}` is equivalent to `{n -> c -> p --> foo n c p} ∩ Int +> Char +> Bool`. Note that in this example, the `∩` [syntactic sugar](#universal-arity-syntactic-sugar) will be replaced at compile time with a `∩3` operator, because the compiler will determine the intended arity to be three, based on the number of nested `+>` operations on the right-hand side of the intersection operation.
 
 # Formal definition of recursive set operators
 
@@ -77,14 +77,14 @@ The recursive union and intersection operators are predefined, but could be defi
 
 ```
 runion =
- {1               -> {S -> T -> {x | x ∈ S ∨ x ∈ T}},
-  n ∈ Int | n > 1 -> {f -> g -> {x | x ∈ Dm f ∧ x ∈ Dm g -> runion (n-1) (f x) (g x),
-                                 x ∈ Dm f                -> f x,
-                                 x ∈ Dm g                -> g x}}}
+ {1           -> S -> T --> {x | x∈S ∨ x∈T},
+  n∈Int | n>1 -> f -> g --> {x | x∈Dm f ∧ x∈Dm g --> runion (n-1) (f x) (g x),
+                             x∈Dm f              --> f x,
+                             x∈Dm g              --> g x}}
 ```
 
 ```
 rintersection =
- {1               -> {S -> T -> {x | x ∈ S ∧ x ∈ T}},
-  n ∈ Int | n > 1 -> {f -> g -> {x | x ∈ Dm f ∧ x ∈ Dm g -> rintersection (n-1) (f x) (g x)}}}
+ {1           -> S -> T --> {x | x∈S ∧ x∈T},
+  n∈Int | n>1 -> f -> g --> {x | x∈Dm f ∧ x∈Dm g --> rintersection (n-1) (f x) (g x)}}
 ```
