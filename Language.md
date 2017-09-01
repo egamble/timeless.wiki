@@ -128,7 +128,7 @@ Timeless source files, and input and output streams to Timeless programs, have U
 
 ## Names
 
-There are two kinds of names: "normal" and "special". Normal names are composed of ASCII alphanumeric characters and underscore `_` and must not begin with a numeric digit. Special names may be composed of any Unicode characters, even `()[]{}`, etc., except newline, tab, and space. Special names are parsed before any other syntactic elements in Timeless and don't have to be whitespace-separated from other names and literal numbers.
+There are two kinds of names: "normal" and "special". Normal names are composed of ASCII alphanumeric characters and underscore `_` and must not begin with a numeric digit. Special names may be composed of any Unicode characters, even `()[]{}`, except newline, tab, and space. Special names are parsed before any other syntactic elements in Timeless and don't have to be whitespace-separated from other names and literal numbers.
 
 Special names are declared with <code>#name &lt;<i>name1</i>&gt; &lt;<i>name2</i>&gt; …</code>, where `#name` is the first token on a line. Names declared with `#infix<|a|l|r>` are also special.
 
