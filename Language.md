@@ -134,7 +134,7 @@ Special names are declared with <code>#name &lt;<i>name1</i>&gt; &lt;<i>name2</i
 
 The names of all infix operators, both predefined and user-defined, are special. The ASCII equivalents of non-ASCII operator names are special. The names `¬` and `∞` are also special.
 
-All other predefined names in Timeless are normal. The name `inf` is normal, despite `∞` being special.
+All other predefined names in Timeless are normal.
 
 The name consisting of a single underscore `_`, used as a wild card in patterns, is normal.
 
