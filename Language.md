@@ -132,7 +132,7 @@ There are two kinds of names: "normal" and "special". Normal names are composed 
 
 Special names are declared with <code>#name &lt;<i>name1</i>&gt; &lt;<i>name2</i>&gt; …</code>, where `#name` is the first token on a line. Names declared with `#infix<|a|l|r>` are also special.
 
-The names of all infix operators, both predefined and user-defined, are special. The ASCII equivalents of non-ASCII operator names are special. The names `¬` and `∞` are also special.
+The names of all operators, both predefined and user-defined, are special. The ASCII equivalents of non-ASCII operator names are special. The names `¬` and `∞` are also special.
 
 All other predefined names in Timeless are normal.
 
@@ -188,7 +188,7 @@ The <code>&lt;<i>guard</i>&gt;</code> may be written as several expressions sepa
 
 A clause with multiple patterns represents a curried function. All the clauses that have patterns within a function comprehension must have the same number of patterns. The first clause must have at least one pattern.
 
-The arrows <code>-></code> and <code>--></code>, the guard indicator <code>|</code>, and the comma `,` are not names, but are treated syntactically as infix operator names (hence special) with lower precedence than all other operators.
+The arrows <code>-></code> and <code>--></code>, the guard indicator <code>|</code>, and the comma `,` are not names, but are treated syntactically as operator names (hence special) with lower precedence than all other operators.
 
 ## Set comprehension syntax
 
