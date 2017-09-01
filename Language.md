@@ -80,7 +80,7 @@ There are six fundamental types of objects: numbers, booleans, characters, funct
 
 Numbers, initially anyway, comprise integers (probably longs or bigints) and floats (probably doubles). For simplicity, a float and an integer with the same numerical value are considered equal in Timeless. The set of numbers `Num` thus (conceptually anyway) includes each numerical value only once, and `Int ⊂ Num`.
 
-There is a numeric value `∞` representing the cardinality of infinite sets. In Timeless all infinite sets are considered to have the same cardinality. E.g. `len U = ∞`. `∞` is greater than all other numbers. `∞` is in the sets `Int` and `Num`.
+There is a numeric value `∞` (or `inf`) representing the cardinality of infinite sets. In Timeless all infinite sets are considered to have the same cardinality. E.g. `len U = ∞`. `∞` is greater than all other numbers. `∞` is in the sets `Int` and `Num`.
 
 ## Booleans
 
@@ -128,21 +128,23 @@ Timeless source files, and input and output streams to Timeless programs, have U
 
 ## Names
 
-Names (including operator names) may be composed of any Unicode characters except newline, tab, and space, but names that contain characters which could be incorrectly parsed must be declared with <code>#name &lt;<i>name1</i>&gt; &lt;<i>name2</i>&gt; …</code>, where `#name` is the first token on a line. Names declared with `#infix<|a|l|r>` don't have to be declared with `#name`.
+There are two kinds of names: "normal" and "special". Normal names are composed of ASCII alphanumeric characters and underscore `_` and must not begin with a numeric digit. Special names may be composed of any Unicode characters, even `()[]{}`, etc., except newline, tab, and space. Special names are parsed before any other syntactic elements in Timeless and don't have to be whitespace-separated from other names and literal numbers.
 
-There is only one namespace, unlike in Haskell. Thus, prefix function and operator names are drawn from the same namespace.
+Special names are declared with <code>#name &lt;<i>name1</i>&gt; &lt;<i>name2</i>&gt; …</code>, where `#name` is the first token on a line. Names declared with `#infix<|a|l|r>` are also special.
 
-The name consisting of a single underscore `_` is used as a wild card in patterns.
+A name composed only of alphanumeric characters and underscore may be declared to be special.
+
+The names of all infix operators, both predefined and user-defined, are special. The ASCII equivalents of non-ASCII operator names are special. The names `¬` and `∞` are also special.
+
+All other predefined names in Timeless are normal. The name `inf` is normal, despite `∞` being special.
+
+The name consisting of a single underscore `_`, used as a wild card in patterns, is normal.
 
 Names are case sensitive. By convention, names of sets, or fns whose values are sets, begin with an upper case letter.
 
 ## Whitespace
 
-Whitespace (newline, tab, and space) is necessary to separate two names, two numbers, or a name and a number, that would otherwise be parsed as a single token. String and character literals don't have to be whitespace-separated.
-
-Note that infix operators, both predefined and user-defined (with `#infix<|a|l|r>`, are exempt from whitespace separation. Names declared with `#name` are also exempt. The name `¬` is exempt. The [ASCII equivalents](#non-ascii-syntactic-elements) of exempt names are also exempt.
-
-All other predefined names are not exempt from whitespace separation. The number literal `∞` is not exempt.
+Whitespace (newline, tab, and space) is necessary to separate two normal names, two numbers, or a normal name and a number. Special names and string and character literals don't have to be whitespace-separated.
 
 Newlines are also used to separate assertions in [guards](#function-comprehension-syntax) and at [top-level](#source-files).
 
@@ -152,7 +154,7 @@ Number literals consist of an optional negative sign followed by decimal digits,
 
 There is no radix specifier; all finite number literals are decimal.
 
-`∞` is also considered to be a number literal.
+The names `∞` and `inf` are predefined to have an infinite value.
 
 ## Character and string syntax
 
@@ -188,7 +190,7 @@ The <code>&lt;<i>guard</i>&gt;</code> may be written as several expressions sepa
 
 A clause with multiple patterns represents a curried function. All the clauses that have patterns within a function comprehension must have the same number of patterns. The first clause must have at least one pattern.
 
-The arrows <code>-></code> and <code>--></code> and guard indicator <code>|</code> are not operators. Syntactically they have lower precedence than all operators.
+The arrows <code>-></code> and <code>--></code>, the guard indicator <code>|</code>, and the comma `,` are not names, but are treated syntactically as infix operator names (hence special) with lower precedence than all other operators.
 
 ## Set comprehension syntax
 
