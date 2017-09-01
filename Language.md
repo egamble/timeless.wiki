@@ -80,7 +80,7 @@ There are six fundamental types of objects: numbers, booleans, characters, funct
 
 Numbers, initially anyway, comprise integers (probably longs or bigints) and floats (probably doubles). For simplicity, a float and an integer with the same numerical value are considered equal in Timeless. The set of numbers `Num` thus (conceptually anyway) includes each numerical value only once, and `Int ⊂ Num`.
 
-There is a numeric value `∞` (or `inf`) representing the cardinality of infinite sets. In Timeless all infinite sets are considered to have the same cardinality. E.g. `len U = ∞`. `∞` is greater than all other numbers. `∞` is in the sets `Int` and `Num`.
+There is a numeric value `∞` (also named `inf`) representing the cardinality of infinite sets. In Timeless all infinite sets are considered to have the same cardinality. E.g. `len U = ∞`. `∞` is greater than all other numbers. `∞` is in the sets `Int` and `Num`.
 
 ## Booleans
 
@@ -97,7 +97,7 @@ Functions ("fns") always have arity one. Higher arity fns are represented by fns
 Functions in Timeless normally have only one result value for each value in their domains, but it is possible for Timeless functions to be multivalued. In a strict sense, such "functions" are actually relations or predicates. An example of such a multivalued fn is:
 
 `
-{a++b --> a}
+{a++b-->a}
 `
 
 Timeless functions take both of the roles that in other languages are played by two distinct types: lambdas (first class functions) and dictionaries (associative arrays).
@@ -128,7 +128,7 @@ Timeless source files, and input and output streams to Timeless programs, have U
 
 ## Names
 
-There are two kinds of names: "normal" and "special". Normal names are composed of ASCII alphanumeric characters and underscore `_` and must not begin with a numeric digit. Special names may be composed of any Unicode characters except newline, tab, and space and `()[]{}`. Special names are parsed before any other syntactic elements in Timeless and don't have to be whitespace-separated from other names and literal numbers.
+There are two kinds of names: "normal" and "special". Normal names are composed of ASCII alphanumeric characters and underscore `_` and must not begin with a digit. Special names may be composed of any Unicode characters except newline, tab, space and ``()[]{}"'` ``. Special names may not begin with an ASCII alphanumeric character or underscore. Special names don't have to be whitespace-separated from other names and literal numbers.
 
 Special names are declared with <code>#name &lt;<i>name1</i>&gt; &lt;<i>name2</i>&gt; …</code>, where `#name` is the first token on a line. Names declared with `#infix<|a|l|r>` are also special.
 
