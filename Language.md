@@ -132,8 +132,6 @@ There are two kinds of names: "normal" and "special". Normal names are composed 
 
 Special names are declared with <code>#name &lt;<i>name1</i>&gt; &lt;<i>name2</i>&gt; …</code>, where `#name` is the first token on a line. Names declared with `#infix<|a|l|r>` are also special.
 
-A name composed only of alphanumeric characters and underscore may be declared to be special.
-
 The names of all infix operators, both predefined and user-defined, are special. The ASCII equivalents of non-ASCII operator names are special. The names `¬` and `∞` are also special.
 
 All other predefined names in Timeless are normal. The name `inf` is normal, despite `∞` being special.
