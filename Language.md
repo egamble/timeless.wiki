@@ -128,7 +128,7 @@ Timeless source files, and input and output streams to Timeless programs, have U
 
 ## Names
 
-There are two kinds of names: "normal" and "special". Normal names are composed of ASCII alphanumeric characters and underscore (`_`) and may not begin with a digit.
+There are two kinds of names: "normal" and "special". Normal names are composed of ASCII alphanumeric characters and underscore and may not begin with a digit.
 
 Special names may be composed of any Unicode characters except newline, tab, space and ``()[]{}"'` ``. Special names may not begin with an ASCII alphanumeric character or underscore. Special names don't have to be whitespace-separated from other names and literal numbers.
 
@@ -138,7 +138,7 @@ User-defined special names must be declared as such, either with `#infix<|a|l|r>
 
 The only predefined names that are special but are not operators are `¬`, `∞`, `,`, `->`, `-->`, and `|`. All other predefined names are normal.
 
-The name consisting of a single underscore (`_`), used as a wild card in patterns, is normal.
+The name consisting of a single underscore, used as a wild card in patterns, is normal.
 
 Names are case sensitive. By convention, names of sets, or fns whose values are sets, begin with an upper case letter.
 
