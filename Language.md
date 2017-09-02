@@ -146,7 +146,7 @@ Names are case sensitive. By convention, names of sets, or fns whose values are 
 
 All predefined operator names are special. The ASCII equivalents of non-ASCII operator names are also special.
 
-The non-operator predefined special names are `->`, `-->`, `|`, `,`, `¬`, and `∞`. All other non-operator predefined names are normal.
+The non-operator predefined special names are `->` `-->` `|` `,` `¬` and `∞`. All other non-operator predefined names are normal.
 
 ### User-defined special names
 
