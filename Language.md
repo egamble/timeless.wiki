@@ -204,7 +204,7 @@ The <code>&lt;<i>guard</i>&gt;</code> may be written as several expressions sepa
 
 A clause with multiple patterns represents a curried function. All the clauses that have patterns within a function comprehension must have the same number of patterns. The first clause must have at least one pattern.
 
-The arrows <code>-></code> and <code>--></code>, the guard indicator <code>|</code>, and the comma `,` are treated syntactically as operators (and therefore as [special names](#names)) with lower precedence than all other operators, but have no semantic meaning aside from delimiting parts of the function comprehension.
+The arrows <code>-></code> and <code>--></code>, the guard indicator <code>|</code>, and the comma `,` are treated syntactically as operators (and therefore as [special names](#names)) with lower precedence than all other operators, but have no semantic meaning aside from delimiting the parts of a function comprehension.
 
 ## Set comprehension syntax
 
