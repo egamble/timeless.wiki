@@ -130,7 +130,7 @@ Timeless source files, and input and output streams to Timeless programs, have U
 
 There are two kinds of names: "normal" and "special". Normal names are composed of ASCII alphanumeric characters and underscore and may not begin with a digit.
 
-Special names may be composed of any Unicode characters except newline, tab, space and ``()[]{}"'` ``. Special names may not begin with an ASCII alphanumeric character or underscore. Special names don't have to be [whitespace-separated](#whitespace) from other names and literal numbers.
+Special names may be composed of any Unicode characters except newline, tab, space and ``()[]{}"'` ``. Special names may not begin with an ASCII alphanumeric character or underscore. Special names need not be [whitespace-separated](#whitespace) from other names and literal numbers.
 
 All operator names, both predefined and user-defined, are special. The ASCII equivalents of non-ASCII operator names are also special.
 
