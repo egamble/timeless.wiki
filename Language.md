@@ -147,7 +147,7 @@ All predefined operator names are special. The [ASCII equivalents](#non-ascii-sy
 
 The arrows <code>-></code> and <code>--></code>, the guard indicator <code>|</code>, and the comma `,` are treated syntactically as predefined operators, thereby special names, with lower [precedence](#precedence-and-associativity-table) than all other operators, but have no semantic meaning aside from delimiting the parts of a comprehension or other literal.
 
-The non-operator predefined special names are `¬` and `∞`. All other non-operator predefined names are normal.
+The non-operator predefined special names are `¬` and `∞`. All other non-operator predefined names are normal. For example, `inf`, `len` and `U` are normal names.
 
 ### User-defined special names
 
