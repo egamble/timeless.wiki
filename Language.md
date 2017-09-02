@@ -33,7 +33,6 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Operator syntax](#operator-syntax)
     * [Using operators as prefix functions](#using-operators-as-prefix-functions)
     * [Partial application of operators](#partial-application-of-operators)
-    * [Predefined operators](#predefined-operators)
     * [User-defined operators](#user-defined-operators)
     * [Precedence and associativity table](#precedence-and-associativity-table)
   * [Comments](#comments)
@@ -52,7 +51,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Type policy](#type-policy)
 * [Predefined names](#predefined-names)
   * [Predefined sets](#predefined-sets)
-  * [Predefined infix functions](#predefined-infix-functions)
+  * [Predefined operators](#predefined-operators)
     * [Cons](#cons)
     * [Concatenation](#concatenation)
     * [Union and intersection](#union-and-intersection)
@@ -241,10 +240,6 @@ There are two exceptions to the interpretation of <code>(&lt;<i>op</i>&gt; &lt;<
 First, the prefix unary fn `-` (numeric negation) can be distinguished from the binary operator `-`, if necessary, by surrounding both the prefix `-` and its argument with parens, e.g. `(-x)`. As in Haskell, this is an exception to the section interpretation, so that `(-x)` is not a right section of the operator `-`. As with the section interpretation, parens are not necessary in some cases.
 
 Second, <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> in a pattern, where <code>&lt;<i>op</i>&gt;</code> is a predefined comparison operator, is not interpreted as a right section, but rather as an [embedded assertion](#embedded-assertions) with an implied `_` on the left side. As with the section interpretation, parens are not necessary in some cases.
-
-### Predefined operators
-
-The predefined operators are `* / + - : ++ ∩ ∪ +> ~> = ≠ < > ≤ ≥ ∈ ∉ ⊂ ⊃ ∧ ∨`.
 
 ### User-defined operators
 
@@ -551,7 +546,7 @@ The predefined set names are: `U`, `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `S
 
 There is no predefined set of all tuples, as there are no functions that operate on tuples of all arities. However, tuples of fns are in `Fn`, and tuples of sets are in `Set`.
 
-## Predefined infix functions
+## Predefined operators
 
 The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ +> ~> = ≠ < > ≤ ≥ ∈ ∉ ⊂ ⊃ ∧ ∨`.
 
