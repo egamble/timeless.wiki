@@ -19,6 +19,8 @@ Type checking in Timeless is dynamic because types are specified with assertions
 * [Syntax](#syntax)
   * [UTF-8 encoding](#utf-8-encoding)
   * [Names](#names)
+    * [Predefined special names](#predefined-special-names)
+    * [User-defined special names](#user-defined-special-names)
   * [Whitespace](#whitespace)
   * [Number syntax](#number-syntax)
   * [Character and string syntax](#character-and-string-syntax)
@@ -130,19 +132,29 @@ Timeless source files, and input and output streams to Timeless programs, have U
 
 There are two kinds of names: "normal" and "special". Normal names are composed of ASCII alphanumeric characters and underscore and may not begin with a digit.
 
-Special names may be composed of any Unicode characters except newline, tab, space and ``()[]{}"'` ``. Special names may not begin with an ASCII alphanumeric character or underscore. Special names don't have to be [whitespace-separated](#whitespace) from other names and literal numbers.
+Special names may be composed of any Unicode characters except newline, tab, space and ``()[]{}"'` ``. Special names may not begin with an ASCII alphanumeric character or underscore.
 
-All operator names, both predefined and user-defined, are special. The ASCII equivalents of non-ASCII operator names are also special.
+Special names don't have to be [whitespace-separated](#whitespace) from other names and literal numbers.
 
-User-defined special names must be declared as such, either with [`#infix<|a|l|r>`](#user-defined-operators), for user-defined operators, or with <code>#name &lt;<i>name1</i>&gt; &lt;<i>name2</i>&gt; …</code>, for non-operator user-defined special names. `#infix<|a|l|r>` or `#name` must be the first token on a line.
-
-The predefined special names that are not operators are `->`, `-->`, `|`, `,`, `¬`, and `∞`. All other non-operator predefined names are normal.
+If a sequence of characters in a Timeless source file could be parsed as two different special names, the longer name wins. For example, `-->` is parsed as a single name, rather than `-` followed by `->`.
 
 The name consisting of a single underscore, used as a wild card in patterns, is normal.
 
 Names are case sensitive. By convention, names of sets, or fns whose values are sets, begin with an upper case letter.
 
-If a sequence of characters in a Timeless source file could be parsed as two different special names, the longer name wins. For example, `-->` is parsed as a single name, rather than `-` followed by `->`.
+### Predefined special names
+
+All predefined operator names are special. The ASCII equivalents of non-ASCII operator names are also special.
+
+The non-operator predefined special names are `->`, `-->`, `|`, `,`, `¬`, and `∞`. All other non-operator predefined names are normal.
+
+### User-defined special names
+
+All user-defined operator names are special. User-defined operators are defined with [`#infix<|a|l|r>`](#user-defined-operators).
+
+Non-operator user-defined special names must be declared as such with <code>#name &lt;<i>name1</i>&gt; &lt;<i>name2</i>&gt; …</code>.
+
+`#infix<|a|l|r>` and `#name` must be the first token on a line. `#infix<|a|l|r>` and `#name` apply only to code subsequent to the lines in which they appear, so that the parser can make only a single pass over the file.
 
 ## Whitespace
 
@@ -236,7 +248,7 @@ The predefined operators are `* / + - : ++ ∩ ∪ +> ~> = ≠ < > ≤ ≥ ∈ �
 
 ### User-defined operators
 
-Inspired by Haskell, a name can be declared to have operator (infix) syntax with a given precedence level. A name is declared to be a non-associative operator with <code>#infix &lt;<i>precedence level</i>&gt; &lt;<i>name</i>&gt;</code>. `#infix` must be the first token on the line. Similarly, `#infixa`, `#infixl` and `#infixr` declare associative, left-associative, and right-associative infix names.
+Inspired by Haskell, a name can be declared to have operator (infix) syntax with a given precedence level. A name is declared to be a non-associative operator with <code>#infix &lt;<i>precedence level</i>&gt; &lt;<i>name</i>&gt;</code>. `#infix` must be the first token on a line. Similarly, `#infixa`, `#infixl` and `#infixr` declare associative, left-associative, and right-associative infix names.
 
 A name declared to be an operator must be surrounded by parens where it is defined. E.g. if `%` is declared to be an operator, `%` must be defined with an assertion `(%) = ...`.
 
