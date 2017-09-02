@@ -130,15 +130,17 @@ Timeless source files, and input and output streams to Timeless programs, have U
 
 There are two kinds of names: "normal" and "special". Normal names are composed of ASCII alphanumeric characters and underscore `_` and may not begin with a digit. Special names may be composed of any Unicode characters except newline, tab, space and ``()[]{}"'` ``. Special names may not begin with an ASCII alphanumeric character or underscore. Special names don't have to be whitespace-separated from other names and literal numbers.
 
-Special names are declared with <code>#name &lt;<i>name1</i>&gt; &lt;<i>name2</i>&gt; …</code>, where `#name` is the first token on a line. Names declared with `#infix<|a|l|r>` are also special.
+All operator names, both predefined and user-defined, are special. The ASCII equivalents of non-ASCII operator names are also special.
 
-The names of all operators, both predefined and user-defined, are special. The ASCII equivalents of non-ASCII operator names are special. The names `¬` and `∞` are also special.
+User-defined special names must be declared as such, either with `#infix<|a|l|r>` (for [operators](#user-defined-operators)) or with `#name`, for any other special name. The syntax of `#name` is `#<code>#name &lt;<i>name1</i>&gt; &lt;<i>name2</i>&gt; …</code>, where `#name` is the first token on a line.
 
-All other predefined names in Timeless are normal.
+The only predefined names that are special but are not operators are `¬`, `∞`, `,`, `->`, `-->`, and `|`. All other predefined names are normal.
 
 The name consisting of a single underscore `_`, used as a wild card in patterns, is normal.
 
 Names are case sensitive. By convention, names of sets, or fns whose values are sets, begin with an upper case letter.
+
+If a sequence of characters in a Timeless source file could be parsed as two different special names, the longer name wins. For example, `-->` is parsed as a single name, rather than `-` followed by `->`.
 
 ## Whitespace
 
@@ -188,7 +190,7 @@ The <code>&lt;<i>guard</i>&gt;</code> may be written as several expressions sepa
 
 A clause with multiple patterns represents a curried function. All the clauses that have patterns within a function comprehension must have the same number of patterns. The first clause must have at least one pattern.
 
-The arrows <code>-></code> and <code>--></code>, the guard indicator <code>|</code>, and the comma `,` are not names, but are treated syntactically as operator names (hence special) with lower precedence than all other operators.
+The arrows <code>-></code> and <code>--></code>, the guard indicator <code>|</code>, and the comma `,` are syntactically [special names](#names), but are not bound to values.
 
 ## Set comprehension syntax
 
