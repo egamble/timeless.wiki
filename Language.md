@@ -166,7 +166,7 @@ Newlines are also used to separate assertions in [guards](#function-comprehensio
 
 ## Number syntax
 
-Number literals consist of an optional negative sign followed by decimal digits, followed optionally by a decimal point and more decimal digits. The optional decimal point takes syntactic precedence over the ASCII equivalent of the [composition operator](#function-composition).
+Number literals consist of an optional negative sign followed by decimal digits, followed optionally by a decimal point and more decimal digits. The optional decimal point takes syntactic precedence over the [ASCII equivalent](#non-ascii-syntactic-elements) of the [composition operator](#function-composition).
 
 There is no radix specifier; all finite number literals are decimal.
 
