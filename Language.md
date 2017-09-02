@@ -124,17 +124,17 @@ The set `Fn` includes tuples of fns, which are considered to be fns that can be 
 
 ## UTF-8 encoding
 
-Timeless source files, and input and output streams to Timeless programs, have UTF-8 encoding. Some syntactic elements in Timeless can be [non-ASCII Unicode characters](#non-ascii-syntactic-elements).
+Timeless source files, and input and output streams to Timeless programs, have UTF-8 encoding. Some predefined names in Timeless include non-ASCII Unicode characters, but can be written withalternative [ASCII equivalents](#non-ascii-syntactic-elements).
 
 ## Names
 
 There are two kinds of names: "normal" and "special". Normal names are composed of ASCII alphanumeric characters and underscore and may not begin with a digit.
 
-Special names may be composed of any Unicode characters except newline, tab, space and ``()[]{}"'` ``. Special names may not begin with an ASCII alphanumeric character or underscore. Special names don't have to be whitespace-separated from other names and literal numbers.
+Special names may be composed of any Unicode characters except newline, tab, space and ``()[]{}"'` ``. Special names may not begin with an ASCII alphanumeric character or underscore. Special names don't have to be [whitespace-separated](#whitespace) from other names and literal numbers.
 
 All operator names, both predefined and user-defined, are special. The ASCII equivalents of non-ASCII operator names are also special.
 
-User-defined special names must be declared as such, either with [`#infix<|a|l|r>`](#user-defined-operators) (for user-defined operators) or with `#name`, for any other special name. The syntax of `#name` is <code>#name &lt;<i>name1</i>&gt; &lt;<i>name2</i>&gt; …</code>, where `#name` is the first token on a line.
+User-defined special names must be declared as such, either with [`#infix<|a|l|r>`](#user-defined-operators) (for user-defined operators) or with <code>#name &lt;<i>name1</i>&gt; &lt;<i>name2</i>&gt; …</code>, where `#name` is the first token on a line, for non-operator user-defined special names.
 
 The predefined special names that are not operators are `->`, `-->`, `|`, `,`, `¬`, and `∞`. All other non-operator predefined names are normal.
 
@@ -146,7 +146,7 @@ If a sequence of characters in a Timeless source file could be parsed as two dif
 
 ## Whitespace
 
-Whitespace (newline, tab, and space) is necessary to separate two normal names, two numbers, or a normal name and a number. Special names and string and character literals don't have to be whitespace-separated.
+Whitespace (newline, tab, or space) is necessary to separate two normal names, two numbers, or a normal name and a number. Special names and string and character literals need not be whitespace-separated.
 
 Newlines are also used to separate assertions in [guards](#function-comprehension-syntax) and at [top-level](#source-files).
 
