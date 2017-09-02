@@ -144,7 +144,7 @@ Names are case sensitive. By convention, names of sets, or fns whose values are 
 
 ### Predefined special names
 
-All predefined operator names are special. The ASCII equivalents of non-ASCII operator names are also special.
+All predefined operator names are special. The [ASCII equivalents](#non-ascii-syntactic-elements) of non-ASCII operator names are also special.
 
 The arrows <code>-></code> and <code>--></code>, the guard indicator <code>|</code>, and the comma `,` are treated syntactically as predefined operators, thereby special names, with lower [precedence](#precedence-and-associativity-table) than all other operators, but have no semantic meaning aside from delimiting the parts of a comprehension or other literal.
 
