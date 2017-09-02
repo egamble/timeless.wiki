@@ -134,9 +134,9 @@ Special names may be composed of any Unicode characters except newline, tab, spa
 
 All operator names, both predefined and user-defined, are special. The ASCII equivalents of non-ASCII operator names are also special.
 
-User-defined special names must be declared as such, either with `#infix<|a|l|r>` (for [operators](#user-defined-operators)) or with `#name`, for any other special name. The syntax of `#name` is `#<code>#name &lt;<i>name1</i>&gt; &lt;<i>name2</i>&gt; …</code>, where `#name` is the first token on a line.
+User-defined special names must be declared as such, either with [`#infix<|a|l|r>`](#user-defined-operators) (for user-defined operators) or with `#name`, for any other special name. The syntax of `#name` is <code>#name &lt;<i>name1</i>&gt; &lt;<i>name2</i>&gt; …</code>, where `#name` is the first token on a line.
 
-The only predefined names that are special but are not operators are `¬`, `∞`, `,`, `->`, `-->`, and `|`. All other predefined names are normal.
+The predefined special names that are not operators are `->`, `-->`, `|`, `,`, `¬`, and `∞`. All other non-operator predefined names are normal.
 
 The name consisting of a single underscore, used as a wild card in patterns, is normal.
 
