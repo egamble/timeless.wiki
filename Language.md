@@ -152,7 +152,7 @@ The non-operator predefined special names are `¬` and `∞`. All other non-oper
 
 ### User-defined special names
 
-All user-defined operator names are special. User-defined operators are defined with [`#infix<|a|l|r>`](#user-defined-operators).
+All [user-defined operator](#user-defined-operators) names are special. User-defined operators are defined with `#infix<|a|l|r>`.
 
 Non-operator user-defined special names must be declared as such with <code>#name &lt;<i>name1</i>&gt; &lt;<i>name2</i>&gt; …</code>.
 
