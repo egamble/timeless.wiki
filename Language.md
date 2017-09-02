@@ -154,7 +154,7 @@ All user-defined operator names are special. User-defined operators are defined 
 
 Non-operator user-defined special names must be declared as such with <code>#name &lt;<i>name1</i>&gt; &lt;<i>name2</i>&gt; …</code>.
 
-`#infix<|a|l|r>` and `#name` must be the first token on a line. `#infix<|a|l|r>` and `#name` apply only to code subsequent to the lines in which they appear, so that the parser can make only a single pass over the file.
+`#infix<|a|l|r>` and `#name` must be the first token on a line. `#infix<|a|l|r>` and `#name` apply only to code subsequent to the lines in which they appear, so that the parser can make a single pass over the file.
 
 ## Whitespace
 
