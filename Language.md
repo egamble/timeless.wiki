@@ -126,7 +126,7 @@ The set `Fn` includes tuples of fns, which are considered to be fns that can be 
 
 ## UTF-8 encoding
 
-Timeless source files, and input and output streams to Timeless programs, have UTF-8 encoding. Some predefined names in Timeless include non-ASCII Unicode characters, but can be written withalternative [ASCII equivalents](#non-ascii-syntactic-elements).
+Timeless source files, and input and output streams to Timeless programs, have UTF-8 encoding. Some predefined names in Timeless include non-ASCII Unicode characters, but can be written with alternative [ASCII equivalents](#non-ascii-syntactic-elements).
 
 ## Names
 
