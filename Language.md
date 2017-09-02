@@ -158,7 +158,7 @@ Non-operator user-defined special names must be declared as such with <code>#nam
 
 ## Whitespace
 
-Whitespace (newline, tab, or space) is necessary to separate two normal names, two numbers, or a normal name and a number. Special names and string and character literals don't have to be whitespace-separated.
+Whitespace (newline, tab, or space) is necessary to separate two [normal](#names) names, two numbers, or a normal name and a number. [Special](#names) names and string and character literals don't have to be whitespace-separated.
 
 Newlines are also used to separate assertions in [guards](#function-comprehension-syntax) and at [top-level](#source-files).
 
