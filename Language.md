@@ -146,7 +146,9 @@ Names are case sensitive. By convention, names of sets, or fns whose values are 
 
 All predefined operator names are special. The ASCII equivalents of non-ASCII operator names are also special.
 
-The non-operator predefined special names are `->` `-->` `|` `,` `¬` and `∞`. All other non-operator predefined names are normal.
+The arrows <code>-></code> and <code>--></code>, the guard indicator <code>|</code>, and the comma `,` are treated syntactically as predefined operators, thereby special names, with lower [precedence](#precedence-and-associativity-table) than all other operators, but have no semantic meaning aside from delimiting the parts of a comprehension or other literal.
+
+The non-operator predefined special names are `¬` and `∞`. All other non-operator predefined names are normal.
 
 ### User-defined special names
 
@@ -203,8 +205,6 @@ Both the <code>&lt;<i>patterns</i>&gt;</code> and the <code>&lt;<i>guard-form</i
 The <code>&lt;<i>guard</i>&gt;</code> may be written as several expressions separated by newlines, which are joined together by implicit `∧` operators. This implies that if a newline occurs between the left and right sides of a fn application at the top level of the guard, the application must be surrounded by parens.
 
 A clause with multiple patterns represents a curried function. All the clauses that have patterns within a function comprehension must have the same number of patterns. The first clause must have at least one pattern.
-
-The arrows <code>-></code> and <code>--></code>, the guard indicator <code>|</code>, and the comma `,` are treated syntactically as operators (and therefore as [special names](#names)) with lower precedence than all other operators, but have no semantic meaning aside from delimiting the parts of a function comprehension.
 
 ## Set comprehension syntax
 
