@@ -710,7 +710,11 @@ One way to express the image of a set `S` under a fn `f` is `Im(f ∩ S)`.
 
 # Source files
 
-A Timeless source file contains a single global (top-level) assertion, which is a boolean-valued expression. The top level assertion may be written as several assertions separated by newlines, which are joined together by implicit `∧` operators. This implies that if a newline occurs between the left and right sides of a function application at the top level of a file, the application must be surrounded by parens.
+A Timeless source file contains one or more global (top-level) assertions, which are boolean-valued expressions. The assertions are separated by newlines. This implies that if a newline occurs between the left and right sides of a function application at the top level of a file, the application must be surrounded by parens.
+
+Semantically, the top level assertions are joined together by implicit `∧` operators into a single assertion, hence are order-independent. The assertions constrain the values of names. A name can be constrained by more than one assertion.
+
+Initially, the compiler won't understand some assertions. The compiler will first understand quality and membership assertions.
 
 Currently, libraries are included by concatenating with a source file before loading. Some useful library definitions are [here](Library).
 
