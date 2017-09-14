@@ -622,9 +622,9 @@ The intersection of a SetFn and a function `f` is defined recursively:
 
 ## Domain restriction
 
-The intersection operator can be used to restrict the domain of a fn comprehension. For example, `{n∈Int-->foo n}` is equivalent to `Int ∩ {n-->foo n}`.
+The intersection operator `∩` can be used to restrict the domain of a fn comprehension. For example, `{n∈Int-->foo n}` is equivalent to `Int ∩ {n-->foo n}`.
 
-It can also be used to restrict the domains of a curried function. For example, `{n ∈Int -> c ∈Char -> p ∈Bool --> foo n c p}` is equivalent to `Int+>Char+>Bool ∩ {n->c->p --> foo n c p}`.
+`∩` can also be used to restrict the domains of a curried function. For example, `{n ∈Int -> c ∈Char -> p ∈Bool --> foo n c p}` is equivalent to `Int+>Char+>Bool ∩ {n->c->p --> foo n c p}`.
 
 ### Set difference
 
