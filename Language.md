@@ -53,10 +53,10 @@ Type checking in Timeless is dynamic because types are specified with assertions
 * [Predefined names](#predefined-names)
   * [Predefined sets](#predefined-sets)
   * [Predefined operators](#predefined-operators)
+    * [SetFn operator](#setfn-operator)
     * [Cons](#cons)
     * [Concatenation](#concatenation)
     * [Union](#union)
-    * [SetFn operator](#setfn-operator)
     * [Intersection](#intersection)
       * [Domain restriction](#domain-restriction)
     * [Set difference](#set-difference)
@@ -571,6 +571,18 @@ There is no predefined set of all tuples, as there are no functions that operate
 
 The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ +> ~> = ≠ < > ≤ ≥ ∈ ∉ ⊂ ⊃ ∧ ∨`.
 
+### SetFn operator
+
+[SetFns](#setfns) can be defined with the `+>` operator. The left side must be a set and the right side a SetFn.
+
+`+>` is predefined, but could be defined as:
+
+```
+#infixl 7 +>
+(+>) =
+{S ∈Set -> T ∈SetFn --> {∈S --> T}}
+```
+
 ### Cons
 
 `:` is cons for sequences, including strings. `:` is right-associative, so `[a,b,c]` is equivalent to `a:b:c:[]`.
@@ -606,10 +618,6 @@ The arguments of the union operator `∪` are either two sets or two functions.
 The domain of `f ∪ g`, where `f` and `g` are functions, is the union of the domains of `f` and `g`. When the domains of `f` and `g` overlap, the values of `f` take precedence over those of `g`. This implies that for a fn comprehension with a single pattern in each clause, <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>{&lt;<i>clause1</i>&gt;} ∪ {&lt;<i>clause2</i>&gt;}</code>.
 
 `∪` can be used to add missing keys to a fn so that it can be passed to another fn. E.g. if the argument to `f` must be a fn with keys `'foo'` and `'bar'`, then a fn `g` which may be missing keys `'foo'` or `'bar'` can be passed as an argument to `f` with some default values for the missing keys as `f (g ∪ {'foo'-->{}, 'bar'-->{}})`.
-
-### SetFn operator
-
-[SetFns](#setfns) can be defined with the `+>` operator. The left side must be a set and the right side a SetFn. `S+>T` is equivalent to `{∈S --> T}`.
 
 ### Intersection
 
