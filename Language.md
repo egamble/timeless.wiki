@@ -128,7 +128,7 @@ The set `Fn` includes tuples of fns, which are considered to be fns that can be 
 
 The predefined set `SetFn` comprises all sets, together with every constant function whose value is a member of `SetFn`. (A constant function is one where every value in the domain is mapped to the same value.)
 
-For example, `{∈A->∈B-->C}`, where `A`, `B` and `C` are sets, is a member of `SetFn`.
+For example, `{∈A -> ∈B --> C}`, where `A`, `B` and `C` are sets, is a member of `SetFn`.
 
 # Syntax
 
