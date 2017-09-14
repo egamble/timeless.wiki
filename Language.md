@@ -58,7 +58,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Union](#union)
     * [SetFn operator](#setfn-operator)
     * [Intersection](#intersection)
-    * [Domain restriction](#domain-restriction)
+      * [Domain restriction](#domain-restriction)
     * [Set difference](#set-difference)
     * [Sets of functions](#sets-of-functions)
     * [Numeric comparison](#numeric-comparison)
@@ -620,7 +620,7 @@ The intersection of a SetFn and a function `f` is defined recursively:
 - `S ∩ f`, where `S` is a set, is a fn `g` with domain `S ∩ Dm f`, and where `g x = f x`.
 - `S+>T ∩ f` is a fn `g` with domain `S ∩ Dm f`, where `g x = T ∩ (f x)`.
 
-## Domain restriction
+#### Domain restriction
 
 The intersection operator `∩` can be used to restrict the domain of a fn comprehension. For example, `{n∈Int-->foo n}` is equivalent to `Int ∩ {n-->foo n}`.
 
