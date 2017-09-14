@@ -609,7 +609,7 @@ The domain of `f ∪ g`, where `f` and `g` are functions, is the union of the do
 
 ### SetFn operator
 
-SetFns can be defined with the `+>` operator. The left side must be a set and the right side a SetFn. `S+>T` is equivalent to `{∈S-->T}`.
+SetFns can be defined with the `+>` operator. The left side must be a set and the right side a SetFn. `S+>T` is equivalent to `{∈S --> T}`.
 
 ### Intersection
 
