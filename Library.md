@@ -62,8 +62,6 @@ id = {x-->x}
 const = {x->y-->x}
 ```
 
-`const x` is equivalent to `U +> x`.
-
 ### Increment and decrement
 
 ```
@@ -167,7 +165,7 @@ remove = Set+>Seq ∩
 ```
 
 ```
-foldl = (U~>U~>U)+>U+>Seq ∩
+foldl = (Any~>Any~>Any)+>Any+>Seq ∩
 {_->z->[]-->z,
  f->z->x:xs-->foldl f (f z x) xs}
 
@@ -175,13 +173,13 @@ reduce = foldl
 ```
 
 ```
-foldr = (U~>U~>U)+>U+>Seq ∩
+foldr = (Any~>Any~>Any)+>Any+>Seq ∩
 {_->z->[]-->z,
  f->z->x:xs-->f x (foldr f z xs)}
 ```
 
 ```
-mapcat = (U~>Seq)+>Seq ∩
+mapcat = (Any~>Seq)+>Seq ∩
 {f->s-->reduce(++) [] (map f s)}
 ```
 

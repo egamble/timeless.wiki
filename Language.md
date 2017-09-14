@@ -84,7 +84,7 @@ There are six fundamental types of objects: numbers, booleans, characters, funct
 
 Numbers, initially anyway, comprise integers (probably longs or bigints) and floats (probably doubles). For simplicity, a float and an integer with the same numerical value are considered equal in Timeless. The set of numbers `Num` thus (conceptually anyway) includes each numerical value only once, and `Int ⊂ Num`.
 
-There is a numeric value `∞` (also named `inf`) representing the cardinality of infinite sets. In Timeless all infinite sets are considered to have the same cardinality. E.g. `len U = ∞`. `∞` is greater than all other numbers. `∞` is in the sets `Int` and `Num`.
+There is a numeric value `∞` (also named `inf`) representing the cardinality of infinite sets. In Timeless all infinite sets are considered to have the same cardinality. E.g. `len Any = ∞`. `∞` is greater than all other numbers. `∞` is in the sets `Int` and `Num`.
 
 ## Booleans
 
@@ -116,7 +116,7 @@ Strings are sequences of characters. Strings can be applied in the same way as o
 
 ## Sets
 
-There are both predefined and user-defined sets. Predefined sets include `U`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Seq`, `Str`, and `SetFn`. Sets are primarily useful in assertions.
+There are both predefined and user-defined sets. Predefined sets include `Any`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Seq`, `Str`, and `SetFn`. Sets are primarily useful in assertions.
 
 ## Tuples
 
@@ -156,7 +156,7 @@ All predefined operator names are special. The [ASCII equivalents](#non-ascii-sy
 
 The arrows <code>-></code> and <code>--></code>, the guard indicator <code>|</code>, and the comma `,` are not operators, but are treated syntactically like operators, thereby special names, with lower [precedence](#precedence-and-associativity-table) than all operators.
 
-The non-operator predefined special names are `¬` and `∞`. All other non-operator predefined names are normal. For example, `inf`, `len` and `U` are normal names.
+The non-operator predefined special names are `¬` and `∞`. All other non-operator predefined names are normal. For example, `inf`, `len` and `Any` are normal names.
 
 ### User-defined special names
 
@@ -563,7 +563,7 @@ Some useful definitions that are not built in to the language are [here](Library
 
 ## Predefined sets
 
-The predefined set names are: `U`, `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Seq`, `Str`, `SetFn`.
+The predefined set names are: `Any`, `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Seq`, `Str`, `SetFn`.
 
 There is no predefined set of all tuples, as there are no functions that operate on tuples of all arities. However, tuples of fns are in `Fn`, and tuples of sets are in `Set`.
 
@@ -650,7 +650,7 @@ The intersection operator `∩` can be used to restrict the domain of a fn compr
 
 `A ~> B` is the set of all fns with domain a subset of `A` and image a subset of `B`. Thus, if `f∈A ~> B`, `f` is a partial function from `A` into `B`.
 
-`Fn` is equivalent to `U ~> U`.
+`Fn` is equivalent to `Any ~> Any`.
 
 `~>` is right-associative.
 
