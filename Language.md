@@ -699,10 +699,10 @@ The right side of an integer-valued range can be `∞`, which is allowed because
 #infix 8 ..
 (..) =
 {m∈Int -> n∈Int
-  --> [m]            | m = n,
+  --> [m] | m = n,
   --> m:(inc m .. n) | m < n,
  c∈Char -> d∈Char
-  --> [c]                     | c = d,
+  --> [c] | c = d,
   --> c:(intChar(inc m) .. d) | charInt c < charInt d}
 ```
 
