@@ -400,7 +400,7 @@ The value expression can have multiple values for a given argument value. For ex
 
 ### Function comprehensions with multiple patterns
 
-A function comprehension with a single clause with multiple patterns is semantically equivalent to a comprehension with a clause with only the first pattern, where the value is a comprehension with the remaining patterns. E.g. <code>{&lt;<i>pattern1</i>&gt; -> &lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt; --> &lt;<i>value</i>&gt;}</code> is equivalent to <code>{&lt;<i>pattern1</i>&gt; -> {&lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt; --> &lt;<i>value</i>&gt;}}</code>.
+A function comprehension with a single clause with multiple patterns is semantically equivalent to a comprehension with a clause with only the first pattern, where the value is a comprehension with the remaining patterns. E.g. <code>{&lt;<i>pattern1</i>&gt; -> &lt;<i>pattern2</i>&gt; -> &lt;<i>value</i>&gt; | &lt;<i>guard</i>&gt;}</code> is equivalent to <code>{&lt;<i>pattern1</i>&gt; -> {&lt;<i>pattern2</i>&gt; -> &lt;<i>value</i>&gt; | &lt;<i>guard</i>&gt;}}</code>.
 
 A comprehension with multiple clauses with multiple patterns can be thought of as the [recursive union](Recursive-union#recursive-union) of the functions represented by each clause.
 
