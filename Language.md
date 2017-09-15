@@ -219,7 +219,7 @@ The literal empty set is denoted `{}`.
 
 The literal empty sequence `[]` and literal empty strings `''` and `""` are technically equal. Nonetheless, the compiler considers `[]` a sequence and `''` and `""` as strings for purposes of type inference.
 
-There is no short literal for empty fns in general. `{@{}->_}` is one way of indicating an empty fn.
+There is no short literal for empty fns in general. `{∈{}->_}` is one way of indicating an empty fn.
 
 ## Application syntax
 
