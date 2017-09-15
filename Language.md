@@ -54,8 +54,8 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Predefined operators](#predefined-operators)
     * [Cons](#cons)
     * [Concatenation](#concatenation)
-    * [Union](#union)
-    * [Intersection](#intersection)
+    * [Union and intersection](#union-and-intersection)
+      * [Union and intersection of functions](#union-and-intersection-of-functions)
       * [Function restriction](#function-restriction)
     * [Restriction operator](#restriction-operator)
     * [Set difference](#set-difference)
@@ -594,19 +594,21 @@ A non-string sequence can be concat'ed with a string.
  x:xs -> s -> x:(xs++s)}
 ```
 
-### Union
+### Union and intersection
 
-The arguments of the union operator `∪` are either two sets or two functions.
+The arguments of the union and intersection operators, `∪` and `∩`, are two sets or two functions.
 
-The domain of `f ∪ g`, where `f` and `g` are functions, is the union of the domains of `f` and `g`. The values of `(f ∪ g) x` are the values of `f x` unioned with the values of `g x`. This implies that for a fn comprehension with a single pattern in each clause, <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>{&lt;<i>clause1</i>&gt;} ∪ {&lt;<i>clause2</i>&gt;}</code>.
+#### Union and intersection of functions
 
-`∪` can be used to add missing keys to a fn so that it can be passed to another fn. E.g. if the argument to `f` must be a fn with keys `'foo'` and `'bar'`, then a fn `g` which may be missing keys `'foo'` or `'bar'` can be passed as an argument to `f` with some default values for the missing keys as `f (g ∪ {'foo'-->{}, 'bar'-->{}})`.
+There is a family of operators, `∪1 ∪2 ∪3`... and `∩1 ∩2 ∩3`... that operate on functions.
 
-### Intersection
+The domain of `f ∪1 g`, where `f` and `g` are functions, is the union of the domains of `f` and `g`. The values of `(f ∪1 g) x` are the values of `f x` unioned with the values of `g x`. This implies that for a fn comprehension with a single pattern in each clause, <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>{&lt;<i>clause1</i>&gt;} ∪1 {&lt;<i>clause2</i>&gt;}</code>.
 
-The arguments of the intersection operator `∩` are either two sets or two functions.
+`∪1` can be used to add missing keys to a fn so that it can be passed to another fn. E.g. if the argument to `f` must be a fn with keys `'foo'` and `'bar'`, then a fn `g` which may be missing keys `'foo'` or `'bar'` can be passed as an argument to `f` with some default values for the missing keys as `f (g ∪1 {'foo'-->{}, 'bar'-->{}})`.
 
-TODO: the compiler attempts to guess the recursion depth.
+TODO: refer to Recursive-set-operators.md
+
+`∪` and `∩` can be used in place of `∪x` and `∩x`, in which case the compiler will attempt to guess the desired recursion depth.
 
 #### Function restriction
 
