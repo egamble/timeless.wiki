@@ -16,7 +16,6 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Strings](#strings)
   * [Sets](#sets)
   * [Tuples](#tuples)
-  * [SetFns](#setfns)
 * [Syntax](#syntax)
   * [UTF-8 encoding](#utf-8-encoding)
   * [Names](#names)
@@ -53,12 +52,12 @@ Type checking in Timeless is dynamic because types are specified with assertions
 * [Predefined names](#predefined-names)
   * [Predefined sets](#predefined-sets)
   * [Predefined operators](#predefined-operators)
-    * [SetFn operator](#setfn-operator)
     * [Cons](#cons)
     * [Concatenation](#concatenation)
     * [Union](#union)
     * [Intersection](#intersection)
-      * [Domain restriction](#domain-restriction)
+      * [Function restriction](#function-restriction)
+    * [Restriction operator](#restriction-operator)
     * [Set difference](#set-difference)
     * [Sets of functions](#sets-of-functions)
     * [Numeric comparison](#numeric-comparison)
@@ -116,19 +115,13 @@ Strings are sequences of characters. Strings can be applied in the same way as o
 
 ## Sets
 
-There are both predefined and user-defined sets. Predefined sets include `Any`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Seq`, `Str`, and `SetFn`. Sets are primarily useful in assertions.
+There are both predefined and user-defined sets. Predefined sets include `Any`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Seq` and `Str`. Sets are primarily useful in assertions.
 
 ## Tuples
 
 Tuples are an alternative to sequences for containing multiple objects in a given order. There are no singleton or empty tuples.
 
 The set `Fn` includes tuples of fns, which are considered to be fns that can be applied to tuples of the same arity. The set `Set` includes tuples of sets, which are considered to be Cartesian products of sets.
-
-## SetFns
-
-The predefined set `SetFn` comprises all sets, together with every constant function whose value is a member of `SetFn`. (A constant function is one where every value in the domain is mapped to the same value.)
-
-For example, `{∈A -> ∈B --> C}`, where `A`, `B` and `C` are sets, is a member of `SetFn`.
 
 # Syntax
 
@@ -200,21 +193,21 @@ The syntax for [sequence and tuple sections](#sequence-and-tuple-sections) is th
 
 ## Function comprehension syntax
 
-Function comprehension syntax is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>clause</i>&gt;<i>)</i>* }</code>, where <code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>patterns</i>&gt; &lt;<i>value-form</i>&gt; &lt;<i>guard-form</i>&gt;</code>.
+Function comprehension syntax is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>clause</i>&gt;<i>)</i>* }</code>, where <code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>patterns</i>&gt; &lt;<i>guard-form</i>&gt;</code>.
 
 <code>&lt;<i>patterns</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt; <i>(</i>-> &lt;<i>pattern</i>&gt;<i>)</i>*</code>.
 
 <code>&lt;<i>guard-form</i>&gt;</code> is <code>| &lt;<i>guard</i>&gt;</code>.
 
-<code>&lt;<i>value-form</i>&gt;</code> is <code>--> &lt;<i>value</i>&gt;</code>.
+The <code>&lt;<i>guard-form</i>&gt;</code> may be omitted.
 
-Both the <code>&lt;<i>patterns</i>&gt;</code> and the <code>&lt;<i>guard-form</i>&gt;</code> may be omitted.
-
-The arrows `->` and `-->` are interchangeable, but a useful convention is that the rightmost arrow is `-->`.
+`->` can also be written as `-->`.
 
 The <code>&lt;<i>guard</i>&gt;</code> may be written as several expressions separated by newlines, which are joined together by implicit `∧` operators. This implies that if a newline occurs between the left and right sides of a fn application at the top level of the guard, the application must be surrounded by parens.
 
-A clause with multiple patterns represents a curried function. All the clauses that have patterns within a function comprehension must have the same number of patterns. The first clause must have at least one pattern.
+The second and subsequent clauses may have fewer patterns than the first clause, but the patterns of such clauses must be preceded with `->` or `-->`. Every clause must have at least one pattern.
+
+The rightmost pattern of each clause is called the _value_ of the clause.
 
 ## Set comprehension syntax
 
@@ -389,7 +382,7 @@ All the clauses within a function comprehension that have any patterns must have
 
 For comprehensions with single patterns, the compiler puts each clause into _normal_ form by generating a new name <code>&lt;<i>arg name</i>&gt;</code> and rewriting the clause with a new guard expression as
 
-<code>&lt;<i>arg name</i>&gt; --> &lt;<i>value</i>&gt; | &lt;<i>pattern</i>&gt; = &lt;<i>arg name</i>&gt; ∧ &lt;<i>guard</i>&gt;</code>.
+<code>&lt;<i>arg name</i>&gt; -> &lt;<i>value</i>&gt; | &lt;<i>pattern</i>&gt; = &lt;<i>arg name</i>&gt; ∧ &lt;<i>guard</i>&gt;</code>.
 
 Because of this rewriting of clause structure, it suffices to describe only the semantics of clauses in normal form, i.e. whose pattern is a single unbound name.
 
@@ -565,25 +558,13 @@ Some useful definitions that are not built in to the language are [here](Library
 
 ## Predefined sets
 
-The predefined set names are: `Any`, `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Seq`, `Str`, `SetFn`.
+The predefined set names are: `Any`, `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Seq`, `Str`.
 
 There is no predefined set of all tuples, as there are no functions that operate on tuples of all arities. However, tuples of fns are in `Fn`, and tuples of sets are in `Set`.
 
 ## Predefined operators
 
 The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ +> ~> = ≠ < > ≤ ≥ ∈ ∉ ⊂ ⊃ ∧ ∨`.
-
-### SetFn operator
-
-[SetFns](#setfns) can be defined with the `+>` operator. The left side must be a set and the right side a SetFn.
-
-`+>` is predefined, but could be defined as:
-
-```
-#infixl 7 +>
-(+>) =
-{S ∈Set -> T ∈SetFn --> {∈S --> T}}
-```
 
 ### Cons
 
@@ -595,7 +576,7 @@ A non-character object can be cons'ed onto a string.
 
 ```
 #infixr 7 :
-(:) = {x -> s --> [x]++s}
+(:) = {x -> s -> [x]++s}
 ```
 
 ### Concatenation
@@ -608,33 +589,45 @@ A non-string sequence can be concat'ed with a string.
 
 ```
 #infixa 7 ++
-(++) = Seq+>Seq ∩
-{[]   -> s --> s,
- x:xs -> s --> x:(xs++s)}
+(++) = Seq+>Seq+>Seq ∩
+{[]   -> s -> s,
+ x:xs -> s -> x:(xs++s)}
 ```
 
 ### Union
 
 The arguments of the union operator `∪` are either two sets or two functions.
 
-The domain of `f ∪ g`, where `f` and `g` are functions, is the union of the domains of `f` and `g`. When the domains of `f` and `g` overlap, the values of `f` take precedence over those of `g`. This implies that for a fn comprehension with a single pattern in each clause, <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>{&lt;<i>clause1</i>&gt;} ∪ {&lt;<i>clause2</i>&gt;}</code>.
+The domain of `f ∪ g`, where `f` and `g` are functions, is the union of the domains of `f` and `g`. The values of `(f ∪ g) x` are the values of `f x` unioned with the values of `g x`. This implies that for a fn comprehension with a single pattern in each clause, <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>{&lt;<i>clause1</i>&gt;} ∪ {&lt;<i>clause2</i>&gt;}</code>.
 
 `∪` can be used to add missing keys to a fn so that it can be passed to another fn. E.g. if the argument to `f` must be a fn with keys `'foo'` and `'bar'`, then a fn `g` which may be missing keys `'foo'` or `'bar'` can be passed as an argument to `f` with some default values for the missing keys as `f (g ∪ {'foo'-->{}, 'bar'-->{}})`.
 
 ### Intersection
 
-The arguments of the intersection operator `∩` are either two sets or a [SetFn](#setfns) and a function, in either order.
+The arguments of the intersection operator `∩` are either two sets or two functions.
 
-The intersection of a SetFn and a function `f` is defined recursively:
+TODO: the compiler attempts to guess the recursion depth.
 
-- `S ∩ f`, where `S` is a set, is a fn `g` with domain `S ∩ Dm f`, and where `g x = f x`.
-- `S+>T ∩ f` is a fn `g` with domain `S ∩ Dm f`, where `g x = T ∩ (f x)`.
+#### Function restriction
 
-#### Domain restriction
+The intersection operator `∩` can be used to restrict the domain and image of a fn comprehension. For example, `{n∈Int-->foo n}` is equivalent to `{∈Int-->∈Any} ∩ {n-->foo n}`.
 
-The intersection operator `∩` can be used to restrict the domain of a fn comprehension. For example, `{n∈Int-->foo n}` is equivalent to `Int ∩ {n-->foo n}`.
+`∩` can also be used to restrict the domains and image of a curried function. For example, `{n ∈Int -> c ∈Char -> p ∈Bool -> (foo n c p) ∈Int}` is equivalent to `{∈Int->∈Char->∈Bool->∈Int} ∩ {n -> c -> p -> foo n c p}`.
 
-`∩` can also be used to restrict the domains of a curried function. For example, `{n ∈Int -> c ∈Char -> p ∈Bool --> foo n c p}` is equivalent to `Int+>Char+>Bool ∩ {n->c->p --> foo n c p}`.
+### Restriction operator
+
+The restriction operator `+>` produces a function useful for restricting, by intersection, the domain and image of another function.
+
+`A+>B+>C` is equivalent to `{∈A->∈B->∈C}`.
+
+`+>` is predefined, but could be defined as:
+
+```
+#infixl 7 +>
+(+>) =
+{S ∈Set -> T ∈Set -> {∈S -> ∈T},
+        -> f ∈Fn  -> {∈S -> f}}
+```
 
 ### Set difference
 
@@ -644,13 +637,13 @@ The intersection operator `∩` can be used to restrict the domain of a fn compr
 
 ```
 #infixl 4 \
-(\) = Set+>Set ∩
-{A -> B --> {x∈A | x∉B}}
+(\) = Set+>Set+>Set ∩
+{A -> B -> {x∈A | x∉B}}
 ```
 
 ### Sets of functions
 
-`A ~> B` is the set of all fns with domain a subset of `A` and image a subset of `B`. Thus, if `f∈A ~> B`, `f` is a partial function from `A` into `B`.
+`A ~> B` is the set of all fns with domain a subset of `A` and image a subset of `B`. Thus, if `f ∈ A~>B`, `f` is a partial function from `A` into `B`.
 
 `Fn` is equivalent to `Any ~> Any`.
 

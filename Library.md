@@ -59,7 +59,7 @@ id = {x-->x}
 ### Unrestricted constant function
 
 ```
-const = {x->y-->x}
+const = {x->y->x}
 ```
 
 ### Increment and decrement
@@ -79,8 +79,8 @@ It isn't necessary to explicitly constrain `cond` to `Bool`.
 
 ```
 if =
-{cond->then->else|cond-->then,
-                      -->else}
+{cond ->then ->else ->then | cond,
+                    ->else}
 ```
 
 Ternary conditional operator:
@@ -88,14 +88,14 @@ Ternary conditional operator:
 ```
 #infixr 0 ?
 (?) =
-{cond->(then,else)|cond-->then,
-                       -->else}
+{cond ->(then,else) ->then | cond,
+                    ->else}
 ```
 
 ```
 #infixr 0 :?
 (:?) =
-{then->else-->(then,else)}
+{then ->else ->(then,else)}
 ```
 
 ### Logical implication
@@ -103,13 +103,13 @@ Ternary conditional operator:
 It isn't necessary to explicitly constrain `p` and `q` to `Bool`.
 
 ```
-implies = {p->q-->¬p ∨ q}
+implies = {p ->q ->¬p ∨ q}
 ```
 
 ### Flip
 
 ```
-flip = {f->a->b-->f b a}
+flip = {f ->a ->b ->f b a}
 ```
 
 ### Sequence extraction
@@ -129,7 +129,7 @@ second = {_:x:_-->x}
 ```
 
 ```
-second = {s|len s≥2-->first(rest s)}
+second = {s-->first(rest s) | len s≥2}
 ```
 
 The Timeless compiler can infer that `s` has length ≥ 2 from the domains of `first` and `rest`, so the definition of `second` can be simply:
@@ -139,48 +139,48 @@ second = {s-->first(rest s)}
 ```
 
 ```
-take = Nat+>Seq ∩
-{0->_-->[],
- n->x:xs-->x:take(dec n)xs}
+take = Nat+>Seq+>Seq ∩
+{0 ->_    ->[],
+ n ->x:xs ->x:take(dec n)xs}
 ```
 
 ### Higher order sequence functions
 
 ```
-map = Fn+>Seq ∩
-{_->[]-->[],
- f->x:xs-->f x:map f xs}
+map = Fn+>Seq+>Seq ∩
+{_ ->[]   ->[],
+ f ->x:xs ->f x : map f xs}
 ```
 
 ```
-filter = Set+>Seq ∩
-{_->[]-->[],
- S->x:xs|r=filter S xs-->x∈S?x:r:?r}
+filter = Set+>Seq+>Seq ∩
+{_ ->[]   ->[],
+ S ->x:xs ->x∈S?x:r:?r | r=filter S xs}
 ```
 
 ```
-remove = Set+>Seq ∩
-{_->[]-->[],
- S->x:xs|r=remove S xs-->x∈S?r:?x:r}
+remove = Set+>Seq+>Seq ∩
+{_ ->[]   ->[],
+ S ->x:xs ->x∈S?r:?x:r | r=remove S xs}
 ```
 
 ```
-foldl = (Any~>Any~>Any)+>Any+>Seq ∩
-{_->z->[]-->z,
- f->z->x:xs-->foldl f (f z x) xs}
+foldl = (Any~>Any~>Any)+>Any+>Seq+>Any ∩
+{_ ->z ->[]   ->z,
+ f ->z ->x:xs ->foldl f (f z x) xs}
 
 reduce = foldl
 ```
 
 ```
-foldr = (Any~>Any~>Any)+>Any+>Seq ∩
-{_->z->[]-->z,
- f->z->x:xs-->f x (foldr f z xs)}
+foldr = (Any~>Any~>Any)+>Any+>Seq+>Any ∩
+{_ ->z ->[]   ->z,
+ f ->z ->x:xs ->f x (foldr f z xs)}
 ```
 
 ```
-mapcat = (Any~>Seq)+>Seq ∩
-{f->s-->reduce(++) [] (map f s)}
+mapcat = (Any~>Seq)+>Seq+>Seq ∩
+{f ->s ->reduce(++) [] (map f s)}
 ```
 
 ### Zip
@@ -192,16 +192,17 @@ The first two definitions use simple type assertions that cover all cases.
 ```
 zip =
 {a∈Seq -> b∈Seq
-  | a=[] ∨ b=[] --> [],
+  --> [] | a=[] ∨ b=[],
+  --> (x,y): zip xs ys
   | x:xs=a
-    y:ys=b --> (x,y): zip xs ys}
+    y:ys=b}
 ```
 
 ```
-zip = Seq+>Seq ∩
-{[]   -> _    --> [],
- _    -> []   --> [],
- x:xs -> y:ys --> (x,y): zip xs ys}
+zip = Seq+>Seq+>Seq ∩
+{[]   -> _    -> [],
+ _    -> []   -> [],
+ x:xs -> y:ys -> (x,y): zip xs ys}
 ```
 
 The next definition is an example of declaring a type only for the cases that aren't implicitly typed, where the function has an overall non-dependent type.
