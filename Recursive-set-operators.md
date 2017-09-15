@@ -12,7 +12,7 @@ The recursive union and intersection operators are predefined, but could be defi
 
 ```
 runion =
-{n -> f -> g -> x ∈ Dm f ∪ Dm g -> ∈{f x, g x}           | n=1,
+{n -> f -> g -> x ∈Dm f ∪ Dm g -> ∈{f x, g x}           | n=1,
                                 -> runion(n-1)(f x)(g x) | n>1
 }
 ```
@@ -29,7 +29,7 @@ runion =
 
 ```
 rintersection =
-{n -> f -> g -> x ∈ Dm f ∩ Dm g -> ∈{f x} ∩ {g x}               | n=1,
+{n -> f -> g -> x ∈Dm f ∩ Dm g -> ∈{f x} ∩ {g x}               | n=1,
                                 -> rintersection(n-1)(f x)(g x) | n>1
 }
 ```
