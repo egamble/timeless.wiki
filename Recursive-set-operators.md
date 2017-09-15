@@ -1,5 +1,3 @@
-# Recursive union and intersection operators
-
 The recursive union and intersection operators are predefined, but could be defined in terms of `runion` and `rintersection`:
 
 ```
