@@ -600,19 +600,17 @@ The arguments of the union and intersection operators, `∪` and `∩`, are two 
 
 #### Union and intersection of functions
 
-There is a family of operators, `∪1 ∪2 ∪3`... and `∩1 ∩2 ∩3`... that operate on functions.
+There is a family of operators, `∪1 ∪2 ∪3`... and `∩1 ∩2 ∩3`..., called [recursive union and intersection](Recursive-set-operators), that operate on functions.
 
 The domain of `f ∪1 g`, where `f` and `g` are functions, is the union of the domains of `f` and `g`. The values of `(f ∪1 g) x` are the values of `f x` unioned with the values of `g x`. This implies that for a fn comprehension with a single pattern in each clause, <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>{&lt;<i>clause1</i>&gt;} ∪1 {&lt;<i>clause2</i>&gt;}</code>.
 
 `∪1` can be used to add missing keys to a fn so that it can be passed to another fn. E.g. if the argument to `f` must be a fn with keys `'foo'` and `'bar'`, then a fn `g` which may be missing keys `'foo'` or `'bar'` can be passed as an argument to `f` with some default values for the missing keys as `f (g ∪1 {'foo'-->{}, 'bar'-->{}})`.
 
-TODO: refer to Recursive-set-operators.md
-
-`∪` and `∩` can be used in place of `∪x` and `∩x`, in which case the compiler will attempt to guess the desired recursion depth.
+`∪` and `∩` can be used on functions, in which case the compiler will attempt to guess the desired recursion depth from the context.
 
 #### Function restriction
 
-The intersection operator `∩` can be used to restrict the domain and image of a fn comprehension. For example, `{n∈Int-->foo n}` is equivalent to `{∈Int-->∈Any} ∩ {n-->foo n}`.
+`∩` can be used to restrict the domain and image of a fn comprehension. For example, `{n∈Int-->foo n}` is equivalent to `{∈Int-->∈Any} ∩ {n-->foo n}`.
 
 `∩` can also be used to restrict the domains and image of a curried function. For example, `{n ∈Int -> c ∈Char -> p ∈Bool -> (foo n c p) ∈Int}` is equivalent to `{∈Int->∈Char->∈Bool->∈Int} ∩ {n -> c -> p -> foo n c p}`.
 
