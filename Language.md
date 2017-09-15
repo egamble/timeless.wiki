@@ -606,7 +606,7 @@ The domain of `f ∪1 g`, where `f` and `g` are functions, is the union of the d
 
 `∪1` can be used to add missing keys to a fn so that it can be passed to another fn. E.g. if the argument to `f` must be a fn with keys `'foo'` and `'bar'`, then a fn `g` which may be missing keys `'foo'` or `'bar'` can be passed as an argument to `f` with some default values for the missing keys as `f (g ∪1 {'foo'-->{}, 'bar'-->{}})`.
 
-`∪` and `∩` can be used on functions, in which case the compiler will attempt to guess the desired recursion depth from the context.
+`∪` and `∩` can operate on functions, in which case the compiler will attempt to guess the desired recursion depth from the context.
 
 #### Function restriction
 
