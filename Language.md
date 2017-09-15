@@ -200,7 +200,7 @@ The syntax for [sequence and tuple sections](#sequence-and-tuple-sections) is th
 
 ## Function comprehension syntax
 
-Function comprehension syntax is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>clause</i>&gt;<i>)</i>* }</code>, where <code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>patterns</i>&gt; &lt;<i>guard-form</i>&gt; &lt;<i>value-form</i>&gt;</code>.
+Function comprehension syntax is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>clause</i>&gt;<i>)</i>* }</code>, where <code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>patterns</i>&gt; &lt;<i>value-form</i>&gt; &lt;<i>guard-form</i>&gt;</code>.
 
 <code>&lt;<i>patterns</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt; <i>(</i>-> &lt;<i>pattern</i>&gt;<i>)</i>*</code>.
 
@@ -208,7 +208,7 @@ Function comprehension syntax is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>
 
 <code>&lt;<i>value-form</i>&gt;</code> is <code>--> &lt;<i>value</i>&gt;</code>.
 
-Both the <code>&lt;<i>patterns</i>&gt;</code> and the <code>&lt;<i>guard-form</i>&gt;</code> may be omitted. The <code>&lt;<i>patterns</i>&gt;</code> may not be omitted if the preceding clause had no <code>&lt;<i>guard-form</i>&gt;</code>.
+Both the <code>&lt;<i>patterns</i>&gt;</code> and the <code>&lt;<i>guard-form</i>&gt;</code> may be omitted.
 
 The arrows `->` and `-->` are interchangeable, but a useful convention is that the rightmost arrow is `-->`.
 
@@ -389,7 +389,7 @@ All the clauses within a function comprehension that have any patterns must have
 
 For comprehensions with single patterns, the compiler puts each clause into _normal_ form by generating a new name <code>&lt;<i>arg name</i>&gt;</code> and rewriting the clause with a new guard expression as
 
-<code>&lt;<i>arg name</i>&gt; | &lt;<i>pattern</i>&gt; = &lt;<i>arg name</i>&gt; ∧ &lt;<i>guard</i>&gt; --> &lt;<i>value</i>&gt;</code>.
+<code>&lt;<i>arg name</i>&gt; --> &lt;<i>value</i>&gt; | &lt;<i>pattern</i>&gt; = &lt;<i>arg name</i>&gt; ∧ &lt;<i>guard</i>&gt;</code>.
 
 Because of this rewriting of clause structure, it suffices to describe only the semantics of clauses in normal form, i.e. whose pattern is a single unbound name.
 
@@ -456,15 +456,15 @@ Examples:
   </tr>
   <tr>
     <td><code>{n∈Int-->inc n}</code></td>
-    <td><code>{n|n∈Int-->inc n}</code></td>
+    <td><code>{n-->inc n|n∈Int}</code></td>
   </tr>
   <tr>
-    <td><code>{n∈Int|i=inc n-->i}</code></td>
-    <td><code>{n|n∈Int ∧ i=inc n-->i}</code></td>
+    <td><code>{n∈Int-->i|i=inc n}</code></td>
+    <td><code>{n-->i|n∈Int ∧ i=inc n}</code></td>
   </tr>
   <tr>
     <td><code>{x>0-->-x}</code></td>
-    <td><code>{x|x>0-->-x}</code></td>
+    <td><code>{x-->-x|x>0}</code></td>
   </tr>
   <tr>
     <td><code>{(∈Int)>0}</code></td>
@@ -472,15 +472,15 @@ Examples:
   </tr>
   <tr>
     <td><code>{(a∈Str,b∈Str)-->a++b}</code></td>
-    <td><code>{(a,b)|a∈Str ∧ b∈Str-->a++b}</code></td>
+    <td><code>{(a,b)-->a++b|a∈Str ∧ b∈Str}</code></td>
   </tr>
   <tr>
     <td><code>{(a,b)∈(Str,Str)-->a++b}</code></td>
-    <td><code>{(a,b)|(a,b)∈(Str,Str)-->a++b}</code></td>
+    <td><code>{(a,b)-->a++b|(a,b)∈(Str,Str)}</code></td>
   </tr>
   <tr>
     <td><code>{[a,b]∈[Str,Str]-->a++b}</code></td>
-    <td><code>{[a,b]|[a,b]∈[Str,Str]-->a++b}</code></td>
+    <td><code>{[a,b]-->a++b|[a,b]∈[Str,Str]}</code></td>
   </tr>
 </table>
 
@@ -706,11 +706,11 @@ The right side of an integer-valued range can be `∞`, which is allowed because
 #infix 8 ..
 (..) =
 {m∈Int -> n∈Int
-  | m = n --> [m],
-  | m < n --> m:(inc m .. n),
+  --> [m]            | m = n,
+  --> m:(inc m .. n) | m < n,
  c∈Char -> d∈Char
-  | c = d  --> [c],
-  | charInt c < charInt d --> c:(intChar(inc m) .. d)}
+  --> [c]                     | c = d,
+  --> c:(intChar(inc m) .. d) | charInt c < charInt d}
 ```
 
 ## Predefined prefix functions
