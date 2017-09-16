@@ -27,6 +27,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Sequence and tuple syntax](#sequence-and-tuple-syntax)
   * [Function comprehension syntax](#function-comprehension-syntax)
   * [Set comprehension syntax](#set-comprehension-syntax)
+  * [Pattern syntax](#pattern-syntax)
   * [Empty literals](#empty-literals)
   * [Application syntax](#application-syntax)
   * [Operator syntax](#operator-syntax)
@@ -214,6 +215,14 @@ Set comprehension syntax is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>claus
 
 The pattern in each clause of a set comprehension is analogous to the image pattern of a clause in a fn comprehension.
 
+## Pattern syntax
+
+Patterns consist of an expression, called the _kernel pattern_, optionally surrounded by one or more embedded assertions.
+
+The kernel pattern can't be a [comparison operation]() because it would be interpreted as an embedded assertion. The kernel pattern can be a boolean-valued expression that isn't a comparison operation.
+
+TODO: move the embedded assertion syntax description here.
+
 ## Empty literals
 
 The literal empty set is denoted `{}`.
@@ -371,6 +380,10 @@ Some examples:
 `[,] 3 4 = [,4] 3 = [3,] 4 = [3,4]`
 `(,,) 3 4 5 = (3,4,) 5 = (,4,5) 3 = (,4,) 3 5 = (3,4,5)`
 
+## Bindings
+
+Names are bound to all objects unless they are restricted by assertions. Assertions at the top level restrict names globally. Assertions within comprehensions restrict locally.
+
 ## Function comprehension semantics
 
 ### Multiple domain patterns
@@ -389,17 +402,25 @@ Within a [clause](#function-comprehension-syntax), <code>&lt;<i>guard</i>&gt;</c
 
 A clause with a missing guard expression does not inherit the guard expression of the preceding clause in a fn comprehension. A missing guard expression is implicitly `true`.
 
-### Binding
+### Single domain semantics
+
+For a clause with a single domain pattern, the domain set of the clause is entirely determined by the domain pattern, including the embedded assertions. The domain set is not restricted by the image pattern or the guard, even if the image set is empty.
+
+The domain set for a domain pattern without embedded assertions is all the values of the kernel expression. The domain set for a domain pattern with embedded assertions is all the values of the kernel expression that make the assertions true.
+
+This definition of the domain set has the effect of locally restricting the bindings of names used within both the kernel pattern and the embedded assertions. This local restriction applies to both the image pattern and the guard.
+
+In practice, the compiler will be unable to restrict names used within some patterns, both kernel expressions and embedded assertions. In some cases, the name can successfully be used within the domain pattern, but the compiler won't know how to use the restricted name within the image pattern or guard. The expressions that are guaranteed to successfully restrict their names are the [destructuring expressions](#destructuring-expressions).
+
+### Image semantics
+
+The image set for an image pattern without embedded assertions is all the values of the kernel expression that make the guard true. The image set for an image pattern with embedded assertions is all the values of the kernel expression that make both the embedded assertions and the guard true.
+
+This implies that both the image pattern and the guard can restrict names used elsewhere in the image pattern or guard. Destructuring expressions in the image pattern or guard are guaranteed to successfully restrict their names.
 
 ## Set comprehension semantics
 
 Set comprehensions have similar semantics to fn comprehensions, where clauses have image patterns but no domain patterns.
-
-## Shadowing and closures
-
-If a name is bound in an outer context, it retains that binding in all inner contexts. Thus, shadowing of a name in an outer context by a name in an inner context is not possible in Timeless.
-
-However, another kind of shadowing is possible. Fn and set comprehensions are closures in the sense that they are evaluated in the lexical context where they were defined, rather than the lexical context where they are used. Therefore, if a name is unbound in the definition context, it remains unbound at the start of evaluation, even if the name is bound in the context around the evaluation. For example, if `foo = {n-->n+1}` and `bar = {n-->foo(n+10)}`, when evaluating `bar(1)` the `n` in `foo` is not bound to `1`.
 
 ## Embedded assertions
 
@@ -456,17 +477,9 @@ Examples:
   </tr>
 </table>
 
-## Binding of names
+## Destructuring expressions
 
-To describe the binding of names in normalized clauses it suffices to describe the unification of `=` operations in guard expressions.
-
-`=` operations in guard expressions and at top level are evaluated by attempting to unify the expression, meaning to find bindings for the unbound names on both sides of the operation that make both operands well-defined and satisfy the rest of the guard expression (or the rest of the top-level assertions). There may be multiple satisfying sets of bindings, which cause a function to be multivalued.
-
-An implication of the evaluation semantics of `=` operations is that `=` plays both of the roles that in other languages would be called assignment and equality testing.
-
-Either or both sides of an `=` operation may be any expression with only bound names.
-
-If the expression on either side of an `=` operation has any unbound names it must be one of the so-called _destructuring_ expressions:
+The following list describes the _destructuring expressions_. When these expressions are used in a pattern kernel, or on either side of an `=` operation in a guard, the compiler is guaranteed to successfully restrict names used within them.
 
 * `:` operations,
 * `++` operations,
@@ -477,31 +490,17 @@ If the expression on either side of an `=` operation has any unbound names it mu
 * `+ - * /` operations, where one side is a literal number,
 * unary `-`.
 
-Destructuring expressions can contain unbound names, other destructuring expressions, and any expression with only bound names.
+Currently, only `++` destructuring operations have multiple values.
 
-A destructuring fn comprehension `f` can only unify with a fn whose domain is equal to the domain of `f`. An operation `f ∪ _`, where `f` is a destructuring fn comprehension, will unify with any fn whose domain is a superset of the domain of `f`.
+Operator sections, sequence sections, and tuple sections are not destructuring expressions.
 
-Currently, only `++` destructuring operations can have multiple bindings.
-
-The allowed destructuring expressions do not include operator sections, sequence sections, or tuple sections.
-
-## Evaluation and backtracking
+## Evaluation
 
 The semantics of expression evaluation are as follows.
 
 The top-level assertions can be considered to be joined by `∧` operators into a single assertion, so that evaluation of the top-level assertions is essentially equivalent to evaluating a guard expression in a clause.
 
 Infix operations are evaluated as if they are curried function applications.
-
-Function applications, except for `=` operations, are evaluated by first checking that the application is well-defined, i.e. that the value is in the domain of the function. If the value is not in the domain, an _undefined_ message is returned to the evaluating context of the expression. If the value is in the domain, the first (or only) of the possible application values is returned to the evaluating context. If the evaluating context determines that the returned value is not useful, because it causes an expression to be undefined, then the next value will be returned, i.e., backtracking occurs. If none of the returned values are useful, an _undefined_ message is returned.
-
-Backtracking can be nested, meaning for each of multiple values in an evaluation context, multiple values may be explored in a sub-context.
-
-When evaluating function applications where the fn is composed of more than one clause (assumed to be in normal form), the guard expression of each clause is evaluated in turn. If a guard expression is undefined or is false, the guard expression of the next clause is evaluated. If no guard expression is well-defined and true, then the function application returns an _undefined_ message.
-
-An _undefined_ message can propagate all the way to the outermost evaluation context, which indicates a programming error. The outermost context is either the REPL or the evaluation of `stdout`.
-
-There is no _cut_ operator in Timeless, for now at least.
 
 ## Type checking and inference
 
