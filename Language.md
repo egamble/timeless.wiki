@@ -204,13 +204,15 @@ The <code>&lt;<i>guard-form</i>&gt;</code> may be omitted.
 
 The <code>&lt;<i>guard</i>&gt;</code> may be written as several expressions separated by newlines, which are joined together by implicit `∧` operators. This implies that if a newline occurs between the left and right sides of a fn application at the top level of the guard, the application must be surrounded by parens.
 
-The rightmost pattern of each clause is called the _image pattern_. The other patterns are called the _domain patterns_. Every clause must have an image pattern. The first clause in a fn comprehension must have at least one domain pattern.
+The rightmost pattern of each clause is called the _image pattern_. The patterns to the left of the image pattern are called the _domain patterns_. Every clause must have one image pattern. The first clause in a fn comprehension must have at least one domain pattern.
 
-The second and subsequent clauses may have fewer patterns than the first clause, but the remaining patterns of such clauses must be preceded with `->` or `-->`.
+The second and subsequent clauses may have fewer domain patterns than the first clause, but the remaining domain patterns of such clauses must be preceded with `->` or `-->`.
 
 ## Set comprehension syntax
 
 Set comprehension syntax is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>clause</i>&gt;<i>)</i>* }</code>, where <code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt; | &lt;<i>guard</i>&gt;</code>.
+
+The pattern in each clause of a set comprehension is analogous to the image pattern of a clause in a fn comprehension.
 
 ## Empty literals
 
