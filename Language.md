@@ -39,9 +39,10 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Application semantics](#application-semantics)
   * [Sequence and tuple sections](#sequence-and-tuple-sections)
   * [Function comprehension semantics](#function-comprehension-semantics)
+    * [Multiple domain patterns](#multiple-domain-patterns)
+    * [Domain pattern inheritance](#domain-pattern-inheritance)
+    * [Guards](#guards)
     * [Function comprehensions with single patterns](#function-comprehensions-with-single-patterns)
-    * [Function comprehensions with multiple patterns](#function-comprehensions-with-multiple-patterns)
-    * [Clauses with no patterns](#clauses-with-no-patterns)
   * [Set comprehension semantics](#set-comprehension-semantics)
   * [Shadowing and closures](#shadowing-and-closures)
   * [Embedded assertions](#embedded-assertions)
@@ -97,11 +98,9 @@ Characters are boxed Unicode code points. The predefined fn `charInt` can conver
 
 Functions ("fns") always have arity one. Higher arity fns are represented by fns returning fns (i.e. currying).
 
-Functions in Timeless normally have only one result value for each value in their domains, but it is possible for Timeless functions to be multivalued. In a strict sense, such "functions" are actually relations or predicates. An example of such a multivalued fn is:
+Functions in Timeless may be multivalued, i.e. a function may map an object in its domain to more than one object in its image. An example of a multivalued function is: `{a++b-->a}`.
 
-`
-{a++b-->a}
-`
+Timeless functions may also map objects to no values. The function `{_-->∈{}}` has domain `Any` and maps every object to no values.
 
 Timeless functions take both of the roles that in other languages are played by two distinct types: lambdas (first class functions) and dictionaries (associative arrays).
 
@@ -195,7 +194,7 @@ The syntax for [sequence and tuple sections](#sequence-and-tuple-sections) is th
 
 Function comprehension syntax is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>clause</i>&gt;<i>)</i>* }</code>, where <code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>patterns</i>&gt; &lt;<i>guard-form</i>&gt;</code>.
 
-<code>&lt;<i>patterns</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt; <i>(</i>-> &lt;<i>pattern</i>&gt;<i>)</i>*</code>.
+<code>&lt;<i>patterns</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt; <i>(</i>-> &lt;<i>pattern</i>&gt;<i>)</i>+</code>.
 
 <code>&lt;<i>guard-form</i>&gt;</code> is <code>| &lt;<i>guard</i>&gt;</code>.
 
@@ -205,9 +204,9 @@ The <code>&lt;<i>guard-form</i>&gt;</code> may be omitted.
 
 The <code>&lt;<i>guard</i>&gt;</code> may be written as several expressions separated by newlines, which are joined together by implicit `∧` operators. This implies that if a newline occurs between the left and right sides of a fn application at the top level of the guard, the application must be surrounded by parens.
 
-The second and subsequent clauses may have fewer patterns than the first clause, but the patterns of such clauses must be preceded with `->` or `-->`. Every clause must have at least one pattern.
+The rightmost pattern of each clause is called the _image pattern_. The other patterns are called the _domain_ patterns. Every clause must have an image pattern. The first clause in a fn comprehension must have at least one domain pattern.
 
-The rightmost pattern of each clause is called the _value_ of the clause.
+The second and subsequent clauses may have fewer patterns than the first clause, but the remaining patterns of such clauses must be preceded with `->` or `-->`.
 
 ## Set comprehension syntax
 
@@ -217,9 +216,7 @@ Set comprehension syntax is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>claus
 
 The literal empty set is denoted `{}`.
 
-The literal empty sequence `[]` and literal empty strings `''` and `""` are technically equal. Nonetheless, the compiler considers `[]` a sequence and `''` and `""` as strings for purposes of type inference.
-
-There is no short literal for empty fns in general. `{∈{}-->_}` is one way of indicating an empty fn.
+The literal empty sequence `[]` and literal empty strings `''` and `""` are technically equal. Nonetheless, the compiler considers `[]` a sequence and `''` and `""` as strings for purposes of compiler warnings.
 
 ## Application syntax
 
@@ -374,9 +371,21 @@ Some examples:
 
 ## Function comprehension semantics
 
-Within a [clause](#function-comprehension-syntax), <code>&lt;<i>guard</i>&gt;</code> is a boolean-valued expression. A missing guard expression is implicitly `true`.
+### Multiple domain patterns
 
-All the clauses within a function comprehension that have any patterns must have the same number of patterns. A clause with multiple patterns represents a curried function.
+A fn comprehension of the form <code>{&lt;<i>pattern1</i>&gt; -> &lt;<i>pattern2</i>&gt; -> &lt;<i>pattern3</i>&gt; | &lt;<i>guard</i>&gt;}</code> is exactly equivalent to <code>{&lt;<i>pattern1</i>&gt; -> {&lt;<i>pattern2</i>&gt; -> &lt;<i>pattern3</i>&gt; | &lt;<i>guard</i>&gt;}}</code>.
+
+A fn comprehension with two clauses with multiple domain patterns, e.g. <code>{&lt;<i>patternA1</i>&gt; -> &lt;<i>patternA2</i>&gt; -> &lt;<i>patternA3</i>&gt; | &lt;<i>guardA</i>&gt; , &lt;<i>patternB1</i>&gt; -> &lt;<i>patternB2</i>&gt; -> &lt;<i>patternB3</i>&gt; | &lt;<i>guardB</i>&gt;}</code> is not exactly equivalent to <code>{&lt;<i>patternA1</i>&gt; -> {&lt;<i>patternA2</i>&gt; -> &lt;<i>patternA3</i>&gt; | &lt;<i>guardA</i>&gt;} , &lt;<i>patternB1</i>&gt; -> {&lt;<i>patternB2</i>&gt; -> &lt;<i>patternB3</i>&gt; | &lt;<i>guardB</i>&gt;}}</code>. If an object `x` is the domain set of both clauses, in the former comprehension `x` maps to a single function which is the union of the function values of the two clauses. In the latter comprehension `x` maps to two distinct functions. See [Union and intersection of functions](#union-and-intersection-of-functions).
+
+### Domain pattern inheritance
+
+If the first clause in a fn comprehension has `n` domain patterns, then any subsequent clause with fewer than `n` domain patterns inherits the missing patterns from leftmost domain patterns of the immediately preceding clause, including any embedded assertions.
+
+### Guards
+
+Within a [clause](#function-comprehension-syntax), <code>&lt;<i>guard</i>&gt;</code> is a boolean-valued expression asserted to be true, that restricts the set of image objects mapped from each domain object.
+
+A clause with a missing guard expression does not inherit the guard expression of the preceding clause in a fn comprehension. A missing guard expression is implicitly `true`.
 
 ### Function comprehensions with single patterns
 
@@ -397,20 +406,6 @@ The domain of the comprehension is the union of the domains of the clauses. The 
 The scope of bindings of the unbound names in a guard expression extends only to the value expression in the same clause, not the rest of the function definition.
 
 The value expression can have multiple values for a given argument value. For example, the function `{a++b-->a}` is multivalued.
-
-### Function comprehensions with multiple patterns
-
-A function comprehension with a single clause with multiple patterns is semantically equivalent to a comprehension with a clause with only the first pattern, where the value is a comprehension with the remaining patterns. E.g. <code>{&lt;<i>pattern1</i>&gt; -> &lt;<i>pattern2</i>&gt; -> &lt;<i>value</i>&gt; | &lt;<i>guard</i>&gt;}</code> is equivalent to <code>{&lt;<i>pattern1</i>&gt; -> {&lt;<i>pattern2</i>&gt; -> &lt;<i>value</i>&gt; | &lt;<i>guard</i>&gt;}}</code>.
-
-A comprehension with multiple clauses with multiple patterns can be thought of as the [recursive union](Recursive-union#recursive-union) of the functions represented by each clause.
-
-In practice, multiple-pattern comprehensions are evaluated in the same way as single-pattern comprehensions, where if any pattern fails to match its argument, evaluation falls through to the next clause.
-
-### Clauses with no patterns
-
-A clause without patterns inherits the patterns of the preceding clause in the comprehension, including any embedded assertions. A clause without patterns does not inherit the guard of the preceding clause.
-
-The first clause must have at least one pattern.
 
 ## Set comprehension semantics
 
@@ -699,8 +694,8 @@ The right side of an integer-valued range can be `∞`, which is allowed because
 #infix 8 ..
 (..) =
 {m∈Int -> n∈Int
-  --> [m] | m = n,
-  --> m:(inc m .. n) | m < n,
+  --> [m] | m=n,
+  --> m:(inc m .. n) | m<n,
  c∈Char -> d∈Char
   --> [c] | c = d,
   --> c:(intChar(inc m) .. d) | charInt c < charInt d}
@@ -731,7 +726,9 @@ There is a prefix unary fn `-` (numeric negation) which can be distinguished fro
 
 The image of `a..b` is the set of integers or characters from `a` to `b`. The image of a sequence is exactly the elements of the sequence.
 
-One way to express the image of a set `S` under a fn `f` is `Im(f ∩ S)`.
+The domain of a fn comprehension <code>{&lt;<i>pattern1</i>&gt; -> &lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt;}</code> is entirely specified by <code>&lt;<i>pattern1</i>&gt;</code>, including its embedded assertions, whereas the image is entirely specified by <code>&lt;<i>pattern2</i>&gt;</code> and <code>&lt;<i>guard</i>&gt;</code>.
+
+One way to express the image of a set `S` under a fn `f` is `Im(f ∩ S+>Any)`.
 
 ### Cardinality
 
