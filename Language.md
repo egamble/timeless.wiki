@@ -42,7 +42,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Multiple domain patterns](#multiple-domain-patterns)
     * [Domain pattern inheritance](#domain-pattern-inheritance)
     * [Guards](#guards)
-    * [Function comprehensions with single patterns](#function-comprehensions-with-single-patterns)
+    * [Binding](#binding)
   * [Set comprehension semantics](#set-comprehension-semantics)
   * [Shadowing and closures](#shadowing-and-closures)
   * [Embedded assertions](#embedded-assertions)
@@ -375,9 +375,9 @@ Some examples:
 
 ### Multiple domain patterns
 
-A fn comprehension of the form <code>{&lt;<i>pattern1</i>&gt; -> &lt;<i>pattern2</i>&gt; -> &lt;<i>pattern3</i>&gt; | &lt;<i>guard</i>&gt;}</code> is exactly equivalent to <code>{&lt;<i>pattern1</i>&gt; -> {&lt;<i>pattern2</i>&gt; -> &lt;<i>pattern3</i>&gt; | &lt;<i>guard</i>&gt;}}</code>.
+A fn comprehension with one clause of the form <code>{&lt;<i>pattern1</i>&gt; -> &lt;<i>pattern2</i>&gt; -> &lt;<i>pattern3</i>&gt; | &lt;<i>guard</i>&gt;}</code> is exactly equivalent to <code>{&lt;<i>pattern1</i>&gt; -> {&lt;<i>pattern2</i>&gt; -> &lt;<i>pattern3</i>&gt; | &lt;<i>guard</i>&gt;}}</code>.
 
-A fn comprehension with two clauses with multiple domain patterns, e.g. <code>{&lt;<i>patternA1</i>&gt; -> &lt;<i>patternA2</i>&gt; -> &lt;<i>patternA3</i>&gt; | &lt;<i>guardA</i>&gt; , &lt;<i>patternB1</i>&gt; -> &lt;<i>patternB2</i>&gt; -> &lt;<i>patternB3</i>&gt; | &lt;<i>guardB</i>&gt;}</code> is not exactly equivalent to <code>{&lt;<i>patternA1</i>&gt; -> {&lt;<i>patternA2</i>&gt; -> &lt;<i>patternA3</i>&gt; | &lt;<i>guardA</i>&gt;} , &lt;<i>patternB1</i>&gt; -> {&lt;<i>patternB2</i>&gt; -> &lt;<i>patternB3</i>&gt; | &lt;<i>guardB</i>&gt;}}</code>. If an object `x` is the domain set of both clauses, in the former comprehension `x` maps to a single function which is the union of the function values of the two clauses. In the latter comprehension `x` maps to two distinct functions. See [Union and intersection of functions](#union-and-intersection-of-functions).
+A fn comprehension with two clauses with multiple domain patterns, e.g. `{∈A -> ∈B1 -> ∈C1, ∈A -> ∈B2 -> ∈C2}` is not exactly equivalent to `{∈A -> {∈B1 -> ∈C1}, ∈A -> {∈B2 -> ∈C2}}`. If `x∈A`, in the former comprehension `x` maps to the union of the function values of the two clauses, whereas in the latter comprehension `x` maps to separate function values of the two clauses. See [Union and intersection of functions](#union-and-intersection-of-functions).
 
 ### Domain pattern inheritance
 
@@ -389,29 +389,11 @@ Within a [clause](#function-comprehension-syntax), <code>&lt;<i>guard</i>&gt;</c
 
 A clause with a missing guard expression does not inherit the guard expression of the preceding clause in a fn comprehension. A missing guard expression is implicitly `true`.
 
-### Function comprehensions with single patterns
-
-For comprehensions with single patterns, the compiler puts each clause into _normal_ form by generating a new name <code>&lt;<i>arg name</i>&gt;</code> and rewriting the clause with a new guard expression as
-
-<code>&lt;<i>arg name</i>&gt; -> &lt;<i>value</i>&gt; | &lt;<i>pattern</i>&gt; = &lt;<i>arg name</i>&gt; ∧ &lt;<i>guard</i>&gt;</code>.
-
-Because of this rewriting of clause structure, it suffices to describe only the semantics of clauses in normal form, i.e. whose pattern is a single unbound name.
-
-When a clause in normal form is applied to a value `v`, <code>&lt;<i>arg name</i>&gt;</code> is bound to the value `v` within the the guard and value expressions.
-
-An expression is _well-defined_ with respect to a set of bindings if for every function application in the expression the argument is in the domain of the function. An expression that isn't well-defined is said to be _undefined_.
-
-For single-pattern comprehensions, each clause is effectively a separate function definition. The domain of a clause in normal form is all the potential values of <code>&lt;<i>arg name</i>&gt;</code> for which the unbound names in the guard expression (outside of any contained comprehensions) have at least one set of bindings that make the guard expression both well-defined and true and the value expression well-defined.
-
-The domain of the comprehension is the union of the domains of the clauses. The domain contributions from each clause can overlap (i.e., have non-empty intersection). The first clause wins when more than one clause applies to a value.
-
-The scope of bindings of the unbound names in a guard expression extends only to the value expression in the same clause, not the rest of the function definition.
-
-The value expression can have multiple values for a given argument value. For example, the function `{a++b-->a}` is multivalued.
+### Binding
 
 ## Set comprehension semantics
 
-Set comprehensions have similar semantics to fn comprehensions, where every clause has one pattern.
+Set comprehensions have similar semantics to fn comprehensions, where clauses have image patterns but no domain patterns.
 
 ## Shadowing and closures
 
