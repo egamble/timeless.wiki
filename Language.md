@@ -204,7 +204,7 @@ The <code>&lt;<i>guard-form</i>&gt;</code> may be omitted.
 
 The <code>&lt;<i>guard</i>&gt;</code> may be written as several expressions separated by newlines, which are joined together by implicit `∧` operators. This implies that if a newline occurs between the left and right sides of a fn application at the top level of the guard, the application must be surrounded by parens.
 
-The rightmost pattern of each clause is called the _image pattern_. The other patterns are called the _domain_ patterns. Every clause must have an image pattern. The first clause in a fn comprehension must have at least one domain pattern.
+The rightmost pattern of each clause is called the _image pattern_. The other patterns are called the _domain patterns_. Every clause must have an image pattern. The first clause in a fn comprehension must have at least one domain pattern.
 
 The second and subsequent clauses may have fewer patterns than the first clause, but the remaining patterns of such clauses must be preceded with `->` or `-->`.
 
