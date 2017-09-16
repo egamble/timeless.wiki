@@ -375,7 +375,7 @@ Some examples:
 
 ### Multiple domain patterns
 
-A fn comprehension with one clause of the form <code>{&lt;<i>pattern1</i>&gt; -> &lt;<i>pattern2</i>&gt; -> &lt;<i>pattern3</i>&gt; | &lt;<i>guard</i>&gt;}</code> is exactly equivalent to <code>{&lt;<i>pattern1</i>&gt; -> {&lt;<i>pattern2</i>&gt; -> &lt;<i>pattern3</i>&gt; | &lt;<i>guard</i>&gt;}}</code>.
+A fn comprehension with a single clause of the form <code>{&lt;<i>pattern1</i>&gt; -> &lt;<i>pattern2</i>&gt; -> &lt;<i>pattern3</i>&gt; -> &lt;<i>pattern4</i>&gt; | &lt;<i>guard</i>&gt;}</code> is exactly equivalent to <code>{&lt;<i>pattern1</i>&gt; -> {&lt;<i>pattern2</i>&gt; -> {&lt;<i>pattern3</i>&gt; -> &lt;<i>pattern4</i>&gt; | &lt;<i>guard</i>&gt;}}}</code>.
 
 A fn comprehension with two clauses with multiple domain patterns, e.g. `{∈A -> ∈B1 -> ∈C1, ∈A -> ∈B2 -> ∈C2}` is not exactly equivalent to `{∈A -> {∈B1 -> ∈C1}, ∈A -> {∈B2 -> ∈C2}}`. If `x∈A`, in the former comprehension `x` maps to the union of the function values of the two clauses, whereas in the latter comprehension `x` maps to separate function values of the two clauses. See [Union and intersection of functions](#union-and-intersection-of-functions).
 
