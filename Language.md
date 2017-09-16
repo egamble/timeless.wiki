@@ -28,6 +28,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Function comprehension syntax](#function-comprehension-syntax)
   * [Set comprehension syntax](#set-comprehension-syntax)
   * [Pattern syntax](#pattern-syntax)
+  * [Embedded assertions](#embedded-assertions)
   * [Empty literals](#empty-literals)
   * [Application syntax](#application-syntax)
   * [Operator syntax](#operator-syntax)
@@ -43,12 +44,8 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Multiple domain patterns](#multiple-domain-patterns)
     * [Domain pattern inheritance](#domain-pattern-inheritance)
     * [Guards](#guards)
-    * [Binding](#binding)
   * [Set comprehension semantics](#set-comprehension-semantics)
-  * [Shadowing and closures](#shadowing-and-closures)
-  * [Embedded assertions](#embedded-assertions)
-  * [Binding of names](#binding-of-names)
-  * [Evaluation and backtracking](#evaluation-and-backtracking)
+  * [Evaluation](#evaluation)
   * [Type checking and inference](#type-checking-and-inference)
   * [Type policy](#type-policy)
 * [Predefined names](#predefined-names)
@@ -217,11 +214,62 @@ The pattern in each clause of a set comprehension is analogous to the image patt
 
 ## Pattern syntax
 
-Patterns consist of an expression, called the _kernel pattern_, optionally surrounded by one or more embedded assertions.
+Patterns consist of an expression, called the _kernel pattern_, optionally surrounded by one or more [embedded assertions](#embedded-assertions).
 
 The kernel pattern can't be a [comparison operation]() because it would be interpreted as an embedded assertion. The kernel pattern can be a boolean-valued expression that isn't a comparison operation.
 
-TODO: move the embedded assertion syntax description here.
+## Embedded assertions
+
+An _embedded assertion_ is an expression of the form <code>&lt;<i>pattern</i>&gt; &lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;</code>, where <code>&lt;<i>op</i>&gt;</code> is a predefined comparison operator, i.e. `= ≠ < > ≤ ≥ ∉ ∈ ⊂ ⊃`.
+
+The left side of an embedded assertion will often be the wildcard name `_`. The left side expression can be omitted entirely if the assertion is surrounded by parens. Thus, <code>(∈ &lt;<i>expr</i>&gt;)</code> in a pattern is equivalent to <code>(_ ∈ &lt;<i>expr</i>&gt;)</code>. This is an exception to the [section interpretation](#partial-application-of-operators) for operators. The parens can be omitted in the same cases that parens can be omitted for right sections.
+
+Embedded assertions can be nested on the left. An embedded assertion that is immediately nested in another embedded assertion must be surrounded with parens.
+
+Examples:
+
+<table>
+  <tr>
+    <th>function or set</th>
+    <th>is equivalent to</th>
+  </tr>
+  <tr>
+    <td><code>{∈Int}</code></td>
+    <td><code>{n | n∈Int}</code></td>
+  </tr>
+  <tr>
+    <td><code>{_∈Int}</code></td>
+    <td><code>{n | n∈Int}</code></td>
+  </tr>
+  <tr>
+    <td><code>{n∈Int-->inc n}</code></td>
+    <td><code>{n-->inc n | n∈Int}</code></td>
+  </tr>
+  <tr>
+    <td><code>{n∈Int-->i | i=inc n}</code></td>
+    <td><code>{n-->i | n∈Int ∧ i=inc n}</code></td>
+  </tr>
+  <tr>
+    <td><code>{x>0-->-x}</code></td>
+    <td><code>{x-->-x | x>0}</code></td>
+  </tr>
+  <tr>
+    <td><code>{(∈Int)>0}</code></td>
+    <td><code>{n | n∈Int ∧ n>0}</code></td>
+  </tr>
+  <tr>
+    <td><code>{(a∈Str,b∈Str)-->a++b}</code></td>
+    <td><code>{(a,b)-->a++b | a∈Str ∧ b∈Str}</code></td>
+  </tr>
+  <tr>
+    <td><code>{(a,b)∈(Str,Str)-->a++b}</code></td>
+    <td><code>{(a,b)-->a++b | (a,b)∈(Str,Str)}</code></td>
+  </tr>
+  <tr>
+    <td><code>{[a,b]∈[Str,Str]-->a++b}</code></td>
+    <td><code>{[a,b]-->a++b | [a,b]∈[Str,Str]}</code></td>
+  </tr>
+</table>
 
 ## Empty literals
 
@@ -366,19 +414,6 @@ Characters following a `#` on a line are comments, except for `#name`, and `#inf
 
 # Semantics
 
-## Application semantics
-
-Sequences and strings can be applied, as they are functions. Tuples of fns can be applied to tuples of the same arity.
-
-## Sequence and tuple sections
-
-Literal sequences and tuples that are missing one or more expressions, before or after commas, are functions ("sections") that produce sequences or tuples when applied to values to fill the missing positions.
-
-Some examples:
-
-`(,) 3 4 = (,4) 3 = (3,) 4 = (3,4)`
-`[,] 3 4 = [,4] 3 = [3,] 4 = [3,4]`
-`(,,) 3 4 5 = (3,4,) 5 = (,4,5) 3 = (,4,) 3 5 = (3,4,5)`
 
 ## Bindings
 
@@ -422,61 +457,6 @@ This implies that both the image pattern and the guard can restrict names used e
 
 Set comprehensions have similar semantics to fn comprehensions, where clauses have image patterns but no domain patterns.
 
-## Embedded assertions
-
-An _embedded assertion_ is an expression of the form <code>&lt;<i>expr1</i>&gt; &lt;<i>op</i>&gt; &lt;<i>expr2</i>&gt;</code>, where <code>&lt;<i>op</i>&gt;</code> is a predefined comparison operator, i.e. `= ≠ < > ≤ ≥ ∉ ∈ ⊂ ⊃`, within the <code>&lt;<i>pattern</i>&gt;</code> of a clause.
-
-At compile time, an embedded assertion is replaced in the <code>&lt;<i>pattern</i>&gt;</code> with a generated name <code>&lt;<i>name</i>&gt;</code>. The <code>&lt;<i>guard</i>&gt;</code> is then replaced with <code>&lt;<i>guard</i>&gt; ∧ &lt;<i>name</i>&gt; = &lt;<i>expr1</i>&gt; ∧ &lt;<i>name</i>&gt; &lt;<i>op</i>&gt; &lt;<i>expr2</i>&gt;</code>. No expression inside an embedded assertion is treated as an embedded assertion.
-
-The left side of an embedded assertion will often be the wildcard name `_`. The left side expression can be omitted entirely if the assertion is surrounded by parens. Thus, <code>(∈ &lt;<i>expr</i>&gt;)</code> in a pattern is equivalent to <code>(_ ∈ &lt;<i>expr</i>&gt;)</code>. This is an exception to the [section interpretation](#partial-application-of-operators) for operators. The parens can be omitted in the same cases that parens can be omitted for right sections.
-
-The left side of an embedded assertion can contain embedded assertions. An embedded assertion that is immediately nested in another embedded assertion must be surrounded with parens.
-
-Examples:
-
-<table>
-  <tr>
-    <th>function or set</th>
-    <th>is equivalent to</th>
-  </tr>
-  <tr>
-    <td><code>{∈Int}</code></td>
-    <td><code>{n | n∈Int}</code></td>
-  </tr>
-  <tr>
-    <td><code>{_∈Int}</code></td>
-    <td><code>{n | n∈Int}</code></td>
-  </tr>
-  <tr>
-    <td><code>{n∈Int-->inc n}</code></td>
-    <td><code>{n-->inc n | n∈Int}</code></td>
-  </tr>
-  <tr>
-    <td><code>{n∈Int-->i | i=inc n}</code></td>
-    <td><code>{n-->i | n∈Int ∧ i=inc n}</code></td>
-  </tr>
-  <tr>
-    <td><code>{x>0-->-x}</code></td>
-    <td><code>{x-->-x | x>0}</code></td>
-  </tr>
-  <tr>
-    <td><code>{(∈Int)>0}</code></td>
-    <td><code>{n | n∈Int ∧ n>0}</code></td>
-  </tr>
-  <tr>
-    <td><code>{(a∈Str,b∈Str)-->a++b}</code></td>
-    <td><code>{(a,b)-->a++b | a∈Str ∧ b∈Str}</code></td>
-  </tr>
-  <tr>
-    <td><code>{(a,b)∈(Str,Str)-->a++b}</code></td>
-    <td><code>{(a,b)-->a++b | (a,b)∈(Str,Str)}</code></td>
-  </tr>
-  <tr>
-    <td><code>{[a,b]∈[Str,Str]-->a++b}</code></td>
-    <td><code>{[a,b]-->a++b | [a,b]∈[Str,Str]}</code></td>
-  </tr>
-</table>
-
 ## Destructuring expressions
 
 The following list describes the _destructuring expressions_. When these expressions are used in a pattern kernel, or on either side of an `=` operation in a guard, the compiler is guaranteed to successfully restrict names used within them.
@@ -501,6 +481,20 @@ The semantics of expression evaluation are as follows.
 The top-level assertions can be considered to be joined by `∧` operators into a single assertion, so that evaluation of the top-level assertions is essentially equivalent to evaluating a guard expression in a clause.
 
 Infix operations are evaluated as if they are curried function applications.
+
+## Application semantics
+
+Sequences and strings can be applied, as they are functions. Tuples of fns can be applied to tuples of the same arity.
+
+## Sequence and tuple sections
+
+Literal sequences and tuples that are missing one or more expressions, before or after commas, are functions ("sections") that produce sequences or tuples when applied to values to fill the missing positions.
+
+Some examples:
+
+`(,) 3 4 = (,4) 3 = (3,) 4 = (3,4)`
+`[,] 3 4 = [,4] 3 = [3,] 4 = [3,4]`
+`(,,) 3 4 5 = (3,4,) 5 = (,4,5) 3 = (,4,) 3 5 = (3,4,5)`
 
 ## Type checking and inference
 
