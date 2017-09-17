@@ -433,7 +433,7 @@ Expressions can have any number of values, including none. Expressions with no v
 
 Expressions with multiple values propagate their values to surrounding expressions. For example, if `x` has the two values `1` and `2`, then `x+1` has the two values `2` and `3`.
 
-The multiple values of an expression form a set and are thus theoretically unordered, but in practice are produced in a deterministic order, if they are produced individually. For example, the three values of `{s++_-->s} "ab"` will always be produced in this order: `""`, `"a"`, and `"ab"`.
+The multiple values of an expression form a set and are thus theoretically unordered, but in practice are produced in a deterministic order, when they are produced individually. For example, the three values of `{s++_-->s} "ab"` will always be produced in this order: `""`, `"a"`, and `"ab"`.
 
 If an outer expression produces multiple values for each value of an inner expression, all the outer values for one inner value are produced before the outer values for the next inner value. E.g., if `x∈{"ab","cd"}`, then the values of `{s++_-->s} x` will be produced in this order: `""`, `"a"`, `"ab"`, `""`, `"c"`, and `"cd"`. Note that `""` is produced twice, despite the values theoretically forming a set. In many cases it would be inefficient or prohibitively difficult to avoid producing duplicate values.
 
