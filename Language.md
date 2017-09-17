@@ -38,15 +38,22 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Precedence and associativity table](#precedence-and-associativity-table)
   * [Comments](#comments)
 * [Semantics](#semantics)
-  * [Application semantics](#application-semantics)
-  * [Sequence and tuple sections](#sequence-and-tuple-sections)
+  * [Bindings](#bindings)
+  * [Multiple values](#multiple-values)
   * [Function comprehension semantics](#function-comprehension-semantics)
+    * [Local context](#local-context)
     * [Multiple domain patterns](#multiple-domain-patterns)
     * [Domain pattern inheritance](#domain-pattern-inheritance)
     * [Guards](#guards)
+    * [One clause with one domain pattern](#one-clause-with-one-domain-pattern)
+    * [Multiple clauses with single domain patterns](#multiple-clauses-with-single-domain-patterns)
+    * [Image semantics](#image-semantics)
   * [Set comprehension semantics](#set-comprehension-semantics)
-  * [Evaluation](#evaluation)
-  * [Type checking and inference](#type-checking-and-inference)
+  * [Destructuring expressions](#destructuring-expressions)
+  * [Top level assertions](#top-level-assertions)
+  * [Application semantics](#application-semantics)
+  * [Sequence and tuple sections](#sequence-and-tuple-sections)
+  * [Type checking](#type-checking)
   * [Type policy](#type-policy)
 * [Predefined names](#predefined-names)
   * [Predefined sets](#predefined-sets)
@@ -217,6 +224,8 @@ The pattern in each clause of a set comprehension is analogous to the image patt
 Patterns consist of an expression, called the _kernel pattern_, optionally surrounded by one or more [embedded assertions](#embedded-assertions).
 
 The kernel pattern can't be a [comparison operation]() because it would be interpreted as an embedded assertion. The kernel pattern can be a boolean-valued expression that isn't a comparison operation.
+
+Underscores `_` can be used in the kernel pattern as a wildcard name that represents any value. Each use of the underscore can be thought of as a distinct name, so restrictions of its values don't restrict the values of other underscores.
 
 ## Embedded assertions
 
@@ -414,12 +423,42 @@ Characters following a `#` on a line are comments, except for `#name`, and `#inf
 
 # Semantics
 
-
 ## Bindings
 
-Names are bound to all objects unless they are restricted by assertions. Assertions at the top level restrict names globally. Assertions within comprehensions restrict locally.
+Names are bound to all objects unless they are restricted by assertions. Assertions at the top level restrict names globally. Assertions within comprehensions restrict only locally.
+
+## Multiple values
+
+Expressions can have any number of values, including none. Expressions with no values are said to be _null-valued_.
+
+Expressions with multiple values propagate their values to surrounding expressions. For example, if `x` has the two values `1` and `2`, then `x+1` has the two values `2` and `3`.
+
+The multiple values of an expression form a set and are thus theoretically unordered, but in practice are produced in a deterministic order, if they are produced individually. For example, the three values of `{s++_-->s} "ab"` will always be produced in this order: `""`, `"a"`, and `"ab"`.
+
+If an outer expression produces multiple values for each value of an inner expression, all the outer values for one inner value are produced before the outer values for the next inner value. E.g., if `x∈{"ab","cd"}`, then the values of `{s++_-->s} x` will be produced in this order: `""`, `"a"`, `"ab"`, `""`, `"c"`, and `"cd"`. Note that `""` is produced twice, despite the values theoretically forming a set. In many cases it would be inefficient or prohibitively difficult to avoid producing duplicate values.
+
+If `x∈Any` is asserted, then `x` has every object as a value.
+
+If `x∈{}` is asserted, then `x` is null-valued.
 
 ## Function comprehension semantics
+
+### Local context
+
+Assertions in a clause restrict names within their local context.
+
+The local context of an embedded assertion in a pattern <code>&lt;<i>P</i>&gt;</code> is:
+- the kernel of <code>&lt;<i>P</i>&gt;</code>, but not other embedded assertions in <code>&lt;<i>P</i>&gt;</code>,
+- all the domain patterns to the right of <code>&lt;<i>P</i>&gt;</code>,
+- the image pattern and guard.
+
+Patterns to the left of a restricted pattern are not restricted.
+
+The local context of an assertion in a guard is:
+- the image pattern,
+- the other assertions in the guard.
+
+Assertions in a clause always apply only to that clause, not to other clauses in the same comprehension.
 
 ### Multiple domain patterns
 
@@ -437,15 +476,19 @@ Within a [clause](#function-comprehension-syntax), <code>&lt;<i>guard</i>&gt;</c
 
 A clause with a missing guard expression does not inherit the guard expression of the preceding clause in a fn comprehension. A missing guard expression is implicitly `true`.
 
-### Single domain semantics
+### One clause with one domain pattern
 
-For a clause with a single domain pattern, the domain set of the clause is entirely determined by the domain pattern, including the embedded assertions. The domain set is not restricted by the image pattern or the guard, even if the image set is empty.
+For a single clause with a single domain pattern, the domain set of the clause is entirely determined by the domain pattern, including the embedded assertions. The domain set is not restricted by the image pattern or the guard, even if the image set is empty.
 
 The domain set for a domain pattern without embedded assertions is all the values of the kernel expression. The domain set for a domain pattern with embedded assertions is all the values of the kernel expression that make the assertions true.
 
 This definition of the domain set has the effect of locally restricting the bindings of names used within both the kernel pattern and the embedded assertions. This local restriction applies to both the image pattern and the guard.
 
-In practice, the compiler will be unable to restrict names used within some patterns, both kernel expressions and embedded assertions. In some cases, the name can successfully be used within the domain pattern, but the compiler won't know how to use the restricted name within the image pattern or guard. The expressions that are guaranteed to successfully restrict their names are the [destructuring expressions](#destructuring-expressions).
+In practice, the compiler won't know how to restrict names used within some complicated patterns, both in kernel expressions and embedded assertions. In some cases, the name can successfully be used within the domain pattern, but the compiler won't know how to use the restricted name within the image pattern or guard. The expressions that are guaranteed to successfully restrict their names are the [destructuring expressions](#destructuring-expressions).
+
+### Multiple clauses with single domain patterns
+
+A fn comprehension with multiple clauses, each with single domain patterns, maps each value `x` in the union of the domain sets of the clauses to all the values mapped from `x` by each clause.
 
 ### Image semantics
 
@@ -455,7 +498,9 @@ This implies that both the image pattern and the guard can restrict names used e
 
 ## Set comprehension semantics
 
-Set comprehensions have similar semantics to fn comprehensions, where clauses have image patterns but no domain patterns.
+Set comprehensions have similar semantics to fn comprehensions, where the clauses have image patterns but no domain patterns, therefore set comprehensions look like fn comprehensions of arity zero. (But sets are not members of `Fn`.)
+
+<code>{&lt;<i>pattern1</i>&gt; -> &lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt;}</code> is equivalent to <code>{&lt;<i>pattern1</i>&gt; -> @{&lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt;}}</code>.
 
 ## Destructuring expressions
 
@@ -474,17 +519,21 @@ Currently, only `++` destructuring operations have multiple values.
 
 Operator sections, sequence sections, and tuple sections are not destructuring expressions.
 
-## Evaluation
-
-The semantics of expression evaluation are as follows.
+## Top level assertions
 
 The top-level assertions can be considered to be joined by `∧` operators into a single assertion, so that evaluation of the top-level assertions is essentially equivalent to evaluating a guard expression in a clause.
 
-Infix operations are evaluated as if they are curried function applications.
+It is an error for a name to be so restricted at top level that it is null-valued.
 
 ## Application semantics
 
+The values of `f x`, where `x` may be multivalued, are all the values in the image set of `f` that are mapped from each value of `x` that is in the domain set of `f`.
+
+Some values of `x` may be in the domain of `f` where others are not. Similarly, some of the values of `x` that are in the domain of `f` may have one or more values in the image of `f` where others do not. Therefore, if none of the values of `x` are in the domain of `f`, the application is null-valued. Similarly, if none of the values of `x` that are in the domain of `f` map to any values in the image of `f`, the application is also null-valued.
+
 Sequences and strings can be applied, as they are functions. Tuples of fns can be applied to tuples of the same arity.
+
+Infix operations are evaluated as if they are curried function applications.
 
 ## Sequence and tuple sections
 
@@ -496,17 +545,17 @@ Some examples:
 `[,] 3 4 = [,4] 3 = [3,] 4 = [3,4]`
 `(,,) 3 4 5 = (3,4,) 5 = (,4,5) 3 = (,4,) 3 5 = (3,4,5)`
 
-## Type checking and inference
+## Type checking
 
-Type checking is dynamic in Timeless. Explicit type checking is done when evaluating assertions in guard expressions, and implicit type checking is done when checking that expressions are well-defined. Explicit and implicit type checks are semantically meaningful, as they control flow in a program. Only when _undefined_ messages propagate all the way up the call stack to `stdout` or the REPL are they considered errors.
+Type checking is dynamic (runtime) in Timeless. Explicit type checking is done when evaluating embedded assertions and guard assertions, and implicit type checking is done by checking that values are in the domain sets of functions applied to them, potentially resulting in null values. Explicit and implicit type checks in Timeless correspond to the control flow statements of other languages.
 
 Explicit and implicit type checking are treated the same with regard to control flow, because they are equally valid ways of indicating type. Types that would be inferred in a statically-checked language like Haskell are detected in Timeless through domain checks.
 
-Type checking is necessarily dynamic because assertions can involve objects that are computed, rather than predefined. For example, set membership involving a computed set could be difficult or impossible to check at compile time.
+Type failures, i.e. assertion failures and domain failures, are a part of normal control flow in Timeless and do not necessarily represent coding errors. A null-valued top-level expression, though, represents a coding error. Tracing facilities can help find the original source of the null value.
 
-In some cases a Timeless compiler could, theoretically, do static type checking and type inference. To the extent static type analysis is possible, it could be useful for detecting unreachable clauses, finding cases that will propagate _undefined_ messages to `stdout` or the REPL, and optimizing generated code.
+In general, type checking in Timeless is necessarily dynamic because assertions and domain checks can involve objects that are computed, rather than predefined. For example, set membership involving a computed set could be difficult or impossible to check at compile time.
 
-References in this document to "inference" refer to a theoretical static type checker.
+In some cases, Timeless can do static type checking, either to improve efficiency of control flow, or to help find type errors. Type errors may be found if the compiler can prove that an assertion will always fail, or that an expression will always be null-valued. This will usually only work for the predefined operators.
 
 ## Type policy
 
@@ -516,7 +565,7 @@ There is a trade-off in Timeless, as in other dynamically-typed languages, betwe
 2. Using type assertions only for the cases that aren't implicitly typed, but with an overall simple type for the function.
 3. Omitting type assertions, meaning some cases are implicitly typed while other cases are untyped.
 
-The first approach yields a simple contract which can make programming easier ("safer") and also, theoretically, allow static type checking. The second approach can have the advantages of the first approach while potentially being more efficient for some cases.
+The first approach yields a simple contract which can make programming easier ("safer") and also can sometimes allow static type checking. The second approach can have the advantages of the first approach while potentially being more efficient for some cases.
 
 The third approach, omitting type assertions, means the code can be more efficient for all cases, but can also change the the type of the function to a [dependent type](https://en.wikipedia.org/wiki/Dependent_type), making static type checking difficult. Untyped cases can be especially efficient when the value of an argument isn't used, so a lazy value doesn't have to be forced just to check its type.
 
