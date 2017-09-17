@@ -454,7 +454,7 @@ The local context of an embedded assertion in a pattern <code>&lt;<i>P</i>&gt;</
 
 The local context of an assertion in a guard is:
 - the image pattern,
-- other assertions in the guard.
+- the rest of the guard.
 
 Assertions in a clause always apply only to that clause, not to other clauses in the same comprehension.
 
