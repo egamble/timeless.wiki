@@ -452,8 +452,6 @@ The local context of an embedded assertion in a pattern <code>&lt;<i>P</i>&gt;</
 - all the domain patterns to the right of <code>&lt;<i>P</i>&gt;</code> and none of the domain patterns to the left,
 - the image pattern and guard.
 
-Patterns to the left of a restricted pattern are not restricted.
-
 The local context of an assertion in a guard is:
 - the image pattern,
 - other assertions in the guard.
