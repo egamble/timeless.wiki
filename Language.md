@@ -452,9 +452,7 @@ The local context of an embedded assertion in a pattern <code>&lt;<i>P</i>&gt;</
 - all the domain patterns to the right of <code>&lt;<i>P</i>&gt;</code>, but none of the domain patterns to the left,
 - the image pattern and guard.
 
-The local context of an assertion in a guard is:
-- the image pattern,
-- the rest of the guard.
+The local context of a guard assertion is the image pattern and the guard.
 
 Assertions in a clause always apply only to that clause, not to other clauses in the same comprehension.
 
