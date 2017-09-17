@@ -464,7 +464,7 @@ A fn comprehension with two clauses with multiple domain patterns, e.g. `{∈A -
 
 ### Domain pattern inheritance
 
-If the first clause in a fn comprehension has `n` domain patterns, then any subsequent clause with fewer than `n` domain patterns inherits the missing patterns from leftmost domain patterns of the immediately preceding clause, including any embedded assertions.
+If the first clause in a fn comprehension has `n` domain patterns, then any subsequent clause of the comprehension with fewer than `n` domain patterns inherits the missing patterns from leftmost domain patterns of the immediately preceding clause, including any embedded assertions.
 
 ### Guards
 
