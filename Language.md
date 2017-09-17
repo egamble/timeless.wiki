@@ -445,10 +445,10 @@ If `x∈{}` is asserted, then `x` is null-valued.
 
 ### Local context
 
-Assertions in a clause restrict names within their local context.
+Assertions in a clause restrict names within their _local context_.
 
 The local context of an embedded assertion in a pattern <code>&lt;<i>P</i>&gt;</code> is:
-- the kernel of <code>&lt;<i>P</i>&gt;</code>, but not other embedded assertions in <code>&lt;<i>P</i>&gt;</code>,
+- the pattern <code>&lt;<i>P</i>&gt;</code>, including the embedded assertions of <code>&lt;<i>P</i>&gt;</code>,
 - all the domain patterns to the right of <code>&lt;<i>P</i>&gt;</code>, but none of the domain patterns to the left,
 - the image pattern and guard.
 
@@ -478,7 +478,7 @@ For a single clause with a single domain pattern, the domain set of the clause i
 
 The domain set for a domain pattern without embedded assertions is all the values of the kernel expression. The domain set for a domain pattern with embedded assertions is all the values of the kernel expression that make the assertions true.
 
-This definition of the domain set has the effect of locally restricting the bindings of names used within both the kernel pattern and the embedded assertions. This local restriction applies to both the image pattern and the guard.
+This definition of the domain set has the effect of restricting the bindings of names used within both the kernel pattern and the embedded assertions, in the [local context](#local-context).
 
 In practice, the compiler won't know how to restrict names used within some complicated patterns, both in kernel expressions and embedded assertions. In some cases, the name can successfully be used within the domain pattern, but the compiler won't know how to use the restricted name within the image pattern or guard. The expressions that are guaranteed to successfully restrict their names are the [destructuring expressions](#destructuring-expressions).
 
