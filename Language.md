@@ -445,13 +445,14 @@ If `x∈{}` is asserted, then `x` is null-valued.
 
 ### Local context
 
-Assertions in a clause restrict names within their _local context_.
+Assertions in a clause restrict names within their _local context_, which is defined to be:
 
-- The local context of an embedded assertion in a pattern <code>&lt;<i>P</i>&gt;</code> is:
+- For an embedded assertion in a pattern <code>&lt;<i>P</i>&gt;</code>:
   - the pattern <code>&lt;<i>P</i>&gt;</code>, including the embedded assertions of <code>&lt;<i>P</i>&gt;</code>,
   - all the domain patterns to the right of <code>&lt;<i>P</i>&gt;</code>, but none of the domain patterns to the left,
   - the image pattern and guard.
-- The local context of a guard assertion is the image pattern and the guard.
+- For a guard assertion:
+  - the image pattern and guard.
 
 Assertions in a clause always apply only to that clause, not to other clauses in the same comprehension.
 
