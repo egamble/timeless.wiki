@@ -495,7 +495,7 @@ This implies that both the image pattern and the guard can restrict names used e
 
 ## Set comprehension semantics
 
-Set comprehensions have similar semantics to fn comprehensions, where the clauses have image patterns but no domain patterns, therefore set comprehensions look like fn comprehensions of arity zero. (But sets are not members of `Fn`.)
+Set comprehensions have similar semantics to fn comprehensions, where each clause has an image pattern but no domain patterns. Thus, set comprehensions look like fn comprehensions of arity zero. (But sets are not members of `Fn`.)
 
 <code>{&lt;<i>pattern1</i>&gt; -> &lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt;}</code> is equivalent to <code>{&lt;<i>pattern1</i>&gt; -> @{&lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt;}}</code>.
 
