@@ -225,7 +225,7 @@ Patterns consist of an expression, called the _kernel pattern_, optionally surro
 
 The kernel pattern can't be a [comparison operation]() because it would be interpreted as an embedded assertion. The kernel pattern can be a boolean-valued expression that isn't a comparison operation.
 
-Underscores `_` can be used in the kernel pattern as a wildcard name that represents any value. Each use of the underscore can be thought of as a distinct name, so restrictions of its values don't restrict the values of other underscores.
+An underscore `_` can be used in a kernel pattern as a wildcard name that represents any value. Every use of an underscore in a clause can be thought of as a distinct name, so restrictions of the values of one underscore don't restrict the values of other underscores.
 
 ## Embedded assertions
 
