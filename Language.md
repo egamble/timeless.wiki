@@ -453,7 +453,7 @@ Assertions in a clause restrict names within their _local context_, which is def
   - the image pattern,
   - the guard.
 - For a guard assertion:
-  - the image pattern,
+  - the image pattern, including any embedded assertions,
   - the guard.
 
 Assertions in a clause always apply only to that clause, not to other clauses in the same comprehension.
