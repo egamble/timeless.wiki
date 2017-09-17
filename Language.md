@@ -469,7 +469,7 @@ If the first clause in a fn comprehension has `n` domain patterns, then any subs
 
 ### Guards
 
-The guard of a clause is a boolean-valued expression asserted to be true, that restricts the set of image objects mapped from each domain object.
+The guard of a clause is a boolean-valued expression that is asserted to be true. The guard assertion restricts the set of image objects mapped from each domain object.
 
 A clause with a missing guard expression does not inherit the guard expression of the preceding clause in a fn comprehension. A missing guard expression is implicitly `true`.
 
