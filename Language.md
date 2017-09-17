@@ -449,8 +449,7 @@ Assertions in a clause restrict names within their _local context_, which is def
 
 - For an embedded assertion in a pattern <code>&lt;<i>P</i>&gt;</code>:
   - the pattern <code>&lt;<i>P</i>&gt;</code>, including the embedded assertions of <code>&lt;<i>P</i>&gt;</code>,
-  - all the domain patterns to the right of <code>&lt;<i>P</i>&gt;</code>, but none of the domain patterns to the left,
-  - the image pattern,
+  - any patterns to the right of <code>&lt;<i>P</i>&gt;</code>, but no patterns to the left,
   - the guard.
 - For a guard assertion:
   - the image pattern, including any embedded assertions,
