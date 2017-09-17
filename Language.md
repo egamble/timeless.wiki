@@ -449,7 +449,7 @@ Assertions in a clause restrict names within their local context.
 
 The local context of an embedded assertion in a pattern <code>&lt;<i>P</i>&gt;</code> is:
 - the kernel of <code>&lt;<i>P</i>&gt;</code>, but not other embedded assertions in <code>&lt;<i>P</i>&gt;</code>,
-- all the domain patterns to the right of <code>&lt;<i>P</i>&gt;</code> and none of the domain patterns to left of <code>&lt;<i>P</i>&gt;</code>,
+- all the domain patterns to the right of <code>&lt;<i>P</i>&gt;</code> and none of the domain patterns to the left,
 - the image pattern and guard.
 
 Patterns to the left of a restricted pattern are not restricted.
