@@ -510,7 +510,7 @@ is exactly equivalent to
 
 <code>{&lt;<i>pattern-form1</i>&gt; -> {&lt;<i>pattern-form2</i>&gt; -> {&lt;<i>pattern-form3</i>&gt; -> &lt;<i>pattern-form4</i>&gt;}}}</code>.
 
-This equivalence doesn't hold for fn comprehensions with more than one clause. For example, these two fn comprehension are not exactly equivalent:
+This equivalence doesn't hold for fn comprehensions with more than one clause. For example, these two fn comprehensions are not exactly equivalent:
 
 `f = {a∈A -> b∈B1 -> h1 a b, a∈A -> b∈B2 -> h2 a b}`
 
