@@ -103,7 +103,7 @@ Characters are boxed Unicode code points. The predefined fn `charInt` can conver
 
 Functions ("fns") always have arity one. Higher arity fns are represented by fns returning fns (i.e. currying).
 
-Functions in Timeless may be multivalued, i.e. a function may map an object in its domain to more than one object in its image. An example of a multivalued function is: `{a++b-->a}`.
+Functions in Timeless may be multivalued, i.e. a function may map an object in its domain to more than one object in its image. An example of a multivalued function is: `{s++_-->s}`.
 
 Timeless functions may also map objects to no values. The function `{_-->∈{}}` has domain `Any` and maps every object to no values.
 
