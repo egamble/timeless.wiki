@@ -47,7 +47,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Local context](#local-context)
     * [Multiple domain patterns](#multiple-domain-patterns)
     * [Domain pattern inheritance](#domain-pattern-inheritance)
-    * [Guard](#guard)
+    * [Guards](#guards)
     * [One clause with one domain pattern](#one-clause-with-one-domain-pattern)
     * [Multiple clauses with single domain patterns](#multiple-clauses-with-single-domain-patterns)
     * [Image semantics](#image-semantics)
