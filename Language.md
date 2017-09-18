@@ -249,7 +249,7 @@ The second and subsequent clauses of a fn comprehension may have the same number
 
 Set comprehension syntax is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>clause</i>&gt;<i>)</i>* }</code>, where <code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt; | &lt;<i>guard</i>&gt;</code>.
 
-The pattern and optional guard in each clause of a set comprehension is analogous to the image pattern and image guard of a clause in a fn comprehension.
+The pattern and optional guard in each clause of a set comprehension is analogous to the image pattern form of a clause in a fn comprehension.
 
 ## Pattern syntax
 
