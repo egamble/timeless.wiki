@@ -194,8 +194,8 @@ zip =
 {a∈Seq -> b∈Seq
   --> [] | a=[] ∨ b=[],
   --> (x,y): zip xs ys
-  | x:xs=a
-    y:ys=b}
+  | a=x:xs
+    b=y:ys}
 ```
 
 ```

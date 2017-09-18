@@ -281,32 +281,28 @@ Examples:
     <td><code>{n | n∈Int}</code></td>
   </tr>
   <tr>
-    <td><code>{n∈Int-->inc n}</code></td>
-    <td><code>{n-->inc n | n∈Int}</code></td>
+    <td><code>{n∈Int --> inc n}</code></td>
+    <td><code>{n | n∈Int --> i | i=inc n}</code></td>
   </tr>
   <tr>
-    <td><code>{n∈Int-->i | i=inc n}</code></td>
-    <td><code>{n-->i | n∈Int ∧ i=inc n}</code></td>
-  </tr>
-  <tr>
-    <td><code>{x>0-->-x}</code></td>
-    <td><code>{x-->-x | x>0}</code></td>
+    <td><code>{x>0 --> -x}</code></td>
+    <td><code>{x | x>0 --> -x}</code></td>
   </tr>
   <tr>
     <td><code>{(∈Int)>0}</code></td>
     <td><code>{n | n∈Int ∧ n>0}</code></td>
   </tr>
   <tr>
-    <td><code>{(a∈Str,b∈Str)-->a++b}</code></td>
-    <td><code>{(a,b)-->a++b | a∈Str ∧ b∈Str}</code></td>
+    <td><code>{(a∈Str,b∈Str) --> a++b}</code></td>
+    <td><code>{(a,b) | a∈Str ∧ b∈Str --> a++b}</code></td>
   </tr>
   <tr>
-    <td><code>{(a,b)∈(Str,Str)-->a++b}</code></td>
-    <td><code>{(a,b)-->a++b | (a,b)∈(Str,Str)}</code></td>
+    <td><code>{(a,b)∈(Str,Str) --> a++b}</code></td>
+    <td><code>{(a,b) | (a,b)∈(Str,Str) --> a++b}</code></td>
   </tr>
   <tr>
-    <td><code>{[a,b]∈[Str,Str]-->a++b}</code></td>
-    <td><code>{[a,b]-->a++b | [a,b]∈[Str,Str]}</code></td>
+    <td><code>{[a,b]∈[Str,Str] --> a++b}</code></td>
+    <td><code>{[a,b] | [a,b]∈[Str,Str] --> a++b}</code></td>
   </tr>
 </table>
 
