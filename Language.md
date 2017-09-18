@@ -534,7 +534,7 @@ This implies that both the image pattern and the image guard can restrict names 
 
 ### Placement of assertions
 
-There is little practical difference between placing an assertion in a domain pattern form and placing the same assertion in a pattern form farther to the right, including the image pattern form. For example, `f={a | a∈A -> h a}` and `g={a -> h a | a∈A}` are nearly equivalent, because there is no difference between `f x` and `g x` for any `x`. The subtle difference between `f` and `g` is apparent between `Dm f`, which is `A`, and `Dm g`, which is `Any`.
+There is little practical difference between placing an assertion in one pattern form or another in the same clause. For example, `f={a | a∈A -> h a}` and `g={a -> h a | a∈A}` are nearly equivalent, because there is no difference between `f x` and `g x` for any `x`. The subtle difference between `f` and `g` is apparent between `Dm f`, which is `A`, and `Dm g`, which is `Any`.
 
 There is a similar near-equivalence for [multiple domain patterns](#multiple-domain-patterns).
 
