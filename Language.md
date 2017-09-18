@@ -239,7 +239,7 @@ Function comprehension syntax is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>
 
 Each <code>&lt;<i>guard</i>&gt;</code> may be written as several expressions separated by newlines, which are joined together by implicit `∧` operators. This implies that if a newline occurs between the left and right sides of a fn application at the top level of a guard, the application must be surrounded by parens.
 
-The rightmost pattern of each clause is called the _image pattern_. A guard following the rightmost pattern is called the _image guard_. The patterns to the left of the image pattern are called the _domain patterns_. A guard immediately following a domain pattern is called a _domain guard_.
+The rightmost pattern form of each clause is called the _image pattern form_, composed of the _image pattern_ and optional _image guard_. All pattern forms to the left of the image pattern are called the _domain pattern forms_, each composed of a _domain pattern_ and optional _domain guard_.
 
 Every clause must have an image pattern. The first clause in a fn comprehension must have at least one domain pattern.
 
