@@ -7,7 +7,7 @@ These are useful definitions of sets and functions that can be collected into a 
   * [Sets of sets or sequences](#sets-of-sets-or-sequences)
 * [Functions](#functions)
   * [Identity](#identity)
-  * [Unrestricted constant function](#unrestricted-constant-function)
+  * [Constant function](#constant-function)
   * [Increment and decrement](#increment-and-decrement)
   * [Conditional](#conditional)
   * [Logical implication](#logical-implication)
@@ -56,10 +56,10 @@ SeqOf = {S-->Seq ∩ (Nat~>S)}
 id = {x-->x}
 ```
 
-### Unrestricted constant function
+### Constant function
 
 ```
-const = {x->y->x}
+const = {x->_->x}
 ```
 
 ### Increment and decrement
