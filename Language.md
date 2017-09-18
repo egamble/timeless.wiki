@@ -147,7 +147,7 @@ Normal names are composed of ASCII alphanumeric characters and underscore and ma
 
 Normal names don't have to be declared.
 
-Normal names must be [whitespace-separated](#whitespace) from normal and special names, and literal numbers.
+Normal names must be [whitespace-separated](#whitespace) from normal and special names, and from literal numbers.
 
 The name consisting of a single underscore, used as a wild card in patterns, is normal.
 
@@ -159,7 +159,7 @@ User-defined special names must be declared as such with <code>#name &lt;<i>name
 
 There is one predefined special name: `∞`. The ASCII equivalent of `∞`, `inf`, is a normal name.
 
-Special names must be [whitespace-separated](#whitespace) from normal and special names, and literal numbers.
+Special names must be [whitespace-separated](#whitespace) from normal and special names, and from literal numbers.
 
 ### Operator names
 
@@ -167,7 +167,7 @@ Operator names may be composed of any Unicode characters except newline, tab, sp
 
 Operator names don't have to be [whitespace-separated](#whitespace) from other names and literal numbers.
 
-All operator names, predefined and user-defined, must follow the same syntactic rules regarding allowed characters and whitespace separation.
+All operator names, predefined and user-defined, must follow the same syntactic rules regarding name formation and whitespace separation.
 
 [User-defined operators](#user-defined-operators) are defined with `#infix<|a|l|r>`.
 
