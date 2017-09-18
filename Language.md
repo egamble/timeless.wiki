@@ -539,7 +539,7 @@ The following list describes the _destructuring expressions_. When these express
 * `++` operations,
 * sequence literals,
 * tuple literals,
-* fn comprehensions without guards and with single patterns that are atomic literals, i.e. literal numbers, booleans, characters and strings,
+* fn comprehensions without guards and with single domain patterns that are atomic literals, i.e. literal numbers, booleans, characters and strings,
 * operations of the form `f ∪ _`, where `f` is a destructuring fn comprehension,
 * `+ - * /` operations, where one side is a literal number,
 * unary `-`.
