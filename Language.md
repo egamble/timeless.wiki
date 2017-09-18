@@ -661,8 +661,8 @@ The restriction operator `+>` produces a function useful for restricting, by int
 ```
 #infixl 7 +>
 (+>) =
-{S -> T    -> ∈S -> ∈T,
-   -> f∈Fn -> ∈S -> f}
+{S∈Set -> T∈Set -> ∈S -> ∈T,
+       -> f∈Fn  -> ∈S -> f}
 ```
 
 ### Set difference
