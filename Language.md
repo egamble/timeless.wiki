@@ -504,7 +504,13 @@ Assertions in a clause always apply only to that clause, not to other clauses in
 
 A fn comprehension with a single clause of the [form](#function-comprehension-syntax) <code>{&lt;<i>pattern-form1</i>&gt; -> &lt;<i>pattern-form2</i>&gt; -> &lt;<i>pattern-form3</i>&gt; -> &lt;<i>pattern-form4</i>&gt;}</code> is exactly equivalent to <code>{&lt;<i>pattern-form1</i>&gt; -> {&lt;<i>pattern-form2</i>&gt; -> {&lt;<i>pattern-form3</i>&gt; -> &lt;<i>pattern-form4</i>&gt;}}}</code>.
 
-This equivalence doesn't hold for fn comprehensions with more than one clause. For example, the fn comprehension `f={a∈A -> b∈B1 -> h1 a b, a∈A -> b∈B2 -> h2 a b}` is not exactly equivalent to `g={a∈A -> {b∈B1 -> h1 a b}, a∈A -> {b∈B2 -> h2 a b}}`. For most purposes, `f` and `g` are equivalent, because there is no difference between `f x y` and `g x y`. The subtle difference between `f` and `g` is apparent between `Dm f x`, which has the value `B1 ∪ B2`, and `Dm g x`, which has the two values `B1` and `B2`.
+This equivalence doesn't hold for fn comprehensions with more than one clause. For example, these two fn comprehension are not exactly equivalent:
+
+`f={a∈A -> b∈B1 -> h1 a b, a∈A -> b∈B2 -> h2 a b}`
+
+`g={a∈A -> {b∈B1 -> h1 a b}, a∈A -> {b∈B2 -> h2 a b}}`
+
+For most purposes, `f` and `g` are equivalent, because there is no difference between `f x y` and `g x y`. The subtle difference between `f` and `g` is apparent between `Dm f x`, which has the value `B1 ∪ B2`, and `Dm g x`, which has the two values `B1` and `B2`.
 
 See [Union and intersection of functions](#union-and-intersection-of-functions).
 
