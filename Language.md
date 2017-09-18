@@ -47,7 +47,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Local context](#local-context)
     * [Multiple domain patterns](#multiple-domain-patterns)
     * [Domain pattern inheritance](#domain-pattern-inheritance)
-    * [Guards](#guards)
+    * [Guard](#guard)
     * [One clause with one domain pattern](#one-clause-with-one-domain-pattern)
     * [Multiple clauses with single domain patterns](#multiple-clauses-with-single-domain-patterns)
     * [Image semantics](#image-semantics)
@@ -497,7 +497,7 @@ A fn comprehension with two clauses with multiple domain patterns, e.g. `{∈A -
 
 If the first clause in a fn comprehension has `n` domain patterns, then any subsequent clause of the comprehension with fewer than `n` domain patterns inherits the missing patterns from leftmost domain patterns of the immediately preceding clause, including any embedded assertions.
 
-### Guards
+### Guard
 
 The guard of a clause is a boolean-valued expression that is asserted to be true. The guard assertion restricts the set of image objects mapped from each domain object.
 
