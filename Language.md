@@ -19,8 +19,10 @@ Type checking in Timeless is dynamic because types are specified with assertions
 * [Syntax](#syntax)
   * [UTF-8 encoding](#utf-8-encoding)
   * [Names](#names)
-    * [Predefined special names](#predefined-special-names)
-    * [User-defined special names](#user-defined-special-names)
+    * [Normal names](#normal-names)
+    * [Special names](#special-names)
+    * [Operator names](#operator-names)
+  * [Declarations](#declarations)
   * [Whitespace](#whitespace)
   * [Number syntax](#number-syntax)
   * [Character and string syntax](#character-and-string-syntax)
@@ -135,37 +137,55 @@ Timeless source files, and input and output streams to Timeless programs, have U
 
 ## Names
 
-There are two kinds of names: _normal_ and _special_. Normal names are composed of ASCII alphanumeric characters and underscore and may not begin with a digit.
-
-Special names may be composed of any Unicode characters except newline, tab, space and ``()[]{}"'` ``. Special names may not begin with an ASCII alphanumeric character or underscore.
-
-Special names don't have to be [whitespace-separated](#whitespace) from other names and literal numbers.
-
-If a sequence of characters in a Timeless source file could be parsed as two different special names, the longer name wins. For example, `-->` is parsed as a single name, rather than `-` followed by `->`.
-
-The name consisting of a single underscore, used as a wild card in patterns, is normal.
+There are three kinds of names: _normal_, _special_, and _operator_.
 
 Names are case sensitive. By convention, names of sets, or fns whose values are sets, begin with an upper case letter.
 
-### Predefined special names
+### Normal names
 
-All predefined operator names are special. The [ASCII equivalents](#non-ascii-syntactic-elements) of non-ASCII operator names are also special.
+Normal names are composed of ASCII alphanumeric characters and underscore and may not begin with a digit.
 
-The arrows <code>-></code> and <code>--></code>, the guard indicator <code>|</code>, and the comma `,` are not operators, but are treated syntactically like operators, thereby special names, with lower [precedence](#precedence-and-associativity-table) than all operators.
+Normal names don't have to be declared.
 
-The non-operator predefined special names are `¬` and `∞`. All other non-operator predefined names are normal. For example, `inf`, `len` and `Any` are normal names.
+Normal names must be [whitespace-separated](#whitespace) from normal and special names, and literal numbers.
 
-### User-defined special names
+The name consisting of a single underscore, used as a wild card in patterns, is normal.
 
-All [user-defined operator](#user-defined-operators) names are special. User-defined operators are defined with `#infix<|a|l|r>`.
+### Special names
 
-Non-operator user-defined special names must be declared as such with <code>#name &lt;<i>name1</i>&gt; &lt;<i>name2</i>&gt; …</code>.
+Special names may be composed of any Unicode characters except newline, tab, space and ``()[]{}"'` ``.
 
-`#infix<|a|l|r>` and `#name` must be the first token on a line. `#infix<|a|l|r>` and `#name` apply only to code subsequent to the lines in which they appear, so that the parser can make a single pass over the file.
+User-defined special names must be declared as such with <code>#name &lt;<i>name1</i>&gt; &lt;<i>name2</i>&gt; …</code>.
+
+There is one predefined special name: `∞`. The ASCII equivalent of `∞`, `inf`, is a normal name.
+
+Special names must be [whitespace-separated](#whitespace) from normal and special names, and literal numbers.
+
+### Operator names
+
+Operator names may be composed of any Unicode characters except newline, tab, space and ``()[]{}"'` ``. Operator names may not begin with an ASCII alphanumeric character or underscore.
+
+Operator names don't have to be [whitespace-separated](#whitespace) from other names and literal numbers.
+
+All operator names, predefined and user-defined, must follow the same syntactic rules regarding allowed characters and whitespace separation.
+
+[User-defined operators](#user-defined-operators) are defined with `#infix<|a|l|r>`.
+
+There are two predefined operator names that are not infix operators: `¬` and `-`.
+
+The [ASCII equivalents](#non-ascii-syntactic-elements) of non-ASCII operator names are also operator names.
+
+The arrows <code>-></code> and <code>--></code>, the guard indicator <code>|</code>, and the comma `,` are not operators, but are treated syntactically like operators, with lower [precedence](#precedence-and-associativity-table) than all operators.
+
+If a sequence of characters in a Timeless source file could be parsed as two different operator names, the longer name wins. For example, `-->` is parsed as a single name, rather than `-` followed by `->`.
+
+## Declarations
+
+`#infix<|a|l|r>` and `#name` must be the first token on a line. The `#infix<|a|l|r>` and `#name` declarations apply only to code subsequent to the lines in which they appear, so that the parser can make a single pass over the file.
 
 ## Whitespace
 
-Whitespace (newline, tab, or space) is necessary to separate two [normal](#names) names, two numbers, or a normal name and a number. [Special](#names) names and string and character literals don't have to be whitespace-separated.
+Whitespace (newline, tab, or space) is necessary to separate two normal or special names, two numbers, or a number and a normal or special name. Operator names and string and character literals don't have to be whitespace-separated.
 
 Newlines are also used to separate assertions in [guards](#function-comprehension-syntax) and at [top-level](#source-files).
 
