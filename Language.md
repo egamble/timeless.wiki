@@ -282,7 +282,7 @@ Examples:
   </tr>
   <tr>
     <td><code>{n∈Int --> inc n}</code></td>
-    <td><code>{n | n∈Int --> i | i=inc n}</code></td>
+    <td><code>{n | n∈Int --> inc n}</code></td>
   </tr>
   <tr>
     <td><code>{x>0 --> -x}</code></td>
