@@ -241,7 +241,7 @@ The <code>&lt;<i>guard</i>&gt;</code> may be written as several expressions sepa
 
 The rightmost pattern of each clause is called the _image pattern_. The patterns to the left of the image pattern are called the _domain patterns_. Every clause must have one image pattern. The first clause in a fn comprehension must have at least one domain pattern.
 
-The second and subsequent clauses may have fewer domain patterns than the first clause, but the remaining domain patterns of such clauses must be preceded with `->` or `-->`.
+The second and subsequent clauses of a fn comprehension may have the same number or fewer domain patterns than the first clause. The patterns of clauses with fewer patterns than the first clause must be preceded with `->` or `-->`.
 
 ## Set comprehension syntax
 
