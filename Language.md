@@ -517,7 +517,7 @@ In practice, the compiler won't know how to restrict names used within some comp
 
 ### Multiple clauses with single domain patterns
 
-A fn comprehension with multiple clauses, each with one domain pattern, maps each value in the union of the domain sets of the clauses to every value mapped by each clause.
+A fn comprehension with multiple clauses, each with one domain pattern, maps each object in the union of the domain sets of the clauses to all the values from every clause.
 
 ### Image semantics
 
