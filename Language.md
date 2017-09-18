@@ -27,6 +27,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Number syntax](#number-syntax)
   * [Character and string syntax](#character-and-string-syntax)
   * [Sequence and tuple syntax](#sequence-and-tuple-syntax)
+  * [Sequence and tuple sections](#sequence-and-tuple-sections)
   * [Function comprehension syntax](#function-comprehension-syntax)
   * [Set comprehension syntax](#set-comprehension-syntax)
   * [Pattern syntax](#pattern-syntax)
@@ -54,7 +55,6 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Destructuring expressions](#destructuring-expressions)
   * [Top level assertions](#top-level-assertions)
   * [Application semantics](#application-semantics)
-  * [Sequence and tuple sections](#sequence-and-tuple-sections)
   * [Type checking](#type-checking)
   * [Type policy](#type-policy)
 * [Predefined names](#predefined-names)
@@ -213,7 +213,17 @@ The literal syntax for sequences is <code>[ &lt;<i>expr</i>&gt; <i>(</i>, &lt;<i
 
 The literal syntax for tuples is <code>( &lt;<i>expr</i>&gt; <i>(</i>, &lt;<i>expr</i>&gt;<i>)</i>&#x207a; )</code>. There are no singleton or empty tuples, thus <code>( &lt;<i>expr</i>&gt; )</code> is not a tuple and `()` is not legal syntax.
 
-The syntax for [sequence and tuple sections](#sequence-and-tuple-sections) is the same as for literal sequences and tuples, where one or more <code>( &lt;<i>expr</i>&gt;</code> is omitted from before or after a comma. Unlike [operator sections](#operator-sections), the parentheses or brackets delimiting a sequence or tuple section are always required.
+## Sequence and tuple sections
+
+Literal sequences and tuples that are missing one or more expressions, before or after commas, are functions ("sections") that produce sequences or tuples when applied to values to fill the missing positions.
+
+Unlike [operator sections](#operator-sections), the parentheses or brackets delimiting a sequence or tuple section are always required.
+
+Some examples:
+
+`(,) 3 4 = (,4) 3 = (3,) 4 = (3,4)`
+`[,] 3 4 = [,4] 3 = [3,] 4 = [3,4]`
+`(,,) 3 4 5 = (3,4,) 5 = (,4,5) 3 = (,4,) 3 5 = (3,4,5)`
 
 ## Function comprehension syntax
 
@@ -551,16 +561,6 @@ Some values of `x` may be in the domain of `f` where others are not. Similarly, 
 Sequences and strings can be applied, as they are functions. Tuples of fns can be applied to tuples of the same arity.
 
 Infix operations are evaluated as if they are curried function applications.
-
-## Sequence and tuple sections
-
-Literal sequences and tuples that are missing one or more expressions, before or after commas, are functions ("sections") that produce sequences or tuples when applied to values to fill the missing positions.
-
-Some examples:
-
-`(,) 3 4 = (,4) 3 = (3,) 4 = (3,4)`
-`[,] 3 4 = [,4] 3 = [3,] 4 = [3,4]`
-`(,,) 3 4 5 = (3,4,) 5 = (,4,5) 3 = (,4,) 3 5 = (3,4,5)`
 
 ## Type checking
 
