@@ -22,11 +22,11 @@ Examples:
 ```
 fact =
 {0-->1,
- n∈Nat-->n*fact(dec n)}
+ n∈PostInt-->n*fact(dec n)}
 ```
 
 ```
 fact = Nat ∩
 {0-->1,
- n-->n*fact(dec n)}
+ n>0-->n*fact(dec n)}
 ```
