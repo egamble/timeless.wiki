@@ -149,7 +149,7 @@ Normal names don't have to be declared.
 
 Normal names must be [whitespace-separated](#whitespace) from normal and special names, and from literal numbers.
 
-The name consisting of a single underscore, used as a wild card in patterns, is normal.
+The name consisting of a single underscore, the [wildcard](#wildcard), is normal.
 
 ### Special names
 
@@ -189,6 +189,10 @@ Whitespace (newline, tab, or space) is necessary to separate two normal or speci
 
 Newlines are also used to separate assertions in [guards](#function-comprehension-syntax) and at [top-level](#source-files).
 
+## Wildcard
+
+The name `_`, called the _wildcard_, is bound to all objects. Every use of `_` can be thought of as a unique name, so any restrictions of the values of one `_` don't restrict the values of other `_`s.
+
 ## Number syntax
 
 Number literals consist of an optional negative sign followed by decimal digits, followed optionally by a decimal point and more decimal digits. The optional decimal point takes syntactic precedence over the [ASCII equivalent](#non-ascii-syntactic-elements) of the [composition operator](#function-composition).
@@ -227,19 +231,17 @@ Some examples:
 
 ## Function comprehension syntax
 
-Function comprehension syntax is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>clause</i>&gt;<i>)</i>* }</code>, where <code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>patterns</i>&gt; &lt;<i>guard-form</i>&gt;</code>.
+Function comprehension syntax is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>clause</i>&gt;<i>)</i>* }</code>, where <code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>pattern-form</i>&gt; <i>(</i>-> &lt;<i>pattern-form</i>&gt;<i>)</i>+</code>.
 
-<code>&lt;<i>patterns</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt; <i>(</i>-> &lt;<i>pattern</i>&gt;<i>)</i>+</code>.
-
-<code>&lt;<i>guard-form</i>&gt;</code> is <code>| &lt;<i>guard</i>&gt;</code>.
-
-The <code>&lt;<i>guard-form</i>&gt;</code> may be omitted.
+<code>&lt;<i>pattern-form</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt; | &lt;<i>guard</i>&gt;</code>.
 
 `->` can also be written as `-->`.
 
-The <code>&lt;<i>guard</i>&gt;</code> may be written as several expressions separated by newlines, which are joined together by implicit `∧` operators. This implies that if a newline occurs between the left and right sides of a fn application at the top level of the guard, the application must be surrounded by parens.
+Each <code>&lt;<i>guard</i>&gt;</code> may be written as several expressions separated by newlines, which are joined together by implicit `∧` operators. This implies that if a newline occurs between the left and right sides of a fn application at the top level of a guard, the application must be surrounded by parens.
 
-The rightmost pattern of each clause is called the _image pattern_. The patterns to the left of the image pattern are called the _domain patterns_. Every clause must have one image pattern. The first clause in a fn comprehension must have at least one domain pattern.
+The rightmost pattern of each clause is called the _image pattern_. A guard following the rightmost pattern is called the _image guard_. The patterns to the left of the image pattern are called the _domain patterns_. A guard immediately following a domain pattern is called a _domain guard_.
+
+Every clause must have an image pattern. The first clause in a fn comprehension must have at least one domain pattern.
 
 The second and subsequent clauses of a fn comprehension may have the same number or fewer domain patterns than the first clause. The patterns of clauses with fewer patterns than the first clause must be preceded with `->` or `-->`.
 
@@ -247,21 +249,19 @@ The second and subsequent clauses of a fn comprehension may have the same number
 
 Set comprehension syntax is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>clause</i>&gt;<i>)</i>* }</code>, where <code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt; | &lt;<i>guard</i>&gt;</code>.
 
-The pattern in each clause of a set comprehension is analogous to the image pattern of a clause in a fn comprehension.
+The pattern and optional guard in each clause of a set comprehension is analogous to the image pattern and image guard of a clause in a fn comprehension.
 
 ## Pattern syntax
 
-Patterns consist of an expression, called the _kernel pattern_, optionally surrounded by one or more [embedded assertions](#embedded-assertions).
+A pattern can be any expression, but any comparison operations within the pattern are interpreted as [embedded assertions](#embedded-assertions). Boolean-valued expressions within a pattern that are not comparison operations are not interpreted as embedded assertions.
 
-The kernel pattern can't be a [comparison operation]() because it would be interpreted as an embedded assertion. The kernel pattern can be a boolean-valued expression that isn't a comparison operation.
-
-The name `_` can be used in a kernel pattern as a wildcard that represents any value. Every use of `_` in a clause can be thought of as a distinct name, so restrictions of the values of one `_` don't restrict the values of other `_`s.
+Patterns are often [destructuring expressions](#destructuring-expressions).
 
 ## Embedded assertions
 
 An _embedded assertion_ is an expression of the form <code>&lt;<i>pattern</i>&gt; &lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;</code>, where <code>&lt;<i>op</i>&gt;</code> is a predefined comparison operator, i.e. `= ≠ < > ≤ ≥ ∉ ∈ ⊂ ⊃`.
 
-The left side of an embedded assertion will often be the wildcard name `_`. The left side expression can be omitted entirely if the assertion is surrounded by parens. Thus, <code>(∈ &lt;<i>expr</i>&gt;)</code> in a pattern is equivalent to <code>(_ ∈ &lt;<i>expr</i>&gt;)</code>. This is an exception to the [section interpretation](#partial-application-of-operators) for operators. The parens can be omitted in the same cases that parens can be omitted for right sections.
+The left side of an embedded assertion will often be the [wildcard](#wildcard) name `_`. The left side expression can be omitted entirely if the assertion is surrounded by parens. Thus, <code>(∈ &lt;<i>expr</i>&gt;)</code> in a pattern is equivalent to <code>(_ ∈ &lt;<i>expr</i>&gt;)</code>. This is an exception to the [section interpretation](#partial-application-of-operators) for operators. The parens can be omitted in the same cases that parens can be omitted for right sections.
 
 Embedded assertions can be nested on the left. An embedded assertion that is immediately nested in another embedded assertion must be surrounded with parens.
 
@@ -479,59 +479,61 @@ Assertions in a clause restrict names within their _local context_, which is def
 
 - For an embedded assertion in a pattern <code>&lt;<i>P</i>&gt;</code>:
   - the pattern <code>&lt;<i>P</i>&gt;</code>, including the embedded assertions of <code>&lt;<i>P</i>&gt;</code>,
-  - any patterns to the right of <code>&lt;<i>P</i>&gt;</code>, but no patterns to the left,
-  - the guard.
-- For a guard assertion:
-  - the image pattern, including any embedded assertions,
-  - the guard.
+  - any patterns and guards to the right of <code>&lt;<i>P</i>&gt;</code>
+  - no other patterns or guards.
+- For an assertion in a guard <code>&lt;<i>G</i>&gt;</code>:
+  - the guard <code>&lt;<i>G</i>&gt;</code>,
+  - the pattern immediately to the left of <code>&lt;<i>G</i>&gt;</code>,
+  - any patterns and guards to the right of <code>&lt;<i>G</i>&gt;</code>,
+  - no other patterns or guards.
 
 Assertions in a clause always apply only to that clause, not to other clauses in the same comprehension.
 
 ### Multiple domain patterns
 
-A fn comprehension with a single clause of the form <code>{&lt;<i>pattern1</i>&gt; -> &lt;<i>pattern2</i>&gt; -> &lt;<i>pattern3</i>&gt; -> &lt;<i>pattern4</i>&gt; | &lt;<i>guard</i>&gt;}</code> is exactly equivalent to <code>{&lt;<i>pattern1</i>&gt; -> {&lt;<i>pattern2</i>&gt; -> {&lt;<i>pattern3</i>&gt; -> &lt;<i>pattern4</i>&gt; | &lt;<i>guard</i>&gt;}}}</code>.
+A fn comprehension with a single clause of the [form](#function-comprehension-syntax) <code>{&lt;<i>pattern-form1</i>&gt; -> &lt;<i>pattern-form2</i>&gt; -> &lt;<i>pattern-form3</i>&gt; -> &lt;<i>pattern-form4</i>&gt;}</code> is exactly equivalent to <code>{&lt;<i>pattern-form1</i>&gt; -> {&lt;<i>pattern-form2</i>&gt; -> {&lt;<i>pattern-form3</i>&gt; -> &lt;<i>pattern-form4</i>&gt;}}}</code>.
 
 A fn comprehension with two clauses with multiple domain patterns, e.g. `{∈A -> ∈B1 -> ∈C1, ∈A -> ∈B2 -> ∈C2}` is not exactly equivalent to `{∈A -> {∈B1 -> ∈C1}, ∈A -> {∈B2 -> ∈C2}}`. If `x∈A`, in the former comprehension `x` maps to the union of the function values of the two clauses, whereas in the latter comprehension `x` maps to separate function values of the two clauses. See [Union and intersection of functions](#union-and-intersection-of-functions).
 
 ### Domain pattern inheritance
 
-If the first clause in a fn comprehension has `n` domain patterns, then any subsequent clause of the comprehension with fewer than `n` domain patterns inherits the missing patterns from leftmost domain patterns of the immediately preceding clause, including any embedded assertions.
+If the first clause in a fn comprehension has `n` domain patterns, then any subsequent clause of the comprehension with fewer than `n` domain patterns inherits the missing patterns from leftmost domain patterns of the immediately preceding clause. Any embedded assertions and any associated guards of the inherited patterns are also inherited.
 
-### Guard
+### Guards
 
-The guard of a clause is a boolean-valued expression that is asserted to be true. The guard assertion restricts the set of image objects mapped from each domain object.
+The optional guard immediately following a pattern is a boolean-valued expression that is asserted to be true. A guard assertion restricts the values of the immediately preceding pattern.
 
-A clause with a missing guard expression does not inherit the guard expression of the preceding clause in a comprehension. A missing guard expression is implicitly `true`.
+A missing guard expression is implicitly `true`.
 
 ### One clause with one domain pattern
 
-For a single clause with a single domain pattern, the domain set of the clause is entirely determined by the domain pattern, including the embedded assertions. The domain set is not restricted by the image pattern or the guard, even if the image set is empty.
+For a single clause with a single domain pattern, the domain set of the clause is entirely determined by the domain pattern and its optional guard, including any embedded assertions. The domain set is not restricted by the image pattern or the image guard, even if the image set is empty.
 
-The domain set for a domain pattern without embedded assertions is all the values of the kernel expression. The domain set for a domain pattern with embedded assertions is all the values of the kernel expression that make the assertions true.
+The domain set for a domain pattern without embedded assertions is all the values of the pattern that make the domain guard true. The domain set for a domain pattern with embedded assertions is all the values of the pattern that make both the embedded assertions and the domain guard true.
 
-This definition of the domain set has the effect of restricting the bindings of names used within both the kernel pattern and the embedded assertions, in the [local context](#local-context).
+This definition of the domain set has the effect of restricting the bindings of names used within the domain pattern, throughout the [local context](#local-context).
 
-In practice, the compiler won't know how to restrict names used within some complicated patterns, both in kernel expressions and embedded assertions. In some cases, the name can successfully be used within the domain pattern, but the compiler won't know how to use the restricted name within the image pattern or guard. The expressions that are guaranteed to successfully restrict their names are the [destructuring expressions](#destructuring-expressions).
+In practice, the compiler won't know how to restrict names used within some complicated patterns. In some cases, the name can successfully be used within the domain pattern, but the compiler won't know how to use the restricted name in some other expression in the local context. The expressions that are guaranteed to successfully restrict their names are the [destructuring expressions](#destructuring-expressions).
 
 ### Multiple clauses with single domain patterns
 
-A fn comprehension with multiple clauses, each with one domain pattern, maps each value `x` in the union of the domain sets of the clauses to every value mapped from `x` by each clause.
+A fn comprehension with multiple clauses, each with one domain pattern, maps each value in the union of the domain sets of the clauses to every value mapped by each clause.
 
 ### Image semantics
 
-The image set for an image pattern without embedded assertions is all the values of the kernel expression that make the guard true. The image set for an image pattern with embedded assertions is all the values of the kernel expression that make both the embedded assertions and the guard true.
+The image set for an image pattern without embedded assertions is all the values of the pattern that make the image guard true. The image set for an image pattern with embedded assertions is all the values of the pattern that make both the embedded assertions and the image guard true.
 
-This implies that both the image pattern and the guard can restrict names used elsewhere in the image pattern or guard. Destructuring expressions in the image pattern or guard are guaranteed to successfully restrict their names.
+This implies that both the image pattern and the image guard can restrict names used elsewhere in the image pattern or image guard. Destructuring expressions in the image pattern or image guard are guaranteed to successfully restrict their names.
 
 ## Set comprehension semantics
 
-Each clause in a set comprehension has an image pattern, and optionally a guard, but no domain patterns. Set comprehensions have similar semantics to fn comprehensions, as if they are fn comprehensions of arity zero. (Nonetheless, sets are not members of `Fn`.)
+Each clause in a set comprehension has an image pattern, and optionally an image guard, but no domain patterns. Set comprehensions have similar semantics to fn comprehensions, as if they are fn comprehensions of arity zero. (Nonetheless, sets are not members of `Fn`.)
 
-<code>{&lt;<i>pattern1</i>&gt; -> &lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt;}</code> is equivalent to <code>{&lt;<i>pattern1</i>&gt; -> @{&lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt;}}</code>.
+<code>{&lt;<i>pattern-form1</i>&gt; -> &lt;<i>pattern-form2</i>&gt;}</code> is equivalent to <code>{&lt;<i>pattern-form1</i>&gt; -> @{&lt;<i>pattern-form2</i>&gt;}}</code>.
 
 ## Destructuring expressions
 
-The following list describes the _destructuring expressions_. When these expressions are used in a pattern kernel, or on either side of an `=` operation in a guard, the compiler is guaranteed to successfully restrict names used within them.
+The following list describes the _destructuring expressions_. When these expressions are used in a pattern, or on either side of an `=` operation in a guard, the compiler is guaranteed to successfully restrict names used within them.
 
 * `:` operations,
 * `++` operations,
