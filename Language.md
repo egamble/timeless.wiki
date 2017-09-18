@@ -314,7 +314,7 @@ Examples:
 
 The literal empty set is denoted `{}`.
 
-The literal empty sequence `[]` and literal empty strings `''` and `""` are technically equal. Nonetheless, the compiler considers `[]` a sequence and `''` and `""` as strings for purposes of compiler warnings.
+The literal empty sequence `[]` and literal empty strings `''` and `""` are technically equal, but may be considered different for purposes of compiler warnings.
 
 ## Application syntax
 
