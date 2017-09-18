@@ -44,13 +44,14 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Bindings](#bindings)
   * [Multiple values](#multiple-values)
   * [Function comprehension semantics](#function-comprehension-semantics)
+    * [Guards](#guards)
     * [Local context](#local-context)
     * [Multiple domain patterns](#multiple-domain-patterns)
     * [Domain pattern inheritance](#domain-pattern-inheritance)
-    * [Guards](#guards)
     * [One clause with one domain pattern](#one-clause-with-one-domain-pattern)
     * [Multiple clauses with single domain patterns](#multiple-clauses-with-single-domain-patterns)
     * [Image semantics](#image-semantics)
+    * [Placement of assertions](#placement-of-assertions)
   * [Set comprehension semantics](#set-comprehension-semantics)
   * [Destructuring expressions](#destructuring-expressions)
   * [Top level assertions](#top-level-assertions)
@@ -243,7 +244,7 @@ The rightmost pattern form of each clause is called the _image pattern form_, co
 
 Every clause must have an image pattern. The first clause in a fn comprehension must have at least one domain pattern.
 
-The second and subsequent clauses of a fn comprehension may have the same number or fewer domain patterns than the first clause. The patterns of clauses with fewer patterns than the first clause must be preceded with `->` or `-->`.
+The second and subsequent clauses of a fn comprehension may have the same number or fewer domain patterns than the first clause. The patterns of clauses with fewer patterns than the first clause must be preceded with `->` or `-->`. This leading arrow provides a visual cue that patterns are missing.
 
 ## Set comprehension syntax
 
@@ -265,6 +266,8 @@ The left side of an embedded assertion will often be the [wildcard](#wildcard) n
 
 Embedded assertions can be nested on the left. An embedded assertion that is immediately nested in another embedded assertion must be surrounded with parens.
 
+Embedded assertions are really just syntactic sugar, because an embedded assertion in a pattern could be written equivalently as an assertion in the guard immediately following the pattern.
+
 Examples:
 
 <table>
@@ -283,6 +286,10 @@ Examples:
   <tr>
     <td><code>{n∈Int --> inc n}</code></td>
     <td><code>{n | n∈Int --> inc n}</code></td>
+  </tr>
+  <tr>
+    <td><code>{x --> x∈S}</code></td>
+    <td><code>{x --> x | x∈S}</code></td>
   </tr>
   <tr>
     <td><code>{x>0 --> -x}</code></td>
@@ -469,6 +476,14 @@ If `x∈{}` is asserted, then `x` is null-valued.
 
 ## Function comprehension semantics
 
+### Guards
+
+Every pattern in a clause, domain or image, has an optional guard immediately following the pattern. The guard is a boolean-valued expression that is asserted to be true. A guard assertion restricts the values of the immediately preceding pattern, which has the effect of restricting the values of names in the pattern, within the [local context](#local-context).
+
+There is no semantic difference between an embedded assertion in a pattern, and the same assertion appearing instead in the guard immediately following the pattern.
+
+A missing guard expression has the implicit value `true`.
+
 ### Local context
 
 Assertions in a clause restrict names within their _local context_, which is defined to be:
@@ -489,17 +504,13 @@ Assertions in a clause always apply only to that clause, not to other clauses in
 
 A fn comprehension with a single clause of the [form](#function-comprehension-syntax) <code>{&lt;<i>pattern-form1</i>&gt; -> &lt;<i>pattern-form2</i>&gt; -> &lt;<i>pattern-form3</i>&gt; -> &lt;<i>pattern-form4</i>&gt;}</code> is exactly equivalent to <code>{&lt;<i>pattern-form1</i>&gt; -> {&lt;<i>pattern-form2</i>&gt; -> {&lt;<i>pattern-form3</i>&gt; -> &lt;<i>pattern-form4</i>&gt;}}}</code>.
 
-A fn comprehension with two clauses with multiple domain patterns, e.g. `{∈A -> ∈B1 -> ∈C1, ∈A -> ∈B2 -> ∈C2}` is not exactly equivalent to `{∈A -> {∈B1 -> ∈C1}, ∈A -> {∈B2 -> ∈C2}}`. If `x∈A`, in the former comprehension `x` maps to the union of the function values of the two clauses, whereas in the latter comprehension `x` maps to separate function values of the two clauses. See [Union and intersection of functions](#union-and-intersection-of-functions).
+This equivalence doesn't hold for fn comprehensions with more than one clause. For example, the fn comprehension `f={a∈A -> b∈B1 -> h1 a b, a∈A -> b∈B2 -> h2 a b}` is not exactly equivalent to `g={a∈A -> {b∈B1 -> h1 a b}, a∈A -> {b∈B2 -> h2 a b}}`. For most purposes, `f` and `g` are equivalent, because there is no difference between `f x y` and `g x y`. The subtle difference between `f` and `g` is apparent between `Dm f x`, which has the value `B1 ∪ B2`, and `Dm g x`, which has the two values `B1` and `B2`.
+
+See [Union and intersection of functions](#union-and-intersection-of-functions).
 
 ### Domain pattern inheritance
 
 If the first clause in a fn comprehension has `n` domain patterns, then any subsequent clause of the comprehension with fewer than `n` domain patterns inherits the missing patterns from leftmost domain patterns of the immediately preceding clause. Any embedded assertions and any associated guards of the inherited patterns are also inherited.
-
-### Guards
-
-The optional guard immediately following a pattern is a boolean-valued expression that is asserted to be true. A guard assertion restricts the values of the immediately preceding pattern.
-
-A missing guard expression is implicitly `true`.
 
 ### One clause with one domain pattern
 
@@ -520,6 +531,12 @@ A fn comprehension with multiple clauses, each with one domain pattern, maps eac
 The image set for an image pattern without embedded assertions is all the values of the pattern that make the image guard true. The image set for an image pattern with embedded assertions is all the values of the pattern that make both the embedded assertions and the image guard true.
 
 This implies that both the image pattern and the image guard can restrict names used elsewhere in the image pattern or image guard. Destructuring expressions in the image pattern or image guard are guaranteed to successfully restrict their names.
+
+### Placement of assertions
+
+There is little practical difference between placing an assertion in a domain pattern form and placing the same assertion in a pattern form farther to the right, including the image pattern form. For example, `f={a | a∈A -> h a}` and `g={a -> h a | a∈A}` are nearly equivalent, because there is no difference between `f x` and `g x` for any `x`. The subtle difference between `f` and `g` is apparent between `Dm f`, which is `A`, and `Dm g`, which is `Any`.
+
+There is a similar near-equivalence for [multiple domain patterns](#multiple-domain-patterns).
 
 ## Set comprehension semantics
 
