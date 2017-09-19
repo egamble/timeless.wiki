@@ -526,7 +526,7 @@ The difference between `f` and `g` arises from the difference in the implicit de
 
 ### Domain pattern inheritance
 
-If the first clause in a fn comprehension has `n` domain patterns, then any subsequent clause of the comprehension with fewer than `n` domain patterns inherits the missing patterns from leftmost domain patterns of the immediately preceding clause. Any embedded assertions and any associated guards of the inherited patterns are also inherited.
+If the first clause in a fn comprehension has `n` [domain pattern forms](#function-comprehension-syntax), then any subsequent clause of the comprehension with fewer than `n` domain pattern forms inherits the missing pattern forms from the leftmost pattern forms of the immediately preceding clause.
 
 ### One clause with one domain pattern
 
