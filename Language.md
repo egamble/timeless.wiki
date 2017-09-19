@@ -532,9 +532,9 @@ If the first clause in a fn comprehension has `n` domain patterns, then any subs
 
 For a single clause with a single domain pattern, the domain set of the clause is entirely determined by the domain pattern and its optional guard, including any embedded assertions. The domain set is not restricted by the image pattern or the image guard, even if the image set is empty.
 
-The domain set for a domain pattern without embedded assertions is all the values of the pattern that make the domain guard true. The domain set for a domain pattern with embedded assertions is all the values of the pattern that make both the embedded assertions and the domain guard true.
+The domain set for a domain pattern is all the values of the pattern that make its embedded assertions and the domain guard true.
 
-This definition of the domain set has the effect of restricting the bindings of names used within the domain pattern, throughout the [local context](#local-context).
+This definition of the domain set has the effect of restricting the bindings of domain pattern names throughout the [local context](#local-context).
 
 In practice, the compiler won't know how to restrict names used within some complicated patterns. In some cases, the name can successfully be used within the domain pattern, but the compiler won't know how to use the restricted name in some other expression in the local context. The expressions that are guaranteed to successfully restrict their names are the [destructuring expressions](#destructuring-expressions).
 
@@ -544,9 +544,11 @@ A fn comprehension with multiple clauses, each with one domain pattern, maps eac
 
 ### Image semantics
 
-The image set for an image pattern without embedded assertions is all the values of the pattern that make the image guard true. The image set for an image pattern with embedded assertions is all the values of the pattern that make both the embedded assertions and the image guard true.
+The image set for an image pattern is all the values of the pattern that make its embedded assertions and the image guard true.
 
-This implies that both the image pattern and the image guard can restrict names used elsewhere in the image pattern or image guard. Destructuring expressions in the image pattern or image guard are guaranteed to successfully restrict their names.
+This implies that image assertions can restrict names throughout the image pattern form.
+
+[Destructuring expressions](#destructuring-expressions) in the image pattern form are guaranteed to successfully restrict their names.
 
 ### Placement of assertions
 
