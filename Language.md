@@ -585,7 +585,11 @@ There is a similar near-equivalence for [multiple domain patterns](#multiple-dom
 
 Each clause in a set comprehension has a pattern and optionally a guard. Set comprehensions have similar semantics to fn comprehensions, as if they are fn comprehensions with image pattern forms but no domain pattern forms. (Nonetheless, sets are not members of `Fn`.)
 
-This similarity is evident in the equivalence between <code>{&lt;<i>domain-pattern-form</i>&gt; -> ∈{&lt;<i>image-pattern-form</i>&gt;}}</code> and <code>{&lt;<i>domain-pattern-form</i>&gt; -> &lt;<i>image-pattern-form</i>&gt;}</code>.
+This similarity is evident in the equivalence between
+
+<code>{&lt;<i>domain-pattern-form</i>&gt; -> ∈{&lt;<i>image-pattern-form</i>&gt;}}</code> and
+
+<code>{&lt;<i>domain-pattern-form</i>&gt; -> &lt;<i>image-pattern-form</i>&gt;}</code>.
 
 ## Destructuring expressions
 
