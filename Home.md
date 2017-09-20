@@ -1,6 +1,6 @@
 Welcome to the Timeless wiki!
 
-[Language](Language) is the main language description.
+[Language](Language) is the main description of Timeless.
 
 Other documents:
 
