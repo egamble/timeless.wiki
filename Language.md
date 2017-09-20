@@ -27,8 +27,9 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Wildcard](#wildcard)
   * [Null](#null)
   * [Number syntax](#number-syntax)
-  * [Character and string syntax](#character-and-string-syntax)
-  * [Sequence and tuple syntax](#sequence-and-tuple-syntax)
+  * [String syntax](#string-syntax)
+  * [Sequence syntax](#sequence-syntax)
+  * [Tuple syntax](#tuple-syntax)
   * [Sequence and tuple sections](#sequence-and-tuple-sections)
   * [Function comprehension syntax](#function-comprehension-syntax)
   * [Set comprehension syntax](#set-comprehension-syntax)
@@ -208,19 +209,23 @@ There is no radix specifier; all finite number literals are decimal.
 
 The names `∞` and `inf` are predefined to have an infinite value.
 
-## Character and string syntax
-
-Character literals consist of a backtick preceding the character itself for all characters including Unicode characters. Three characters have alternative literal forms: `` `newline``, `` `tab``, and `` `space``.
+## String syntax
 
 String literals are delimited by either single or double quotes. Any characters, including whitespace and Unicode characters, may be included in a string literal. Within the string literal, single or double quotes (depending on the delimiters) and backslashes are escaped with a preceding backslash.
 
 There is no special syntax for whitespace characters in string literals.
 
-There is no special Unicode escape sequence for either string or character literals because Timeless source files are assumed to have UTF-8 encoding.
+There is no special Unicode escape sequence string literals because Timeless source files are assumed to have UTF-8 encoding.
 
-## Sequence and tuple syntax
+There is no literal syntax for individual characters that are not in strings. The character A can be denoted `"A" 0`, since `"A"` is a function with domain `{0}`.
+
+## Sequence syntax
 
 The literal syntax for sequences is <code>[ &lt;<i>expr</i>&gt; <i>(</i>, &lt;<i>expr</i>&gt;<i>)</i>* ]</code> or `[]`.
+
+Ranges of numbers can be written as in Haskell, e.g. `[0..]` is the sequence of natural numbers and `[2,4..11] = [2,4,6,8,10]`.
+
+## Tuple syntax
 
 The literal syntax for tuples is <code>( &lt;<i>expr</i>&gt; <i>(</i>, &lt;<i>expr</i>&gt;<i>)</i>&#x207a; )</code>. There are no singleton or empty tuples, thus <code>( &lt;<i>expr</i>&gt; )</code> is not a tuple and `()` is not legal syntax.
 
@@ -576,7 +581,7 @@ The following list describes the _destructuring expressions_. When these express
 * `++` operations,
 * sequence literals,
 * tuple literals,
-* fn comprehensions without guards and with single domain patterns that are atomic literals, i.e. literal numbers, booleans, characters and strings,
+* fn comprehensions without guards and with single domain patterns that are atomic literals, i.e. literal numbers, booleans and strings,
 * operations of the form `f ∪ _`, where `f` is a destructuring fn comprehension,
 * `+ - * /` operations, where one side is a literal number,
 * unary `-`.
@@ -655,7 +660,7 @@ The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ => ~
 
 `:` is cons for sequences, including strings. `:` is right-associative, so `[a,b,c]` is equivalent to `a:b:c:[]`.
 
-A non-character object can be cons'ed onto a string.
+A non-character object can be cons'ed onto any sequence, including a string.
 
 `:` is predefined, but could be defined in terms of `++` as:
 
@@ -772,25 +777,6 @@ Evaluation of `⊂` and `⊃` operations is handled differently for different ki
 ($) = {f -> x --> f x}
 ```
 
-### Range
-
-`a..b` generates a sequence of integers or characters from `a` to `b` inclusive, where `a≤b` or `intChar a ≤ intChar b`. `a` and `b` must have the same type. `..` is non-associative.
-
-The right side of an integer-valued range can be `∞`, which is allowed because of lazy evaluation.
-
-`..` is predefined, but could be defined as:
-
-```
-#infix 8 ..
-(..) =
-{m∈Int -> n∈Int
-  --> [m] | m=n,
-  --> m:(inc m .. n) | m<n,
- c∈Char -> d∈Char
-  --> [c] | c = d,
-  --> c:(intChar(inc m) .. d) | charInt c < charInt d}
-```
-
 ## Predefined prefix functions
 
 ### Numeric negation
@@ -814,7 +800,7 @@ There is a prefix unary fn `-` (numeric negation) which can be distinguished fro
 
 `Dm` and `Im` can be applied to sequences, including strings.
 
-The image of `a..b` is the set of integers or characters from `a` to `b`. The image of a sequence is exactly the elements of the sequence.
+The image of a sequence is exactly the elements of the sequence.
 
 The domain of a fn comprehension <code>{&lt;<i>pattern1</i>&gt; -> &lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt;}</code> is entirely specified by <code>&lt;<i>pattern1</i>&gt;</code>, including its embedded assertions, whereas the image is entirely specified by <code>&lt;<i>pattern2</i>&gt;</code> and <code>&lt;<i>guard</i>&gt;</code>.
 
