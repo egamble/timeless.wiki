@@ -202,7 +202,7 @@ If a sequence of characters in a Timeless source file could be parsed as two dif
 
 A token that begins a declaration, namely `#infix<|a|l|r>` or `#name`, must be the first token on a line.
 
-`#infix<|a|l|r>` and `#name` declarations apply only to code subsequent to the lines in which they appear, so that the parser can make a single pass over the file.
+[`#infix<|a|l|r>`](#user-defined-operators) and [`#name`](#special-names) declarations apply only to code subsequent to the lines in which they appear, so that the parser can make a single pass over the file.
 
 ## Whitespace
 
