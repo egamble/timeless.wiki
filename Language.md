@@ -341,10 +341,6 @@ Examples:
     <td><code>{(a,b)∈(Str,Str) --> a++b}</code></td>
     <td><code>{(a,b) | (a,b)∈(Str,Str) --> a++b}</code></td>
   </tr>
-  <tr>
-    <td><code>{[a,b]∈[Str,Str] --> a++b}</code></td>
-    <td><code>{[a,b] | [a,b]∈[Str,Str] --> a++b}</code></td>
-  </tr>
 </table>
 
 ## Empty literals
