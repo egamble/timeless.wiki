@@ -233,6 +233,8 @@ The literal syntax for tuples is <code>( &lt;<i>expr</i>&gt; <i>(</i>, &lt;<i>ex
 
 Literal sequences and tuples that are missing one or more expressions, before or after commas, are functions ("sections") that produce sequences or tuples when applied to values to fill the missing positions.
 
+Sequence sections can't include a range indicator `..`.
+
 Unlike [operator sections](#operator-sections), the parentheses or brackets delimiting a sequence or tuple section are always required.
 
 Some examples:
