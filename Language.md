@@ -29,6 +29,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Number syntax](#number-syntax)
   * [String syntax](#string-syntax)
   * [Sequence syntax](#sequence-syntax)
+  * [Range syntax](#range-syntax)
   * [Tuple syntax](#tuple-syntax)
   * [Sequence and tuple sections](#sequence-and-tuple-sections)
   * [Function comprehension syntax](#function-comprehension-syntax)
@@ -133,7 +134,19 @@ There are both predefined and user-defined sets. Predefined sets include `Any`, 
 
 Tuples are an alternative to sequences for containing multiple objects in a given order. There are no singleton or empty tuples.
 
-The set `Fn` includes tuples of fns, which are considered to be fns that can be applied to tuples of the same arity. The set `Set` includes tuples of sets, which are considered to be Cartesian products of sets.
+The set `Set` includes tuples of sets, which are considered to be Cartesian products of sets.
+
+The set `Fn` includes tuples of fns, which are considered to be fns with the definition that `(f,g) x` is equivalent to `(f x, g x)`. Similarly for higher arity tuples.
+
+Note that if `f x` or `g x` is multivalued, `(f,g) x` has all the values of the Cartesian product of the values of `f x` and `g x`.
+
+Examples:
+
+`({1,2}, {3,4}) = {(1,3), (1,4), (2,3), (2,4)}`
+
+`([1,2,3], [4,5,6]) = [(1,4), (2,5), (3,6)]`.
+
+`({0->1, 0->2}, {0->3, 0->4}) = {0->(1,3), 0->(1,4), 0->(2,3), 0->(2,4)}`
 
 # Syntax
 
@@ -219,11 +232,13 @@ There is no special syntax for whitespace characters in string literals.
 
 There is no special Unicode escape sequence string literals because Timeless source files are assumed to have UTF-8 encoding.
 
-There is no literal syntax for individual characters that are not in strings. The character A can be denoted `"A" 0`, since `"A"` is a function with domain `{0}`.
+There is no literal syntax for individual characters that are not in strings. The character A can be denoted `"A" 0`, since `"A"` is a function with domain `{0}`. The set comprising the characters A, B, and C can be denoted `Im "ABC"`.
 
 ## Sequence syntax
 
-The literal syntax for sequences is <code>[ &lt;<i>expr</i>&gt; <i>(</i>, &lt;<i>expr</i>&gt;<i>)</i>* ]</code> or `[]`.
+The literal syntax for sequences, other than ranges or strings, is <code>[ &lt;<i>expr</i>&gt; <i>(</i>, &lt;<i>expr</i>&gt;<i>)</i>* ]</code> or `[]`.
+
+## Range syntax
 
 Ranges of integers and floats can be written as in Haskell. Examples:
 
@@ -472,7 +487,9 @@ Characters following a `#` on a line are comments, except for `#name`, and `#inf
 
 ## Bindings
 
-Names are bound to all objects unless they are restricted by assertions. Assertions at the top level restrict names globally. Assertions within comprehensions restrict only locally.
+Names are bound to all objects unless they are restricted by assertions. Assertions at the top level restrict names globally. Assertions within comprehensions restrict only within their [local context](#local-context).
+
+An assertion within a comprehension can further restrict a name, in the local context, that has already been restricted in a surrounding context or at top level. In a sense, all names have global scope, but can become progressively more restricted in inner contexts.
 
 ## Multiple values
 
@@ -492,7 +509,7 @@ If `x∈{}` is asserted, then `x` is null-valued. The name `null` is predefined 
 
 ### Guards
 
-Every pattern in a clause, domain or image, has an optional guard immediately following the pattern. The guard is a boolean-valued expression that is asserted to be true. A guard assertion restricts the values of the immediately preceding pattern, which has the effect of restricting the values of names in the pattern, within the [local context](#local-context).
+Every pattern in a clause can have a guard immediately following the pattern. The guard is a boolean-valued expression asserted to be true. A guard assertion restricts the values of the immediately preceding pattern, which has the effect of restricting the values of names in the pattern, within the [local context](#local-context).
 
 There is no semantic difference between an embedded assertion in a pattern, and the same assertion appearing instead in the guard immediately following the pattern.
 
@@ -500,17 +517,11 @@ A missing guard expression has the implicit value `true`.
 
 ### Local context
 
-Assertions in a clause restrict names within their _local context_, which is defined to be:
+Assertions in a clause, both embedded assertions and guard assertions, restrict names within their _local context_. The local context is:
 
-- For an embedded assertion in a pattern <code>&lt;<i>P</i>&gt;</code>:
-  - the pattern <code>&lt;<i>P</i>&gt;</code>, including the embedded assertions of <code>&lt;<i>P</i>&gt;</code>,
-  - any patterns and guards to the right of <code>&lt;<i>P</i>&gt;</code>
-  - no other patterns or guards.
-- For an assertion in a guard <code>&lt;<i>G</i>&gt;</code>:
-  - the guard <code>&lt;<i>G</i>&gt;</code>,
-  - the pattern immediately to the left of <code>&lt;<i>G</i>&gt;</code>,
-  - any patterns and guards to the right of <code>&lt;<i>G</i>&gt;</code>,
-  - no other patterns or guards.
+- the pattern form (both pattern and guard) that contains the assertion
+- all pattern forms to the right of the assertion
+- no other pattern forms
 
 Assertions in a clause always apply only to that clause, not to other clauses in the same comprehension.
 
@@ -601,10 +612,10 @@ It is an error for any name, except the [predefined name `null`](#null), to be s
 
 ## Application semantics
 
-Sequences and strings can be applied, as they are functions. Tuples of fns can be applied to tuples of the same arity.
+Sequences and strings can be applied, as they are functions.
 
 Infix operations are evaluated as if they are curried function applications.
-s
+
 ### Application of a function to multiple values
 
 If `x` is multivalued, the set of values of `f x` is the union of the sets of values of `f y`, for each `y` a single value of `x`.
@@ -653,7 +664,7 @@ Some useful definitions that are not built in to the language are [here](Library
 
 The predefined set names are: `Any`, `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Seq`, `Str`.
 
-There is no predefined set of all tuples, as there are no functions that operate on tuples of all arities. However, tuples of fns are in `Fn`, and tuples of sets are in `Set`.
+There is no predefined set of all tuples, as there are no functions that operate on tuples of all arities. However, [tuples of fns](#tuples) are in `Fn`, and [tuples of sets](#tuples) are in `Set`.
 
 ## Predefined operators
 
