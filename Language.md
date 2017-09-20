@@ -589,7 +589,7 @@ Operator sections, sequence sections, and tuple sections are not destructuring e
 
 The top-level assertions can be considered to be joined by `∧` operators into a single assertion, so that evaluation of the top-level assertions is essentially equivalent to evaluating a guard expression in a clause.
 
-It is an error for a name to be so restricted at top level that it is null-valued.
+It is an error for a name to be so restricted at top level that it is null-valued, except for `null`, which is [predefined](#null).
 
 ## Application semantics
 
