@@ -225,7 +225,13 @@ There is no literal syntax for individual characters that are not in strings. Th
 
 The literal syntax for sequences is <code>[ &lt;<i>expr</i>&gt; <i>(</i>, &lt;<i>expr</i>&gt;<i>)</i>* ]</code> or `[]`.
 
-Ranges of integers and floats can be written as in Haskell. For example, `[0..]` is the sequence of natural numbers and `[2,4..11] = [2,4,6,8,10]`.
+Ranges of integers and floats can be written as in Haskell.
+
+Examples of ranges:
+
+- `[0..]` is the sequence of natural numbers
+- `[a..b]` is the sequence of numbers from `a` to `b` incrementing by one
+- `[2,4..11] = [2,4,6,8,10]`.
 
 ## Tuple syntax
 
