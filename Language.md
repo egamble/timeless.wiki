@@ -117,7 +117,9 @@ Timeless functions take both of the roles that in other languages are played by 
 
 ## Sequences
 
-Sequences are fns with domain `0` to `n` (where `n` can be `∞`). Sequences can be applied in the same way as other fns. `Dm` and `Im` apply to sequences in the same way they apply to other fns.
+Sequences are fns that map the natural numbers, or the first `n` natural numbers, to a single object for each.
+
+Sequences can be applied in the same way as other fns. `Dm` and `Im` apply to sequences in the same way they apply to other fns.
 
 ## Strings
 
@@ -223,7 +225,7 @@ There is no literal syntax for individual characters that are not in strings. Th
 
 The literal syntax for sequences is <code>[ &lt;<i>expr</i>&gt; <i>(</i>, &lt;<i>expr</i>&gt;<i>)</i>* ]</code> or `[]`.
 
-Ranges of numbers can be written as in Haskell, e.g. `[0..]` is the sequence of natural numbers and `[2,4..11] = [2,4,6,8,10]`.
+Ranges of integers and floats can be written as in Haskell. For example, `[0..]` is the sequence of natural numbers and `[2,4..11] = [2,4,6,8,10]`.
 
 ## Tuple syntax
 
