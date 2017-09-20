@@ -111,7 +111,7 @@ Functions ("fns") always have arity one. Higher arity fns are represented by fns
 
 Functions in Timeless may be multivalued, i.e. a function may map an object in its domain to more than one object in its image. An example of a multivalued function is: `{s++_-->s}`.
 
-Timeless functions may also map objects to no values. The function `{_-->∈{}}` has domain `Any` and maps every object to no values.
+Timeless functions may also map objects to no values. The function `{_-->null}` has domain `Any` and maps every object to no values.
 
 Timeless functions take both of the roles that in other languages are played by two distinct types: lambdas (first class functions) and dictionaries (associative arrays).
 
