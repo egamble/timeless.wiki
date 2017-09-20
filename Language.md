@@ -241,7 +241,9 @@ The literal syntax for sequences, other than ranges or strings, is <code>[ &lt;<
 
 ## Range syntax
 
-Ranges of integers and floats can be written as in Haskell. Examples:
+Ranges of integers and floats can be written as in Haskell.
+
+Some examples:
 
 - `[0..]` is the sequence of natural numbers
 - `[a..b]` is the sequence of numbers from `a` to `b` incrementing by one
@@ -261,9 +263,9 @@ Unlike [operator sections](#operator-sections), the parentheses or brackets deli
 
 Some examples:
 
-`(,) 3 4 = (,4) 3 = (3,) 4 = (3,4)`
-`[,] 3 4 = [,4] 3 = [3,] 4 = [3,4]`
-`(,,) 3 4 5 = (3,4,) 5 = (,4,5) 3 = (,4,) 3 5 = (3,4,5)`
+- `(,) 3 4 = (,4) 3 = (3,) 4 = (3,4)`
+- `[,] 3 4 = [,4] 3 = [3,] 4 = [3,4]`
+- `(,,) 3 4 5 = (3,4,) 5 = (,4,5) 3 = (,4,) 3 5 = (3,4,5)`
 
 ## Function comprehension syntax
 
