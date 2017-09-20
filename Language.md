@@ -138,7 +138,7 @@ The set `Set` includes tuples of sets, which are considered to be Cartesian prod
 
 The set `Fn` includes tuples of fns, which are considered to be fns with the definition that `(f,g) x` is equivalent to `(f x, g x)`. Similarly for higher arity tuples.
 
-Note that if `f x` or `g x` is multivalued, `(f,g) x` has all the values of the Cartesian product of the values of `f x` and `g x`.
+Note that if `f x` or `g x` is multivalued, `(f,g) x` has the values of the Cartesian product of the values of `f x` and `g x`.
 
 Examples:
 
