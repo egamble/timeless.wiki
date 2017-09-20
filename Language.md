@@ -78,7 +78,6 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Boolean operators](#boolean-operators)
     * [Function composition](#function-composition)
     * [Function application operator](#function-application-operator)
-    * [Range](#range)
   * [Predefined prefix functions](#predefined-prefix-functions)
     * [Numeric negation](#numeric-negation)
     * [Boolean negation](#boolean-negation)
