@@ -233,7 +233,7 @@ There is no special syntax for whitespace characters in string literals.
 
 There is no special Unicode escape sequence string literals because Timeless source files are assumed to have UTF-8 encoding.
 
-There is no literal syntax for individual characters that are not in strings, because there are simple alternatives to such a literals, and reserving a delimiter for this purpose would make it unavailable for use as an operator name. The character _A_ can be denoted `"A" 0`, since `"A"` is a function with domain `{0}`. The set comprising the characters _A_, _B_, and _C_ can be denoted `Im "ABC"`.
+There is no literal syntax for individual characters that are not in strings, because there are simple alternatives to such literals, and reserving a delimiter for this purpose would make it unavailable for use as an operator name. The character _A_ can be denoted `"A" 0`, since `"A"` is a function with domain `{0}`. The set comprising the characters _A_, _B_, and _C_ can be denoted `Im "ABC"`.
 
 ## Sequence syntax
 
