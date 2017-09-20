@@ -589,17 +589,25 @@ Operator sections, sequence sections, and tuple sections are not destructuring e
 
 The top-level assertions can be considered to be joined by `∧` operators into a single assertion, so that evaluation of the top-level assertions is essentially equivalent to evaluating a guard expression in a clause.
 
-It is an error for a name to be so restricted at top level that it is null-valued, except for `null`, which is [predefined](#null).
+It is an error for any name, except the [predefined name `null`](#null), to be so restricted at top level that it is null-valued.
 
 ## Application semantics
-
-The values of `f x`, where `x` may be multivalued, are all the values in the image set of `f` that are mapped from each value of `x` that is in the domain set of `f`.
-
-Some values of `x` may be in the domain of `f` where others are not. Similarly, some of the values of `x` that are in the domain of `f` may have one or more values in the image of `f` where others do not. Therefore, if none of the values of `x` are in the domain of `f`, the application is null-valued. Similarly, if none of the values of `x` that are in the domain of `f` map to any values in the image of `f`, the application is also null-valued.
 
 Sequences and strings can be applied, as they are functions. Tuples of fns can be applied to tuples of the same arity.
 
 Infix operations are evaluated as if they are curried function applications.
+s
+### Application of a function to multiple values
+
+If `x` is multivalued then the values of `f y` are all the values of `f` applied to each value of `x`.
+
+- Some values of `x` may be in the domain of `f` where others are not.
+
+- Some of the values of `x` that are in the domain of `f` may have one or more values in the image of `f` where others do not.
+
+- If none of the values of `x` are in the domain of `f`, the application is null-valued.
+
+- If none of the values of `x` that are in the domain of `f` map to any values in the image of `f`, the application is also null-valued.
 
 ## Type checking
 
