@@ -599,7 +599,7 @@ Infix operations are evaluated as if they are curried function applications.
 s
 ### Application of a function to multiple values
 
-If `x` is multivalued then the values of `f y` are all the values of `f` applied to each value of `x`.
+If `x` is multivalued, the set of values of `f x` is the union of the sets of values of `f y`, for each `y` a single value of `x`.
 
 - Some values of `x` may be in the domain of `f` where others are not.
 
