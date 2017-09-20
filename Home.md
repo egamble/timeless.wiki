@@ -1,6 +1,6 @@
 Welcome to the Timeless wiki!
 
-The main language description is [Language](Language).
+[Language](Language) is the main language description.
 
 Other documents:
 
