@@ -179,7 +179,7 @@ There are two predefined operator names that are not infix operators: `¬` and `
 
 The [ASCII equivalents](#non-ascii-syntactic-elements) of non-ASCII operator names are also operator names.
 
-The arrows <code>-></code> and <code>--></code>, the guard indicator <code>|</code>, and the comma `,` are not operators, but are treated syntactically like operators, with lower [precedence](#precedence-and-associativity-table) than all operators.
+The arrows `->` and `-->`, the guard indicator `|`, the range indicator `..`, and the comma `,` are not operators, but are treated syntactically like operators, with lower [precedence](#precedence-and-associativity-table) than all operators.
 
 If a sequence of characters in a Timeless source file could be parsed as two different operator names, the longer name wins. For example, `-->` is parsed as a single name, rather than `-` followed by `->`.
 
@@ -374,33 +374,28 @@ These are the precedence levels and associativity of the predefined operators:
   </tr>
   <tr>
     <td><code>∘</code></td>
-    <td>11</td>
+    <td>10</td>
     <td>assoc</td>
   </tr>
   <tr>
     <td><code>*</code></td>
-    <td>10</td>
+    <td>9</td>
     <td>assoc</td>
   </tr>
   <tr>
     <td><code>/</code></td>
-    <td>10</td>
+    <td>9</td>
     <td>left-assoc</td>
   </tr>
   <tr>
     <td><code>+</code></td>
-    <td>9</td>
+    <td>8</td>
     <td>assoc</td>
   </tr>
   <tr>
     <td><code>-</code></td>
-    <td>9</td>
-    <td>left-assoc</td>
-  </tr>
-  <tr>
-    <td><code>..</code></td>
     <td>8</td>
-    <td>non-assoc</td>
+    <td>left-assoc</td>
   </tr>
   <tr>
     <td><code>:</code></td>
