@@ -24,6 +24,8 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Operator names](#operator-names)
   * [Declarations](#declarations)
   * [Whitespace](#whitespace)
+  * [Wildcard](#wildcard)
+  * [Null](#null)
   * [Number syntax](#number-syntax)
   * [Character and string syntax](#character-and-string-syntax)
   * [Sequence and tuple syntax](#sequence-and-tuple-syntax)
@@ -193,6 +195,10 @@ Newlines are also used to separate assertions in [guards](#function-comprehensio
 ## Wildcard
 
 The name `_`, called the _wildcard_, is bound to all objects. Every use of `_` can be thought of as a unique name, so any restrictions of the values of one `_` don't restrict the values of other `_`s.
+
+## Null
+
+The predefined name `null` is defined to have no values.
 
 ## Number syntax
 
@@ -472,7 +478,7 @@ If an outer expression produces multiple values for each value of an inner expre
 
 If `x∈Any` is asserted, then `x` has every object as a value.
 
-If `x∈{}` is asserted, then `x` is null-valued.
+If `x∈{}` is asserted, then `x` is null-valued. The name `null` is predefined to be null-valued.
 
 ## Function comprehension semantics
 
@@ -671,13 +677,13 @@ The arguments of the union and intersection operators, `∪` and `∩`, are two 
 
 #### Union and intersection of functions
 
-There is a family of operators, `∪1 ∪2 ∪3`... and `∩1 ∩2 ∩3`..., called [recursive union and intersection](Recursive-set-operators), that operate on functions.
+There is a family of operators, `∪1 ∪2 ∪3`... and `∩1 ∩2 ∩3`..., called [recursive union and intersection](Recursive-set-operators), that operate on functions. The number in the operator name is the recursion depth.
 
 The domain of `f ∪1 g`, where `f` and `g` are functions, is the union of the domains of `f` and `g`. The values of `(f ∪1 g) x` are the values of `f x` unioned with the values of `g x`. This implies that for a fn comprehension with a single pattern in each clause, <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>{&lt;<i>clause1</i>&gt;} ∪1 {&lt;<i>clause2</i>&gt;}</code>.
 
 `∪1` can be used to add missing keys to a fn so that it can be passed to another fn. E.g. if the argument to `f` must be a fn with keys `'foo'` and `'bar'`, then a fn `g` which may be missing keys `'foo'` or `'bar'` can be passed as an argument to `f` with some default values for the missing keys as `f (g ∪1 {'foo'-->{}, 'bar'-->{}})`.
 
-`∪` and `∩` can operate on functions, in which case the compiler will attempt to guess the desired recursion depth from the context.
+`∪` and `∩`, without an explicit recursion depth, can operate on two functions, in which case the compiler will attempt to guess the desired recursion depth from the context.
 
 #### Function restriction
 

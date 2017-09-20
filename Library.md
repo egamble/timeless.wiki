@@ -73,14 +73,20 @@ dec = {x-->x-1}
 
 `if` can be a function because Timeless is [non-strict](http://en.wikipedia.org/wiki/Strict_programming_language) and application arguments are lazily evaluated.
 
-Note that `=` operations in the condition expression are equality tests, not assignments.
-
-It isn't necessary to explicitly constrain `cond` to `Bool`.
+Note that comparison operations in the condition expression will only work if the `if` expression is in a guard, rather than a pattern. In a pattern, comparisons are interpreted as embedded assertions.
 
 ```
 if =
-{cond ->then ->else ->then | cond,
-                    ->else}
+{cond∈Bool ->then ->else ->then | cond,
+                         ->else | ¬cond}
+```
+
+An equivalent definition:
+
+```
+if =
+{true  ->then ->_    ->then,
+ false ->_    ->else ->else}
 ```
 
 Ternary conditional operator:
@@ -89,7 +95,7 @@ Ternary conditional operator:
 #infixr 0 ?
 (?) =
 {cond ->(then,else) ->then | cond,
-                    ->else}
+                    ->else | ¬cond}
 ```
 
 ```
