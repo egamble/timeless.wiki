@@ -145,7 +145,7 @@ second = {s-->first(rest s)}
 ```
 
 ```
-take = Nat+>Seq+>Seq ∩
+take = Nat=>Seq=>Seq ∩
 {0 ->_    ->[],
  n ->x:xs ->x:take(dec n)xs}
 ```
@@ -153,25 +153,25 @@ take = Nat+>Seq+>Seq ∩
 ### Higher order sequence functions
 
 ```
-map = Fn+>Seq+>Seq ∩
+map = Fn=>Seq=>Seq ∩
 {_ ->[]   ->[],
  f ->x:xs ->f x : map f xs}
 ```
 
 ```
-filter = Set+>Seq+>Seq ∩
+filter = Set=>Seq=>Seq ∩
 {_ ->[]   ->[],
  S ->x:xs ->x∈S?x:r:?r | r=filter S xs}
 ```
 
 ```
-remove = Set+>Seq+>Seq ∩
+remove = Set=>Seq=>Seq ∩
 {_ ->[]   ->[],
  S ->x:xs ->x∈S?r:?x:r | r=remove S xs}
 ```
 
 ```
-foldl = (Any~>Any~>Any)+>Any+>Seq+>Any ∩
+foldl = (Any~>Any~>Any)=>Any=>Seq=>Any ∩
 {_ ->z ->[]   ->z,
  f ->z ->x:xs ->foldl f (f z x) xs}
 
@@ -179,13 +179,13 @@ reduce = foldl
 ```
 
 ```
-foldr = (Any~>Any~>Any)+>Any+>Seq+>Any ∩
+foldr = (Any~>Any~>Any)=>Any=>Seq=>Any ∩
 {_ ->z ->[]   ->z,
  f ->z ->x:xs ->f x (foldr f z xs)}
 ```
 
 ```
-mapcat = (Any~>Seq)+>Seq+>Seq ∩
+mapcat = (Any~>Seq)=>Seq=>Seq ∩
 {f ->s ->reduce(++) [] (map f s)}
 ```
 
@@ -205,7 +205,7 @@ zip =
 ```
 
 ```
-zip = Seq+>Seq+>Seq ∩
+zip = Seq=>Seq=>Seq ∩
 {[]   -> _    -> [],
  _    -> []   -> [],
  x:xs -> y:ys -> (x,y): zip xs ys}

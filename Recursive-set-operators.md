@@ -11,7 +11,7 @@ The recursive union and intersection operators are predefined, but could be defi
 ```
 
 ```
-runion = PosInt+>Fn+>Fn ∩
+runion = PosInt=>Fn=>Fn ∩
 {n -> f -> g -> x ∈ Dm f ∪ Dm g -> ∈{f x, g x}           | n=1,
                                 -> runion(n-1)(f x)(g x) | n>1
 }
@@ -28,7 +28,7 @@ runion = PosInt+>Fn+>Fn ∩
 ```
 
 ```
-rintersection = PosInt+>Fn+>Fn ∩
+rintersection = PosInt=>Fn=>Fn ∩
 {n -> f -> g -> x ∈Dm f ∩ Dm g -> ∈{f x} ∩ {g x}               | n=1,
                                -> rintersection(n-1)(f x)(g x) | n>1
 }

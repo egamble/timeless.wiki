@@ -408,7 +408,7 @@ These are the precedence levels and associativity of the predefined operators:
     <td>assoc</td>
   </tr>
   <tr>
-    <td><code>+></code></td>
+    <td><code>=></code></td>
     <td>7</td>
     <td>right-assoc</td>
   </tr>
@@ -649,7 +649,7 @@ There is no predefined set of all tuples, as there are no functions that operate
 
 ## Predefined operators
 
-The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ +> ~> = ≠ < > ≤ ≥ ∈ ∉ ⊂ ⊃ ∧ ∨`.
+The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ => ~> = ≠ < > ≤ ≥ ∈ ∉ ⊂ ⊃ ∧ ∨`.
 
 ### Cons
 
@@ -674,7 +674,7 @@ A non-string sequence can be concat'ed with a string.
 
 ```
 #infixa 7 ++
-(++) = Seq+>Seq+>Seq ∩
+(++) = Seq=>Seq=>Seq ∩
 {[]   -> s -> s,
  x:xs -> s -> x:(xs++s)}
 ```
@@ -701,15 +701,15 @@ The domain of `f ∪1 g`, where `f` and `g` are functions, is the union of the d
 
 ### Restriction operator
 
-The restriction operator `+>` produces a function useful for restricting, by intersection, the domain and image of another function.
+The restriction operator `=>` produces a function useful for restricting, by intersection, the domain and image of another function.
 
-`A+>B+>C` is equivalent to `{∈A->∈B->∈C}`.
+`A=>B=>C` is equivalent to `{∈A->∈B->∈C}`.
 
-`+>` is predefined, but could be defined as:
+`=>` is predefined, but could be defined as:
 
 ```
-#infixl 7 +>
-(+>) =
+#infixl 7 =>
+(=>) =
 {S∈Set -> T∈Set -> ∈S -> ∈T,
        -> f∈Fn  -> ∈S -> f}
 ```
@@ -722,7 +722,7 @@ The restriction operator `+>` produces a function useful for restricting, by int
 
 ```
 #infixl 4 \
-(\) = Set+>Set+>Set ∩
+(\) = Set=>Set=>Set ∩
 {A -> B -> {x∈A | x∉B}}
 ```
 
@@ -818,7 +818,7 @@ The image of `a..b` is the set of integers or characters from `a` to `b`. The im
 
 The domain of a fn comprehension <code>{&lt;<i>pattern1</i>&gt; -> &lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt;}</code> is entirely specified by <code>&lt;<i>pattern1</i>&gt;</code>, including its embedded assertions, whereas the image is entirely specified by <code>&lt;<i>pattern2</i>&gt;</code> and <code>&lt;<i>guard</i>&gt;</code>.
 
-One way to express the image of a set `S` under a fn `f` is `Im(f ∩ S+>Any)`.
+One way to express the image of a set `S` under a fn `f` is `Im(f ∩ S=>Any)`.
 
 ### Cardinality
 

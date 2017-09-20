@@ -1,8 +1,10 @@
-Currently, Timeless is interpreted rather than compiled. The interpreter runs code in an S-expression-based language called TLS, which is closely related to Timeless. The interpreter is written in Clojure.
+Initially, Timeless will be interpreted rather than compiled. The interpreter runs code in an S-expression-based language called TLS, which is closely related to Timeless. The current plan is to first write the interpreter in Common Lisp, and later re-write it in Haskell.
 
-A parser written in Timeless converts Timeless code to an AST, then outputs the AST in an intermediate S-expression format. Clojure code then transforms the AST into TLS. Eventually, the transformation code will be written in Timeless rather than Clojure, so that no intermediate output format is necessary.
+A parser written in Timeless converts Timeless code to an AST, then outputs the AST in an intermediate S-expression format. CL code then transforms the AST into TLS. Eventually, the transformation code will be written in Timeless rather than CL, so that no intermediate output format is necessary.
 
 To bootstrap the parser, the first version will be written in TLS rather than Timeless. After the interpreter is working well, the parser will be re-written in Timeless.
+
+TODO: Modify this document to use Common Lisp rather than Clojure.
 
 # TLS
 
