@@ -35,17 +35,17 @@ NegInt = {(∈Int)<0}
 * `SeqOf Int` is the set of sequences with integer values
 
 ```
-SetOf = {S-->{T | T ⊂ S}}
+SetOf = {S∈Set -> {⊂ S}}
 ```
 
 ```
-SeqOf = {S-->{s∈Seq | Im s ⊂ S}}
+SeqOf = {S∈Set -> {s∈Seq | Im s ⊂ S}}
 ```
 
 Alternatively:
 
 ```
-SeqOf = {S-->Seq ∩ (Nat~>S)}
+SeqOf = {S∈Set -> Seq ∩ Nat~>S)}
 ```
 
 ## Functions
