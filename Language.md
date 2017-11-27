@@ -181,7 +181,7 @@ Special names must be [whitespace-separated](#whitespace) from normal and specia
 
 ### Operator names
 
-Operator names may be composed of any Unicode characters except newline, tab, space and ``()[]{}"'` ``. Operator names may not begin with an ASCII alphanumeric character or underscore.
+Operator names may be composed of any Unicode characters except newline, tab, space and `()[]{}"'`. Operator names may not begin with an ASCII alphanumeric character or underscore.
 
 Operator names don't have to be [whitespace-separated](#whitespace) from other names and literal numbers.
 
