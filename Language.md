@@ -171,7 +171,7 @@ The name consisting of a single underscore, the [wildcard](#wildcard), is normal
 
 ### Special names
 
-Special names may be composed of any Unicode characters except newline, tab, space and ``()[]{}"'` ``.
+Special names may be composed of any Unicode characters except newline, tab, space and `()[]{}"'`.
 
 User-defined special names must be declared as such with <code>#name &lt;<i>name1</i>&gt; &lt;<i>name2</i>&gt; …</code>.
 
