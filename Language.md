@@ -161,7 +161,7 @@ The backquote `` ` `` and the backquote protection delimiter `~` are names, but 
 
 Names are case sensitive. By convention, names of sets, or fns whose values are sets, begin with an upper case letter.
 
-If a sequence of characters in a Timeless source file could be parsed as two different operator names, the longer name wins. For example, `-->` is parsed as a single name, rather than `-` followed by `->`.
+If a sequence of characters in a Timeless source file could be parsed as two different names, the longer name wins. For example, `-->` is parsed as a single name, rather than `-` followed by `->`.
 
 ### Name declarations
 
