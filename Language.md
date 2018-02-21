@@ -87,7 +87,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
 
 # Data types
 
-There are six fundamental types of objects: numbers, booleans, symbols, functions (called "fns"), sets and tuples. Sequences are a subtype of functions, and strings are a subtype of sequences.
+There are six fundamental types of objects: numbers, booleans, symbols, functions, sets and tuples. Sequences are a subtype of functions, and strings are a subtype of sequences.
 
 ## Numbers
 
@@ -101,11 +101,11 @@ There is a numeric value `∞` (also named `inf`) representing the cardinality o
 
 ## Symbols
 
-Every name has an associated symbol object, distinct from all other objects. Symbols are mostly used as keys in fns, as a lighter-weight alternative to strings.
+Every name has an associated symbol object, distinct from all other objects. Symbols are mostly used as keys in functions, as a lighter-weight alternative to strings.
 
 ## Functions
 
-Functions ("fns") always have arity one. Higher arity fns are represented by fns returning fns (i.e. currying).
+Functions always have arity one. Higher arity functions are represented by functions returning functions (i.e. currying).
 
 Functions in Timeless may be multivalued, i.e. a function may map an object in its domain to more than one object in its image. An example of a multivalued function is: `{s++_-->s}`.
 
@@ -115,13 +115,13 @@ Timeless functions take both of the roles that in other languages are played by 
 
 ## Sequences
 
-Sequences are fns that map the natural numbers, or the first `n` natural numbers, to a single object for each.
+Sequences are functions that map the natural numbers, or the first `n` natural numbers, to a single object for each.
 
-Sequences can be applied in the same way as other fns. `Dm` and `Im` apply to sequences in the same way they apply to other fns.
+Sequences can be applied in the same way as other functions. `Dm` and `Im` apply to sequences in the same way they apply to other functions.
 
 ## Strings
 
-Strings are sequences of non-negative integers. Strings can be applied in the same way as other fns. `Dm` and `Im` apply to strings in the same way they apply to other fns. The predefined set `Str` comprises all sequences of non-negative integers, not just those containing Unicode codepoints.
+Strings are sequences of non-negative integers. Strings can be applied in the same way as other functions. `Dm` and `Im` apply to strings in the same way they apply to other functions. The predefined set `Str` comprises all sequences of non-negative integers, not just those containing Unicode codepoints.
 
 ## Sets
 
@@ -133,7 +133,7 @@ Tuples are an alternative to sequences for containing multiple objects in a give
 
 The set `Set` includes tuples of sets, which are considered to be Cartesian products of sets.
 
-The set `Fn` includes tuples of fns, which are considered to be fns with the definition that `(f,g) x` is equivalent to `(f x, g x)`. Similarly for higher arity tuples.
+The set `Fn` includes tuples of functions, which are considered to be functions with the definition that `(f,g) x` is equivalent to `(f x, g x)`. Similarly for higher arity tuples.
 
 Note that if `f x` or `g x` is multivalued, `(f,g) x` has the values of the Cartesian product of the values of `f x` and `g x`.
 
@@ -159,7 +159,7 @@ Literal numbers are considered names, which are bound to their own values. Liter
 
 The backquote `` ` `` and the backquote protection delimiter `~` are names, but have special interpretations and are not bound to values. The guard delimiter `|`, the range indicator `..`, and the comma `,` are also names with special interpretations that are treated syntactically like operators, with lower [precedence](#precedence-and-associativity-table) than all operators.
 
-Names are case sensitive. By convention, names of sets, or fns whose values are sets, begin with an upper case letter.
+Names are case sensitive. By convention, names of sets, or functions whose values are sets, begin with an upper case letter.
 
 If a sequence of characters in a Timeless source file could be parsed as two different names, the longer name wins. For example, `-->` is parsed as a single name, rather than `-` followed by `->`.
 
@@ -257,19 +257,19 @@ Function comprehension syntax is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>
 
 `->` can also be written as `-->`.
 
-Each <code>&lt;<i>guard</i>&gt;</code> may be written as several expressions separated by newlines, which are joined together by implicit `∧` operators. This implies that if a newline occurs between the left and right sides of a fn application at the top level of a guard, the application must be surrounded by parens.
+Each <code>&lt;<i>guard</i>&gt;</code> may be written as several expressions separated by newlines, which are joined together by implicit `∧` operators. This implies that if a newline occurs between the left and right sides of a function application at the top level of a guard, the application must be surrounded by parens.
 
 The rightmost pattern form of each clause is called the _image pattern form_, composed of the _image pattern_ and optional _image guard_. All pattern forms to the left of the image pattern are called the _domain pattern forms_, each composed of a _domain pattern_ and optional _domain guard_.
 
-Every clause must have an image pattern. The first clause in a fn comprehension must have at least one domain pattern.
+Every clause must have an image pattern. The first clause in a function comprehension must have at least one domain pattern.
 
-The second and subsequent clauses of a fn comprehension may have the same number or fewer domain patterns than the first clause. The patterns of clauses with fewer patterns than the first clause must be preceded with `->` or `-->`. This leading arrow provides a visual cue that patterns are missing.
+The second and subsequent clauses of a function comprehension may have the same number or fewer domain patterns than the first clause. The patterns of clauses with fewer patterns than the first clause must be preceded with `->` or `-->`. This leading arrow provides a visual cue that patterns are missing.
 
 ## Set comprehension syntax
 
 Set comprehension syntax is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>clause</i>&gt;<i>)</i>* }</code>, where <code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt; | &lt;<i>guard</i>&gt;</code>.
 
-The pattern and optional guard in each clause of a set comprehension is analogous to the image pattern form of a clause in a fn comprehension.
+The pattern and optional guard in each clause of a set comprehension is analogous to the image pattern form of a clause in a function comprehension.
 
 ## Pattern syntax
 
@@ -344,21 +344,21 @@ Application by adjacency has higher precedence (level 10) than all operators.
 
 ## Operator syntax
 
-Operators are curried binary fns with infix syntax.
+Operators are curried binary functions with infix syntax.
 
 ### Using operators as prefix functions
 
-An operator can be surrounded by parens for use as a curried binary prefix fn. Such a fn, called the "prefix form" of an operator, is a first-class object which can be applied, to which other fns can be applied, and to which names can be bound. E.g., `a / b` is equivalent to `(/) a b`. An operator immediately surrounded by a comprehension or a literal tuple or sequence doesn't need surrounding parens to be considered a prefix fn. E.g., `[*,/]` and `{0-->*, 1-->/}`.
+An operator can be surrounded by parens for use as a curried binary prefix function. Such a function, called the "prefix form" of an operator, is a first-class object which can be applied, to which other functions can be applied, and to which names can be bound. E.g., `a / b` is equivalent to `(/) a b`. An operator immediately surrounded by a comprehension or a literal tuple or sequence doesn't need surrounding parens to be considered a prefix function. E.g., `[*,/]` and `{0-->*, 1-->/}`.
 
-There is no mechanism similar to the Haskell `` `foo` `` for using a prefix fn name as an operator, because any name can be declared to be an operator.
+There is no mechanism similar to the Haskell `` `foo` `` for using a prefix function name as an operator, because any name can be declared to be an operator.
 
 ### Operator sections
 
-As in Haskell, partial application of operators is denoted by left and right sections. E.g., `a / b` is equivalent to `(a /) b` and `(/ b) a`. Such sections represent first-class function objects which can be applied, to which other fns can be applied, and to which names can be bound. A section immediately surrounded by a comprehension or a literal tuple or sequence doesn't need surrounding parens to be considered a prefix fn. E.g., `[a *, a /]` and `{0-->a *, 1-->a /}`.
+As in Haskell, partial application of operators is denoted by left and right sections. E.g., `a / b` is equivalent to `(a /) b` and `(/ b) a`. Such sections represent first-class function objects which can be applied, to which other functions can be applied, and to which names can be bound. A section immediately surrounded by a comprehension or a literal tuple or sequence doesn't need surrounding parens to be considered a prefix function. E.g., `[a *, a /]` and `{0-->a *, 1-->a /}`.
 
 There are two exceptions to the interpretation of <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> as a section:
 
-First, the prefix unary fn `-` (numeric negation) can be distinguished from the binary operator `-`, if necessary, by surrounding both the prefix `-` and its argument with parens, e.g. `(-x)`. As in Haskell, this is an exception to the section interpretation, so that `(-x)` is not a right section of the operator `-`. As with the section interpretation, parens are not necessary in some cases.
+First, the prefix unary function `-` (numeric negation) can be distinguished from the binary operator `-`, if necessary, by surrounding both the prefix `-` and its argument with parens, e.g. `(-x)`. As in Haskell, this is an exception to the section interpretation, so that `(-x)` is not a right section of the operator `-`. As with the section interpretation, parens are not necessary in some cases.
 
 Second, <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> in a pattern, where <code>&lt;<i>op</i>&gt;</code> is a predefined comparison operator, is not interpreted as a right section, but rather as an [embedded assertion](#embedded-assertions) with an implied `_` on the left side. As with the section interpretation, parens are not necessary in some cases.
 
@@ -518,7 +518,7 @@ Assertions in a clause always apply only to that clause, not to other clauses in
 
 ### Multiple domain patterns
 
-A fn comprehension with a single clause of the [form](#function-comprehension-syntax)
+A function comprehension with a single clause of the [form](#function-comprehension-syntax)
 
 <code>{&lt;<i>pattern-form1</i>&gt; -> &lt;<i>pattern-form2</i>&gt; -> &lt;<i>pattern-form3</i>&gt; -> &lt;<i>pattern-form4</i>&gt;}</code>
 
@@ -526,7 +526,7 @@ is exactly equivalent to
 
 <code>{&lt;<i>pattern-form1</i>&gt; -> {&lt;<i>pattern-form2</i>&gt; -> {&lt;<i>pattern-form3</i>&gt; -> &lt;<i>pattern-form4</i>&gt;}}}</code>.
 
-This equivalence doesn't hold for fn comprehensions with more than one clause. For example, these two fn comprehensions are not exactly equivalent:
+This equivalence doesn't hold for function comprehensions with more than one clause. For example, these two function comprehensions are not exactly equivalent:
 
 `f = {a∈A -> b∈B1 -> c1 a b, a∈A -> b∈B2 -> c2 a b}`
 
@@ -542,7 +542,7 @@ The difference between `f` and `g` arises from the difference in the implicit de
 
 ### Domain pattern inheritance
 
-If the first clause in a fn comprehension has `n` [domain pattern forms](#function-comprehension-syntax), then any subsequent clause of the comprehension with fewer than `n` domain pattern forms inherits the missing pattern forms from the leftmost pattern forms of the immediately preceding clause.
+If the first clause in a function comprehension has `n` [domain pattern forms](#function-comprehension-syntax), then any subsequent clause of the comprehension with fewer than `n` domain pattern forms inherits the missing pattern forms from the leftmost pattern forms of the immediately preceding clause.
 
 ### One clause with one domain pattern
 
@@ -556,7 +556,7 @@ In practice, the compiler won't know how to restrict names used within some comp
 
 ### Multiple clauses with single domain patterns
 
-A fn comprehension with multiple clauses, each with one domain pattern, maps each object in the union of the domain sets of the clauses to all the values from every clause.
+A function comprehension with multiple clauses, each with one domain pattern, maps each object in the union of the domain sets of the clauses to all the values from every clause.
 
 ### Image semantics
 
@@ -574,7 +574,7 @@ There is a similar near-equivalence for [multiple domain patterns](#multiple-dom
 
 ## Set comprehension semantics
 
-Each clause in a set comprehension has a pattern and optionally a guard. Set comprehensions have similar semantics to fn comprehensions, as if they are fn comprehensions with image pattern forms but no domain pattern forms. (Nonetheless, sets are not members of `Fn`.)
+Each clause in a set comprehension has a pattern and optionally a guard. Set comprehensions have similar semantics to function comprehensions, as if they are function comprehensions with image pattern forms but no domain pattern forms. (Nonetheless, sets are not members of `Fn`.)
 
 This similarity is evident in the equivalence between
 
@@ -590,8 +590,8 @@ The following list describes the _destructuring expressions_. When these express
 * `++` operations,
 * sequence literals,
 * tuple literals,
-* fn comprehensions without guards and with single domain patterns that are atomic literals, i.e. literal numbers, booleans and strings,
-* operations of the form `f ∪ _`, where `f` is a destructuring fn comprehension,
+* function comprehensions without guards and with single domain patterns that are atomic literals, i.e. literal numbers, booleans and strings,
+* operations of the form `f ∪ _`, where `f` is a destructuring function comprehension,
 * `+ - * /` operations, where one side is a literal number,
 * unary `-`.
 
@@ -659,7 +659,7 @@ Some useful definitions that are not built in to the language are [here](Library
 
 The predefined set names are: `Any`, `Num`, `Int`, `Bool`, `Sym`, `Set`, `Fn`, `Seq`, `Str`.
 
-There is no predefined set of all tuples, as there are no functions that operate on tuples of all arities. However, [tuples of fns](#tuples) are in `Fn`, and [tuples of sets](#tuples) are in `Set`.
+There is no predefined set of all tuples, as there are no functions that operate on tuples of all arities. However, [tuples of functions](#tuples) are in `Fn`, and [tuples of sets](#tuples) are in `Set`.
 
 ## Predefined operators
 
@@ -701,15 +701,15 @@ The arguments of the union and intersection operators, `∪` and `∩`, are two 
 
 There is a family of operators, `∪1 ∪2 ∪3`... and `∩1 ∩2 ∩3`..., called [recursive union and intersection](Recursive-set-operators), that operate on functions. The number in the operator name is the recursion depth.
 
-The domain of `f ∪1 g`, where `f` and `g` are functions, is the union of the domains of `f` and `g`. The values of `(f ∪1 g) x` are the values of `f x` unioned with the values of `g x`. This implies that for a fn comprehension with a single pattern in each clause, <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>{&lt;<i>clause1</i>&gt;} ∪1 {&lt;<i>clause2</i>&gt;}</code>.
+The domain of `f ∪1 g`, where `f` and `g` are functions, is the union of the domains of `f` and `g`. The values of `(f ∪1 g) x` are the values of `f x` unioned with the values of `g x`. This implies that for a function comprehension with a single pattern in each clause, <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>{&lt;<i>clause1</i>&gt;} ∪1 {&lt;<i>clause2</i>&gt;}</code>.
 
-`∪1` can be used to add missing keys to a fn so that it can be passed to another fn. E.g. if the argument to `f` must be a fn with keys `'foo'` and `'bar'`, then a fn `g` which may be missing keys `'foo'` or `'bar'` can be passed as an argument to `f` with some default values for the missing keys as `f (g ∪1 {'foo'-->{}, 'bar'-->{}})`.
+`∪1` can be used to add missing keys to a function so that it can be passed to another function. E.g. if the argument to `f` must be a function with keys `'foo'` and `'bar'`, then a function `g` which may be missing keys `'foo'` or `'bar'` can be passed as an argument to `f` with some default values for the missing keys as `f (g ∪1 {'foo'-->{}, 'bar'-->{}})`.
 
 `∪` and `∩`, without an explicit recursion depth, can operate on two functions, in which case the compiler will attempt to guess the desired recursion depth from the context.
 
 #### Function restriction
 
-`∩` can be used to restrict the domain and image of a fn comprehension. For example, `{n∈Int-->foo n}` is equivalent to `{∈Int-->∈Any} ∩ {n-->foo n}`.
+`∩` can be used to restrict the domain and image of a function comprehension. For example, `{n∈Int-->foo n}` is equivalent to `{∈Int-->∈Any} ∩ {n-->foo n}`.
 
 `∩` can also be used to restrict the domains and image of a curried function. For example, `{n ∈Int -> p ∈Bool -> (foo n p) ∈Int}` is equivalent to `{∈Int->∈Bool->∈Int} ∩ {n -> p -> foo n p}`.
 
@@ -742,7 +742,7 @@ The restriction operator `=>` produces a function useful for restricting, by int
 
 ### Sets of functions
 
-`A ~> B` is the set of all fns with domain a subset of `A` and image a subset of `B`. Thus, if `f ∈ A~>B`, `f` is a partial function from `A` into `B`.
+`A ~> B` is the set of all functions with domain a subset of `A` and image a subset of `B`. Thus, if `f ∈ A~>B`, `f` is a partial function from `A` into `B`.
 
 `Fn` is equivalent to `Any ~> Any`.
 
@@ -766,7 +766,7 @@ Evaluation of `⊂` and `⊃` operations is handled differently for different ki
 
 ### Function composition
 
-`f ∘ g` is the composition of fns `f` and `g`. Thus `(f ∘ g) x` is equivalent to `f (g x)`. `∘` is right-associative.
+`f ∘ g` is the composition of functions `f` and `g`. Thus `(f ∘ g) x` is equivalent to `f (g x)`. `∘` is right-associative.
 
 `∘` is predefined, but could be defined as:
 
@@ -790,7 +790,7 @@ Evaluation of `⊂` and `⊃` operations is handled differently for different ki
 
 ### Numeric negation
 
-There is a prefix unary fn `-` (numeric negation) which can be distinguished from the binary operator `-`, if necessary, by surrounding both the prefix `-` and its argument with parens, e.g. `(-x)`. As in Haskell, this is an exception to the section syntax, so that `(-x)` is not a right section of the operator `-`.
+There is a prefix unary function `-` (numeric negation) which can be distinguished from the binary operator `-`, if necessary, by surrounding both the prefix `-` and its argument with parens, e.g. `(-x)`. As in Haskell, this is an exception to the section syntax, so that `(-x)` is not a right section of the operator `-`.
 
 ### Boolean negation
 
@@ -805,19 +805,19 @@ There is a prefix unary fn `-` (numeric negation) which can be distinguished fro
 
 ### Domain and image
 
-`Dm` returns the domain set of a fn. `Im` returns the image set of a fn, meaning the image of the domain through the fn. Some expressions involving `Dm` and `Im` won't be understandable to the compiler.
+`Dm` returns the domain set of a function. `Im` returns the image set of a function, meaning the image of the domain through the function. Some expressions involving `Dm` and `Im` won't be understandable to the compiler.
 
 `Dm` and `Im` can be applied to sequences, including strings.
 
 The image of a sequence is exactly the elements of the sequence.
 
-The domain of a fn comprehension <code>{&lt;<i>pattern1</i>&gt; -> &lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt;}</code> is entirely specified by <code>&lt;<i>pattern1</i>&gt;</code>, including its embedded assertions, whereas the image is entirely specified by <code>&lt;<i>pattern2</i>&gt;</code> and <code>&lt;<i>guard</i>&gt;</code>.
+The domain of a function comprehension <code>{&lt;<i>pattern1</i>&gt; -> &lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt;}</code> is entirely specified by <code>&lt;<i>pattern1</i>&gt;</code>, including its embedded assertions, whereas the image is entirely specified by <code>&lt;<i>pattern2</i>&gt;</code> and <code>&lt;<i>guard</i>&gt;</code>.
 
-One way to express the image of a set `S` under a fn `f` is `Im(f ∩ S=>Any)`.
+One way to express the image of a set `S` under a function `f` is `Im(f ∩ S=>Any)`.
 
 ### Cardinality
 
-`len` applied to a fn gives the cardinality of the domain of the fn. `len` of a fn with infinite domain is `∞`. The compiler will not always be able to determine cardinality.
+`len` applied to a function gives the cardinality of the domain of the function. `len` of a function with infinite domain is `∞`. The compiler will not always be able to determine cardinality.
 
 `len` can be applied to sequences and sets.
 
