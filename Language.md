@@ -211,7 +211,7 @@ In addition to backquoting names to denote symbols, backquote can be used before
 
 ## String syntax
 
-A string can be written as either a sequence literal of non-negative integers, or as a string literal delimited by either single or double quotes. Any characters, including whitespace and Unicode characters, may be included in a string literal. Within the string literal, single or double quotes (depending on the delimiters) and backslashes are escaped with a preceding backslash. String literals denote sequences of the Unicode codepoints of each character.
+A string can be written as either a sequence literal of non-negative integers, or as a string literal delimited by either single or double quotes. Any Unicode characters, including whitespace, may be included in a string literal. Within the string literal, single or double quotes (depending on the delimiters) and backslashes are escaped with a preceding backslash. String literals denote sequences of Unicode codepoints.
 
 There is no special syntax for whitespace characters in string literals.
 
