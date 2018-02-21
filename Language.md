@@ -10,7 +10,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
 * [Data types](#data-types)
   * [Numbers](#numbers)
   * [Booleans](#booleans)
-  * [Characters](#characters)
+  * [Symbols](#symbols)
   * [Functions](#functions)
   * [Sequences](#sequences)
   * [Strings](#strings)
@@ -19,14 +19,13 @@ Type checking in Timeless is dynamic because types are specified with assertions
 * [Syntax](#syntax)
   * [UTF-8 encoding](#utf-8-encoding)
   * [Names](#names)
-    * [Normal names](#normal-names)
-    * [Special names](#special-names)
-    * [Operator names](#operator-names)
-  * [Declarations](#declarations)
+    * [Name declarations](#name-declarations)
   * [Whitespace](#whitespace)
   * [Wildcard](#wildcard)
   * [Null](#null)
   * [Number syntax](#number-syntax)
+  * [Symbol syntax](#symbol-syntax)
+    * [Backquoting](#backquoting)
   * [String syntax](#string-syntax)
   * [Sequence syntax](#sequence-syntax)
   * [Range syntax](#range-syntax)
@@ -78,18 +77,17 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Boolean operators](#boolean-operators)
     * [Function composition](#function-composition)
     * [Function application operator](#function-application-operator)
-  * [Predefined prefix functions](#predefined-prefix-functions)
+  * [Predefined functions](#predefined-functions)
     * [Numeric negation](#numeric-negation)
     * [Boolean negation](#boolean-negation)
     * [Domain and image](#domain-and-image)
     * [Cardinality](#cardinality)
-    * [Character conversion](#character-conversion)
 * [Source files](#source-files)
 * [Non-ASCII syntactic elements](#non-ascii-syntactic-elements)
 
 # Data types
 
-There are six fundamental types of objects: numbers, booleans, characters, functions (called "fns"), sets and tuples. Sequences are a subtype of functions, and strings are a subtype of sequences.
+There are six fundamental types of objects: numbers, booleans, symbols, functions (called "fns"), sets and tuples. Sequences are a subtype of functions, and strings are a subtype of sequences.
 
 ## Numbers
 
@@ -101,9 +99,9 @@ There is a numeric value `∞` (also named `inf`) representing the cardinality o
 
 `true` and `false`, distinct from all other objects.
 
-## Characters
+## Symbols
 
-Characters are boxed Unicode code points. The predefined fn `charInt` can convert a character to a code point integer. `intChar` is the inverse of `charInt`.
+Every name has an associated symbol object, distinct from all other objects. Symbols are mostly used as keys in fns, as a lighter-weight alternative to strings.
 
 ## Functions
 
@@ -123,11 +121,11 @@ Sequences can be applied in the same way as other fns. `Dm` and `Im` apply to se
 
 ## Strings
 
-Strings are sequences of characters. Strings can be applied in the same way as other fns. `Dm` and `Im` apply to strings in the same way they apply to other fns.
+Strings are sequences of non-negative integers. Strings can be applied in the same way as other fns. `Dm` and `Im` apply to strings in the same way they apply to other fns. The predefined set `Str` comprises all sequences of non-negative integers, not just those containing Unicode codepoints.
 
 ## Sets
 
-There are both predefined and user-defined sets. Predefined sets include `Any`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Seq` and `Str`. Sets are primarily useful in assertions.
+There are both predefined and user-defined sets. Predefined sets include `Any`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Bool`, `Sym`, `Set`, `Fn`, `Seq` and `Str`. Sets are primarily useful in assertions.
 
 ## Tuples
 
@@ -155,57 +153,33 @@ Timeless source files, and input and output streams to Timeless programs, have U
 
 ## Names
 
-There are three kinds of names: _normal_, _special_, and _operator_.
+All names, including operator names, have the same composition rules, unlike Haskell. Names can be composed of any Unicode characters except whitespace (space, tab, newline), brackets `()[]{}`, and single and double quotes.
+
+Literal numbers are considered names, which are bound to their own values.
+
+The backquote `` ` `` and the backquote protection delimiter `~` are names, but have special interpretations and are not bound to values. The guard delimiter `|`, the range indicator `..`, and the comma `,` are also names with special interpretations that are treated syntactically like operators, with lower [precedence](#precedence-and-associativity-table) than all operators.
+
+The three kinds of quotes are not considered names. Literal strings are not considered names.
 
 Names are case sensitive. By convention, names of sets, or fns whose values are sets, begin with an upper case letter.
 
-### Normal names
-
-Normal names are composed of ASCII alphanumeric characters and underscore and may not begin with a digit.
-
-Normal names don't have to be declared.
-
-Normal names must be [whitespace-separated](#whitespace) from normal and special names, and from literal numbers.
-
-The name consisting of a single underscore, the [wildcard](#wildcard), is normal.
-
-### Special names
-
-Special names may be composed of any Unicode characters except newline, tab, space and `()[]{}"'`.
-
-User-defined special names must be declared as such with <code>#name &lt;<i>name1</i>&gt; &lt;<i>name2</i>&gt; …</code>.
-
-There is one predefined special name: `∞`. The ASCII equivalent of `∞`, `inf`, is a normal name.
-
-Special names must be [whitespace-separated](#whitespace) from normal and special names, and from literal numbers.
-
-### Operator names
-
-Operator names may be composed of any Unicode characters except newline, tab, space and `()[]{}"'`. Operator names may not begin with an ASCII alphanumeric character or underscore.
-
-Operator names don't have to be [whitespace-separated](#whitespace) from other names and literal numbers.
-
-All operator names, predefined and user-defined, must follow the same syntactic rules regarding name formation and whitespace separation.
-
-[User-defined operators](#user-defined-operators) are defined with `#infix<|a|l|r>`.
-
-There are two predefined operator names that are not infix operators: `¬` and `-`.
-
-The [ASCII equivalents](#non-ascii-syntactic-elements) of non-ASCII operator names are also operator names.
-
-The arrows `->` and `-->`, the guard indicator `|`, the range indicator `..`, and the comma `,` are not operators, but are treated syntactically like operators, with lower [precedence](#precedence-and-associativity-table) than all operators.
-
 If a sequence of characters in a Timeless source file could be parsed as two different operator names, the longer name wins. For example, `-->` is parsed as a single name, rather than `-` followed by `->`.
 
-## Declarations
+### Name declarations
 
-A token that begins a declaration, namely `#infix<|a|l|r>` or `#name`, must be the first token on a line.
+Literal numbers don't have to be declared. Names other than literal numbers don't have to be declared if they're composed of ASCII alphanumeric characters and underscore and don't begin with a numeral. Predefined names don't have to be declared.
 
-[`#infix<|a|l|r>`](#user-defined-operators) and [`#name`](#special-names) declarations apply only to code subsequent to the lines in which they appear, so that the parser can make a single pass over the file.
+All other names must be declared with either `#name` or [`#op<|l|r>`](#user-defined-operators).
+
+One or more non-operator names may be declared with <code>#name <i>(</i> &lt;<i>name</i>&gt; <i>)</i>* </code>. The names in the declaration may be separated with either spaces or tabs.
+
+A token that begins a declaration, namely `#op<|l|r>` or `#name`, must be the first token on a line.
+
+`#op<|l|r>` and `#name` declarations apply globally, before and after the declaration, so that files can be concatenated in any order.
 
 ## Whitespace
 
-Whitespace (newline, tab, or space) is necessary to separate two normal or special names, two numbers, or a number and a normal or special name. Operator names and string and character literals don't have to be whitespace-separated.
+Whitespace (newline, tab, or space) is only necessary to separate names when the left-most of the names would be tokenized incorrectly otherwise.
 
 Newlines are also used to separate assertions in [guards](#function-comprehension-syntax) and at [top-level](#source-files).
 
@@ -225,19 +199,29 @@ There is no radix specifier; all finite number literals are decimal.
 
 The names `∞` and `inf` are predefined to have an infinite value.
 
+## Symbol syntax
+
+A literal symbol is a backquote before a name, e.g. `` `foo``.
+
+### Backquoting
+
+In addition to backquoting names to denote symbols, backquote can be used before any syntactic construct except applications, operations, and already-backquoted constructs. Backquoting a literal set, sequence, or parenthesized construct is equivalent to backquoting everything within the construct. A backquote before a literal number or string is ignored. A backquote before `->` and `,` and `~` is ignored, so `` `(foo -> bar) = (`foo -> `bar)`` and `` `(foo, bar) = (`foo, `bar)``.
+
+`~` can be used to protect constructs from backquoting. E.g. `` `(foo -> ~bar) = (`foo -> bar)``. `~` can't be used outside of a backquoted construct. `~` can be used before an application or operation without parentheses. E.g., `~foo bar baz` is equivalent to `~(foo bar baz)`, and `~a+b` is equivalent to `~(a+b)`.
+
 ## String syntax
 
-String literals are delimited by either single or double quotes. Any characters, including whitespace and Unicode characters, may be included in a string literal. Within the string literal, single or double quotes (depending on the delimiters) and backslashes are escaped with a preceding backslash.
+Strings can be written either as a sequence literal of non-negative integers, or as a string literal delimited by either single or double quotes. Any characters, including whitespace and Unicode characters, may be included in a string literal. Within the string literal, single or double quotes (depending on the delimiters) and backslashes are escaped with a preceding backslash. String literals denote sequences of the Unicode codepoints of each character.
 
 There is no special syntax for whitespace characters in string literals.
 
 There is no special Unicode escape sequence string literals because Timeless source files are assumed to have UTF-8 encoding.
 
-There is no literal syntax for individual characters that are not in strings, because there are simple alternatives to such literals, and reserving a delimiter for this purpose would make it unavailable for use as an operator name. The character _A_ can be denoted `"A" 0`, since `"A"` is a function with domain `{0}`. The set comprising the characters _A_, _B_, and _C_ can be denoted `Im "ABC"`.
+There is no literal syntax for individual characters that are not in strings, partly because they are just integers, and partly because there are simple alternatives to such literals and reserving a delimiter for this purpose would make it unavailable for use as an operator name. The character _A_ can be denoted as simply the number 65, or as `'A' 0`, since `'A'` is a function with domain `{0}`. The set comprising the characters _A_, _B_, and _C_ can be denoted `{65, 66, 67}` or `Im 'ABC'`.
 
 ## Sequence syntax
 
-The literal syntax for sequences, other than ranges or strings, is <code>[ &lt;<i>expr</i>&gt; <i>(</i>, &lt;<i>expr</i>&gt;<i>)</i>* ]</code> or `[]`.
+The literal syntax for sequences, other than ranges, is <code>[ &lt;<i>expr</i>&gt; <i>(</i>, &lt;<i>expr</i>&gt;<i>)</i>* ]</code> or `[]`.
 
 ## Range syntax
 
@@ -350,13 +334,15 @@ Examples:
 
 The literal empty set is denoted `{}`.
 
-The literal empty sequence `[]` and literal empty strings `''` and `""` are technically equal, but may be considered different for purposes of compiler warnings.
+The literal empty sequence `[]` and literal empty strings `''` and `""` are equal, but may be considered different for purposes of compiler warnings.
 
 ## Application syntax
 
 Prefix function application is denoted by adjacency, with intervening [whitespace](#whitespace) if necessary or desired.
 
-Application denoted by adjacency is left-associative. Parens around the application argument are allowed, but are only necessary for overriding left-associativity. Application by adjacency has higher precedence than all operators.
+Application denoted by adjacency is left-associative. Parens around the application argument are allowed, but are only necessary for overriding left-associativity.
+
+Application by adjacency has higher precedence (level 10) than all operators.
 
 ## Operator syntax
 
@@ -364,7 +350,9 @@ Operators are curried binary fns with infix syntax.
 
 ### Using operators as prefix functions
 
-An operator can be surrounded by parens for use as a curried binary prefix fn. Such a fn is a first-class object which can be applied, to which other fns can be applied, and to which names can be bound. E.g., `a / b` is equivalent to `(/) a b`. An operator immediately surrounded by a comprehension or a literal tuple or sequence doesn't need surrounding parens to be considered a prefix fn. E.g., `[*,/]` and `{0-->*, 1-->/}`.
+An operator can be surrounded by parens for use as a curried binary prefix fn. Such a fn, called the "prefix form" of an operator, is a first-class object which can be applied, to which other fns can be applied, and to which names can be bound. E.g., `a / b` is equivalent to `(/) a b`. An operator immediately surrounded by a comprehension or a literal tuple or sequence doesn't need surrounding parens to be considered a prefix fn. E.g., `[*,/]` and `{0-->*, 1-->/}`.
+
+There is no mechanism similar to the Haskell `` `foo` `` for using a prefix fn name as an operator, because any name can be declared to be an operator.
 
 ### Operator sections
 
@@ -378,15 +366,17 @@ Second, <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> in a pattern, where
 
 ### User-defined operators
 
-Inspired by Haskell, a name can be declared to have operator (infix) syntax with a given precedence level. A name is declared to be a non-associative operator with
+Inspired by Haskell, a name can be declared to have operator (infix) syntax with a given precedence level. One or more names are declared to be non-associative operators with
 
-<code>#infix &lt;<i>precedence level</i>&gt; &lt;<i>name</i>&gt;</code>.
+<code>#op &lt;<i>precedence level</i>&gt; <i>(</i> &lt;<i>name</i>&gt; <i>)</i>* </code>.
 
-`#infix` must be the first token on a line. Similarly, `#infixa`, `#infixl` and `#infixr` declare associative, left-associative, and right-associative infix names.
+Similarly, `#opl` and `#opr` declare left- and right-associative infix names.
+
+The names in the declaration may be separated with either spaces or tabs. The precedence level can be omitted, in which case it defaults to 9.
+
+`#op<|l|r>` must be the first token on a line. It is an error for a predefined name to appear in an `#op<|l|r>` declaration.
 
 A name declared to be an operator must be surrounded by parens where it is defined. E.g. if `%` is declared to be an operator, `%` must be defined with an assertion `(%) = ...`.
-
-It is an error for a predefined name to appear in an `#infix<|a|l|r>` declaration.
 
 ### Precedence and associativity table
 
@@ -400,56 +390,56 @@ These are the precedence levels and associativity of the predefined operators:
   </tr>
   <tr>
     <td><code>∘</code></td>
-    <td>10</td>
-    <td>assoc</td>
+    <td>9</td>
+    <td>right-assoc</td>
   </tr>
   <tr>
     <td><code>*</code></td>
-    <td>9</td>
-    <td>assoc</td>
+    <td>8</td>
+    <td>left-assoc</td>
   </tr>
   <tr>
     <td><code>/</code></td>
-    <td>9</td>
+    <td>8</td>
     <td>left-assoc</td>
   </tr>
   <tr>
     <td><code>+</code></td>
-    <td>8</td>
-    <td>assoc</td>
+    <td>7</td>
+    <td>left-assoc</td>
   </tr>
   <tr>
     <td><code>-</code></td>
-    <td>8</td>
+    <td>7</td>
     <td>left-assoc</td>
   </tr>
   <tr>
     <td><code>:</code></td>
-    <td>7</td>
+    <td>6</td>
     <td>right-assoc</td>
   </tr>
   <tr>
     <td><code>++</code></td>
-    <td>7</td>
-    <td>assoc</td>
-  </tr>
-  <tr>
-    <td><code>=></code></td>
-    <td>7</td>
+    <td>6</td>
     <td>right-assoc</td>
   </tr>
   <tr>
-    <td><code>∩</code></td>
+    <td><code>=></code></td>
     <td>6</td>
-    <td>assoc</td>
-  </tr>
-  <tr>
-    <td><code>∪</code></td>
-    <td>5</td>
-    <td>assoc</td>
+    <td>right-assoc</td>
   </tr>
   <tr>
     <td><code>\</code></td>
+    <td>5</td>
+    <td>left-assoc</td>
+  </tr>
+  <tr>
+    <td><code>∩</code></td>
+    <td>5</td>
+    <td>left-assoc</td>
+  </tr>
+  <tr>
+    <td><code>∪</code></td>
     <td>4</td>
     <td>left-assoc</td>
   </tr>
@@ -466,12 +456,12 @@ These are the precedence levels and associativity of the predefined operators:
   <tr>
     <td><code>∧</code></td>
     <td>2</td>
-    <td>assoc</td>
+    <td>left-assoc</td>
   </tr>
   <tr>
     <td><code>∨</code></td>
     <td>1</td>
-    <td>assoc</td>
+    <td>left-assoc</td>
   </tr>
   <tr>
     <td><code>$</code></td>
@@ -484,7 +474,7 @@ Note that the predefined numeric and equality operators `= ≠ < > ≤ ≥` are 
 
 ## Comments
 
-Characters following a `#` on a line are comments, except for `#name`, and `#infix<|a|l|r>`.
+Characters following a `#` on a line are comments, except for `#name`, and `#op<|l|r>`.
 
 # Semantics
 
@@ -500,9 +490,9 @@ Expressions can have any number of values, including none. Expressions with no v
 
 Expressions propagate all their values to surrounding expressions. For example, if `x` has the two values `1` and `2`, then `x+1` has the two values `2` and `3`.
 
-The values of an expression form a set and are thus theoretically unordered, but in practice, when multiple values are produced individually they are produced in a deterministic order. For example, the three values of `{s++_-->s} "ab"` will always be produced in the order `""`, `"a"`, `"ab"`.
+The values of an expression form a set and are thus theoretically unordered, but in practice, when multiple values are produced individually they are produced in a deterministic order. For example, the three values of `{s++_-->s} 'ab'` will always be produced in the order `''`, `'a'`, `'ab'`.
 
-If an outer expression produces multiple values for each value of an inner expression, all the outer values for each inner value are produced before the outer values for the next inner value. E.g., if `x∈{"ab","cd"}`, then the values of `{s++_-->s} x` will be produced in the order `""`, `"a"`, `"ab"`, `""`, `"c"`, `"cd"`. Note that `""` is produced twice, despite the values theoretically forming a set. In many cases it would be inefficient or prohibitively difficult to avoid producing duplicate values.
+If an outer expression produces multiple values for each value of an inner expression, all the outer values for each inner value are produced before the outer values for the next inner value. E.g., if `x∈{'ab','cd'}`, then the values of `{s++_-->s} x` will be produced in the order `''`, `'a'`, `'ab'`, `''`, `'c'`, `'cd'`. Note that `''` is produced twice, despite the values theoretically forming a set. In many cases it would be inefficient or prohibitively difficult to avoid producing duplicate values.
 
 If `x∈Any` is asserted, then `x` has every object as a value.
 
@@ -669,37 +659,37 @@ Some useful definitions that are not built in to the language are [here](Library
 
 ## Predefined sets
 
-The predefined set names are: `Any`, `Num`, `Int`, `Bool`, `Char`, `Set`, `Fn`, `Seq`, `Str`.
+The predefined set names are: `Any`, `Num`, `Int`, `Bool`, `Sym`, `Set`, `Fn`, `Seq`, `Str`.
 
 There is no predefined set of all tuples, as there are no functions that operate on tuples of all arities. However, [tuples of fns](#tuples) are in `Fn`, and [tuples of sets](#tuples) are in `Set`.
 
 ## Predefined operators
 
-The predefined infix functions, a.k.a. operators, are `* / + - : ++ ∩ ∪ => ~> = ≠ < > ≤ ≥ ∈ ∉ ⊂ ⊃ ∧ ∨`.
+The predefined operators (infix functions), are `* / + - : ++ ∩ ∪ => ~> = ≠ < > ≤ ≥ ∈ ∉ ⊂ ⊃ ∧ ∨`.
 
 ### Cons
 
 `:` is cons for sequences, including strings. `:` is right-associative, so `[a,b,c]` is equivalent to `a:b:c:[]`.
 
-A non-character object can be cons'ed onto any sequence, including a string.
+A object other than a non-negative integer can be cons'ed onto a string, forming a sequence that is not a string.
 
 `:` is predefined, but could be defined in terms of `++` as:
 
 ```
-#infixr 7 :
+#opr 6 :
 (:) = {x -> s -> [x]++s}
 ```
 
 ### Concatenation
 
-`++` is concat for sequences, including strings. `++` is associative.
+`++` is concat for sequences, including strings. `++` is right-associative.
 
 A non-string sequence can be concat'ed with a string.
 
 `++` is predefined, but could be defined in terms of `:` as:
 
 ```
-#infixa 7 ++
+#opr 6 ++
 (++) = Seq=>Seq=>Seq ∩
 {[]   -> s -> s,
  x:xs -> s -> x:(xs++s)}
@@ -723,7 +713,7 @@ The domain of `f ∪1 g`, where `f` and `g` are functions, is the union of the d
 
 `∩` can be used to restrict the domain and image of a fn comprehension. For example, `{n∈Int-->foo n}` is equivalent to `{∈Int-->∈Any} ∩ {n-->foo n}`.
 
-`∩` can also be used to restrict the domains and image of a curried function. For example, `{n ∈Int -> c ∈Char -> p ∈Bool -> (foo n c p) ∈Int}` is equivalent to `{∈Int->∈Char->∈Bool->∈Int} ∩ {n -> c -> p -> foo n c p}`.
+`∩` can also be used to restrict the domains and image of a curried function. For example, `{n ∈Int -> p ∈Bool -> (foo n p) ∈Int}` is equivalent to `{∈Int->∈Bool->∈Int} ∩ {n -> p -> foo n p}`.
 
 ### Restriction operator
 
@@ -734,7 +724,7 @@ The restriction operator `=>` produces a function useful for restricting, by int
 `=>` is predefined, but could be defined as:
 
 ```
-#infixl 7 =>
+#opl 6 =>
 (=>) =
 {S∈Set -> T∈Set -> ∈S -> ∈T,
        -> f∈Fn  -> ∈S -> f}
@@ -747,7 +737,7 @@ The restriction operator `=>` produces a function useful for restricting, by int
 `\` is predefined, but could be defined as:
 
 ```
-#infixl 4 \
+#opl 5 \
 (\) = Set=>Set=>Set ∩
 {A -> B -> {x∈A | x∉B}}
 ```
@@ -778,12 +768,12 @@ Evaluation of `⊂` and `⊃` operations is handled differently for different ki
 
 ### Function composition
 
-`f ∘ g` is the composition of fns `f` and `g`. Thus `(f ∘ g) x` is equivalent to `f (g x)`. `∘` is associative.
+`f ∘ g` is the composition of fns `f` and `g`. Thus `(f ∘ g) x` is equivalent to `f (g x)`. `∘` is right-associative.
 
 `∘` is predefined, but could be defined as:
 
 ```
-#infixa 10 ∘
+#opr 9 ∘
 (∘) = {f -> g -> x --> f (g x)}
 ```
 
@@ -794,11 +784,11 @@ Evaluation of `⊂` and `⊃` operations is handled differently for different ki
 `$` is predefined, but could be defined as:
 
 ```
-#infixr 0 $
+#opr 0 $
 ($) = {f -> x --> f x}
 ```
 
-## Predefined prefix functions
+## Predefined functions
 
 ### Numeric negation
 
@@ -832,10 +822,6 @@ One way to express the image of a set `S` under a fn `f` is `Im(f ∩ S=>Any)`.
 `len` applied to a fn gives the cardinality of the domain of the fn. `len` of a fn with infinite domain is `∞`. The compiler will not always be able to determine cardinality.
 
 `len` can be applied to sequences and sets.
-
-### Character conversion
-
-`charInt` converts a character to an Unicode code point integer. `intChar` is the inverse of `charInt`.
 
 # Source files
 
