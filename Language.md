@@ -155,11 +155,9 @@ Timeless source files, and input and output streams to Timeless programs, have U
 
 All names, including operator names, have the same composition rules, unlike Haskell. Names can be composed of any Unicode characters except whitespace (space, tab, newline), brackets `()[]{}`, and single and double quotes.
 
-Literal numbers are considered names, which are bound to their own values.
+Literal numbers are considered names, which are bound to their own values. Literal strings are not considered names.
 
 The backquote `` ` `` and the backquote protection delimiter `~` are names, but have special interpretations and are not bound to values. The guard delimiter `|`, the range indicator `..`, and the comma `,` are also names with special interpretations that are treated syntactically like operators, with lower [precedence](#precedence-and-associativity-table) than all operators.
-
-The three kinds of quotes are not considered names. Literal strings are not considered names.
 
 Names are case sensitive. By convention, names of sets, or fns whose values are sets, begin with an upper case letter.
 
