@@ -366,7 +366,7 @@ Second, <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> in a pattern, where
 
 ### User-defined operators
 
-Inspired by Haskell, a name can be declared to have operator (infix) syntax with a given precedence level. One or more names are declared to be non-associative operators with
+Inspired by Haskell, a name can be declared to have operator (infix) syntax with a given precedence level between 0 and 9. One or more names are declared to be non-associative operators with
 
 <code>#op &lt;<i>precedence level</i>&gt; <i>(</i> &lt;<i>name</i>&gt; <i>)</i>* </code>.
 
