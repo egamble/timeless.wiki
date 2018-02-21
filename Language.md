@@ -454,12 +454,12 @@ These are the precedence levels and associativity of the predefined operators:
   <tr>
     <td><code>∧</code></td>
     <td>2</td>
-    <td>left-assoc</td>
+    <td>right-assoc</td>
   </tr>
   <tr>
     <td><code>∨</code></td>
     <td>1</td>
-    <td>left-assoc</td>
+    <td>right-assoc</td>
   </tr>
   <tr>
     <td><code>$</code></td>
