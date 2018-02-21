@@ -169,7 +169,7 @@ Literal numbers don't have to be declared. Names other than literal numbers don'
 
 All other names must be declared with either `#name` or [`#op<|l|r>`](#user-defined-operators).
 
-One or more non-operator names may be declared with <code>#name <i>(</i> &lt;<i>name</i>&gt; <i>)</i>* </code>. The names in the declaration may be separated with either spaces or tabs.
+One or more non-operator names may be declared with <code>#name <i>(</i> &lt;<i>name</i>&gt; <i>)</i>+ </code>. The names in the declaration may be separated with either spaces or tabs.
 
 A token that begins a declaration, namely `#op<|l|r>` or `#name`, must be the first token on a line.
 
