@@ -389,82 +389,82 @@ These are the precedence levels and associativity of the predefined operators:
   <tr>
     <td><code>∘</code></td>
     <td>9</td>
-    <td>right-assoc</td>
+    <td>right</td>
   </tr>
   <tr>
     <td><code>*</code></td>
     <td>8</td>
-    <td>left-assoc</td>
+    <td>left</td>
   </tr>
   <tr>
     <td><code>/</code></td>
     <td>8</td>
-    <td>left-assoc</td>
+    <td>left</td>
   </tr>
   <tr>
     <td><code>+</code></td>
     <td>7</td>
-    <td>left-assoc</td>
+    <td>left</td>
   </tr>
   <tr>
     <td><code>-</code></td>
     <td>7</td>
-    <td>left-assoc</td>
+    <td>left</td>
   </tr>
   <tr>
     <td><code>:</code></td>
     <td>6</td>
-    <td>right-assoc</td>
+    <td>right</td>
   </tr>
   <tr>
     <td><code>++</code></td>
     <td>6</td>
-    <td>right-assoc</td>
+    <td>right</td>
   </tr>
   <tr>
     <td><code>=></code></td>
     <td>6</td>
-    <td>right-assoc</td>
+    <td>right</td>
   </tr>
   <tr>
     <td><code>\</code></td>
     <td>5</td>
-    <td>left-assoc</td>
+    <td>left</td>
   </tr>
   <tr>
     <td><code>∩</code></td>
     <td>5</td>
-    <td>left-assoc</td>
+    <td>left</td>
   </tr>
   <tr>
     <td><code>∪</code></td>
     <td>4</td>
-    <td>left-assoc</td>
+    <td>left</td>
   </tr>
   <tr>
     <td><code>~></code></td>
     <td>3</td>
-    <td>right-assoc</td>
+    <td>right</td>
   </tr>
   <tr>
     <td><code>= ≠ &lt; &gt; ≤ ≥ ∈ ∉ ⊂ ⊃</code></td>
     <td>3</td>
-    <td>non-assoc</td>
+    <td>non</td>
   </tr>
   <tr>
     <td><code>∧</code></td>
     <td>2</td>
-    <td>right-assoc</td>
+    <td>right</td>
   </tr>
   <tr>
     <td><code>∨</code></td>
     <td>1</td>
-    <td>right-assoc</td>
+    <td>right</td>
   </tr>
   <tr>
     <td><code>$</code></td>
     <td>0</td>
-    <td>right-assoc</td>
+    <td>right</td>
   </tr>
 </table>
 
