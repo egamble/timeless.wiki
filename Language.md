@@ -11,6 +11,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Numbers](#numbers)
   * [Booleans](#booleans)
   * [Symbols](#symbols)
+  * [Arrows](#arrows)
   * [Functions](#functions)
   * [Sequences](#sequences)
   * [Strings](#strings)
@@ -87,7 +88,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
 
 # Data types
 
-There are six fundamental types of objects: numbers, booleans, symbols, functions, sets and tuples. Sequences are a subtype of functions, and strings are a subtype of sequences.
+There are six fundamental types of objects: numbers, booleans, symbols, sets, arrows and tuples. Functions are sets of arrows. Sequences are a subset of functions, and strings are a subset of sequences.
 
 ## Numbers
 
@@ -103,7 +104,23 @@ There is a numeric value `∞` (also named `inf`) representing the cardinality o
 
 Every name has an associated symbol object, distinct from all other objects. Symbols are mostly used as keys in functions, as a lighter-weight alternative to strings.
 
+## Sets
+
+There are both predefined and user-defined sets. Predefined sets include `Any`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Bool`, `Sym`, `Set`, `Arr`, `Fn`, `Seq` and `Str`. All predefined functions are also sets.
+
+Sets are useful in assertions and, as functions, in applications.
+
+Sets can be applied. A set `S` applied to `x` returns all the values of applying each element of `S` to `x`.
+
+## Arrows
+
+An arrow is a pair, similar to a tuple of arity two, but not a tuple, which maps one object to one other object. Arrows can be applied. The arrow `a->b` applied to `a` is `b`, applied to anything else is null. 
+
 ## Functions
+
+A _function_ in Timeless is defined to be a set of exclusively arrows, although any set can be applied, making the strict definition of function somewhat less useful. Applying any of the three sets `{a->b}`, `{a->b,0}` and `{{{a->b}}}` to `a` returns `b`, even though only the first set meets the strict definition of function.
+
+The predefined set `Fn` includes all sets containing only arrows, including the empty set, but no sets containing non-arrows.
 
 Functions always have arity one. Higher arity functions are represented by functions returning functions (i.e. currying).
 
@@ -111,7 +128,7 @@ Functions in Timeless may be multivalued, i.e. a function may map an object in i
 
 Timeless functions may also map objects to no values. The function `{_-->null}` has domain `Any` and maps every object to no values.
 
-Timeless functions take both of the roles that in other languages are played by two distinct types: lambdas (first class functions) and dictionaries (associative arrays).
+Timeless functions play the roles that in other languages are played by two distinct types: lambdas (first class functions) and dictionaries (associative arrays).
 
 ## Sequences
 
@@ -123,27 +140,11 @@ Sequences can be applied in the same way as other functions. `Dm` and `Im` apply
 
 Strings are sequences of non-negative integers. Strings can be applied in the same way as other functions. `Dm` and `Im` apply to strings in the same way they apply to other functions. The predefined set `Str` comprises all sequences of non-negative integers, not just those containing Unicode codepoints.
 
-## Sets
-
-There are both predefined and user-defined sets. Predefined sets include `Any`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Bool`, `Sym`, `Set`, `Fn`, `Seq` and `Str`. Sets are primarily useful in assertions.
-
 ## Tuples
 
 Tuples are an alternative to sequences for containing multiple objects in a given order. There are no singleton or empty tuples.
 
-The set `Set` includes tuples of sets, which are considered to be Cartesian products of sets.
-
-The set `Fn` includes tuples of functions, which are considered to be functions with the definition that `(f,g) x` is equivalent to `(f x, g x)`. Similarly for higher arity tuples.
-
-Note that if `f x` or `g x` is multivalued, `(f,g) x` has the values of the Cartesian product of the values of `f x` and `g x`.
-
-Examples:
-
-`({1,2}, {3,4}) = {(1,3), (1,4), (2,3), (2,4)}`
-
-`({0 -> ∈{1,2}, {0 -> ∈{3,4}}) = {0 -> ∈{(1,3), (1,4), (2,3), (2,4)}}`
-
-`([1,2,3], [4,5,6]) = [(1,4), (2,5), (3,6)]`.
+The set `Set` includes tuples of sets, which are equal to products of sets, i.e. sets of tuples. E.g., `({1,2}, {3,4}) = {(1,3), (1,4), (2,3), (2,4)}`.
 
 # Syntax
 
@@ -157,7 +158,7 @@ All names, including operator names, have the same composition rules, unlike Has
 
 Literal numbers are considered names, which are bound to their own values. Literal strings are not considered names.
 
-The backquote `` ` `` and the backquote protection delimiter `~` are names, but have special interpretations and are not bound to values. The guard delimiter `|`, the range indicator `..`, and the comma `,` are also names with special interpretations that are treated syntactically like operators, with lower [precedence](#precedence-and-associativity-table) than all operators.
+The backquote `` ` `` and the backquote protection delimiter `~` are names, but have special interpretations and are not bound to values. The range indicator `..` and the comma `,` are also names with special interpretations that are treated syntactically like operators, with lower [precedence](#precedence-and-associativity-table) than all operators.
 
 Names are case sensitive. By convention, names of sets, or functions whose values are sets, begin with an upper case letter.
 
@@ -165,7 +166,9 @@ If a sequence of characters in a Timeless source file could be parsed as two dif
 
 ### Name declarations
 
-Literal numbers don't have to be declared. Names other than literal numbers don't have to be declared if they're composed of ASCII alphanumeric characters and underscore and don't begin with a numeral. Predefined names don't have to be declared.
+Literal numbers don't have to be declared. Names other than literal numbers don't have to be declared if they're _regular_, meaning they're composed of ASCII alphanumeric characters and underscore and don't begin with a numeral. Predefined names don't have to be declared.
+
+Declaring a regular name with `#name` has no benefit. In particular, declaring a regular name doesn't avoid the need to separate it with whitespace from a following name when the two names together would be tokenized as a single name.
 
 All other names must be declared with either `#name` or [`#op<|l|r>`](#user-defined-operators).
 
@@ -807,13 +810,21 @@ There is a prefix unary function `-` (numeric negation) which can be distinguish
 
 `Dm` returns the domain set of a function. `Im` returns the image set of a function, meaning the image of the domain through the function. Some expressions involving `Dm` and `Im` won't be understandable to the compiler.
 
-`Dm` and `Im` can be applied to sequences, including strings.
+`Dm` can be applied to any set, returning the union of `Dm` applied to each element. `Dm` applied to an arrow is a singleton set of the left side of the arrow. `Dm` applied to anything other than a set or arrow is null. Similarly for `Im`.
 
-The image of a sequence is exactly the elements of the sequence.
+`Dm` and `Im` can be applied to sequences, including strings. The image of a sequence is exactly the elements of the sequence.
 
 The domain of a function comprehension <code>{&lt;<i>pattern1</i>&gt; -> &lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt;}</code> is entirely specified by <code>&lt;<i>pattern1</i>&gt;</code>, including its embedded assertions, whereas the image is entirely specified by <code>&lt;<i>pattern2</i>&gt;</code> and <code>&lt;<i>guard</i>&gt;</code>.
 
 One way to express the image of a set `S` under a function `f` is `Im(f ∩ S=>Any)`.
+
+Examples:
+
+`Im "abc" = {65,66,67}`
+
+`Im {"abc", "def"} = Im "abcdef"`
+
+`Dm (1->2) = {1}`
 
 ### Cardinality
 
