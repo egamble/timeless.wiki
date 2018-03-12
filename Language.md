@@ -351,7 +351,7 @@ Examples:
 
 The literal empty set is denoted `{}`.
 
-The literal empty sequence `[]` and literal empty strings `''` and `""` are equal, but may be considered different for purposes of compiler warnings.
+The literal empty sequence `[]` and literal empty string `""` are equal, but may be considered different for purposes of compiler warnings.
 
 ## Application syntax
 
@@ -507,9 +507,9 @@ Expressions can have any number of values, including none. Expressions with no v
 
 Expressions propagate all their values to surrounding expressions. For example, if `x` has the two values `1` and `2`, then `x+1` has the two values `2` and `3`.
 
-The values of an expression form a set and are thus theoretically unordered, but in practice, when multiple values are produced individually they are produced in a deterministic order. For example, the three values of `{s++_-->s} 'ab'` will always be produced in the order `''`, `'a'`, `'ab'`.
+The values of an expression form a set and are thus theoretically unordered, but in practice, when multiple values are produced individually they are produced in a deterministic order. For example, the three values of `{s++_-->s} "ab"` will always be produced in the order `""`, `"a"`, `"ab"`.
 
-If an outer expression produces multiple values for each value of an inner expression, all the outer values for each inner value are produced before the outer values for the next inner value. E.g., if `x∈{'ab','cd'}`, then the values of `{s++_-->s} x` will be produced in the order `''`, `'a'`, `'ab'`, `''`, `'c'`, `'cd'`. Note that `''` is produced twice, despite the values theoretically forming a set. In many cases it would be inefficient or prohibitively difficult to avoid producing duplicate values.
+If an outer expression produces multiple values for each value of an inner expression, all the outer values for each inner value are produced before the outer values for the next inner value. E.g., if `x∈{"ab","cd"}`, then the values of `{s++_-->s} x` will be produced in the order `""`, `"a"`, `"ab"`, `""`, `"c"`, `"cd"`. Note that `""` is produced twice, despite the values theoretically forming a set. In many cases it would be inefficient or prohibitively difficult to avoid producing duplicate values.
 
 If `x∈Any` is asserted, then `x` has every object as a value.
 
