@@ -26,7 +26,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Null](#null)
   * [Number syntax](#number-syntax)
   * [Symbol syntax](#symbol-syntax)
-    * [Backquoting](#backquoting)
+    * [Quoting expressions](#quoting-expressions)
   * [String syntax](#string-syntax)
   * [Sequence syntax](#sequence-syntax)
   * [Range syntax](#range-syntax)
@@ -102,7 +102,7 @@ There is a numeric value `∞` (also named `inf`) representing the cardinality o
 
 ## Symbols
 
-Every name has an associated symbol object, distinct from all other objects. Symbols are mostly used as keys in functions, as a lighter-weight alternative to strings.
+Every name, except literal numbers, has an associated symbol object, distinct from all other objects. Symbols are mostly used as keys in functions, as a lighter-weight alternative to strings.
 
 ## Sets
 
@@ -154,11 +154,11 @@ Timeless source files, and input and output streams to Timeless programs, have U
 
 ## Names
 
-All names, including operator names, have the same composition rules, unlike Haskell. Names can be composed of any Unicode characters except whitespace (space, tab, newline), brackets `()[]{}`, and single and double quotes.
+All names, including operator names, have the same composition rules, unlike Haskell. Names may be composed of any Unicode characters except whitespace (space, tab, newline), brackets `()[]{}`, and double quotes.
 
 Literal numbers are considered names, which are bound to their own values. Literal strings are not considered names.
 
-The backquote `` ` `` and the backquote protection delimiter `~` are names, but have special interpretations and are not bound to values. The range indicator `..` and the comma `,` are also names with special interpretations that are treated syntactically like operators, with lower [precedence](#precedence-and-associativity-table) than all operators.
+_Quote_ `'` and _unquote_ `~` are names, but have special interpretations and are not bound to values. The range indicator `..` and the comma `,` are also names with special interpretations that are treated syntactically like operators, with lower [precedence](#precedence-and-associativity-table) than all operators.
 
 Names are case sensitive. By convention, names of sets, or functions whose values are sets, begin with an upper case letter.
 
@@ -166,7 +166,7 @@ If a sequence of characters in a Timeless source file could be parsed as two dif
 
 ### Name declarations
 
-Literal numbers don't have to be declared. Names other than literal numbers don't have to be declared if they're _regular_, meaning they're composed of ASCII alphanumeric characters and underscore and don't begin with a numeral. Predefined names don't have to be declared.
+Literal numbers don't have to be declared. Regular names don't have to be declared. _Regular_ names are composed of ASCII alphanumeric characters and underscore and don't begin with a numeral. Predefined names don't have to be declared.
 
 Declaring a regular name with `#name` has no benefit. In particular, declaring a regular name doesn't avoid the need to separate it with whitespace from a following name when the two names together would be tokenized as a single name.
 
@@ -202,23 +202,39 @@ The names `∞` and `inf` are predefined to have an infinite value.
 
 ## Symbol syntax
 
-A literal symbol is a backquote before a name, e.g. `` `foo``.
+A literal symbol is a quote `'` preceding a name, e.g. `` 'foo``. The quote and the name may be separated by whitespace.
 
-### Backquoting
+Quoting a literal number yields the number rather than a symbol.
 
-In addition to backquoting names to denote symbols, backquote can be used before any syntactic construct except applications, operations, and already-backquoted constructs. Backquoting a literal set, sequence, or parenthesized construct is equivalent to backquoting everything within the construct. A backquote before a literal number or string is ignored. A backquote before `->` and `,` and `~` is ignored, so `` `(foo -> bar) = (`foo -> `bar)`` and `` `(foo, bar) = (`foo, `bar)``.
+### Quoting expressions
 
-`~` can be used to protect constructs from backquoting. E.g. `` `(foo -> ~bar) = (`foo -> bar)``. `~` can't be used outside of a backquoted construct. `~` can be used before an application or operation without parentheses. E.g., `~foo bar baz` is equivalent to `~(foo bar baz)`, and `~a+b` is equivalent to `~(a+b)`.
+A quote can precede a bracketed expression, i.e. parentheses, a literal set, or a literal sequence. The quote and the bracketed expression may be separated by whitespace.
+
+Quoting a bracketed expression means that every name in the expression that isn't an operator or `'`, `~`, `..`, or `,` is quoted, i.e. made into a symbol. Any name, including an operator, but not including a literal number, can be made into a symbol if it is immediately preceded by a quote. 
+
+A name or bracketed expression can be protected from quoting by preceding it with the unquote mark `~`.
+
+Examples:
+
+`'{a -> b, c -> 3, d -> "a"} = {'a -> 'b, 'c -> 3, 'd -> "a"}`
+
+`'[a,b,~foo,d] = ['a,'b,foo,'d]`
+
+`'(~foo bar) = foo 'bar`
+
+`'{a -> [b, c]} = {'a -> ['b, 'c]}`
+
+`'(= foo) = (= 'foo)`
 
 ## String syntax
 
-A string can be written as either a sequence literal of non-negative integers, or as a string literal delimited by either single or double quotes. Any Unicode characters, including whitespace, may be included in a string literal. Within the string literal, single or double quotes (depending on the delimiters) and backslashes are escaped with a preceding backslash. String literals denote sequences of Unicode codepoints.
+A string can be written as either a sequence literal of non-negative integers, or as a string literal delimited by double quotes. Any Unicode characters, including whitespace, may be included in a string literal. Within the string literal, double quotes and backslashes are escaped with a preceding backslash. String literals denote sequences of Unicode codepoints.
 
 There is no special syntax for whitespace characters in string literals.
 
 There is no special Unicode escape sequence for string literals because Timeless source files are assumed to have UTF-8 encoding.
 
-There is no literal syntax for individual characters that are not in strings, partly because they are just integers, and partly because there are simple alternatives to such literals and reserving a delimiter for this purpose would make it unavailable for use as an operator name. The character _A_ can be denoted as simply the number 65, or as `'A' 0`, since `'A'` is a function with domain `{0}`. The set comprising the characters _A_, _B_, and _C_ can be denoted `{65, 66, 67}` or `Im 'ABC'`.
+There is no literal syntax for individual characters that are not in strings, partly because they are just integers, and partly because there are simple alternatives to such literals and reserving a delimiter for this purpose would make it unavailable for use as an operator name. The character _A_ can be denoted as simply the number 65, or as `"A" 0`, since `"A"` is a function with domain `{0}`. The set comprising the characters _A_, _B_, and _C_ can be denoted `{65, 66, 67}` or `Im "ABC"`.
 
 ## Sequence syntax
 
@@ -706,7 +722,7 @@ There is a family of operators, `∪1 ∪2 ∪3`... and `∩1 ∩2 ∩3`..., cal
 
 The domain of `f ∪1 g`, where `f` and `g` are functions, is the union of the domains of `f` and `g`. The values of `(f ∪1 g) x` are the values of `f x` unioned with the values of `g x`. This implies that for a function comprehension with a single pattern in each clause, <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>{&lt;<i>clause1</i>&gt;} ∪1 {&lt;<i>clause2</i>&gt;}</code>.
 
-`∪1` can be used to add missing keys to a function so that it can be passed to another function. E.g. if the argument to `f` must be a function with keys `'foo'` and `'bar'`, then a function `g` which may be missing keys `'foo'` or `'bar'` can be passed as an argument to `f` with some default values for the missing keys as `f (g ∪1 {'foo'-->{}, 'bar'-->{}})`.
+`∪1` can be used to add missing keys to a function so that it can be passed to another function. E.g. if the argument to `f` must be a function with keys `'foo` and `'bar`, then a function `g` which may be missing keys `'foo` or `'bar` can be passed as an argument to `f` with some default values for the missing keys as `f (g ∪1 {'foo-->{}, 'bar-->{}})`.
 
 `∪` and `∩`, without an explicit recursion depth, can operate on two functions, in which case the compiler will attempt to guess the desired recursion depth from the context.
 
