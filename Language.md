@@ -210,7 +210,15 @@ Quoting a literal number yields the number rather than a symbol.
 
 A quote can precede a bracketed expression, i.e. parentheses, a literal set, or a literal sequence. The quote and the bracketed expression may be separated by whitespace.
 
-Quoting a bracketed expression means that every name in the expression that isn't an operator or `'`, `~`, `..`, or `,` is quoted, i.e. made into a symbol. Any name, including an operator, but not including a literal number, can be made into a symbol if it is immediately preceded by a quote. 
+Quoting a bracketed expression means that the immediate subexpressions, separated by commas, are implicitly quoted, with these effects:
+
+- Quoting a name other than a literal number produces a symbol.
+- Quoting a literal number or string yields the number or string.
+- Quoting an application or operation, other than an arrow or guard operation, leaves the value unchanged.
+- Quoting an arrow (`->`) operation implicitly quotes both the left and right sides.
+- Quoting a guard (`|`) operation implicitly quotes the left side only.
+- Quoting an already quoted expression has no effect.
+- Implicit quoting of a bracketed expression has the same effect as explicit quoting.
 
 A name or bracketed expression can be protected from quoting by preceding it with the unquote mark `~`.
 
@@ -218,13 +226,13 @@ Examples:
 
 `'{a -> b, c -> 3, d -> "a"} = {'a -> 'b, 'c -> 3, 'd -> "a"}`
 
-`'[a,b,~foo,d] = ['a,'b,foo,'d]`
+`'[a,b,~c,d] = ['a,'b,c,'d]`
 
-`'(~foo bar) = foo 'bar`
+`'(a b) = a b`
 
-`'{a -> [b, c]} = {'a -> ['b, 'c]}`
+`'(a = b) = (a = b)`
 
-`'(= foo) = (= 'foo)`
+`'{a -> [b, c] | d} = {'a -> ['b, 'c] | d}`
 
 ## String syntax
 
