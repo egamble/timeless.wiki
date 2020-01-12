@@ -24,10 +24,11 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Name declarations](#name-declarations)
   * [Whitespace](#whitespace)
   * [Wildcard](#wildcard)
-  * [Null](#null)
   * [Number syntax](#number-syntax)
   * [Symbol syntax](#symbol-syntax)
     * [Quoting expressions](#quoting-expressions)
+  * [Arrow syntax](#arrow-syntax)
+    * [Null syntax](#null-syntax)
   * [Tag syntax](#tag-syntax)
   * [String syntax](#string-syntax)
   * [Sequence syntax](#sequence-syntax)
@@ -90,7 +91,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
 
 # Data types
 
-There are eight fundamental types of objects: numbers, booleans, symbols, sets, arrows, tags, tuples and the null object.
+There are seven fundamental types of objects: numbers, booleans, symbols, sets, arrows, tags and tuples.
 
 Functions are sets that include arrows or functions. Sequences are a subset of functions, and strings are tagged sequences of numbers.
 
@@ -120,7 +121,7 @@ Sets can be applied. A set `S` applied to `x` yields all the values of applying 
 
 ## Arrows
 
-An arrow is a pair, similar to a tuple of arity two, but not a tuple, which maps one object to one other object. Arrows can be applied. The arrow `a->b` applied to `a` is `b`, applied to anything else is null.
+An arrow is a pair, similar to a tuple of arity two, but not a tuple, which maps one object to one other object. Arrows can be applied. The arrow `a->b` applied to `a` is `b`, applied to anything else is null-valued.
 
 Two arrows are equal if both their left and right sides are equal.
 
@@ -141,8 +142,6 @@ There is no predefined set of such functions, because excluding sets whose domai
 Functions always have arity one. Higher arity functions are represented by functions returning functions (i.e. currying).
 
 Functions in Timeless may be multivalued, i.e. a function may map an object in its domain to more than one object in its image. An example of a multivalued function is: `{s++_ -> s}`.
-
-Timeless functions may also map objects to no values. The function `{_ -> null}` has domain `Any` and maps every object to no values.
 
 Timeless functions play the roles that in other languages are played by two distinct types: lambdas (first class functions) and dictionaries (associative arrays).
 
@@ -206,10 +205,6 @@ Newlines are also used to separate assertions at [top-level](#source-files).
 
 The name `_`, called the _wildcard_, is bound to all objects. Every use of `_` can be thought of as a unique name, so any restrictions of the values of one `_` don't restrict the values of other `_`s.
 
-## Null
-
-There is a null object with the predefined name `null`.
-
 ## Number syntax
 
 Number literals consist of an optional negative sign followed by decimal digits, followed optionally by a decimal point and more decimal digits. The optional decimal point takes syntactic precedence over the [ASCII equivalent](#non-ascii-syntactic-elements) of the [composition operator](#function-composition).
@@ -254,9 +249,21 @@ Examples:
 
 `'[Str;a, Str;b] = ['Str;a, 'Str;b]`
 
+## Arrow syntax
+
+A `->` operation yields arrows. The left and right sides can be any expression.
+
+### Null syntax
+
+The value of the name `null` is an object with a special interpretation when used as the left side of an arrow operation. `null -> a` applied to a null-valued expression, i.e. one that yields no values, yields `a`.
+
+Used in any way other than the left side of an arrow, the `null` object has no special interpretation. For example, `b -> null` applied to `b` yields the object `null`, rather than no values.
+
+The domain of `null -> a` is `{null}`.
+
 ## Tag syntax
 
-Tags can be written using the `;` operator, with a symbol-valued expression on the left side and any expression on the right side.
+A `;` operation yields tags, with a symbol-valued expression on the left side and any expression on the right side.
 
 ## String syntax
 
