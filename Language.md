@@ -34,8 +34,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Range syntax](#range-syntax)
   * [Tuple syntax](#tuple-syntax)
   * [Sequence and tuple sections](#sequence-and-tuple-sections)
-  * [Function comprehension syntax](#function-comprehension-syntax)
-  * [Set comprehension syntax](#set-comprehension-syntax)
+  * [Comprehension syntax](#comprehension-syntax)
   * [Pattern syntax](#pattern-syntax)
   * [Embedded assertions](#embedded-assertions)
   * [Empty literals](#empty-literals)
@@ -47,18 +46,17 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Precedence and associativity table](#precedence-and-associativity-table)
   * [Comments](#comments)
 * [Semantics](#semantics)
+  * [Equality](#equality)
   * [Bindings](#bindings)
   * [Multiple values](#multiple-values)
-  * [Function comprehension semantics](#function-comprehension-semantics)
+  * [Comprehension semantics](#comprehension-semantics)
     * [Guards](#guards)
     * [Local context](#local-context)
-    * [Multiple domain patterns](#multiple-domain-patterns)
     * [Domain pattern inheritance](#domain-pattern-inheritance)
     * [One clause with one domain pattern](#one-clause-with-one-domain-pattern)
     * [Multiple clauses with single domain patterns](#multiple-clauses-with-single-domain-patterns)
     * [Image semantics](#image-semantics)
     * [Placement of assertions](#placement-of-assertions)
-  * [Set comprehension semantics](#set-comprehension-semantics)
   * [Destructuring expressions](#destructuring-expressions)
   * [Top level assertions](#top-level-assertions)
   * [Application semantics](#application-semantics)
@@ -79,8 +77,9 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Numeric comparison](#numeric-comparison)
     * [Set comparison](#set-comparison)
     * [Boolean operators](#boolean-operators)
+    * [Guard operator](#guard-operator)
     * [Function composition](#function-composition)
-    * [Function application operator](#function-application-operator)
+    * [Application operator](#application-operator)
   * [Predefined functions](#predefined-functions)
     * [Numeric negation](#numeric-negation)
     * [Boolean negation](#boolean-negation)
@@ -91,7 +90,9 @@ Type checking in Timeless is dynamic because types are specified with assertions
 
 # Data types
 
-There are seven fundamental types of objects: numbers, booleans, symbols, sets, arrows, tags and tuples. Functions are sets of arrows. Sequences are a subset of functions, and strings are tagged sequences of numbers.
+There are eight fundamental types of objects: numbers, booleans, symbols, sets, arrows, tags, tuples and the null object.
+
+Functions are sets that include arrows or functions. Sequences are a subset of functions, and strings are tagged sequences of numbers.
 
 ## Numbers
 
@@ -113,19 +114,27 @@ There are both predefined and user-defined sets. Predefined sets include `Any`, 
 
 Sets are useful in assertions and, as functions, in applications.
 
-Sets can be applied. A set `S` applied to `x` returns all the values of applying each element of `S` to `x`.
+Sets can be applied. A set `S` applied to `x` yields all the values of applying each element of `S` to `x`.
+
+`A=B`, where `A` and `B` are sets (including sequences and strings), is `true` if all the elements of `A` and `B` are equal.
 
 ## Arrows
 
 An arrow is a pair, similar to a tuple of arity two, but not a tuple, which maps one object to one other object. Arrows can be applied. The arrow `a->b` applied to `a` is `b`, applied to anything else is null.
 
+Two arrows are equal if both their left and right sides are equal.
+
 ## Tags
 
-A tag is a pair, similar to arrows and tuples of arity two, but distinct from both. The left side of a tag must be a symbol, the right side can be any object. Tags are used to make objects distinct, i.e. unequal, that wouldn't otherwise be.
+A tag, e.g. `a;b`, is a pair, similar to arrows and tuples of arity two, but distinct from both. The left side of a tag must be a symbol, the right side can be any object.
+
+Two tags are equal if both their left and right sides are equal.
+
+Tags are used to make objects distinct, i.e. unequal, that wouldn't otherwise be.
 
 ## Functions
 
-All sets in Timeless can be applied, and thus are functions, but when we use the word "function" in this document, we're usually referring to a set whose domain is non-empty. This includes sets containing at least one arrow, sets containing such functions, and tags containing such functions. Note that the three sets `{a->b}`, `{a->b,0}` and `{{{a->b}}}` are "functions" according to this definition, as their domain is `{a}`.
+All sets in Timeless can be applied, and thus are functions, but when we use the word "function" in this document, we're usually referring to a set whose domain is non-empty. This includes sets containing at least one arrow, sets containing such functions, and tags containing such functions. Note that the sets `{a->b,0}` and `{{{a->b}}}` are "functions" according to this definition, as their domain is `{a}`.
 
 There is no predefined set of such functions, because excluding sets whose domain is empty wouldn't be very useful.
 
@@ -191,7 +200,7 @@ Name declarations apply globally, before and after the declaration, so that file
 
 Whitespace (newline, tab, or space) is only necessary to separate names when the left-most of the names would be tokenized incorrectly otherwise.
 
-Newlines are also used to separate assertions in [guards](#function-comprehension-syntax) and at [top-level](#source-files).
+Newlines are also used to separate assertions at [top-level](#source-files).
 
 ## Wildcard
 
@@ -199,7 +208,7 @@ The name `_`, called the _wildcard_, is bound to all objects. Every use of `_` c
 
 ## Null
 
-The predefined name `null` is defined to have no values.
+There is a null object with the predefined name `null`.
 
 ## Number syntax
 
@@ -295,27 +304,19 @@ Some examples:
 - `[,] 3 4 = [,4] 3 = [3,] 4 = [3,4]`
 - `(,,) 3 4 5 = (3,4,) 5 = (,4,5) 3 = (,4,) 3 5 = (3,4,5)`
 
-## Function comprehension syntax
+## Comprehension syntax
 
-Function comprehension syntax is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>clause</i>&gt;<i>)</i>* }</code>, where <code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>pattern-form</i>&gt; <i>(</i>-> &lt;<i>pattern-form</i>&gt;<i>)</i>+</code>.
+Comprehension syntax is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>clause</i>&gt;<i>)</i>* }</code>, where <code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>pattern-form</i>&gt; <i>(</i>-> &lt;<i>pattern-form</i>&gt;<i>)</i>*</code>.
 
-<code>&lt;<i>pattern-form</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt; | &lt;<i>guard</i>&gt;</code>.
+<code>&lt;<i>pattern-form</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt; <i>(</i>| &lt;<i>guard</i>&gt;<i>)</i>*</code>.
 
-`->` can also be written as `-->`.
-
-Each <code>&lt;<i>guard</i>&gt;</code> may be written as several expressions separated by newlines, which are joined together by implicit `∧` operators. This implies that if a newline occurs between the left and right sides of a function application at the top level of a guard, the application must be surrounded by parens.
+`->` and `|` are the [arrow operator](#arrow-operator) and the [guard operator](#guard-operator), respectively.
 
 The rightmost pattern form of each clause is called the _image pattern form_, composed of the _image pattern_ and optional _image guard_. All pattern forms to the left of the image pattern are called the _domain pattern forms_, each composed of a _domain pattern_ and optional _domain guard_.
 
-Every clause must have an image pattern. The first clause in a function comprehension must have at least one domain pattern.
+Every clause must have an image pattern.
 
-The second and subsequent clauses of a function comprehension may have the same number or fewer domain patterns than the first clause. The patterns of clauses with fewer patterns than the first clause must be preceded with `->` or `-->`. This leading arrow provides a visual cue that patterns are missing.
-
-## Set comprehension syntax
-
-Set comprehension syntax is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>clause</i>&gt;<i>)</i>* }</code>, where <code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt;</code> or <code>&lt;<i>pattern</i>&gt; | &lt;<i>guard</i>&gt;</code>.
-
-The pattern and optional guard in each clause of a set comprehension is analogous to the image pattern form of a clause in a function comprehension.
+As coding convenience, a clause that starts with `->`, not in parens, is not a right section. The missing domain pattern forms are implicitly copied from the previous clause, to make the two clauses have the same number of pattern forms. The previous clause must have enough domain pattern forms to copy, otherwise a syntax error is generated.
 
 ## Pattern syntax
 
@@ -376,9 +377,7 @@ Examples:
 
 ## Empty literals
 
-The literal empty set is denoted `{}`.
-
-The literal empty sequence `[]` and literal empty string `""` are equal, but may be considered different for purposes of compiler warnings.
+The literal empty set is denoted `{}`. The literal empty sequence is `[]`. The literal empty string is `""`.
 
 ## Application syntax
 
@@ -493,11 +492,6 @@ These are the precedence levels and associativity of the predefined operators:
     <td>left</td>
   </tr>
   <tr>
-    <td><code>~></code></td>
-    <td>5</td>
-    <td>right</td>
-  </tr>
-  <tr>
     <td><code>= ≠ &lt; &gt; ≤ ≥ ∈ ∉ ⊂ ⊃</code></td>
     <td>5</td>
     <td>non</td>
@@ -537,6 +531,14 @@ Characters following a `#` on a line are comments, except for `#name`, and `#op<
 
 # Semantics
 
+## Equality
+
+An equality operation `a=b` is `true` if `a` and `b` are:
+
+- sets and all their elements are equal,
+- arrows or tags, and both their left and right sides are equal
+- tuples and all corresponding elements are equal
+
 ## Bindings
 
 Names are bound to all objects unless they are restricted by assertions. Assertions at the top level restrict names globally. Assertions within comprehensions restrict only within their [local context](#local-context).
@@ -557,53 +559,23 @@ If `x∈Any` is asserted, then `x` has every object as a value.
 
 If `x∈{}` is asserted, then `x` is null-valued. The name `null` is predefined to be null-valued.
 
-## Function comprehension semantics
+## Comprehension semantics
 
 ### Guards
 
-Every pattern in a clause can have a guard immediately following the pattern. The guard is a boolean-valued expression asserted to be true. A guard assertion restricts the values of the immediately preceding pattern, which has the effect of restricting the values of names in the pattern, within the [local context](#local-context).
+Every pattern in a clause can be optionally surrounded by one or more nested guard operations. The right side of a guard operation is a boolean-valued expression asserted to be true. A guard assertion restricts the values of the pattern on the left side of the guard operation, which has the effect of restricting the values of names in the pattern, within the [local context](#local-context).
 
-There is no semantic difference between an embedded assertion in a pattern, and the same assertion appearing instead in the guard immediately following the pattern.
-
-A missing guard expression has the implicit value `true`.
+There is no semantic difference between an embedded assertion in a pattern, and the same assertion appearing instead in the guard(s) surrounding the pattern.
 
 ### Local context
 
 Assertions in a clause, both embedded assertions and guard assertions, restrict names within their _local context_. The local context is:
 
-- the pattern form (both pattern and guard) that contains the assertion
+- the pattern form (both pattern and guards) that contains the assertion
 - all pattern forms to the right of the assertion
 - no other pattern forms
 
 Assertions in a clause always apply only to that clause, not to other clauses in the same comprehension.
-
-### Multiple domain patterns
-
-A function comprehension with a single clause of the [form](#function-comprehension-syntax)
-
-<code>{&lt;<i>pattern-form1</i>&gt; -> &lt;<i>pattern-form2</i>&gt; -> &lt;<i>pattern-form3</i>&gt; -> &lt;<i>pattern-form4</i>&gt;}</code>
-
-is exactly equivalent to
-
-<code>{&lt;<i>pattern-form1</i>&gt; -> {&lt;<i>pattern-form2</i>&gt; -> {&lt;<i>pattern-form3</i>&gt; -> &lt;<i>pattern-form4</i>&gt;}}}</code>.
-
-This equivalence doesn't hold for function comprehensions with more than one clause. For example, these two function comprehensions are not exactly equivalent:
-
-`f = {a∈A -> b∈B1 -> c1 a b, a∈A -> b∈B2 -> c2 a b}`
-
-`g = {a∈A -> {b∈B1 -> c1 a b}, a∈A -> {b∈B2 -> c2 a b}}`
-
-For most purposes, `f` and `g` are equivalent, because there is no difference between `f x y` and `g x y`. The subtle difference between `f` and `g` is apparent between `Dm f x`, which has the value `B1 ∪ B2`, and `Dm g x`, which has the two values `B1` and `B2`.
-
-The difference between `f` and `g` arises from the difference in the implicit depth of the [recursive union](#union-and-intersection-of-functions) of the two clauses. The recursive depth can be specified explicitly. For example:
-
-`h = {a∈A -> {b∈B1 -> c1 a b}} ∪2 {a∈A -> {b∈B2 -> c2 a b}}`
-
-`f` is identical to `h`.
-
-### Domain pattern inheritance
-
-If the first clause in a function comprehension has `n` [domain pattern forms](#function-comprehension-syntax), then any subsequent clause of the comprehension with fewer than `n` domain pattern forms inherits the missing pattern forms from the leftmost pattern forms of the immediately preceding clause.
 
 ### One clause with one domain pattern
 
@@ -617,7 +589,7 @@ In practice, the compiler won't know how to restrict names used within some comp
 
 ### Multiple clauses with single domain patterns
 
-A function comprehension with multiple clauses, each with one domain pattern, maps each object in the union of the domain sets of the clauses to all the values from every clause.
+A comprehension with multiple clauses, each with one domain pattern, maps each object in the union of the domain sets of the clauses to all the values from every clause.
 
 ### Image semantics
 
@@ -631,18 +603,6 @@ This implies that image assertions can restrict names throughout the image patte
 
 There is little practical difference between placing an assertion in one pattern form or another in the same clause. For example, `f={a | a∈A -> h a}` and `g={a -> h a | a∈A}` are nearly equivalent, because there is no difference between `f x` and `g x` for any `x`. The subtle difference between `f` and `g` is apparent between `Dm f`, which is `A`, and `Dm g`, which is `Any`.
 
-There is a similar near-equivalence for [multiple domain patterns](#multiple-domain-patterns).
-
-## Set comprehension semantics
-
-Each clause in a set comprehension has a pattern and optionally a guard. Set comprehensions have similar semantics to function comprehensions, as if they are function comprehensions with image pattern forms but no domain pattern forms.
-
-This similarity is evident in the equivalence between
-
-<code>{&lt;<i>domain-pattern-form</i>&gt; -> ∈{&lt;<i>image-pattern-form</i>&gt;}}</code> and
-
-<code>{&lt;<i>domain-pattern-form</i>&gt; -> &lt;<i>image-pattern-form</i>&gt;}</code>.
-
 ## Destructuring expressions
 
 The following list describes the _destructuring expressions_. When these expressions are used in a pattern, or on either side of an `=` operation in a guard, the compiler is guaranteed to successfully restrict names used within them.
@@ -650,8 +610,8 @@ The following list describes the _destructuring expressions_. When these express
 * `:`, `++`, `->` and `;` operations,
 * sequence literals,
 * tuple literals,
-* function comprehensions without guards and with single domain patterns that are atomic literals, i.e. literal numbers, booleans and strings,
-* operations of the form `f ∪ _`, where `f` is a destructuring function comprehension,
+* comprehensions without guards and with single domain patterns that are atomic literals, i.e. literal numbers, booleans and strings,
+* operations of the form `f ∪ _`, where `f` is a destructuring comprehension,
 * `+ - * /` operations, where one side is a literal number,
 * unary `-`.
 
@@ -667,7 +627,17 @@ It is an error for any name, except the [predefined name `null`](#null), to be s
 
 ## Application semantics
 
-Sequences and strings can be applied, as they are functions.
+Applying a set `S` to `x` yields all the values of applying each of the elements of `S` to `x`.
+
+Applying an arrow `a->b` to `x` yields `b` if `a=x`, otherwise `null`.
+
+Applying a tag `t;S` to `x` yields all the values of applying `S` to `x`.
+
+When sequences and strings are applied to an index number in their domain sets, they return the corresponding element, otherwise `null`.
+
+Applying any object other than a set, arrow or tag yields `null`.
+
+If an application produces multiple values, some of which are `null` and some are not `null`, `null` is omitted from the multiple values.
 
 Infix operations are evaluated as if they are curried function applications.
 
@@ -723,20 +693,13 @@ There is no predefined set of all tuples, as there are no functions that operate
 
 ## Predefined operators
 
-The predefined operators (infix functions), are `* / + - : ++ ∩ ∪ => ~> ; = ≠ < > ≤ ≥ ∈ ∉ ⊂ ⊃ ∧ ∨ |`.
+The predefined operators (infix functions), are `* / + - : ++ ∩ ∪ => = ≠ < > ≤ ≥ ∈ ∉ ⊂ ⊃ ∧ ∨ | -> ;`.
 
 ### Cons
 
-`:` is cons for sequences, including strings. `:` is right-associative, so `[a,b,c]` is equivalent to `a:b:c:[]`.
+`:` is cons for sequences and strings. `:` is right-associative, so `[a,b,c]` is equivalent to `a:b:c:[]`.
 
-A object other than a non-negative integer can be cons'ed onto a string, forming a sequence that is not a string.
-
-`:` is predefined, but could be defined in terms of `++` as:
-
-```
-#opr 6 :
-(:) = {x -> s -> [x]++s}
-```
+Only integers that represent valid Unicode codepoints can be cons'ed onto a string.
 
 ### Concatenation
 
@@ -744,32 +707,13 @@ A object other than a non-negative integer can be cons'ed onto a string, forming
 
 A non-string sequence can be concat'ed with a string, producing a string, as long as the non-string sequence contains numbers representing valid Unicode codepoints.
 
-`++` is predefined, but could be defined in terms of `:` as:
-
-```
-#opr 6 ++
-(++) = Seq=>Seq=>Seq ∩
-{[]   -> s -> s,
- x:xs -> s -> x:(xs++s)}
-```
-
 ### Union and intersection
 
 The arguments of the union and intersection operators, `∪` and `∩`, are two sets or two functions.
 
-#### Union and intersection of functions
-
-There is a family of operators, `∪1 ∪2 ∪3`... and `∩1 ∩2 ∩3`..., called [recursive union and intersection](Recursive-set-operators), that operate on functions. The number in the operator name is the recursion depth.
-
-The domain of `f ∪1 g`, where `f` and `g` are functions, is the union of the domains of `f` and `g`. The values of `(f ∪1 g) x` are the values of `f x` unioned with the values of `g x`. This implies that for a function comprehension with a single pattern in each clause, <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>{&lt;<i>clause1</i>&gt;} ∪1 {&lt;<i>clause2</i>&gt;}</code>.
-
-`∪1` can be used to add missing keys to a function so that it can be passed to another function. E.g. if the argument to `f` must be a function with keys `'foo` and `'bar`, then a function `g` which may be missing keys `'foo` or `'bar` can be passed as an argument to `f` with some default values for the missing keys as `f (g ∪1 {'foo->{}, 'bar->{}})`.
-
-`∪` and `∩`, without an explicit recursion depth, can operate on two functions, in which case the compiler will attempt to guess the desired recursion depth from the context.
-
 #### Function restriction
 
-`∩` can be used to restrict the domain and image of a function comprehension. For example, `{n∈Int->foo n}` is equivalent to `{∈Int->∈Any} ∩ {n->foo n}`.
+`∩` can be used to restrict the domain and image of a comprehension. For example, `{n∈Int->foo n}` is equivalent to `{∈Int->∈Any} ∩ {n->foo n}`.
 
 `∩` can also be used to restrict the domains and image of a curried function. For example, `{n ∈Int -> p ∈Bool -> (foo n p) ∈Int}` is equivalent to `{∈Int->∈Bool->∈Int} ∩ {n -> p -> foo n p}`.
 
@@ -782,7 +726,7 @@ The restriction operator `=>` produces a function useful for restricting, by int
 `=>` is predefined, but could be defined as:
 
 ```
-#opl 6 =>
+#opl 8 =>
 (=>) =
 {S∈Set -> T∈Set -> ∈S -> ∈T}
 ```
@@ -794,16 +738,16 @@ The restriction operator `=>` produces a function useful for restricting, by int
 `\` is predefined, but could be defined as:
 
 ```
-#opl 5 \
+#opl 7 \
 (\) = Set=>Set=>Set ∩
 {A -> B -> {x∈A | x∉B}}
 ```
 
 ### Arrow operator
 
-The value of `a~>b` is the arrow object from `a` to `b`.
+The value of `a->b` is the arrow object from `a` to `b`.
 
-`~>` is right-associative.
+`->` is right-associative. The arrow operator can also be written as `-->`.
 
 ### Tag operator
 
@@ -827,6 +771,10 @@ Evaluation of `⊂` and `⊃` operations is handled differently for different ki
 
 `∧`, `∨` apply only to booleans.
 
+### Guard operator
+
+`x|P` is `x` if `P` is true, otherwise null. `|` is right-associative.
+
 ### Function composition
 
 `f ∘ g` is the composition of functions `f` and `g`. Thus `(f ∘ g) x` is equivalent to `f (g x)`. `∘` is right-associative.
@@ -834,11 +782,11 @@ Evaluation of `⊂` and `⊃` operations is handled differently for different ki
 `∘` is predefined, but could be defined as:
 
 ```
-#opr 9 ∘
+#opr 11 ∘
 (∘) = {f -> g -> x -> f (g x)}
 ```
 
-### Function application operator
+### Application operator
 
 `f $ g $ x` is equivalent to `f (g x)`.
 
@@ -874,7 +822,7 @@ There is a prefix unary function `-` (numeric negation) which can be distinguish
 
 `Dm` and `Im` can be applied to sequences, including strings. The image of a sequence is exactly the elements of the sequence.
 
-The domain of a function comprehension <code>{&lt;<i>pattern1</i>&gt; -> &lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt;}</code> is entirely specified by <code>&lt;<i>pattern1</i>&gt;</code>, including its embedded assertions, whereas the image is entirely specified by <code>&lt;<i>pattern2</i>&gt;</code> and <code>&lt;<i>guard</i>&gt;</code>.
+The domain of a comprehension <code>{&lt;<i>pattern1</i>&gt; -> &lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt;}</code> is entirely specified by <code>&lt;<i>pattern1</i>&gt;</code>, including its embedded assertions, whereas the image is entirely specified by <code>&lt;<i>pattern2</i>&gt;</code> and <code>&lt;<i>guard</i>&gt;</code>.
 
 One way to express the image of a set `S` under a function `f` is `Im(f ∩ S=>Any)`.
 
