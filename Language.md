@@ -12,6 +12,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Booleans](#booleans)
   * [Symbols](#symbols)
   * [Arrows](#arrows)
+  * [Tags](#tags)
   * [Functions](#functions)
   * [Sequences](#sequences)
   * [Strings](#strings)
@@ -27,6 +28,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Number syntax](#number-syntax)
   * [Symbol syntax](#symbol-syntax)
     * [Quoting expressions](#quoting-expressions)
+  * [Tag syntax](#tag-syntax)
   * [String syntax](#string-syntax)
   * [Sequence syntax](#sequence-syntax)
   * [Range syntax](#range-syntax)
@@ -72,7 +74,8 @@ Type checking in Timeless is dynamic because types are specified with assertions
       * [Function restriction](#function-restriction)
     * [Restriction operator](#restriction-operator)
     * [Set difference](#set-difference)
-    * [Sets of functions](#sets-of-functions)
+    * [Arrow operator](#arrow-operator)
+    * [Tag operator](#tag-operator)
     * [Numeric comparison](#numeric-comparison)
     * [Set comparison](#set-comparison)
     * [Boolean operators](#boolean-operators)
@@ -88,7 +91,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
 
 # Data types
 
-There are six fundamental types of objects: numbers, booleans, symbols, sets, arrows and tuples. Functions are sets of arrows. Sequences are a subset of functions, and strings are a subset of sequences.
+There are seven fundamental types of objects: numbers, booleans, symbols, sets, arrows, tags and tuples. Functions are sets of arrows. Sequences are a subset of functions, and strings are tagged sequences of numbers.
 
 ## Numbers
 
@@ -106,7 +109,7 @@ Every name, except literal numbers, has an associated symbol object, distinct fr
 
 ## Sets
 
-There are both predefined and user-defined sets. Predefined sets include `Any`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Bool`, `Sym`, `Set`, `Arr`, `Fn`, `Seq` and `Str`. All predefined functions are also sets.
+There are both predefined and user-defined sets. Predefined sets include `Any`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Bool`, `Sym`, `Set`, `Arr`, `Tag`, `Seq` and `Str`. All predefined functions are also sets.
 
 Sets are useful in assertions and, as functions, in applications.
 
@@ -114,19 +117,23 @@ Sets can be applied. A set `S` applied to `x` returns all the values of applying
 
 ## Arrows
 
-An arrow is a pair, similar to a tuple of arity two, but not a tuple, which maps one object to one other object. Arrows can be applied. The arrow `a->b` applied to `a` is `b`, applied to anything else is null. 
+An arrow is a pair, similar to a tuple of arity two, but not a tuple, which maps one object to one other object. Arrows can be applied. The arrow `a->b` applied to `a` is `b`, applied to anything else is null.
+
+## Tags
+
+A tag is a pair, similar to arrows and tuples of arity two, but distinct from both. The left side of a tag must be a symbol, the right side can be any object. Tags are used to make objects distinct, i.e. unequal, that wouldn't otherwise be.
 
 ## Functions
 
-A _function_ in Timeless is defined to be a set of exclusively arrows, although any set can be applied, making the strict definition of function somewhat less useful. Applying any of the three sets `{a->b}`, `{a->b,0}` and `{{{a->b}}}` to `a` returns `b`, even though only the first set meets the strict definition of function.
+All sets in Timeless can be applied, and thus are functions, but when we use the word "function" in this document, we're usually referring to a set whose domain is non-empty. This includes sets containing at least one arrow, sets containing such functions, and tags containing such functions. Note that the three sets `{a->b}`, `{a->b,0}` and `{{{a->b}}}` are "functions" according to this definition, as their domain is `{a}`.
 
-The predefined set `Fn` includes all sets containing only arrows, including the empty set, but no sets containing non-arrows.
+There is no predefined set of such functions, because excluding sets whose domain is empty wouldn't be very useful.
 
 Functions always have arity one. Higher arity functions are represented by functions returning functions (i.e. currying).
 
-Functions in Timeless may be multivalued, i.e. a function may map an object in its domain to more than one object in its image. An example of a multivalued function is: `{s++_-->s}`.
+Functions in Timeless may be multivalued, i.e. a function may map an object in its domain to more than one object in its image. An example of a multivalued function is: `{s++_ -> s}`.
 
-Timeless functions may also map objects to no values. The function `{_-->null}` has domain `Any` and maps every object to no values.
+Timeless functions may also map objects to no values. The function `{_ -> null}` has domain `Any` and maps every object to no values.
 
 Timeless functions play the roles that in other languages are played by two distinct types: lambdas (first class functions) and dictionaries (associative arrays).
 
@@ -138,7 +145,9 @@ Sequences can be applied in the same way as other functions. `Dm` and `Im` apply
 
 ## Strings
 
-Strings are sequences of non-negative integers. Strings can be applied in the same way as other functions. `Dm` and `Im` apply to strings in the same way they apply to other functions. The predefined set `Str` comprises all sequences of non-negative integers, not just those containing Unicode codepoints.
+Strings are tags, where the left side is the symbol `'Str` and the right side is a sequence of non-negative integers that are in the set of valid Unicode codepoints.
+
+Strings are considered functions and can be applied in the same way as other functions. `Dm` and `Im` apply to strings in the same way they apply to other functions.
 
 ## Tuples
 
@@ -214,9 +223,9 @@ Quoting a bracketed expression means that the immediate subexpressions, separate
 
 - Quoting a name other than a literal number produces a symbol.
 - Quoting a literal number or string yields the number or string.
-- Quoting an application or operation, other than an arrow or guard operation, leaves the value unchanged.
+- Quoting an application or operation, other than an arrow, tag or guard operation, leaves the value unchanged.
 - Quoting an arrow (`->`) operation implicitly quotes both the left and right sides.
-- Quoting a guard (`|`) operation implicitly quotes the left side only.
+- Quoting a guard (`|`) or tag (`;`) operation implicitly quotes the left side only.
 - Quoting an already quoted expression has no effect.
 - Implicit quoting of a bracketed expression has the same effect as explicit quoting.
 
@@ -234,9 +243,19 @@ Examples:
 
 `'{a -> [b, c] | d} = {'a -> ['b, 'c] | d}`
 
+`'[Str;a, Str;b] = ['Str;a, 'Str;b]`
+
+## Tag syntax
+
+Tags can be written using the `;` operator, with a symbol-valued expression on the left side and any expression on the right side.
+
 ## String syntax
 
-A string can be written as either a sequence literal of non-negative integers, or as a string literal delimited by double quotes. Any Unicode characters, including whitespace, may be included in a string literal. Within the string literal, double quotes and backslashes are escaped with a preceding backslash. String literals denote sequences of Unicode codepoints.
+A string can be written as a string literal delimited by double quotes, or as a tag literal whose left side is the symbol `'Str` and right side is an expression whose value is a sequence of numbers representing Unicode codepoints.
+
+An example of the tagged literal form of a string is `'Str;[65, 66, 67]`.
+
+Any Unicode characters, including whitespace, may be included in a string literal. Within the string literal, double quotes and backslashes are escaped with a preceding backslash.
 
 There is no special syntax for whitespace characters in string literals.
 
@@ -330,28 +349,28 @@ Examples:
     <td><code>{n | n∈Int}</code></td>
   </tr>
   <tr>
-    <td><code>{n∈Int --> inc n}</code></td>
-    <td><code>{n | n∈Int --> inc n}</code></td>
+    <td><code>{n∈Int -> inc n}</code></td>
+    <td><code>{n | n∈Int -> inc n}</code></td>
   </tr>
   <tr>
-    <td><code>{x --> x∈S}</code></td>
-    <td><code>{x --> x | x∈S}</code></td>
+    <td><code>{x -> x∈S}</code></td>
+    <td><code>{x -> x | x∈S}</code></td>
   </tr>
   <tr>
-    <td><code>{x>0 --> -x}</code></td>
-    <td><code>{x | x>0 --> -x}</code></td>
+    <td><code>{x>0 -> -x}</code></td>
+    <td><code>{x | x>0 -> -x}</code></td>
   </tr>
   <tr>
     <td><code>{(∈Int)>0}</code></td>
     <td><code>{n | n∈Int ∧ n>0}</code></td>
   </tr>
   <tr>
-    <td><code>{(a∈Str,b∈Str) --> a++b}</code></td>
-    <td><code>{(a,b) | a∈Str ∧ b∈Str --> a++b}</code></td>
+    <td><code>{(a∈Str,b∈Str) -> a++b}</code></td>
+    <td><code>{(a,b) | a∈Str ∧ b∈Str -> a++b}</code></td>
   </tr>
   <tr>
-    <td><code>{(a,b)∈(Str,Str) --> a++b}</code></td>
-    <td><code>{(a,b) | (a,b)∈(Str,Str) --> a++b}</code></td>
+    <td><code>{(a,b)∈(Str,Str) -> a++b}</code></td>
+    <td><code>{(a,b) | (a,b)∈(Str,Str) -> a++b}</code></td>
   </tr>
 </table>
 
@@ -367,7 +386,7 @@ Prefix function application is denoted by adjacency, with intervening [whitespac
 
 Application denoted by adjacency is left-associative. Parens around the application argument are allowed, but are only necessary for overriding left-associativity.
 
-Application by adjacency has higher precedence (level 10) than all operators.
+Application by adjacency has higher precedence than all operators.
 
 ## Operator syntax
 
@@ -375,13 +394,13 @@ Operators are curried binary functions with infix syntax.
 
 ### Using operators as prefix functions
 
-An operator can be surrounded by parens for use as a curried binary prefix function. Such a function, called the "prefix form" of an operator, is a first-class object which can be applied, to which other functions can be applied, and to which names can be bound. E.g., `a / b` is equivalent to `(/) a b`. An operator immediately surrounded by a comprehension or a literal tuple or sequence doesn't need surrounding parens to be considered a prefix function. E.g., `[*,/]` and `{0-->*, 1-->/}`.
+An operator can be surrounded by parens for use as a curried binary prefix function. Such a function, called the "prefix form" of an operator, is a first-class object which can be applied, to which other functions can be applied, and to which names can be bound. E.g., `a / b` is equivalent to `(/) a b`. An operator immediately surrounded by a comprehension or a literal tuple or sequence doesn't need surrounding parens to be considered a prefix function. E.g., `[*,/]` and `{0->*, 1->/}`.
 
 There is no mechanism similar to the Haskell `` `foo` `` for using a prefix function name as an operator, because any name can be declared to be an operator.
 
 ### Operator sections
 
-As in Haskell, partial application of operators is denoted by left and right sections. E.g., `a / b` is equivalent to `(a /) b` and `(/ b) a`. Such sections represent first-class function objects which can be applied, to which other functions can be applied, and to which names can be bound. A section immediately surrounded by a comprehension or a literal tuple or sequence doesn't need surrounding parens to be considered a prefix function. E.g., `[a *, a /]` and `{0-->a *, 1-->a /}`.
+As in Haskell, partial application of operators is denoted by left and right sections. E.g., `a / b` is equivalent to `(a /) b` and `(/ b) a`. Such sections represent first-class function objects which can be applied, to which other functions can be applied, and to which names can be bound. A section immediately surrounded by a comprehension or a literal tuple or sequence doesn't need surrounding parens to be considered a prefix function. E.g., `[a *, a /]` and `{0->a *, 1->a /}`.
 
 There are two exceptions to the interpretation of <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> as a section:
 
@@ -415,76 +434,91 @@ These are the precedence levels and associativity of the predefined operators:
   </tr>
   <tr>
     <td><code>∘</code></td>
-    <td>9</td>
+    <td>11</td>
     <td>right</td>
   </tr>
   <tr>
     <td><code>*</code></td>
-    <td>8</td>
+    <td>10</td>
     <td>left</td>
   </tr>
   <tr>
     <td><code>/</code></td>
-    <td>8</td>
+    <td>10</td>
     <td>left</td>
   </tr>
   <tr>
     <td><code>+</code></td>
-    <td>7</td>
+    <td>9</td>
     <td>left</td>
   </tr>
   <tr>
     <td><code>-</code></td>
-    <td>7</td>
+    <td>9</td>
     <td>left</td>
   </tr>
   <tr>
+    <td><code>;</code></td>
+    <td>9</td>
+    <td>right</td>
+  </tr>
+  <tr>
     <td><code>:</code></td>
-    <td>6</td>
+    <td>8</td>
     <td>right</td>
   </tr>
   <tr>
     <td><code>++</code></td>
-    <td>6</td>
+    <td>8</td>
     <td>right</td>
   </tr>
   <tr>
     <td><code>=></code></td>
-    <td>6</td>
+    <td>8</td>
     <td>right</td>
   </tr>
   <tr>
     <td><code>\</code></td>
-    <td>5</td>
+    <td>7</td>
     <td>left</td>
   </tr>
   <tr>
     <td><code>∩</code></td>
-    <td>5</td>
+    <td>7</td>
     <td>left</td>
   </tr>
   <tr>
     <td><code>∪</code></td>
-    <td>4</td>
+    <td>6</td>
     <td>left</td>
   </tr>
   <tr>
     <td><code>~></code></td>
-    <td>3</td>
+    <td>5</td>
     <td>right</td>
   </tr>
   <tr>
     <td><code>= ≠ &lt; &gt; ≤ ≥ ∈ ∉ ⊂ ⊃</code></td>
-    <td>3</td>
+    <td>5</td>
     <td>non</td>
   </tr>
   <tr>
     <td><code>∧</code></td>
-    <td>2</td>
+    <td>4</td>
     <td>right</td>
   </tr>
   <tr>
     <td><code>∨</code></td>
+    <td>3</td>
+    <td>right</td>
+  </tr>
+  <tr>
+    <td><code>|</code></td>
+    <td>2</td>
+    <td>left</td>
+  </tr>
+  <tr>
+    <td><code>-></code></td>
     <td>1</td>
     <td>right</td>
   </tr>
@@ -515,9 +549,9 @@ Expressions can have any number of values, including none. Expressions with no v
 
 Expressions propagate all their values to surrounding expressions. For example, if `x` has the two values `1` and `2`, then `x+1` has the two values `2` and `3`.
 
-The values of an expression form a set and are thus theoretically unordered, but in practice, when multiple values are produced individually they are produced in a deterministic order. For example, the three values of `{s++_-->s} "ab"` will always be produced in the order `""`, `"a"`, `"ab"`.
+The values of an expression form a set and are thus theoretically unordered, but in practice, when multiple values are produced individually they are produced in a deterministic order. For example, the three values of `{s++_ -> s} "ab"` will always be produced in the order `""`, `"a"`, `"ab"`.
 
-If an outer expression produces multiple values for each value of an inner expression, all the outer values for each inner value are produced before the outer values for the next inner value. E.g., if `x∈{"ab","cd"}`, then the values of `{s++_-->s} x` will be produced in the order `""`, `"a"`, `"ab"`, `""`, `"c"`, `"cd"`. Note that `""` is produced twice, despite the values theoretically forming a set. In many cases it would be inefficient or prohibitively difficult to avoid producing duplicate values.
+If an outer expression produces multiple values for each value of an inner expression, all the outer values for each inner value are produced before the outer values for the next inner value. E.g., if `x∈{"ab","cd"}`, then the values of `{s++_ -> s} x` will be produced in the order `""`, `"a"`, `"ab"`, `""`, `"c"`, `"cd"`. Note that `""` is produced twice, despite the values theoretically forming a set. In many cases it would be inefficient or prohibitively difficult to avoid producing duplicate values.
 
 If `x∈Any` is asserted, then `x` has every object as a value.
 
@@ -601,7 +635,7 @@ There is a similar near-equivalence for [multiple domain patterns](#multiple-dom
 
 ## Set comprehension semantics
 
-Each clause in a set comprehension has a pattern and optionally a guard. Set comprehensions have similar semantics to function comprehensions, as if they are function comprehensions with image pattern forms but no domain pattern forms. (Nonetheless, sets are not members of `Fn`.)
+Each clause in a set comprehension has a pattern and optionally a guard. Set comprehensions have similar semantics to function comprehensions, as if they are function comprehensions with image pattern forms but no domain pattern forms.
 
 This similarity is evident in the equivalence between
 
@@ -613,8 +647,7 @@ This similarity is evident in the equivalence between
 
 The following list describes the _destructuring expressions_. When these expressions are used in a pattern, or on either side of an `=` operation in a guard, the compiler is guaranteed to successfully restrict names used within them.
 
-* `:` operations,
-* `++` operations,
+* `:`, `++`, `->` and `;` operations,
 * sequence literals,
 * tuple literals,
 * function comprehensions without guards and with single domain patterns that are atomic literals, i.e. literal numbers, booleans and strings,
@@ -684,13 +717,13 @@ Some useful definitions that are not built in to the language are [here](Library
 
 ## Predefined sets
 
-The predefined set names are: `Any`, `Num`, `Int`, `Bool`, `Sym`, `Set`, `Fn`, `Seq`, `Str`.
+The predefined set names are: `Any`, `Num`, `Int`, `Bool`, `Sym`, `Set`, `Arr`, `Tag`, `Seq`, and `Str`.
 
-There is no predefined set of all tuples, as there are no functions that operate on tuples of all arities. However, [tuples of functions](#tuples) are in `Fn`, and [tuples of sets](#tuples) are in `Set`.
+There is no predefined set of all tuples, as there are no functions that operate on tuples of all arities. However, [tuples of sets](#tuples) are in `Set`.
 
 ## Predefined operators
 
-The predefined operators (infix functions), are `* / + - : ++ ∩ ∪ => ~> = ≠ < > ≤ ≥ ∈ ∉ ⊂ ⊃ ∧ ∨`.
+The predefined operators (infix functions), are `* / + - : ++ ∩ ∪ => ~> ; = ≠ < > ≤ ≥ ∈ ∉ ⊂ ⊃ ∧ ∨ |`.
 
 ### Cons
 
@@ -707,9 +740,9 @@ A object other than a non-negative integer can be cons'ed onto a string, forming
 
 ### Concatenation
 
-`++` is concat for sequences, including strings. `++` is right-associative.
+`++` is concat for sequences and strings. `++` is right-associative.
 
-A non-string sequence can be concat'ed with a string.
+A non-string sequence can be concat'ed with a string, producing a string, as long as the non-string sequence contains numbers representing valid Unicode codepoints.
 
 `++` is predefined, but could be defined in terms of `:` as:
 
@@ -730,13 +763,13 @@ There is a family of operators, `∪1 ∪2 ∪3`... and `∩1 ∩2 ∩3`..., cal
 
 The domain of `f ∪1 g`, where `f` and `g` are functions, is the union of the domains of `f` and `g`. The values of `(f ∪1 g) x` are the values of `f x` unioned with the values of `g x`. This implies that for a function comprehension with a single pattern in each clause, <code>{&lt;<i>clause1</i>&gt;, &lt;<i>clause2</i>&gt;}</code> is equivalent to <code>{&lt;<i>clause1</i>&gt;} ∪1 {&lt;<i>clause2</i>&gt;}</code>.
 
-`∪1` can be used to add missing keys to a function so that it can be passed to another function. E.g. if the argument to `f` must be a function with keys `'foo` and `'bar`, then a function `g` which may be missing keys `'foo` or `'bar` can be passed as an argument to `f` with some default values for the missing keys as `f (g ∪1 {'foo-->{}, 'bar-->{}})`.
+`∪1` can be used to add missing keys to a function so that it can be passed to another function. E.g. if the argument to `f` must be a function with keys `'foo` and `'bar`, then a function `g` which may be missing keys `'foo` or `'bar` can be passed as an argument to `f` with some default values for the missing keys as `f (g ∪1 {'foo->{}, 'bar->{}})`.
 
 `∪` and `∩`, without an explicit recursion depth, can operate on two functions, in which case the compiler will attempt to guess the desired recursion depth from the context.
 
 #### Function restriction
 
-`∩` can be used to restrict the domain and image of a function comprehension. For example, `{n∈Int-->foo n}` is equivalent to `{∈Int-->∈Any} ∩ {n-->foo n}`.
+`∩` can be used to restrict the domain and image of a function comprehension. For example, `{n∈Int->foo n}` is equivalent to `{∈Int->∈Any} ∩ {n->foo n}`.
 
 `∩` can also be used to restrict the domains and image of a curried function. For example, `{n ∈Int -> p ∈Bool -> (foo n p) ∈Int}` is equivalent to `{∈Int->∈Bool->∈Int} ∩ {n -> p -> foo n p}`.
 
@@ -751,8 +784,7 @@ The restriction operator `=>` produces a function useful for restricting, by int
 ```
 #opl 6 =>
 (=>) =
-{S∈Set -> T∈Set -> ∈S -> ∈T,
-       -> f∈Fn  -> ∈S -> f}
+{S∈Set -> T∈Set -> ∈S -> ∈T}
 ```
 
 ### Set difference
@@ -767,13 +799,17 @@ The restriction operator `=>` produces a function useful for restricting, by int
 {A -> B -> {x∈A | x∉B}}
 ```
 
-### Sets of functions
+### Arrow operator
 
-`A ~> B` is the set of all functions with domain a subset of `A` and image a subset of `B`. Thus, if `f ∈ A~>B`, `f` is a partial function from `A` into `B`.
-
-`Fn` is equivalent to `Any ~> Any`.
+The value of `a~>b` is the arrow object from `a` to `b`.
 
 `~>` is right-associative.
+
+### Tag operator
+
+The value of `a;b` is the tag object with symbol `a` and value `b`.
+
+`;` is right-associative.
 
 ### Numeric comparison
 
@@ -799,7 +835,7 @@ Evaluation of `⊂` and `⊃` operations is handled differently for different ki
 
 ```
 #opr 9 ∘
-(∘) = {f -> g -> x --> f (g x)}
+(∘) = {f -> g -> x -> f (g x)}
 ```
 
 ### Function application operator
@@ -810,7 +846,7 @@ Evaluation of `⊂` and `⊃` operations is handled differently for different ki
 
 ```
 #opr 0 $
-($) = {f -> x --> f x}
+($) = {f -> x -> f x}
 ```
 
 ## Predefined functions
@@ -827,7 +863,7 @@ There is a prefix unary function `-` (numeric negation) which can be distinguish
 
 ```
 #name ¬
-¬ = {true --> false, false --> true}
+¬ = {true -> false, false -> true}
 ```
 
 ### Domain and image
