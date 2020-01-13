@@ -255,11 +255,11 @@ A `->` operation yields arrows. The left and right sides can be any expression.
 
 ### Null syntax
 
-The value of the name `null` is an object with a special interpretation when used as the left side of an arrow operation. `null -> a` applied to a null-valued expression, i.e. one that yields no values, yields `a`.
+There is a special form of the `->` operation with `null` on the left side. `null -> a` applied to a null-valued expression, i.e. one that yields no values, yields `a`, otherwise yields no values.
 
-Used in any way other than the left side of an arrow, the `null` object has no special interpretation. For example, `b -> null` applied to `b` yields the object `null`, rather than no values.
+It is a syntax error to use `null` anywhere but on the left side of an arrow operation.
 
-The domain of `null -> a` is `{null}`.
+The domain of `null -> a` is `{}` and the image is `{a}`.
 
 ## Tag syntax
 

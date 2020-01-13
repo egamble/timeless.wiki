@@ -53,7 +53,7 @@ SeqOf = {S∈Set -> Seq ∩ Nat~>S)}
 ### Identity
 
 ```
-id = {x-->x}
+id = {x->x}
 ```
 
 ### Constant function
@@ -65,28 +65,20 @@ const = {x->_->x}
 ### Increment and decrement
 
 ```
-inc = {x-->x+1}
-dec = {x-->x-1}
+inc = {x->x+1}
+dec = {x->x-1}
 ```
 
 ### Conditional
-
-`if` can be a function because Timeless is [non-strict](http://en.wikipedia.org/wiki/Strict_programming_language) and application arguments are lazily evaluated.
 
 Note that comparison operations in the condition expression will only work if the `if` expression is in a guard, rather than a pattern. In a pattern, comparisons are interpreted as embedded assertions.
 
 ```
 if =
-{cond∈Bool ->then ->else ->then | cond,
-                         ->else | ¬cond}
-```
-
-An equivalent definition:
-
-```
-if =
-{true  ->then ->_    ->then,
- false ->_    ->else ->else}
+{cond∈Bool -> then -> _    -> then | cond,
+           -> then -> null -> then | cond,
+           -> _    -> else -> else | ¬cond,
+           -> null -> else -> else | ¬cond}
 ```
 
 Ternary conditional operator:
@@ -101,7 +93,7 @@ Ternary conditional operator:
 ```
 #infixr 0 :?
 (:?) =
-{then ->else ->(then,else)}
+{then -> else -> (then, else)}
 ```
 
 ### Logical implication
@@ -109,39 +101,39 @@ Ternary conditional operator:
 It isn't necessary to explicitly constrain `p` and `q` to `Bool`.
 
 ```
-implies = {p ->q ->¬p ∨ q}
+implies = {p -> q -> ¬p ∨ q}
 ```
 
 ### Flip
 
 ```
-flip = {f ->a ->b ->f b a}
+flip = {f -> a -> b -> f b a}
 ```
 
 ### Sequence extraction
 
 ```
-first = {x:_-->x}
+first = {x:_ -> x}
 ```
 
 ```
-rest = {_:xs-->xs}
+rest = {_:xs -> xs}
 ```
 
 Three equivalent definitions of `second`:
 
 ```
-second = {_:x:_-->x}
+second = {_:x:_ -> x}
 ```
 
 ```
-second = {s-->first(rest s) | len s≥2}
+second = {s->first(rest s) | len s≥2}
 ```
 
 The Timeless compiler can infer that `s` has length ≥ 2 from the domains of `first` and `rest`, so the definition of `second` can be simply:
 
 ```
-second = {s-->first(rest s)}
+second = {s->first(rest s)}
 ```
 
 ```
@@ -198,8 +190,8 @@ The first two definitions use simple type assertions that cover all cases.
 ```
 zip =
 {a∈Seq -> b∈Seq
-  --> [] | a=[] ∨ b=[],
-  --> (x,y): zip xs ys
+  -> [] | a=[] ∨ b=[],
+  -> (x,y): zip xs ys
   | a=x:xs
     b=y:ys}
 ```
@@ -215,16 +207,16 @@ The next definition is an example of declaring a type only for the cases that ar
 
 ```
 zip =
-{[]   -> ∈Seq --> [],
- ∈Seq -> []   --> [],
- x:xs -> y:ys --> (x,y): zip xs ys}
+{[]   -> ∈Seq -> [],
+ ∈Seq -> []   -> [],
+ x:xs -> y:ys -> (x,y): zip xs ys}
 ```
 
 The last definition has no explicit type assertions, thereby allowing one argument to be a non-sequence when the other argument is `[]`, which means the function has a dependent type.
 
 ```
 zip =
-{[]   -> _    --> [],
- _    -> []   --> [],
- x:xs -> y:ys --> (x,y): zip xs ys}
+{[]   -> _    -> [],
+ _    -> []   -> [],
+ x:xs -> y:ys -> (x,y): zip xs ys}
 ```
