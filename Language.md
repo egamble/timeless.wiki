@@ -18,6 +18,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Strings](#strings)
   * [Sets](#sets)
   * [Tuples](#tuples)
+  * [Null](#null)
 * [Syntax](#syntax)
   * [UTF-8 encoding](#utf-8-encoding)
   * [Names](#names)
@@ -28,15 +29,13 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Symbol syntax](#symbol-syntax)
     * [Quoting expressions](#quoting-expressions)
   * [Arrow syntax](#arrow-syntax)
-    * [Null syntax](#null-syntax)
   * [Tag syntax](#tag-syntax)
   * [String syntax](#string-syntax)
   * [Sequence syntax](#sequence-syntax)
   * [Range syntax](#range-syntax)
   * [Tuple syntax](#tuple-syntax)
   * [Sequence and tuple sections](#sequence-and-tuple-sections)
-  * [Comprehension syntax](#comprehension-syntax)
-  * [Pattern syntax](#pattern-syntax)
+  * [Set syntax](#comprehension-syntax)
   * [Embedded assertions](#embedded-assertions)
   * [Empty literals](#empty-literals)
   * [Application syntax](#application-syntax)
@@ -50,14 +49,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Equality](#equality)
   * [Bindings](#bindings)
   * [Multiple values](#multiple-values)
-  * [Comprehension semantics](#comprehension-semantics)
-    * [Guards](#guards)
-    * [Local context](#local-context)
-    * [Domain pattern inheritance](#domain-pattern-inheritance)
-    * [One clause with one domain pattern](#one-clause-with-one-domain-pattern)
-    * [Multiple clauses with single domain patterns](#multiple-clauses-with-single-domain-patterns)
-    * [Image semantics](#image-semantics)
-    * [Placement of assertions](#placement-of-assertions)
+  * [Set literal semantics](#set-literal-semantics)
   * [Destructuring expressions](#destructuring-expressions)
   * [Top level assertions](#top-level-assertions)
   * [Application semantics](#application-semantics)
@@ -91,7 +83,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
 
 # Data types
 
-There are seven fundamental types of objects: numbers, booleans, symbols, sets, arrows, tags and tuples.
+There are eight fundamental types of objects: numbers, booleans, symbols, sets, arrows, tags, tuples and null.
 
 Functions are sets that include arrows or functions. Sequences are a subset of functions, and strings are tagged sequences of numbers.
 
@@ -121,7 +113,7 @@ Sets can be applied. A set `S` applied to `x` yields all the values of applying 
 
 ## Arrows
 
-An arrow is a pair, similar to a tuple of arity two, but not a tuple, which maps one object to one other object. Arrows can be applied. The arrow `a->b` applied to `a` is `b`, applied to anything else is null-valued.
+An arrow is a pair, similar to a tuple of arity two, but not a tuple, which maps one object to one other object. Arrows can be applied. The arrow `a->b` applied to `a` is `b`, applied to anything else is `null`.
 
 Two arrows are equal if both their left and right sides are equal.
 
@@ -162,6 +154,12 @@ Strings are considered functions and can be applied in the same way as other fun
 Tuples are an alternative to sequences for containing multiple objects in a given order. There are no singleton or empty tuples.
 
 The set `Set` includes tuples of sets, which are equal to products of sets, i.e. sets of tuples. E.g., `({1,2}, {3,4}) = {(1,3), (1,4), (2,3), (2,4)}`.
+
+## Null
+
+`null` is an object distinct from all other object types. `null` is primarily used to indicate that an application of an arrow failed to match the left side of the arrow.
+
+`null` is a member of the set `Any`.
 
 # Syntax
 
@@ -251,15 +249,7 @@ Examples:
 
 ## Arrow syntax
 
-A `->` operation yields arrows. The left and right sides can be any expression.
-
-### Null syntax
-
-There is a special form of the `->` operation with `null` on the left side. `null -> a` applied to a null-valued expression, i.e. one that yields no values, yields `a`, otherwise yields no values.
-
-It is a syntax error to use `null` anywhere but on the left side of an arrow operation.
-
-The domain of `null -> a` is `{}` and the image is `{a}`.
+A `->` operation yields arrows. The left and right sides can be any expression, including `null`.
 
 ## Tag syntax
 
@@ -311,25 +301,11 @@ Some examples:
 - `[,] 3 4 = [,4] 3 = [3,] 4 = [3,4]`
 - `(,,) 3 4 5 = (3,4,) 5 = (,4,5) 3 = (,4,) 3 5 = (3,4,5)`
 
-## Comprehension syntax
+## Set syntax
 
-Comprehension syntax is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>clause</i>&gt;<i>)</i>* }</code>, where <code>&lt;<i>clause</i>&gt;</code> is <code>&lt;<i>pattern-form</i>&gt; <i>(</i>-> &lt;<i>pattern-form</i>&gt;<i>)</i>*</code>.
+The literal syntax for sets, is <code>[ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>clause</i>&gt;<i>)</i>* ]</code> or `{}`.
 
-<code>&lt;<i>pattern-form</i>&gt;</code> is <code>&lt;<i>pattern</i>&gt; <i>(</i>| &lt;<i>guard</i>&gt;<i>)</i>*</code>.
-
-`->` and `|` are the [arrow operator](#arrow-operator) and the [guard operator](#guard-operator), respectively.
-
-The rightmost pattern form of each clause is called the _image pattern form_, composed of the _image pattern_ and optional _image guard_. All pattern forms to the left of the image pattern are called the _domain pattern forms_, each composed of a _domain pattern_ and optional _domain guard_.
-
-Every clause must have an image pattern.
-
-As coding convenience, a clause that starts with `->`, not in parens, is not a right section. The missing domain pattern forms are implicitly copied from the previous clause, to make the two clauses have the same number of pattern forms. The previous clause must have enough domain pattern forms to copy, otherwise a syntax error is generated.
-
-## Pattern syntax
-
-A pattern can be any expression, but any comparison operations within the pattern are interpreted as [embedded assertions](#embedded-assertions). Boolean-valued expressions within a pattern that are not comparison operations are not interpreted as embedded assertions.
-
-Patterns are often [destructuring expressions](#destructuring-expressions).
+As coding convenience, a clause that starts with `->`, not in parens, is not a right section. Expressions are implicitly copied from the left side of the previous clause to make the two clauses have the same number of nested `->` operations. The previous clause must have enough nested `->` operations to copy, otherwise a syntax error is generated.
 
 ## Embedded assertions
 
@@ -514,14 +490,14 @@ These are the precedence levels and associativity of the predefined operators:
     <td>right</td>
   </tr>
   <tr>
-    <td><code>|</code></td>
+    <td><code>-></code></td>
     <td>2</td>
-    <td>left</td>
+    <td>right</td>
   </tr>
   <tr>
-    <td><code>-></code></td>
+    <td><code>|</code></td>
     <td>1</td>
-    <td>right</td>
+    <td>left</td>
   </tr>
   <tr>
     <td><code>$</code></td>
@@ -554,7 +530,7 @@ An assertion within a comprehension can further restrict a name, in the local co
 
 ## Multiple values
 
-Expressions can have any number of values, including none. Expressions with no values are said to be _null-valued_.
+Expressions have one or more values.
 
 Expressions propagate all their values to surrounding expressions. For example, if `x` has the two values `1` and `2`, then `x+1` has the two values `2` and `3`.
 
@@ -564,51 +540,17 @@ If an outer expression produces multiple values for each value of an inner expre
 
 If `x∈Any` is asserted, then `x` has every object as a value.
 
-If `x∈{}` is asserted, then `x` is null-valued. The name `null` is predefined to be null-valued.
+If `x∈{}` is asserted, then the expression containing the assertion has the value `null`.
 
-## Comprehension semantics
+## Set literal semantics
 
-### Guards
-
-Every pattern in a clause can be optionally surrounded by one or more nested guard operations. The right side of a guard operation is a boolean-valued expression asserted to be true. A guard assertion restricts the values of the pattern on the left side of the guard operation, which has the effect of restricting the values of names in the pattern, within the [local context](#local-context).
+A clause expression in a set literal has all the values produced by setting all the unbound names in the clause to every value in `Any`.
 
 There is no semantic difference between an embedded assertion in a pattern, and the same assertion appearing instead in the guard(s) surrounding the pattern.
 
-### Local context
-
-Assertions in a clause, both embedded assertions and guard assertions, restrict names within their _local context_. The local context is:
-
-- the pattern form (both pattern and guards) that contains the assertion
-- all pattern forms to the right of the assertion
-- no other pattern forms
-
 Assertions in a clause always apply only to that clause, not to other clauses in the same comprehension.
 
-### One clause with one domain pattern
-
-For a single clause with a single domain pattern, the domain set of the clause is entirely determined by the domain pattern and its optional guard, including any embedded assertions. The domain set is not restricted by the image pattern or the image guard, even if the image set is empty.
-
-The domain set for a domain pattern is all the values of the pattern that make its embedded assertions and the domain guard true.
-
-This definition of the domain set has the effect of restricting the bindings of domain pattern names throughout the [local context](#local-context).
-
 In practice, the compiler won't know how to restrict names used within some complicated patterns. In some cases, the name can successfully be used within the domain pattern, but the compiler won't know how to use the restricted name in some other expression in the local context. The expressions that are guaranteed to successfully restrict their names are the [destructuring expressions](#destructuring-expressions).
-
-### Multiple clauses with single domain patterns
-
-A comprehension with multiple clauses, each with one domain pattern, maps each object in the union of the domain sets of the clauses to all the values from every clause.
-
-### Image semantics
-
-The image set for an image pattern is all the values of the pattern that make its embedded assertions and the image guard true.
-
-This implies that image assertions can restrict names throughout the image pattern form.
-
-[Destructuring expressions](#destructuring-expressions) in the image pattern form are guaranteed to successfully restrict their names.
-
-### Placement of assertions
-
-There is little practical difference between placing an assertion in one pattern form or another in the same clause. For example, `f={a | a∈A -> h a}` and `g={a -> h a | a∈A}` are nearly equivalent, because there is no difference between `f x` and `g x` for any `x`. The subtle difference between `f` and `g` is apparent between `Dm f`, which is `A`, and `Dm g`, which is `Any`.
 
 ## Destructuring expressions
 
@@ -630,7 +572,7 @@ Operator sections, sequence sections, and tuple sections are not destructuring e
 
 The top-level assertions can be considered to be joined by `∧` operators into a single assertion, so that evaluation of the top-level assertions is essentially equivalent to evaluating a guard expression in a clause.
 
-It is an error for any name, except the [predefined name `null`](#null), to be so restricted at top level that it is null-valued.
+It is an error for any name, except the [predefined name `null`](#null), to be so restricted at top level that its only value is `null`.
 
 ## Application semantics
 
@@ -644,21 +586,15 @@ When sequences and strings are applied to an index number in their domain sets, 
 
 Applying any object other than a set, arrow or tag yields `null`.
 
-If an application produces multiple values, some of which are `null` and some are not `null`, `null` is omitted from the multiple values.
-
 Infix operations are evaluated as if they are curried function applications.
 
 ### Application of a function to multiple values
 
 If `x` is multivalued, the set of values of `f x` is the union of the sets of values of `f y`, for each `y` a single value of `x`.
 
-- Some values of `x` may be in the domain of `f` where others are not.
+- Some values of `x` may be in the domain of `f` where others are not. If a `y` value of `x` is not in the domain of `f`, `f y` is `null`.
 
 - Some of the values of `x` that are in the domain of `f` may have one or more values in the image of `f` where others do not.
-
-- If none of the values of `x` are in the domain of `f`, the application is null-valued.
-
-- If none of the values of `x` that are in the domain of `f` map to any values in the image of `f`, the application is also null-valued.
 
 ## Type checking
 
@@ -666,11 +602,11 @@ Type checking is dynamic (runtime) in Timeless. Explicit type checking is done w
 
 Explicit and implicit type checking are treated the same with regard to control flow, because they are equally valid ways of indicating type. Types that would be inferred in a statically-checked language like Haskell are detected in Timeless through domain checks.
 
-Type failures, i.e. assertion failures and domain failures, are a part of normal control flow in Timeless and do not necessarily represent coding errors. A null-valued top-level expression, though, represents a coding error. Tracing facilities can help find the original source of the null value.
+Type failures, i.e. assertion failures and domain failures, are a part of normal control flow in Timeless and do not necessarily represent coding errors. A top-level expression whose only value is `null`, though, represents a coding error. Tracing facilities can help find the reason for the restriction to `null`.
 
 In general, type checking in Timeless is necessarily dynamic because assertions and domain checks can involve objects that are computed, rather than predefined. For example, set membership involving a computed set could be difficult or impossible to check at compile time.
 
-In some cases, Timeless can do static type checking, either to improve efficiency of control flow, or to help find type errors. Type errors may be found if the compiler can prove that an assertion will always fail, or that an expression will always be null-valued. This will usually only work for the predefined operators.
+In some cases, Timeless can do static type checking, either to improve efficiency of control flow, or to help find type errors. Type errors may be found if the compiler can prove that an assertion will always fail, or that an expression will always have only the `null` value. This will usually only work for the predefined operators.
 
 ## Type policy
 
@@ -780,7 +716,7 @@ Evaluation of `⊂` and `⊃` operations is handled differently for different ki
 
 ### Guard operator
 
-`x|P` is `x` if `P` is true, otherwise null. `|` is right-associative.
+`x|P` is `x` if `P` is true, otherwise `null`. `|` is right-associative.
 
 ### Function composition
 
@@ -825,7 +761,7 @@ There is a prefix unary function `-` (numeric negation) which can be distinguish
 
 `Dm` returns the domain set of a function. `Im` returns the image set of a function, meaning the image of the domain through the function. Some expressions involving `Dm` and `Im` won't be understandable to the compiler.
 
-`Dm` can be applied to any set, returning the union of `Dm` applied to each element. `Dm` applied to an arrow is a singleton set of the left side of the arrow. `Dm` applied to anything other than a set or arrow is null. Similarly for `Im`.
+`Dm` can be applied to any set, returning the union of `Dm` applied to each element. `Dm` applied to an arrow is a singleton set of the left side of the arrow. `Dm` applied to anything other than a set or arrow is `null`. Similarly for `Im`.
 
 `Dm` and `Im` can be applied to sequences, including strings. The image of a sequence is exactly the elements of the sequence.
 
