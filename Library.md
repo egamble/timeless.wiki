@@ -59,14 +59,14 @@ id = {x->x}
 ### Constant function
 
 ```
-const = {x->_->x}
+const = {x -> _ -> x}
 ```
 
 ### Increment and decrement
 
 ```
-inc = {x->x+1}
-dec = {x->x-1}
+inc = {x -> x+1}
+dec = {x -> x-1}
 ```
 
 ### Conditional
@@ -75,10 +75,16 @@ Note that comparison operations in the condition expression will only work if th
 
 ```
 if =
-{cond∈Bool -> then -> _    -> then | cond,
-           -> then -> null -> then | cond,
-           -> _    -> else -> else | ¬cond,
-           -> null -> else -> else | ¬cond}
+{cond∈Bool -> then -> else -> then | cond,
+                           -> else | ¬cond}
+```
+
+An equivalent definition:
+
+```
+if =
+{true  -> then -> _    -> then,
+ false -> _    -> else -> else}
 ```
 
 Ternary conditional operator:
@@ -86,14 +92,14 @@ Ternary conditional operator:
 ```
 #infixr 0 ?
 (?) =
-{cond ->(then,else) ->then | cond,
-                    ->else | ¬cond}
+{cond -> (then,else) -> then | cond,
+                     -> else | ¬cond}
 ```
 
 ```
 #infixr 0 :?
 (:?) =
-{then -> else -> (then, else)}
+{then -> else -> (then,else)}
 ```
 
 ### Logical implication
@@ -127,7 +133,7 @@ second = {_:x:_ -> x}
 ```
 
 ```
-second = {s->first(rest s) | len s≥2}
+second = {s -> first(rest s) | len s≥2}
 ```
 
 The Timeless compiler can infer that `s` has length ≥ 2 from the domains of `first` and `rest`, so the definition of `second` can be simply:
@@ -138,47 +144,47 @@ second = {s->first(rest s)}
 
 ```
 take = Nat=>Seq=>Seq ∩
-{0 ->_    ->[],
- n ->x:xs ->x:take(dec n)xs}
+{0 -> _    -> [],
+ n -> x:xs -> x:take(dec n)xs}
 ```
 
 ### Higher order sequence functions
 
 ```
 map = Fn=>Seq=>Seq ∩
-{_ ->[]   ->[],
- f ->x:xs ->f x : map f xs}
+{_ -> []   -> [],
+ f -> x:xs -> f x : map f xs}
 ```
 
 ```
 filter = Set=>Seq=>Seq ∩
-{_ ->[]   ->[],
- S ->x:xs ->x∈S?x:r:?r | r=filter S xs}
+{_ -> []   -> [],
+ S -> x:xs -> x∈S?x:r:?r | r=filter S xs}
 ```
 
 ```
 remove = Set=>Seq=>Seq ∩
-{_ ->[]   ->[],
- S ->x:xs ->x∈S?r:?x:r | r=remove S xs}
+{_ -> []   -> [],
+ S -> x:xs -> x∈S?r:?x:r | r=remove S xs}
 ```
 
 ```
 foldl = (Any~>Any~>Any)=>Any=>Seq=>Any ∩
-{_ ->z ->[]   ->z,
- f ->z ->x:xs ->foldl f (f z x) xs}
+{_ -> z -> []   -> z,
+ f -> z -> x:xs -> foldl f (f z x) xs}
 
 reduce = foldl
 ```
 
 ```
 foldr = (Any~>Any~>Any)=>Any=>Seq=>Any ∩
-{_ ->z ->[]   ->z,
- f ->z ->x:xs ->f x (foldr f z xs)}
+{_ -> z -> []   -> z,
+ f -> z -> x:xs -> f x (foldr f z xs)}
 ```
 
 ```
 mapcat = (Any~>Seq)=>Seq=>Seq ∩
-{f ->s ->reduce(++) [] (map f s)}
+{f -> s -> reduce(++) [] (map f s)}
 ```
 
 ### Zip
