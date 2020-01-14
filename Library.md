@@ -5,6 +5,7 @@ These are useful definitions of sets and functions that can be collected into a 
 * [Sets and set-producing functions](#sets-and-set-producing-functions)
   * [Sets of integers](#sets-of-integers)
   * [Sets of sets or sequences](#sets-of-sets-or-sequences)
+  * [Sets of arrows](#sets-of-arrows)
 * [Functions](#functions)
   * [Identity](#identity)
   * [Constant function](#constant-function)
@@ -46,6 +47,14 @@ Alternatively:
 
 ```
 SeqOf = {S∈Set -> Seq ∩ Nat~>S)}
+```
+
+### Sets of arrows
+
+```
+#opr 9 ~>
+(~>) =
+{S∈Set -> T∈Set -> SetOf(S => T)}
 ```
 
 ## Functions
@@ -90,14 +99,14 @@ if =
 Ternary conditional operator:
 
 ```
-#infixr 0 ?
+#opr 0 ?
 (?) =
 {cond -> (then,else) -> then | cond,
                      -> else | ¬cond}
 ```
 
 ```
-#infixr 0 :?
+#opr 0 :?
 (:?) =
 {then -> else -> (then,else)}
 ```

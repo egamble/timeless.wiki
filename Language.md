@@ -392,13 +392,13 @@ Second, <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> in a pattern, where
 
 ### User-defined operators
 
-Inspired by Haskell, a name can be declared to have operator (infix) syntax with a given precedence level between 0 and 9. One or more names are declared to be non-associative operators with
+Inspired by Haskell, a name can be declared to have operator (infix) syntax with a given precedence level. One or more names are declared to be non-associative operators with
 
 <code>#op &lt;<i>precedence level</i>&gt; <i>(</i> &lt;<i>name</i>&gt; <i>)</i>+ </code>.
 
 Similarly, `#opl` and `#opr` declare left- and right-associative infix names.
 
-The names in the declaration may be separated with either spaces or tabs. The precedence level can be omitted, in which case it defaults to 9.
+The names in the declaration may be separated with either spaces or tabs.
 
 `#op<|l|r>` must be the first token on a line. It is an error for a predefined name to appear in an `#op<|l|r>` declaration.
 
@@ -664,14 +664,14 @@ The arguments of the union and intersection operators, `∪` and `∩`, are two 
 
 The restriction operator `=>` produces a function useful for restricting, by intersection, the domain and image of another function.
 
-`A=>B=>C` is equivalent to `{∈A->∈B->∈C}`.
+`=>` is a cross product for arrows. `Arr = Any=>Any`. `A=>B=>C` is equivalent to `{∈A->∈B->∈C}`.
 
 `=>` is predefined, but could be defined as:
 
 ```
-#opl 8 =>
+#opr 8 =>
 (=>) =
-{S∈Set -> T∈Set -> ∈S -> ∈T}
+{S∈Set -> T∈Set -> (∈S -> ∈T)}
 ```
 
 ### Set difference
