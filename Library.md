@@ -49,14 +49,6 @@ Alternatively:
 SeqOf = {S∈Set -> Seq ∩ Nat~>S)}
 ```
 
-### Sets of arrows
-
-```
-#opr 9 ~>
-(~>) =
-{S∈Set -> T∈Set -> SetOf(S => T)}
-```
-
 ## Functions
 
 ### Identity
