@@ -5,7 +5,7 @@ These are useful definitions of sets and functions that can be collected into a 
 * [Sets and set-producing functions](#sets-and-set-producing-functions)
   * [Sets of integers](#sets-of-integers)
   * [Sets of sets or sequences](#sets-of-sets-or-sequences)
-  * [Sets of arrows](#sets-of-arrows)
+  * [Set of functions](#set-of-functions)
 * [Functions](#functions)
   * [Identity](#identity)
   * [Constant function](#constant-function)
@@ -47,6 +47,12 @@ Alternatively:
 
 ```
 SeqOf = {S∈Set -> Seq ∩ Nat~>S)}
+```
+
+### Set of functions
+
+```
+Fn = Any => Any
 ```
 
 ## Functions
@@ -170,7 +176,7 @@ remove = Set=>Seq=>Seq ∩
 ```
 
 ```
-foldl = (Any~>Any~>Any)=>Any=>Seq=>Any ∩
+foldl = SetOf(Any=>Any=>Any)=>Any=>Seq=>Any ∩
 {_ -> z -> []   -> z,
  f -> z -> x:xs -> foldl f (f z x) xs}
 
@@ -178,13 +184,13 @@ reduce = foldl
 ```
 
 ```
-foldr = (Any~>Any~>Any)=>Any=>Seq=>Any ∩
+foldr = SetOf(Any=>Any=>Any)=>Any=>Seq=>Any ∩
 {_ -> z -> []   -> z,
  f -> z -> x:xs -> f x (foldr f z xs)}
 ```
 
 ```
-mapcat = (Any~>Seq)=>Seq=>Seq ∩
+mapcat = SetOf(Any=>Seq)=>Seq=>Seq ∩
 {f -> s -> reduce(++) [] (map f s)}
 ```
 
