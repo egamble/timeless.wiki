@@ -4,22 +4,28 @@ These are useful definitions of sets and functions that can be collected into a 
 
 * [Sets and set-producing functions](#sets-and-set-producing-functions)
   * [Sets of integers](#sets-of-integers)
-  * [Sets of sets or sequences](#sets-of-sets-or-sequences)
+  * [Set of arrows](#set-of-arrows)
   * [Set of functions](#set-of-functions)
+  * [Set of tags](#set-of-tags)
+  * [Set of booleans](#set-of-booleans)
+  * [Sets of sets or sequences](#sets-of-sets-or-sequences)
+* [Operators](#operators)
+  * [Ternary if](#ternary-if)
+  * [Restriction operator](#restriction-operator)
+  * [Set difference](#set-difference)
+  * [Function composition](#function-composition)
+  * [Application operator](#application-operator)
+  * [Guard operator](#guard-operator)
 * [Functions](#functions)
   * [Identity](#identity)
   * [Constant function](#constant-function)
   * [Increment and decrement](#increment-and-decrement)
-  * [Conditional](#conditional)
+  * [If](#if)
   * [Logical implication](#logical-implication)
   * [Flip](#flip)
   * [Sequence extraction](#sequence-extraction)
   * [Higher order sequence functions](#higher-order-sequence-functions)
   * [Zip](#zip)
-  * [Restriction operator](#restriction-operator)
-  * [Set difference](#set-difference)
-  * [Function composition](#function-composition)
-  * [Application operator](#application-operator)
   * [Boolean negation](#boolean-negation)
 
 ## Sets and set-producing functions
@@ -30,6 +36,30 @@ These are useful definitions of sets and functions that can be collected into a 
 Nat    = {(∈Int)≥0}
 PosInt = {(∈Int)>0}
 NegInt = {(∈Int)<0}
+```
+
+### Set of arrows
+
+```
+Arr = Any => Any
+```
+
+### Set of functions
+
+```
+Fn = SetOf Arr
+```
+
+### Set of tags
+
+```
+Tag = {∈Sym ; _}
+```
+
+### Set of booleans
+
+```
+Bool = {true, false}
 ```
 
 ### Sets of sets or sequences
@@ -54,10 +84,70 @@ Alternatively:
 SeqOf = {S∈Set -> Seq ∩ Nat~>S)}
 ```
 
-### Set of functions
+## Operators
+
+### Ternary if
 
 ```
-Fn = Any => Any
+#opr 0 ?
+(?) =
+{cond -> (then, else) -> then | cond,
+                      -> else | ¬cond}
+```
+
+```
+#opr 0 :?
+(:?) =
+{then -> else -> (then, else)}
+```
+
+### Restriction operator
+
+The restriction operator `=>` produces a set useful for restricting, by intersection, the domain and image of a function.
+
+`=>` is a cross product for arrows. `A=>B=>C` is equivalent to `{∈A->∈B->∈C}`.
+
+```
+#opr 8 =>
+(=>) =
+{S∈Set -> T∈Set -> {∈S -> ∈T}}
+```
+
+### Set difference
+
+`\` is set difference, a.k.a. relative complement of sets.
+
+```
+#opl 7 \
+(\) = Set=>Set=>Set ∩
+{A -> B -> {x∈A | x∉B}}
+```
+
+### Function composition
+
+`f ∘ g` is the composition of functions `f` and `g`. Thus `(f ∘ g) x` is equivalent to `f (g x)`. `∘` is right-associative.
+
+```
+#opr 11 ∘
+(∘) = {f -> g -> x -> f (g x)}
+```
+
+### Application operator
+
+`f $ g $ x` is equivalent to `f (g x)`.
+
+```
+#opr 0 $
+($) = {f -> x -> f x}
+```
+
+### Guard operator
+
+`x | P` is `x` if `P` is true, otherwise `null`. `|` is left-associative.
+
+```
+#opl 0 |
+(|) = {x -> true -> x}
 ```
 
 ## Functions
@@ -65,13 +155,13 @@ Fn = Any => Any
 ### Identity
 
 ```
-id = {x->x}
+id = {x -> x}
 ```
 
 ### Constant function
 
 ```
-const = {x -> _ -> x}
+const = {x -> {_ -> x}}
 ```
 
 ### Increment and decrement
@@ -81,7 +171,7 @@ inc = {x -> x+1}
 dec = {x -> x-1}
 ```
 
-### Conditional
+### If
 
 Note that comparison operations in the condition expression will only work if the `if` expression is in a guard, rather than a pattern. In a pattern, comparisons are interpreted as embedded assertions.
 
@@ -97,21 +187,6 @@ An equivalent definition:
 if =
 {true  -> then -> _    -> then,
  false -> _    -> else -> else}
-```
-
-Ternary conditional operator:
-
-```
-#opr 0 ?
-(?) =
-{cond -> (then,else) -> then | cond,
-                     -> else | ¬cond}
-```
-
-```
-#opr 0 :?
-(:?) =
-{then -> else -> (then,else)}
 ```
 
 ### Logical implication
@@ -237,46 +312,6 @@ zip =
 {[]   -> _    -> [],
  _    -> []   -> [],
  x:xs -> y:ys -> (x,y): zip xs ys}
-```
-
-### Restriction operator
-
-The restriction operator `=>` produces a function useful for restricting, by intersection, the domain and image of another function.
-
-`=>` is a cross product for arrows. `Arr = Any=>Any`. `A=>B=>C` is equivalent to `{∈A->∈B->∈C}`.
-
-```
-#opr 8 =>
-(=>) =
-{S∈Set -> T∈Set -> (∈S -> ∈T)}
-```
-
-### Set difference
-
-`\` is set difference, a.k.a. relative complement of sets.
-
-```
-#opl 7 \
-(\) = Set=>Set=>Set ∩
-{A -> B -> {x∈A | x∉B}}
-```
-
-### Function composition
-
-`f ∘ g` is the composition of functions `f` and `g`. Thus `(f ∘ g) x` is equivalent to `f (g x)`. `∘` is right-associative.
-
-```
-#opr 11 ∘
-(∘) = {f -> g -> x -> f (g x)}
-```
-
-### Application operator
-
-`f $ g $ x` is equivalent to `f (g x)`.
-
-```
-#opr 0 $
-($) = {f -> x -> f x}
 ```
 
 ### Boolean negation

@@ -67,7 +67,6 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Numeric comparison](#numeric-comparison)
     * [Set comparison](#set-comparison)
     * [Boolean operators](#boolean-operators)
-    * [Guard operator](#guard-operator)
   * [Predefined functions](#predefined-functions)
     * [Numeric negation](#numeric-negation)
     * [Domain and image](#domain-and-image)
@@ -97,7 +96,7 @@ Every name, except literal numbers, has an associated symbol object, distinct fr
 
 ## Sets
 
-There are both predefined and user-defined sets. Predefined sets include `Any`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Bool`, `Sym`, `Set`, `Arr`, `Tag`, `Seq` and `Str`. All predefined functions are also sets.
+There are both predefined and user-defined sets. Predefined sets include `Any`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Sym`, `Set`, `Seq` and `Str`.
 
 Sets are useful in assertions and, as functions, in applications.
 
@@ -409,11 +408,6 @@ These are the precedence levels and associativity of the predefined operators:
     <th>associativity</th>
   </tr>
   <tr>
-    <td><code>∘</code></td>
-    <td>11</td>
-    <td>right</td>
-  </tr>
-  <tr>
     <td><code>*</code></td>
     <td>10</td>
     <td>left</td>
@@ -449,16 +443,6 @@ These are the precedence levels and associativity of the predefined operators:
     <td>right</td>
   </tr>
   <tr>
-    <td><code>=></code></td>
-    <td>8</td>
-    <td>right</td>
-  </tr>
-  <tr>
-    <td><code>\</code></td>
-    <td>7</td>
-    <td>left</td>
-  </tr>
-  <tr>
     <td><code>∩</code></td>
     <td>7</td>
     <td>left</td>
@@ -486,16 +470,6 @@ These are the precedence levels and associativity of the predefined operators:
   <tr>
     <td><code>-></code></td>
     <td>2</td>
-    <td>right</td>
-  </tr>
-  <tr>
-    <td><code>|</code></td>
-    <td>1</td>
-    <td>left</td>
-  </tr>
-  <tr>
-    <td><code>$</code></td>
-    <td>0</td>
     <td>right</td>
   </tr>
 </table>
@@ -624,7 +598,7 @@ Some useful definitions that are not built in to the language are [here](Library
 
 ## Predefined sets
 
-The predefined set names are: `Any`, `Num`, `Int`, `Bool`, `Sym`, `Set`, `Arr`, `Tag`, `Seq`, and `Str`.
+The predefined set names are: `Any`, `Num`, `Int`, `Sym`, `Set`, `Seq`, and `Str`.
 
 There is no predefined set of all tuples, as there are no functions that operate on tuples of all arities. However, [tuples of sets](#tuples) are in `Set`.
 
@@ -681,10 +655,6 @@ Evaluation of `⊂` and `⊃` operations is handled differently for different ki
 ### Boolean operators
 
 `∧`, `∨` apply only to booleans.
-
-### Guard operator
-
-`x|P` is `x` if `P` is true, otherwise `null`. `|` is right-associative.
 
 ## Predefined functions
 
