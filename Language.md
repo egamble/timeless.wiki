@@ -61,21 +61,15 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Cons](#cons)
     * [Concatenation](#concatenation)
     * [Union and intersection](#union-and-intersection)
-      * [Union and intersection of functions](#union-and-intersection-of-functions)
       * [Function restriction](#function-restriction)
-    * [Restriction operator](#restriction-operator)
-    * [Set difference](#set-difference)
     * [Arrow operator](#arrow-operator)
     * [Tag operator](#tag-operator)
     * [Numeric comparison](#numeric-comparison)
     * [Set comparison](#set-comparison)
     * [Boolean operators](#boolean-operators)
     * [Guard operator](#guard-operator)
-    * [Function composition](#function-composition)
-    * [Application operator](#application-operator)
   * [Predefined functions](#predefined-functions)
     * [Numeric negation](#numeric-negation)
-    * [Boolean negation](#boolean-negation)
     * [Domain and image](#domain-and-image)
     * [Cardinality](#cardinality)
 * [Source files](#source-files)
@@ -205,7 +199,7 @@ The name `_`, called the _wildcard_, is bound to all objects. Every use of `_` c
 
 ## Number syntax
 
-Number literals consist of an optional negative sign followed by decimal digits, followed optionally by a decimal point and more decimal digits. The optional decimal point takes syntactic precedence over the [ASCII equivalent](#non-ascii-syntactic-elements) of the [composition operator](#function-composition).
+Number literals consist of an optional negative sign followed by decimal digits, followed optionally by a decimal point and more decimal digits.
 
 There is no radix specifier; all finite number literals are decimal.
 
@@ -636,7 +630,7 @@ There is no predefined set of all tuples, as there are no functions that operate
 
 ## Predefined operators
 
-The predefined operators (infix functions), are `* / + - : ++ ∩ ∪ => = ≠ < > ≤ ≥ ∈ ∉ ⊂ ⊃ ∧ ∨ | -> ;`.
+The predefined operators (infix functions), are `* / + - : ++ ∩ ∪ = ≠ < > ≤ ≥ ∈ ∉ ⊂ ⊃ ∧ ∨ | -> ;`.
 
 ### Cons
 
@@ -652,39 +646,13 @@ A non-string sequence can be concat'ed with a string, producing a string, as lon
 
 ### Union and intersection
 
-The arguments of the union and intersection operators, `∪` and `∩`, are two sets or two functions.
+The arguments of the union and intersection operators, `∪` and `∩`, are two sets.
 
 #### Function restriction
 
-`∩` can be used to restrict the domain and image of a comprehension. For example, `{n∈Int->foo n}` is equivalent to `{∈Int->∈Any} ∩ {n->foo n}`.
+`∩` can be used to restrict the domain and image of a function. For example, `{n∈Int->foo n}` is equivalent to `{∈Int->∈Any} ∩ {n->foo n}`.
 
 `∩` can also be used to restrict the domains and image of a curried function. For example, `{n ∈Int -> p ∈Bool -> (foo n p) ∈Int}` is equivalent to `{∈Int->∈Bool->∈Int} ∩ {n -> p -> foo n p}`.
-
-### Restriction operator
-
-The restriction operator `=>` produces a function useful for restricting, by intersection, the domain and image of another function.
-
-`=>` is a cross product for arrows. `Arr = Any=>Any`. `A=>B=>C` is equivalent to `{∈A->∈B->∈C}`.
-
-`=>` is predefined, but could be defined as:
-
-```
-#opr 8 =>
-(=>) =
-{S∈Set -> T∈Set -> (∈S -> ∈T)}
-```
-
-### Set difference
-
-`\` is set difference, a.k.a. relative complement of sets.
-
-`\` is predefined, but could be defined as:
-
-```
-#opl 7 \
-(\) = Set=>Set=>Set ∩
-{A -> B -> {x∈A | x∉B}}
-```
 
 ### Arrow operator
 
@@ -718,44 +686,11 @@ Evaluation of `⊂` and `⊃` operations is handled differently for different ki
 
 `x|P` is `x` if `P` is true, otherwise `null`. `|` is right-associative.
 
-### Function composition
-
-`f ∘ g` is the composition of functions `f` and `g`. Thus `(f ∘ g) x` is equivalent to `f (g x)`. `∘` is right-associative.
-
-`∘` is predefined, but could be defined as:
-
-```
-#opr 11 ∘
-(∘) = {f -> g -> x -> f (g x)}
-```
-
-### Application operator
-
-`f $ g $ x` is equivalent to `f (g x)`.
-
-`$` is predefined, but could be defined as:
-
-```
-#opr 0 $
-($) = {f -> x -> f x}
-```
-
 ## Predefined functions
 
 ### Numeric negation
 
 There is a prefix unary function `-` (numeric negation) which can be distinguished from the binary operator `-`, if necessary, by surrounding both the prefix `-` and its argument with parens, e.g. `(-x)`. As in Haskell, this is an exception to the section syntax, so that `(-x)` is not a right section of the operator `-`.
-
-### Boolean negation
-
-`¬` applies only to booleans.
-
-`¬` is predefined, but could be defined as:
-
-```
-#name ¬
-¬ = {true -> false, false -> true}
-```
 
 ### Domain and image
 
@@ -802,6 +737,8 @@ Timeless source files typically have a `.tl` extension.
 For reference, the Unicode code points of all the non-ASCII characters in Timeless syntax are given below.
 
 ASCII equivalents of the non-ASCII characters are also given, which are accepted by the Timeless compiler.
+
+No non-ASCII equivalents of `->` or `-->` are listed, because a font with ligatures seems to produce better looking arrows.
 
 <table>
   <tr>

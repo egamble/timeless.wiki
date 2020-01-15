@@ -16,7 +16,12 @@ These are useful definitions of sets and functions that can be collected into a 
   * [Sequence extraction](#sequence-extraction)
   * [Higher order sequence functions](#higher-order-sequence-functions)
   * [Zip](#zip)
-      
+  * [Restriction operator](#restriction-operator)
+  * [Set difference](#set-difference)
+  * [Function composition](#function-composition)
+  * [Application operator](#application-operator)
+  * [Boolean negation](#boolean-negation)
+
 ## Sets and set-producing functions
 
 ### Sets of integers
@@ -232,4 +237,53 @@ zip =
 {[]   -> _    -> [],
  _    -> []   -> [],
  x:xs -> y:ys -> (x,y): zip xs ys}
+```
+
+### Restriction operator
+
+The restriction operator `=>` produces a function useful for restricting, by intersection, the domain and image of another function.
+
+`=>` is a cross product for arrows. `Arr = Any=>Any`. `A=>B=>C` is equivalent to `{∈A->∈B->∈C}`.
+
+```
+#opr 8 =>
+(=>) =
+{S∈Set -> T∈Set -> (∈S -> ∈T)}
+```
+
+### Set difference
+
+`\` is set difference, a.k.a. relative complement of sets.
+
+```
+#opl 7 \
+(\) = Set=>Set=>Set ∩
+{A -> B -> {x∈A | x∉B}}
+```
+
+### Function composition
+
+`f ∘ g` is the composition of functions `f` and `g`. Thus `(f ∘ g) x` is equivalent to `f (g x)`. `∘` is right-associative.
+
+```
+#opr 11 ∘
+(∘) = {f -> g -> x -> f (g x)}
+```
+
+### Application operator
+
+`f $ g $ x` is equivalent to `f (g x)`.
+
+```
+#opr 0 $
+($) = {f -> x -> f x}
+```
+
+### Boolean negation
+
+`¬` applies only to booleans.
+
+```
+#name ¬
+¬ = {true -> false, false -> true}
 ```
