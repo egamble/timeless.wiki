@@ -8,24 +8,24 @@ Type checking in Timeless is dynamic because types are specified with assertions
 
 * [Table of Contents](#table-of-contents)
 * [Data types](#data-types)
-  * [Numbers](#numbers)
-  * [Booleans](#booleans)
-  * [Symbols](#symbols)
-  * [Arrows](#arrows)
-  * [Tags](#tags)
-  * [Functions](#functions)
-  * [Sequences](#sequences)
-  * [Strings](#strings)
-  * [Sets](#sets)
-  * [Tuples](#tuples)
-  * [Null](#null)
+* [Numbers](#numbers)
+  * [Number syntax](#number-syntax)
+* [Booleans](#booleans)
+* [Symbols](#symbols)
+* [Arrows](#arrows)
+* [Tags](#tags)
+* [Functions](#functions)
+* [Sequences](#sequences)
+* [Strings](#strings)
+* [Sets](#sets)
+* [Tuples](#tuples)
+* [Null](#null)
 * [Syntax](#syntax)
   * [UTF-8 encoding](#utf-8-encoding)
   * [Names](#names)
     * [Name declarations](#name-declarations)
   * [Whitespace](#whitespace)
   * [Wildcard](#wildcard)
-  * [Number syntax](#number-syntax)
   * [Symbol syntax](#symbol-syntax)
     * [Quoting expressions](#quoting-expressions)
   * [Arrow syntax](#arrow-syntax)
@@ -36,6 +36,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Tuple syntax](#tuple-syntax)
   * [Sequence and tuple sections](#sequence-and-tuple-sections)
   * [Set syntax](#comprehension-syntax)
+  * [Bare expression](#bare-expression)
   * [Embedded assertions](#embedded-assertions)
   * [Empty literals](#empty-literals)
   * [Application syntax](#application-syntax)
@@ -78,13 +79,23 @@ Type checking in Timeless is dynamic because types are specified with assertions
 
 There are eight fundamental types of objects: numbers, booleans, symbols, sets, arrows, tags, tuples and null.
 
-Functions are sets that include arrows or functions. Sequences are a subset of functions, and strings are tagged sequences of numbers.
+Functions are sets of arrows. Sequences are a subset of functions, and strings are tagged sequences of numbers.
 
 ## Numbers
 
-Numbers, initially anyway, comprise integers (probably longs or bigints) and floats (probably doubles). For simplicity, a float and an integer with the same numerical value are considered equal in Timeless. The set of numbers `Num` thus (conceptually anyway) includes each numerical value only once, and `Int ⊂ Num`.
+Numbers, initially anyway, comprise integers (probably longs or bigints) and floats (probably doubles). For simplicity, a float and an integer with the same numerical value are considered equal in Timeless.
 
-There is a numeric value `∞` (also named `inf`) representing the cardinality of infinite sets. In Timeless all infinite sets are considered to have the same cardinality. E.g. `len Any = ∞`. `∞` is greater than all other numbers. `∞` is in the sets `Int` and `Num`.
+The names `Num` and `Int` are defined to be the set of all numbers and the set of integers. `Int ⊂ Num`.
+
+There is a numeric value `∞` (also named `inf`) representing the cardinality of infinite sets. In Timeless all infinite sets are considered to have the same cardinality. E.g. `size Any = ∞`. `∞` is greater than all other numbers. `∞` is in the sets `Int` and `Num`.
+
+### Number syntax
+
+Number literals consist of an optional negative sign followed by decimal digits, followed optionally by a decimal point and more decimal digits.
+
+There is no radix specifier; all finite number literals are decimal.
+
+The names `∞` and `inf` are predefined to have an infinite value.
 
 ## Booleans
 
@@ -196,14 +207,6 @@ Newlines are also used to separate assertions at [top-level](#source-files).
 
 The name `_`, called the _wildcard_, is bound to all objects. Every use of `_` can be thought of as a unique name, so any restrictions of the values of one `_` don't restrict the values of other `_`s.
 
-## Number syntax
-
-Number literals consist of an optional negative sign followed by decimal digits, followed optionally by a decimal point and more decimal digits.
-
-There is no radix specifier; all finite number literals are decimal.
-
-The names `∞` and `inf` are predefined to have an infinite value.
-
 ## Symbol syntax
 
 A literal symbol is a quote `'` preceding a name, e.g. `` 'foo``. The quote and the name may be separated by whitespace.
@@ -300,15 +303,26 @@ The literal syntax for sets, is <code>[ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>c
 
 As coding convenience, a clause that starts with `->`, not in parens, is not a right section. Expressions are implicitly copied from the left side of the previous clause to make the two clauses have the same number of nested `->` operations. The previous clause must have enough nested `->` operations to copy, otherwise a syntax error is generated.
 
+## Bare expression
+
+An operation, or a section of an operation, is called _bare_ if it isn't immediately surrounded by parentheses on both sides.
+
 ## Embedded assertions
 
-An _embedded assertion_ is an expression of the form <code>&lt;<i>pattern</i>&gt; &lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;</code>, where <code>&lt;<i>op</i>&gt;</code> is a predefined comparison operator, i.e. `= ≠ < > ≤ ≥ ∉ ∈ ⊂ ⊃`.
+An comparison operation using one of the predefined comparison operators, i.e. `= ≠ < > ≤ ≥ ∉ ∈ ⊂ ⊃`, or such a comparison operation omitting a left argument, is called an _embedded assertion_ and expanded (in place) into a guard operation, except in specific situations.
 
-The left side of an embedded assertion will often be the [wildcard](#wildcard) name `_`. The left side expression can be omitted entirely if the assertion is surrounded by parens. Thus, <code>(∈ &lt;<i>expr</i>&gt;)</code> in a pattern is equivalent to <code>(_ ∈ &lt;<i>expr</i>&gt;)</code>. This is an exception to the [section interpretation](#partial-application-of-operators) for operators. The parens can be omitted in the same cases that parens can be omitted for right sections.
+Such an operation is not considered an embedded assertion, and is not expanded into a guard operation, when:
+- it's not bare, i.e. it's immediately surrounded by parentheses, or
+- it's the immediate right-hand argument of a guard operation, or
+- it's an immediate argument of an `&&` or `||` operation.
 
-Embedded assertions can be nested on the left. An embedded assertion that is immediately nested in another embedded assertion must be surrounded with parens.
+The left side of an embedded assertion will often be the [wildcard](#wildcard) name `_`. The left side can also be omitted entirely, in which case `_` is assumed for the left side. This is an exception to the [section interpretation](#partial-application-of-operators) for operators.
 
-Embedded assertions are really just syntactic sugar, because an embedded assertion in a pattern could be written equivalently as an assertion in the guard immediately following the pattern.
+An embedded assertion of the form `E1 <op> E2` expanded into `g | g = E1 && g <op> E2`, where `g` is a generated name.
+
+Embedded assertions can't be nested, because they can't be surrounded by parentheses, and comparison operations are non-associative.
+
+Embedded assertions are just syntactic sugar, because an embedded assertion can always be written as its expansion instead.
 
 Examples:
 
@@ -336,10 +350,6 @@ Examples:
   <tr>
     <td><code>{x>0 -> -x}</code></td>
     <td><code>{x | x>0 -> -x}</code></td>
-  </tr>
-  <tr>
-    <td><code>{(∈Int)>0}</code></td>
-    <td><code>{n | n∈Int ∧ n>0}</code></td>
   </tr>
   <tr>
     <td><code>{(a∈Str,b∈Str) -> a++b}</code></td>
@@ -684,9 +694,10 @@ Examples:
 
 ### Cardinality
 
-`len` applied to a function gives the cardinality of the domain of the function. `len` of a function with infinite domain is `∞`. The compiler will not always be able to determine cardinality.
+`size` applied to a set gives the cardinality of the set as an integer. `size` of a set with infinite cardinality is `∞`. The compiler will not always be able to determine cardinality.
 
-`len` can be applied to sequences and sets.
+`size` applied to a tag yields `size` applied to the right-hand value of the tag.
+
 
 # Source files
 
