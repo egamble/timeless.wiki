@@ -7,27 +7,28 @@ Type checking in Timeless is dynamic because types are specified with assertions
 # Table of Contents
 
 * [Table of Contents](#table-of-contents)
+* [Timeless source files](#timeless-source-files)
+  * [Library files](#library-files)
 * [Data types](#data-types)
-* [Numbers](#numbers)
-  * [Number syntax](#number-syntax)
-* [Booleans](#booleans)
-* [Symbols](#symbols)
-* [Arrows](#arrows)
-* [Tags](#tags)
+  * [Numbers](#numbers)
+    * [Number syntax](#number-syntax)
+  * [Booleans](#booleans)
+  * [Symbols](#symbols)
+    * [Symbol syntax](#symbol-syntax)
+    * [Quoting expressions](#quoting-expressions)
+  * [Arrows](#arrows)
+  * [Tags](#tags)
+  * [Sets](#sets)
+  * [Tuples](#tuples)
+  * [Null](#null)
 * [Functions](#functions)
 * [Sequences](#sequences)
 * [Strings](#strings)
-* [Sets](#sets)
-* [Tuples](#tuples)
-* [Null](#null)
 * [Syntax](#syntax)
-  * [UTF-8 encoding](#utf-8-encoding)
   * [Names](#names)
     * [Name declarations](#name-declarations)
   * [Whitespace](#whitespace)
   * [Wildcard](#wildcard)
-  * [Symbol syntax](#symbol-syntax)
-    * [Quoting expressions](#quoting-expressions)
   * [Arrow syntax](#arrow-syntax)
   * [Tag syntax](#tag-syntax)
   * [String syntax](#string-syntax)
@@ -72,8 +73,57 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Numeric negation](#numeric-negation)
     * [Domain and image](#domain-and-image)
     * [Cardinality](#cardinality)
-* [Source files](#source-files)
 * [Non-ASCII syntactic elements](#non-ascii-syntactic-elements)
+
+# Timeless source files
+
+Timeless source files, and input and output streams to Timeless programs, have UTF-8 encoding. Some predefined names in Timeless include non-ASCII Unicode characters, but can be written with alternative [ASCII equivalents](#non-ascii-syntactic-elements).
+
+A Timeless source file contains a single expression. A source file is executed by evaluating the expression. The value or values of that evaluation are the result of running the source code.
+
+Initially, there will be many syntactically and semantically valid expressions that the Timeless interpreter (or compiler) can't evaluate. Over time, the interpreter/compiler will be improved, and more valid expressions will be evaluable.
+
+Timeless source files typically have a `.tl` extension.
+
+## Library files
+
+Library source files are included with an `#include <filepath>` directive. `#include` must be the first token on a line. Regardless of where the `#include` directive is in a file, the included file is appended to the end of the source file. Library files can include other library files.
+
+Some useful library definitions are [here](Library).
+
+Other examples of Timeless code are [here](Examples).
+
+# Names
+
+All names, including operator names, have the same composition rules, unlike Haskell. Names may be composed of any Unicode characters except whitespace (space, tab, newline), brackets `()[]{}`, and double quotes.
+
+Literal numbers are considered names, which are bound to their own values. Literal strings are not considered names.
+
+_Quote_ `'` and _unquote_ `~` are names, but have special interpretations and are not bound to values. The range indicator `..` and the comma `,` are also names with special interpretations that are treated syntactically like operators, with lower [precedence](#precedence-and-associativity-table) than all operators.
+
+Names are case sensitive. By convention, names of sets, or functions whose values are sets, begin with an upper case letter.
+
+If a sequence of characters in a Timeless source file could be parsed as two different names, the longer name wins. For example, `-->` is parsed as a single name, rather than `-` followed by `->`.
+
+## Whitespace
+
+Whitespace (newline, tab, or space) is only necessary to separate names when the names would be tokenized incorrectly otherwise.
+
+## Name declarations
+
+Literal numbers don't have to be declared. Regular names don't have to be declared. _Regular_ names are composed of ASCII alphanumeric characters and underscore and don't begin with a numeral. Predefined names don't have to be declared.
+
+Declaring a regular name with `#name` has no benefit. In particular, declaring a regular name doesn't avoid the need to separate it with whitespace from a following name when the two names together would be tokenized as a single name.
+
+All non-regular names must be declared with either `#name` or [`#op<|a|l|r>`](#user-defined-operators). `#name` or `#op<|l|r>`, must be the first token on a line.
+
+One or more non-operator names may be declared with <code>#name <i>(</i> &lt;<i>name</i>&gt; <i>)</i>+ </code>. The names in the declaration may be separated with either spaces or tabs.
+
+Name declarations apply globally, before and after the declaration, including in files concatenated with `#include`.
+
+## Wildcard
+
+The name `_`, called the _wildcard_, is always a [free name](#bindings). Every instance of `_` can be thought of as a unique name, so any assertions about the values of one `_` don't restrict the values of other `_`s.
 
 # Data types
 
@@ -95,8 +145,6 @@ Number literals consist of an optional negative sign followed by decimal digits,
 
 There is no radix specifier; all finite number literals are decimal.
 
-The names `∞` and `inf` are predefined to have an infinite value.
-
 ## Booleans
 
 `true` and `false`, distinct from all other objects.
@@ -104,6 +152,42 @@ The names `∞` and `inf` are predefined to have an infinite value.
 ## Symbols
 
 Every name, except literal numbers, has an associated symbol object, distinct from all other objects. Symbols are mostly used as keys in functions, as a lighter-weight alternative to strings.
+
+### Symbol syntax
+
+A literal symbol is a quote `'` preceding a name, e.g. `` 'foo``. The quote and the name may be separated by whitespace.
+
+Quoting a literal number yields the number rather than a symbol.
+
+### Quoting expressions
+
+A quote can precede a bracketed expression, i.e. parentheses, a literal set, or a literal sequence. The quote and the bracketed expression may be separated by whitespace.
+
+Quoting a bracketed expression means that the immediate subexpressions, separated by commas, are implicitly quoted, with these effects:
+
+- Quoting a name other than a literal number produces a symbol.
+- Quoting a literal number or string yields the number or string.
+- Quoting an application or operation, other than an arrow, tag, or guard operation, yields the value of the application or operation.
+- Quoting an arrow (`->`) operation implicitly quotes both the left and right sides.
+- Quoting a guard (`|`) or tag (`;`) operation implicitly quotes the left side only.
+- Quoting an already quoted expression has no effect.
+- Implicit quoting of a bracketed expression has the same effect as explicit quoting.
+
+A name or bracketed expression can be protected from quoting by preceding it with the unquote mark `~`.
+
+Examples:
+
+`'{a -> b, c -> 3, d -> "a"} = {'a -> 'b, 'c -> 3, 'd -> "a"}`
+
+`'[a,b,~c,d] = ['a,'b,c,'d]`
+
+`'(a b) = a b`
+
+`'(a = b) = (a = b)`
+
+`'{a -> [b, c] | d} = {'a -> ['b, 'c] | d}`
+
+`'[Str;a, Str;b] = ['Str;a, 'Str;b]`
 
 ## Sets
 
@@ -167,81 +251,6 @@ The set `Set` includes tuples of sets, which are equal to products of sets, i.e.
 
 # Syntax
 
-## UTF-8 encoding
-
-Timeless source files, and input and output streams to Timeless programs, have UTF-8 encoding. Some predefined names in Timeless include non-ASCII Unicode characters, but can be written with alternative [ASCII equivalents](#non-ascii-syntactic-elements).
-
-## Names
-
-All names, including operator names, have the same composition rules, unlike Haskell. Names may be composed of any Unicode characters except whitespace (space, tab, newline), brackets `()[]{}`, and double quotes.
-
-Literal numbers are considered names, which are bound to their own values. Literal strings are not considered names.
-
-_Quote_ `'` and _unquote_ `~` are names, but have special interpretations and are not bound to values. The range indicator `..` and the comma `,` are also names with special interpretations that are treated syntactically like operators, with lower [precedence](#precedence-and-associativity-table) than all operators.
-
-Names are case sensitive. By convention, names of sets, or functions whose values are sets, begin with an upper case letter.
-
-If a sequence of characters in a Timeless source file could be parsed as two different names, the longer name wins. For example, `-->` is parsed as a single name, rather than `-` followed by `->`.
-
-### Name declarations
-
-Literal numbers don't have to be declared. Regular names don't have to be declared. _Regular_ names are composed of ASCII alphanumeric characters and underscore and don't begin with a numeral. Predefined names don't have to be declared.
-
-Declaring a regular name with `#name` has no benefit. In particular, declaring a regular name doesn't avoid the need to separate it with whitespace from a following name when the two names together would be tokenized as a single name.
-
-All other names must be declared with either `#name` or [`#op<|l|r>`](#user-defined-operators).
-
-One or more non-operator names may be declared with <code>#name <i>(</i> &lt;<i>name</i>&gt; <i>)</i>+ </code>. The names in the declaration may be separated with either spaces or tabs.
-
-A token that begins a declaration, namely `#name` or `#op<|l|r>`, must be the first token on a line.
-
-Name declarations apply globally, before and after the declaration, so that files can be concatenated in any order.
-
-## Whitespace
-
-Whitespace (newline, tab, or space) is only necessary to separate names when the left-most of the names would be tokenized incorrectly otherwise.
-
-Newlines are also used to separate assertions at [top-level](#source-files).
-
-## Wildcard
-
-The name `_`, called the _wildcard_, is bound to all objects. Every use of `_` can be thought of as a unique name, so any restrictions of the values of one `_` don't restrict the values of other `_`s.
-
-## Symbol syntax
-
-A literal symbol is a quote `'` preceding a name, e.g. `` 'foo``. The quote and the name may be separated by whitespace.
-
-Quoting a literal number yields the number rather than a symbol.
-
-### Quoting expressions
-
-A quote can precede a bracketed expression, i.e. parentheses, a literal set, or a literal sequence. The quote and the bracketed expression may be separated by whitespace.
-
-Quoting a bracketed expression means that the immediate subexpressions, separated by commas, are implicitly quoted, with these effects:
-
-- Quoting a name other than a literal number produces a symbol.
-- Quoting a literal number or string yields the number or string.
-- Quoting an application or operation, other than an arrow, tag or guard operation, leaves the value unchanged.
-- Quoting an arrow (`->`) operation implicitly quotes both the left and right sides.
-- Quoting a guard (`|`) or tag (`;`) operation implicitly quotes the left side only.
-- Quoting an already quoted expression has no effect.
-- Implicit quoting of a bracketed expression has the same effect as explicit quoting.
-
-A name or bracketed expression can be protected from quoting by preceding it with the unquote mark `~`.
-
-Examples:
-
-`'{a -> b, c -> 3, d -> "a"} = {'a -> 'b, 'c -> 3, 'd -> "a"}`
-
-`'[a,b,~c,d] = ['a,'b,c,'d]`
-
-`'(a b) = a b`
-
-`'(a = b) = (a = b)`
-
-`'{a -> [b, c] | d} = {'a -> ['b, 'c] | d}`
-
-`'[Str;a, Str;b] = ['Str;a, 'Str;b]`
 
 ## Arrow syntax
 
@@ -697,21 +706,6 @@ Examples:
 `size` applied to a set gives the cardinality of the set as an integer. `size` of a set with infinite cardinality is `∞`. The compiler will not always be able to determine cardinality.
 
 `size` applied to a tag yields `size` applied to the right-hand value of the tag.
-
-
-# Source files
-
-A Timeless source file contains one or more global (top-level) assertions, which are boolean-valued expressions. The assertions are separated by newlines. This implies that if a newline occurs between the left and right sides of a function application at the top level of a file, the application must be surrounded by parens.
-
-Semantically, the top level assertions are joined together by implicit `∧` operators into a single assertion, hence are order-independent. The assertions constrain the values of names. A name can be constrained by more than one assertion.
-
-Initially, the compiler won't understand some assertions. The compiler will first understand quality and membership assertions.
-
-Currently, libraries are included by concatenating with a source file before loading. Some useful library definitions are [here](Library).
-
-Other examples of Timeless code are [here](Examples).
-
-Timeless source files typically have a `.tl` extension.
 
 # Non-ASCII syntactic elements
 
