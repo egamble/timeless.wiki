@@ -115,15 +115,15 @@ Literal numbers don't have to be declared. Regular names don't have to be declar
 
 Declaring a regular name with `#name` has no benefit. In particular, declaring a regular name doesn't avoid the need to separate it with whitespace from a following name when the two names together would be tokenized as a single name.
 
-All non-regular names must be declared with either `#name` or [`#op<|a|l|r>`](#user-defined-operators). `#name` or `#op<|l|r>`, must be the first token on a line.
+All non-regular names must be declared with either `#name` or [`#op<|a|l|r>`](#user-defined-operators). `#name` or `#op<|a|l|r>`, must be the first token on a line.
 
 One or more non-operator names may be declared with <code>#name <i>(</i> &lt;<i>name</i>&gt; <i>)</i>+ </code>. The names in the declaration may be separated with either spaces or tabs.
 
-Name declarations apply globally, before and after the declaration, including in files concatenated with `#include`.
+Name declarations apply globally, before and after the declaration, including within `#include` files.
 
 ## Wildcard
 
-The name `_`, called the _wildcard_, is always a [free name](#bindings). Every instance of `_` can be thought of as a unique name, so any assertions about the values of one `_` don't restrict the values of other `_`s.
+The name `_`, called the _wildcard_, is always a [free name](#bindings). Every instance of `_` can be thought of as a unique name, so any assertions about the values of a particular `_` don't restrict the values of other `_`s.
 
 # Data types
 
@@ -191,7 +191,7 @@ Examples:
 
 ## Sets
 
-There are both predefined and user-defined sets. Predefined sets include `Any`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Sym`, `Set`, `Seq` and `Str`.
+Sets may be predefined or user-defined sets. Names of predefined sets include `Any`, the set of all objects (this is naïve set theory, so we won't worry much about Russell's Paradox), `Num`, `Int`, `Sym`, `Set`, `Fn`, `Seq` and `Str`.
 
 Sets are useful in assertions and, as functions, in applications.
 
