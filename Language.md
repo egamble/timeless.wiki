@@ -729,12 +729,12 @@ No non-ASCII equivalents of `->` or `-->` are listed, because a font with ligatu
   <tr>
     <td><code>∩</code></td>
     <td>U+2229</td>
-    <td><code>&amp;&amp;&amp;</code></td>
+    <td><code>&lt;&gt;></code></td>
   </tr>
   <tr>
     <td><code>∪</code></td>
     <td>U+222A</td>
-    <td><code>|||</code></td>
+    <td><code>&gt;&lt;</code></td>
   </tr>
   <tr>
     <td><code>∧</code></td>
