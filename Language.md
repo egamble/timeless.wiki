@@ -713,7 +713,7 @@ For reference, the Unicode code points of all the non-ASCII characters in Timele
 
 ASCII equivalents of the non-ASCII characters are also given, which are accepted by the Timeless compiler.
 
-No non-ASCII equivalents of `->` or `-->` are listed, because a font with ligatures seems to produce better looking arrows.
+Non-ASCII equivalents of `->` or `-->` are not listed, because a font with ligatures, such as Fira Code, seems to produce better looking arrows.
 
 <table>
   <tr>
