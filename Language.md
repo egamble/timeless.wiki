@@ -9,7 +9,11 @@ Type checking in Timeless is dynamic because types are specified with assertions
 * [Table of Contents](#table-of-contents)
 * [Timeless source files](#timeless-source-files)
   * [Library files](#library-files)
-* [Data types](#data-types)
+* [Names](#names)
+  * [Whitespace](#whitespace)
+  * [Name declarations](#name-declarations)
+  * [Wildcard](#wildcard)
+* [Fundamental data types](#fundamental-data-types)
   * [Numbers](#numbers)
     * [Number syntax](#number-syntax)
   * [Booleans](#booleans)
@@ -25,10 +29,6 @@ Type checking in Timeless is dynamic because types are specified with assertions
 * [Sequences](#sequences)
 * [Strings](#strings)
 * [Syntax](#syntax)
-  * [Names](#names)
-    * [Name declarations](#name-declarations)
-  * [Whitespace](#whitespace)
-  * [Wildcard](#wildcard)
   * [Arrow syntax](#arrow-syntax)
   * [Tag syntax](#tag-syntax)
   * [String syntax](#string-syntax)
@@ -128,7 +128,7 @@ Name declarations apply globally, before and after the declaration, including wi
 
 The name `_`, called the _wildcard_, is always a [free name](#bindings). Every instance of `_` can be thought of as a unique name, so any assertions about the values of a particular `_` don't restrict the values of other `_`s.
 
-# Data types
+# Fundamental data types
 
 There are eight fundamental types of objects: numbers, booleans, symbols, sets, arrows, tags, tuples and null.
 
@@ -140,7 +140,7 @@ Numbers, initially anyway, comprise integers (probably longs or bigints) and flo
 
 The names `Num` and `Int` are defined to be the set of all numbers and the set of integers. `Int ⊂ Num`.
 
-There is a numeric value `∞` (also named `inf`) representing the cardinality of infinite sets. In Timeless all infinite sets are considered to have the same cardinality. E.g. `size Any = ∞`. `∞` is greater than all other numbers. `∞` is in the sets `Int` and `Num`.
+There is a numeric value `∞` (also named `infinity`) representing the cardinality of infinite sets. In Timeless all infinite sets are considered to have the same cardinality. E.g. `size Any = ∞`. `∞` is greater than all other numbers. `∞` is in the sets `Int` and `Num`.
 
 ### Number syntax
 
@@ -716,7 +716,7 @@ For reference, the Unicode code points of all the non-ASCII characters in Timele
 
 ASCII equivalents of the non-ASCII characters are also given, which are accepted by the Timeless compiler.
 
-Non-ASCII equivalents of `->` or `-->` are not listed, because a font with ligatures, such as Fira Code, seems to produce better looking arrows.
+Glyphs for the arrows and inequalities can also be produced from their ASCII equivalents using a font with ligatures, such as Fira Code. The Fira Code ligatures for the arrows seem to look better than their non-ASCII equivalents.
 
 <table>
   <tr>
@@ -790,8 +790,23 @@ Non-ASCII equivalents of `->` or `-->` are not listed, because a font with ligat
     <td><code>&gt;&gt;</code></td>
   </tr>
   <tr>
+    <td><code>→</code></td>
+    <td>U+2192</td>
+    <td><code>-&gt;</code></td>
+  </tr>
+  <tr>
+    <td><code>⇒</code></td>
+    <td>U+21D2</td>
+    <td><code>=&gt;</code></td>
+  </tr>
+  <tr>
+    <td><code>⟶</code></td>
+    <td>U+27F6</td>
+    <td><code>--&gt;</code></td>
+  </tr>
+  <tr>
     <td><code>∞</code></td>
     <td>U+221E</td>
-    <td><code>inf</code></td>
+    <td><code>infinity</code></td>
   </tr>
 </table>
