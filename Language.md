@@ -20,21 +20,18 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Symbols](#symbols)
     * [Symbol syntax](#symbol-syntax)
     * [Quoting expressions](#quoting-expressions)
+  * [Sets](#sets)
   * [Arrows](#arrows)
   * [Tags](#tags)
-  * [Sets](#sets)
   * [Tuples](#tuples)
+    * [Tuple syntax](#tuple-syntax)
   * [Null](#null)
 * [Functions](#functions)
 * [Sequences](#sequences)
-* [Strings](#strings)
-* [Syntax](#syntax)
-  * [Arrow syntax](#arrow-syntax)
-  * [Tag syntax](#tag-syntax)
-  * [String syntax](#string-syntax)
   * [Sequence syntax](#sequence-syntax)
+* [Strings](#strings)
+  * [String syntax](#string-syntax)
   * [Range syntax](#range-syntax)
-  * [Tuple syntax](#tuple-syntax)
   * [Sequence and tuple sections](#sequence-and-tuple-sections)
   * [Set syntax](#comprehension-syntax)
   * [Bare expression](#bare-expression)
@@ -204,9 +201,11 @@ Sets can be applied. A set `S` applied to `x` yields all the values of applying 
 
 ## Arrows
 
-An arrow is a pair, similar to a tuple of arity two, but not a tuple, which maps one object to one other object. Arrows can be applied. The arrow `a->b` applied to `a` is `b`, applied to anything else is `null`.
+An arrow is a pair, similar to a tuple of arity two, but not a tuple, which maps one object to one other object. Arrows can be applied. The arrow `a -> b` applied to `a` is `b`, applied to anything else is `null`.
 
 Two arrows are equal if both their left and right sides are equal.
+
+The `->` operation yields arrows. The left and right sides can be any expression, including `null`.
 
 ## Tags
 
@@ -216,9 +215,27 @@ Two tags are equal if both their left and right sides are equal.
 
 Tags are used to make objects distinct, i.e. unequal, that wouldn't otherwise be.
 
-## Functions
+The `;` operation yields tags, with a symbol-valued expression on the left side and any expression on the right side.
 
-All sets in Timeless can be applied, and thus are functions, but when we use the word "function" in this document, we're usually referring to a set whose domain is non-empty. This includes sets containing at least one arrow, sets containing such functions, and tags containing such functions. Note that the sets `{a->b,0}` and `{{{a->b}}}` are "functions" according to this definition, as their domain is `{a}`.
+## Tuples
+
+Tuples are an alternative to sequences for containing multiple objects in a given order. There are no singleton or empty tuples.
+
+The set `Set` includes tuples of sets, which are equal to products of sets, i.e. sets of tuples. E.g., `({1,2}, {3,4}) = {(1,3), (1,4), (2,3), (2,4)}`.
+
+### Tuple syntax
+
+The literal syntax for tuples is <code>( &lt;<i>expr</i>&gt; <i>(</i>, &lt;<i>expr</i>&gt;<i>)</i>&#x207a; )</code>. There are no singleton or empty tuples, thus <code>( &lt;<i>expr</i>&gt; )</code> is not a tuple and `()` is not legal syntax.
+
+## Null
+
+`null` is an object distinct from all other object types. `null` is primarily used to indicate that an application of an arrow failed to match the left side of the arrow.
+
+`null` is a member of the set `Any`.
+
+# Functions
+
+All sets in Timeless can be applied, and thus are functions, but when we use the word "function" in this document, we're usually referring to a set whose domain is non-empty. This includes sets containing at least one arrow, sets containing such functions, and tags containing such functions. Note that the sets `{a -> b,0}` and `{{{a -> b}}}` are "functions" according to this definition, as their domain is `{a}`.
 
 There is no predefined set of such functions, because excluding sets whose domain is empty wouldn't be very useful.
 
@@ -228,40 +245,21 @@ Functions in Timeless may be multivalued, i.e. a function may map an object in i
 
 Timeless functions play the roles that in other languages are played by two distinct types: lambdas (first class functions) and dictionaries (associative arrays).
 
-## Sequences
+# Sequences
 
 Sequences are functions that map the natural numbers, or the first `n` natural numbers, to a single object for each.
 
 Sequences can be applied in the same way as other functions. `Dm` and `Im` apply to sequences in the same way they apply to other functions.
 
-## Strings
+## Sequence syntax
+
+The literal syntax for sequences, other than ranges, is <code>[ &lt;<i>expr</i>&gt; <i>(</i>, &lt;<i>expr</i>&gt;<i>)</i>* ]</code> or `[]`.
+
+# Strings
 
 Strings are tags, where the left side is the symbol `'Str` and the right side is a sequence of non-negative integers that are in the set of valid Unicode codepoints.
 
 Strings are considered functions and can be applied in the same way as other functions. `Dm` and `Im` apply to strings in the same way they apply to other functions.
-
-## Tuples
-
-Tuples are an alternative to sequences for containing multiple objects in a given order. There are no singleton or empty tuples.
-
-The set `Set` includes tuples of sets, which are equal to products of sets, i.e. sets of tuples. E.g., `({1,2}, {3,4}) = {(1,3), (1,4), (2,3), (2,4)}`.
-
-## Null
-
-`null` is an object distinct from all other object types. `null` is primarily used to indicate that an application of an arrow failed to match the left side of the arrow.
-
-`null` is a member of the set `Any`.
-
-# Syntax
-
-
-## Arrow syntax
-
-A `->` operation yields arrows. The left and right sides can be any expression, including `null`.
-
-## Tag syntax
-
-A `;` operation yields tags, with a symbol-valued expression on the left side and any expression on the right side.
 
 ## String syntax
 
@@ -277,10 +275,6 @@ There is no special Unicode escape sequence for string literals because Timeless
 
 There is no literal syntax for individual characters that are not in strings, partly because they are just integers, and partly because there are simple alternatives to such literals and reserving a delimiter for this purpose would make it unavailable for use as an operator name. The character _A_ can be denoted as simply the number 65, or as `"A" 0`, since `"A"` is a function with domain `{0}`. The set comprising the characters _A_, _B_, and _C_ can be denoted `{65, 66, 67}` or `Im "ABC"`.
 
-## Sequence syntax
-
-The literal syntax for sequences, other than ranges, is <code>[ &lt;<i>expr</i>&gt; <i>(</i>, &lt;<i>expr</i>&gt;<i>)</i>* ]</code> or `[]`.
-
 ## Range syntax
 
 Ranges of integers and floats can be written as in Haskell.
@@ -290,10 +284,6 @@ Some examples:
 - `[0..]` is the sequence of natural numbers
 - `[a..b]` is the sequence of numbers from `a` to `b` incrementing by one
 - `[2,4..11] = [2,4,6,8,10]`.
-
-## Tuple syntax
-
-The literal syntax for tuples is <code>( &lt;<i>expr</i>&gt; <i>(</i>, &lt;<i>expr</i>&gt;<i>)</i>&#x207a; )</code>. There are no singleton or empty tuples, thus <code>( &lt;<i>expr</i>&gt; )</code> is not a tuple and `()` is not legal syntax.
 
 ## Sequence and tuple sections
 
