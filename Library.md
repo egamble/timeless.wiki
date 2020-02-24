@@ -33,9 +33,9 @@ These are useful definitions of sets and functions that can be collected into a 
 ### Sets of integers
 
 ```
-Nat    = {(∈Int)≥0}
-PosInt = {(∈Int)>0}
-NegInt = {(∈Int)<0}
+Nat    = {(@Int)>=0}
+PosInt = {(@Int)>0}
+NegInt = {(@Int)<0}
 ```
 
 ### Set of arrows
@@ -53,7 +53,7 @@ Fn = SetOf Arr
 ### Set of tags
 
 ```
-Tag = {∈Sym ; _}
+Tag = {@Sym ; _}
 ```
 
 ### Set of booleans
@@ -71,17 +71,17 @@ Bool = {true, false}
 * `SeqOf Int` is the set of sequences with integer values
 
 ```
-SetOf = {S∈Set -> {⊂ S}}
+SetOf = {S@Set -> {⊂ S}}
 ```
 
 ```
-SeqOf = {S∈Set -> {s∈Seq | Im s ⊂ S}}
+SeqOf = {S@Set -> {s@Seq | Im s ⊂ S}}
 ```
 
 Alternatively:
 
 ```
-SeqOf = {S∈Set -> Seq ∩ Nat~>S)}
+SeqOf = {S@Set -> Seq <> Nat~>S)}
 ```
 
 ## Operators
@@ -105,12 +105,12 @@ SeqOf = {S∈Set -> Seq ∩ Nat~>S)}
 
 The restriction operator `=>` produces a set useful for restricting, by intersection, the domain and image of a function.
 
-`=>` is a cross product for arrows. `A=>B=>C` is equivalent to `{∈A->∈B->∈C}`.
+`=>` is a cross product for arrows. `A=>B=>C` is equivalent to `{@A->@B->@C}`.
 
 ```
 #opr 8 =>
 (=>) =
-{S∈Set -> T∈Set -> {∈S -> ∈T}}
+{S@Set -> T@Set -> {@S -> @T}}
 ```
 
 ### Set difference
@@ -119,17 +119,17 @@ The restriction operator `=>` produces a set useful for restricting, by intersec
 
 ```
 #opl 7 \
-(\) = Set=>Set=>Set ∩
-{A -> B -> {x∈A | x∉B}}
+(\) = Set=>Set=>Set <>
+{A -> B -> {x@A | x∉B}}
 ```
 
 ### Function composition
 
-`f ∘ g` is the composition of functions `f` and `g`. Thus `(f ∘ g) x` is equivalent to `f (g x)`. `∘` is right-associative.
+`f . g` is the composition of functions `f` and `g`. Thus `(f . g) x` is equivalent to `f (g x)`. `.` is right-associative.
 
 ```
-#opr 11 ∘
-(∘) = {f -> g -> x -> f (g x)}
+#opr 11 .
+(.) = {f -> g -> x -> f (g x)}
 ```
 
 ### Application operator
@@ -143,7 +143,7 @@ The restriction operator `=>` produces a set useful for restricting, by intersec
 
 ### Guard operator
 
-`x | P` is `x` if `P` is true, otherwise `null`. `|` is left-associative.
+`x | P` is `x` if `P` is true, otherwise `⊥`. `|` is left-associative.
 
 ```
 #opl 0 |
@@ -177,8 +177,8 @@ Note that comparison operations in the condition expression will only work if th
 
 ```
 if =
-{cond∈Bool -> then -> else -> then | cond,
-                           -> else | ¬cond}
+{cond@Bool -> then -> else -> then | cond,
+                           -> else | !cond}
 ```
 
 An equivalent definition:
@@ -194,7 +194,7 @@ if =
 It isn't necessary to explicitly constrain `p` and `q` to `Bool`.
 
 ```
-implies = {p -> q -> ¬p ∨ q}
+implies = {p -> q -> !p || q}
 ```
 
 ### Flip
@@ -230,7 +230,7 @@ second = {s->first(rest s)}
 ```
 
 ```
-take = Nat=>Seq=>Seq ∩
+take = Nat=>Seq=>Seq <>
 {0 -> _    -> [],
  n -> x:xs -> x:take(dec n)xs}
 ```
@@ -238,25 +238,25 @@ take = Nat=>Seq=>Seq ∩
 ### Higher order sequence functions
 
 ```
-map = Fn=>Seq=>Seq ∩
+map = Fn=>Seq=>Seq <>
 {_ -> []   -> [],
  f -> x:xs -> f x : map f xs}
 ```
 
 ```
-filter = Set=>Seq=>Seq ∩
+filter = Set=>Seq=>Seq <>
 {_ -> []   -> [],
- S -> x:xs -> x∈S?x:r:?r | r=filter S xs}
+ S -> x:xs -> x@S?x:r:?r | r=filter S xs}
 ```
 
 ```
-remove = Set=>Seq=>Seq ∩
+remove = Set=>Seq=>Seq <>
 {_ -> []   -> [],
- S -> x:xs -> x∈S?r:?x:r | r=remove S xs}
+ S -> x:xs -> x@S?r:?x:r | r=remove S xs}
 ```
 
 ```
-foldl = SetOf(Any=>Any=>Any)=>Any=>Seq=>Any ∩
+foldl = SetOf(Any=>Any=>Any)=>Any=>Seq=>Any <>
 {_ -> z -> []   -> z,
  f -> z -> x:xs -> foldl f (f z x) xs}
 
@@ -264,13 +264,13 @@ reduce = foldl
 ```
 
 ```
-foldr = SetOf(Any=>Any=>Any)=>Any=>Seq=>Any ∩
+foldr = SetOf(Any=>Any=>Any)=>Any=>Seq=>Any <>
 {_ -> z -> []   -> z,
  f -> z -> x:xs -> f x (foldr f z xs)}
 ```
 
 ```
-mapcat = SetOf(Any=>Seq)=>Seq=>Seq ∩
+mapcat = SetOf(Any=>Seq)=>Seq=>Seq <>
 {f -> s -> reduce(++) [] (map f s)}
 ```
 
@@ -282,15 +282,15 @@ The first two definitions use simple type assertions that cover all cases.
 
 ```
 zip =
-{a∈Seq -> b∈Seq
-  -> [] | a=[] ∨ b=[],
+{a@Seq -> b@Seq
+  -> [] | a=[] || b=[],
   -> (x,y): zip xs ys
   | a=x:xs
     b=y:ys}
 ```
 
 ```
-zip = Seq=>Seq=>Seq ∩
+zip = Seq=>Seq=>Seq <>
 {[]   -> _    -> [],
  _    -> []   -> [],
  x:xs -> y:ys -> (x,y): zip xs ys}
@@ -300,8 +300,8 @@ The next definition is an example of declaring a type only for the cases that ar
 
 ```
 zip =
-{[]   -> ∈Seq -> [],
- ∈Seq -> []   -> [],
+{[]   -> @Seq -> [],
+ @Seq -> []   -> [],
  x:xs -> y:ys -> (x,y): zip xs ys}
 ```
 

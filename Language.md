@@ -81,13 +81,13 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Numeric negation](#numeric-negation)
     * [Domain and image](#domain-and-image)
     * [Cardinality](#cardinality)
-* [Non-ASCII syntactic elements](#non-ascii-syntactic-elements)
+* [Non-ASCII equivalents](#non-ascii-equivalents)
 
 # Timeless source files
 
-Timeless source files, and input and output streams to Timeless programs, have UTF-8 encoding. Some predefined names in Timeless include non-ASCII Unicode characters, but can be written with alternative [ASCII equivalents](#non-ascii-syntactic-elements).
+Timeless source files, and input and output streams to Timeless programs, have UTF-8 encoding. Some predefined ASCII names in Timeless have predefined [non-ASCII equivalent names](#non-ascii-equivalents).
 
-A Timeless source file contains a single expression. A source file is executed by evaluating the expression. The value or values of that evaluation are the result of running the source code.
+A Timeless source file contains one or more boolean-valued expressions, each preceded by a guard operator (`|`).
 
 Initially, there will be many syntactically and semantically valid expressions that the Timeless interpreter (or compiler) can't evaluate. Over time, the interpreter/compiler will be improved, and more valid expressions will be evaluable.
 
@@ -95,7 +95,7 @@ Timeless source files have a `.tl` extension.
 
 ## Library files
 
-Library source files are included with an `#include <filepath>` directive. `#include` must be the first token on a line. The included file is inserted at the location of the directive. Included files can include other library files.
+Library source files are included with an `#include <filepath>` directive. `#include` must be the first token on a line. Included files can include other library files.
 
 Library files are typically written as a set of nested guard expressions without a leftmost value, e.g. `| a = f b | f = {...}`, so must be included after some expression that serves as the leftmost value.
 
@@ -151,9 +151,9 @@ Unlike `⊥`, `null` can be the element of a set, and can be in the domain or im
 
 Numbers, initially anyway, comprise integers (probably longs or bigints) and floats (probably doubles). For simplicity, a float and an integer with the same numerical value are considered equal in Timeless.
 
-The names `Num` and `Int` are defined to be the set of all numbers and the set of integers. `Int ⊂ Num`.
+The names `Num` and `Int` are defined to be the set of all numbers and the set of integers. `Int << Num`.
 
-There is a numeric value `∞` (also named `infinity`) representing the cardinality of infinite sets. In Timeless all infinite sets are considered to have the same cardinality. E.g. `size Any = ∞`. `∞` is greater than all other numbers. `∞` is in the sets `Int` and `Num`.
+There is a numeric value `infinity` representing the cardinality of infinite sets. In Timeless all infinite sets are considered to have the same cardinality. E.g. `size Any = infinity`. `infinity` is greater than all other numbers. `infinity` is in the sets `Int` and `Num`.
 
 ### Number syntax
 
@@ -349,11 +349,11 @@ Expressions propagate all their values to surrounding expressions. For example, 
 
 The values of an expression form a set and are thus theoretically unordered, but in practice, when multiple values are produced individually they are produced in a deterministic order. For example, the three values of `{s++_ -> s} "ab"` will always be produced in the order `""`, `"a"`, `"ab"`.
 
-If an outer expression produces multiple values for each value of an inner expression, all the outer values for each inner value are produced before the outer values for the next inner value. E.g., if `x∈{"ab","cd"}`, then the values of `{s++_ -> s} x` will be produced in the order `""`, `"a"`, `"ab"`, `""`, `"c"`, `"cd"`. Note that `""` is produced twice, despite the values theoretically forming a set. In many cases it would be inefficient or prohibitively difficult to avoid producing duplicate values.
+If an outer expression produces multiple values for each value of an inner expression, all the outer values for each inner value are produced before the outer values for the next inner value. E.g., if `x@{"ab","cd"}`, then the values of `{s++_ -> s} x` will be produced in the order `""`, `"a"`, `"ab"`, `""`, `"c"`, `"cd"`. Note that `""` is produced twice, despite the values theoretically forming a set. In many cases it would be inefficient or prohibitively difficult to avoid producing duplicate values.
 
-If `x∈Any` is asserted, then `x` has every object as a value.
+If `x@Any` is asserted, then `x` has every object as a value.
 
-If `x∈{}` is asserted, then the expression containing the assertion has the value `null`.
+If `x@{}` is asserted, then the expression containing the assertion has the value `null`.
 
 # Set literal semantics
 
@@ -373,7 +373,7 @@ The following list describes the _destructuring expressions_. When these express
 * sequence literals,
 * tuple literals,
 * comprehensions without guards and with single domain patterns that are atomic literals, i.e. literal numbers, booleans and strings,
-* operations of the form `f ∪ _`, where `f` is a destructuring comprehension,
+* operations of the form `f >< _`, where `f` is a destructuring comprehension,
 * `+ - * /` operations, where one side is a literal number,
 * unary `-`.
 
@@ -415,7 +415,7 @@ An operation, or a section of an operation, is called _bare_ if it isn't immedia
 
 # Embedded assertions
 
-An comparison operation using one of the predefined comparison operators, i.e. `= ≠ < > ≤ ≥ ∉ ∈ ⊂ ⊃`, or such a comparison operation omitting a left argument, is called an _embedded assertion_ and expanded (in place) into a guard operation, except in specific situations.
+An comparison operation using one of the predefined comparison operators, i.e. `= != < > <= >= !@ @ << >>`, or such a comparison operation omitting a left argument, is called an _embedded assertion_ and expanded (in place) into a guard operation, except in specific situations.
 
 Such an operation is not considered an embedded assertion, and is not expanded into a guard operation, when:
 - it's not bare, i.e. it's immediately surrounded by parentheses, or
@@ -438,32 +438,32 @@ Examples:
     <th>is equivalent to</th>
   </tr>
   <tr>
-    <td><code>{∈Int}</code></td>
-    <td><code>{n | n∈Int}</code></td>
+    <td><code>{@Int}</code></td>
+    <td><code>{n | n@Int}</code></td>
   </tr>
   <tr>
-    <td><code>{_∈Int}</code></td>
-    <td><code>{n | n∈Int}</code></td>
+    <td><code>{_@Int}</code></td>
+    <td><code>{n | n@Int}</code></td>
   </tr>
   <tr>
-    <td><code>{n∈Int -> inc n}</code></td>
-    <td><code>{n | n∈Int -> inc n}</code></td>
+    <td><code>{n@Int -> inc n}</code></td>
+    <td><code>{n | n@Int -> inc n}</code></td>
   </tr>
   <tr>
-    <td><code>{x -> x∈S}</code></td>
-    <td><code>{x -> x | x∈S}</code></td>
+    <td><code>{x -> x@S}</code></td>
+    <td><code>{x -> x | x@S}</code></td>
   </tr>
   <tr>
     <td><code>{x>0 -> -x}</code></td>
     <td><code>{x | x>0 -> -x}</code></td>
   </tr>
   <tr>
-    <td><code>{(a∈Str,b∈Str) -> a++b}</code></td>
-    <td><code>{(a,b) | a∈Str ∧ b∈Str -> a++b}</code></td>
+    <td><code>{(a@Str,b@Str) -> a++b}</code></td>
+    <td><code>{(a,b) | a@Str ∧ b@Str -> a++b}</code></td>
   </tr>
   <tr>
-    <td><code>{(a,b)∈(Str,Str) -> a++b}</code></td>
-    <td><code>{(a,b) | (a,b)∈(Str,Str) -> a++b}</code></td>
+    <td><code>{(a,b)@(Str,Str) -> a++b}</code></td>
+    <td><code>{(a,b) | (a,b)@(Str,Str) -> a++b}</code></td>
   </tr>
 </table>
 
@@ -547,27 +547,27 @@ These are the precedence levels and associativity of the predefined operators:
     <td>right</td>
   </tr>
   <tr>
-    <td><code>∩</code></td>
+    <td><code>&lt;&gt;</code></td>
     <td>7</td>
     <td>left</td>
   </tr>
   <tr>
-    <td><code>∪</code></td>
+    <td><code>&gt;&lt;</code></td>
     <td>6</td>
     <td>left</td>
   </tr>
   <tr>
-    <td><code>= ≠ &lt; &gt; ≤ ≥ ∈ ∉ ⊂ ⊃</code></td>
+    <td><code>= != &lt; &gt; &lt;= &gt;= @ !@ &lt;&lt; &gt;&gt;</code></td>
     <td>5</td>
     <td>non</td>
   </tr>
   <tr>
-    <td><code>∧</code></td>
+    <td><code>&amp;&amp;</code></td>
     <td>4</td>
     <td>right</td>
   </tr>
   <tr>
-    <td><code>∨</code></td>
+    <td><code>||</code></td>
     <td>3</td>
     <td>right</td>
   </tr>
@@ -598,7 +598,7 @@ There is no predefined set of all tuples, as there are no functions that operate
 
 ## Predefined operators
 
-The predefined operators (infix functions), are `* / + - : ++ ∩ ∪ = ≠ < > ≤ ≥ ∈ ∉ ⊂ ⊃ ∧ ∨ | -> ;`.
+The predefined operators (infix functions), are `* / + - : ++ <> >< = != < > <= >= @ !@ << >> && || | -> ;`.
 
 ### Cons
 
@@ -614,13 +614,13 @@ A non-string sequence can be concat'ed with a string, producing a string, as lon
 
 ### Union and intersection
 
-The arguments of the union and intersection operators, `∪` and `∩`, are two sets.
+The arguments of the union and intersection operators, `><` and `<>`, are two sets.
 
 #### Function restriction
 
-`∩` can be used to restrict the domain and image of a function. For example, `{n∈Int->foo n}` is equivalent to `{∈Int->∈Any} ∩ {n->foo n}`.
+`<>` can be used to restrict the domain and image of a function. For example, `{n@Int->foo n}` is equivalent to `{@Int->@Any} <> {n->foo n}`.
 
-`∩` can also be used to restrict the domains and image of a curried function. For example, `{n ∈Int -> p ∈Bool -> (foo n p) ∈Int}` is equivalent to `{∈Int->∈Bool->∈Int} ∩ {n -> p -> foo n p}`.
+`<>` can also be used to restrict the domains and image of a curried function. For example, `{n @Int -> p @Bool -> (foo n p) @Int}` is equivalent to `{@Int->@Bool->@Int} <> {n -> p -> foo n p}`.
 
 ### Arrow operator
 
@@ -648,19 +648,19 @@ Functions with identical domains and images and mappings are not necessarily equ
 
 ### Numeric comparison
 
-The numeric and equality comparison operators `= ≠ < > ≤ ≥` can be chained. For example, `a ≤ b = c < d` is equivalent to `a ≤ b ∧ b = c ∧ c < d`.
+The numeric and equality comparison operators `= != < > <= >=` can be chained. For example, `a <= b = c < d` is equivalent to `a <= b ∧ b = c ∧ c < d`.
 
 ### Set comparison
 
-`∈`, `∉`, `⊂` and `⊃` are _member of_, _not member of_, _subset of_ and _superset of_.
+`@`, `!@`, `<<` and `>>` are _member of_, _not member of_, _subset of_ and _superset of_.
 
-The right side of `∈` and `∉`, and each side of `⊂` and `⊃`, must be a set. Tuples of sets are considered Cartesian products of sets, which enables assertions such as `(n,s) ∈ (Int,Str)`.
+The right side of `@` and `!@`, and each side of `<<` and `⊃`, must be a set. Tuples of sets are considered Cartesian products of sets, which enables assertions such as `(n,s) @ (Int,Str)`.
 
-Evaluation of `⊂` and `⊃` operations is handled differently for different kinds of sets, e.g. predefined sets, sets of constants, power sets, etc.
+Evaluation of `<<` and `>>` operations is handled differently for different kinds of sets, e.g. predefined sets, sets of constants, power sets, etc.
 
 ### Boolean operators
 
-`∧`, `∨` apply only to booleans.
+`∧`, `||` apply only to booleans.
 
 ## Predefined functions
 
@@ -672,13 +672,13 @@ There is a prefix unary function `-` (numeric negation) which can be distinguish
 
 `Dm` returns the domain set of a function. `Im` returns the image set of a function, meaning the image of the domain through the function. Some expressions involving `Dm` and `Im` won't be understandable to the compiler.
 
-`Dm` can be applied to any set, returning the union of `Dm` applied to each element. `Dm` applied to an arrow is a singleton set of the left side of the arrow. `Dm` applied to anything other than a set or arrow is `null`. Similarly for `Im`.
+`Dm` or `Im` applied to an arrow is a singleton set of the left or right side of the arrow.
 
 `Dm` and `Im` can be applied to sequences, including strings. The image of a sequence is exactly the elements of the sequence.
 
-The domain of a comprehension <code>{&lt;<i>pattern1</i>&gt; -> &lt;<i>pattern2</i>&gt; | &lt;<i>guard</i>&gt;}</code> is entirely specified by <code>&lt;<i>pattern1</i>&gt;</code>, including its embedded assertions, whereas the image is entirely specified by <code>&lt;<i>pattern2</i>&gt;</code> and <code>&lt;<i>guard</i>&gt;</code>.
+`Dm` and `Im` applied to anything other than a function (or tagged function) or arrow (or tagged arrow) is `⊥`.
 
-One way to express the image of a set `S` under a function `f` is `Im(f ∩ S=>Any)`.
+One way to express the image of a set `S` under a function `f` is `Im(f <> S=>Any)`.
 
 Examples:
 
@@ -690,107 +690,105 @@ Examples:
 
 ### Cardinality
 
-`size` applied to a set gives the cardinality of the set as an integer. `size` of a set with infinite cardinality is `∞`. The compiler will not always be able to determine cardinality.
+`size` applied to a set gives the cardinality of the set as an integer. `size` of a set with infinite cardinality is `infinity`. The compiler will not always be able to determine cardinality.
 
 `size` applied to a tag yields `size` applied to the right-hand value of the tag.
 
-# Non-ASCII syntactic elements
+# Non-ASCII equivalents
 
-For reference, the Unicode code points of all the non-ASCII characters in Timeless syntax are given below.
-
-ASCII equivalents of the non-ASCII characters are also given, which are accepted by the Timeless compiler.
+Several operators, and the name `infinity`, have predefined non-ASCII equivalents. The table below lists these equivalent names, and their Unicode codepoints.
 
 Glyphs for the arrows and inequalities can also be produced from their ASCII equivalents using a font with ligatures, such as Fira Code. The Fira Code ligatures for the arrows seem to look better than their non-ASCII equivalents.
 
 <table>
   <tr>
-    <th>character</th>
-    <th>code point</th>
-    <th>ASCII equivalent</th>
+    <th>ASCII name</th>
+    <th>Non-ASCII name</th>
+    <th>Codepoint</th>
   </tr>
   <tr>
+    <td><code>.</code></td>
     <td><code>∘</code></td>
     <td>U+2218</td>
-    <td><code>.</code></td>
   </tr>
   <tr>
+    <td><code>&lt;&gt;</code></td>
     <td><code>∩</code></td>
     <td>U+2229</td>
-    <td><code>&lt;&gt;</code></td>
   </tr>
   <tr>
+    <td><code>&gt;&lt;</code></td>
     <td><code>∪</code></td>
     <td>U+222A</td>
-    <td><code>&gt;&lt;</code></td>
   </tr>
   <tr>
+    <td><code>&amp;&amp;</code></td>
     <td><code>∧</code></td>
     <td>U+2227</td>
-    <td><code>&amp;&amp;</code></td>
   </tr>
   <tr>
+    <td><code>||</code></td>
     <td><code>∨</code></td>
     <td>U+2228</td>
-    <td><code>||</code></td>
   </tr>
   <tr>
+    <td><code>!</code></td>
     <td><code>¬</code></td>
     <td>U+00AC</td>
-    <td><code>!</code></td>
   </tr>
   <tr>
+    <td><code>!=</code></td>
     <td><code>≠</code></td>
     <td>U+2260</td>
-    <td><code>!=</code></td>
   </tr>
   <tr>
+    <td><code>&lt;=</code></td>
     <td><code>≤</code></td>
     <td>U+2264</td>
-    <td><code>&lt;=</code></td>
   </tr>
   <tr>
+    <td><code>&gt;=</code></td>
     <td><code>≥</code></td>
     <td>U+2265</td>
-    <td><code>&gt;=</code></td>
   </tr>
   <tr>
+    <td><code>@</code></td>
     <td><code>∈</code></td>
     <td>U+2208</td>
-    <td><code>@</code></td>
   </tr>
   <tr>
+    <td><code>!@</code></td>
     <td><code>∉</code></td>
     <td>U+2209</td>
-    <td><code>!@</code></td>
   </tr>
   <tr>
+    <td><code>&lt;&lt;</code></td>
     <td><code>⊂</code></td>
     <td>U+2282</td>
-    <td><code>&lt;&lt;</code></td>
   </tr>
   <tr>
+    <td><code>&gt;&gt;</code></td>
     <td><code>⊃</code></td>
     <td>U+2283</td>
-    <td><code>&gt;&gt;</code></td>
   </tr>
   <tr>
+    <td><code>-&gt;</code></td>
     <td><code>→</code></td>
     <td>U+2192</td>
-    <td><code>-&gt;</code></td>
   </tr>
   <tr>
+    <td><code>=&gt;</code></td>
     <td><code>⇒</code></td>
     <td>U+21D2</td>
-    <td><code>=&gt;</code></td>
   </tr>
   <tr>
+    <td><code>--&gt;</code></td>
     <td><code>⟶</code></td>
     <td>U+27F6</td>
-    <td><code>--&gt;</code></td>
   </tr>
   <tr>
+    <td><code>infinity</code></td>
     <td><code>∞</code></td>
     <td>U+221E</td>
-    <td><code>infinity</code></td>
   </tr>
 </table>
