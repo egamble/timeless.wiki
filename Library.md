@@ -1,4 +1,4 @@
-These are useful definitions of sets and functions that can be collected into a library file to be concatenated with other source files before loading.
+These are useful definitions of sets and functions that can be collected into a standard library file.
 
 ## Table of Contents
 
@@ -107,8 +107,10 @@ The restriction operator `=>` produces a set useful for restricting, by intersec
 
 `=>` is a cross product for arrows. `A=>B=>C` is equivalent to `{@A->@B->@C}`.
 
+One way to express the image of a set `S` under a function `f` is `Im(f <> S=>Any)`.
+
 ```
-#opr 8 =>
+#opa 8 =>
 (=>) =
 {S@Set -> T@Set -> {@S -> @T}}
 ```
@@ -144,6 +146,8 @@ The restriction operator `=>` produces a set useful for restricting, by intersec
 ### Guard operator
 
 `x | P` is `x` if `P` is true, otherwise `⊥`. `|` is left-associative.
+
+The right-hand expression in a guard operation is called an _assertion_.
 
 ```
 #opl 0 |
