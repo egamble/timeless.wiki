@@ -107,7 +107,7 @@ The restriction operator `=>` produces a set useful for restricting, by intersec
 
 `=>` is a cross product for arrows. `A=>B=>C` is equivalent to `{@A->@B->@C}`.
 
-`=>` is associative, both right and left associatve.
+`=>` is associative.
 
 One way to express the image of a set `S` under a function `f` is `Im(f <> S=>Any)`.
 
