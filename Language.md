@@ -195,7 +195,9 @@ The `;` operation yields tags, with a symbol-valued expression on the left side 
 
 An arrow is a pair, similar to a tuple of arity two, but not a tuple, which maps one object to one other object. Arrows can be applied. The arrow `a -> b` applied to `a` is `b`, applied to anything else yields no value.
 
-Tags of arrows can also be applied. The set `Arr` contains arrows and tags of arrows.
+Tags of arrows can also be applied.
+
+The set `Arr` contains only arrows, not tags of arrows.
 
 Two arrows are equal if both their left and right sides are equal.
 
@@ -243,13 +245,15 @@ The literal syntax for sets is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>cl
 
 ## Functions
 
-A _function_ is a set (or a tagged set) that contains only arrows (or tagged arrows) or functions (or tagged functions). A set containing anything else, such as numbers, symbols, etc., is not a function, even if it also contains arrows or functions. The empty set is a function.
+A _function_ is a set that contains only arrows (or tagged arrows) or functions (or tagged functions). A set containing anything else, such as numbers, symbols, etc., is not a function, even if it also contains arrows or functions. The empty set is a function.
 
-`Fn` is the set of functions.
+A function or tagged function can be applied.
+
+The set `Fn` contains only functions, not tagged functions, or arrows, or tagged arrows.
 
 Functions have only one argument. Higher arity functions are represented by functions returning functions (i.e. currying). A curried function is often referred to as a higher arity function, but this is only a shorthand way of saying the function is curried.
 
-There are two main reasons for including sets of functions in the definition of _function_, rather than restricting the definition to only sets of arrows:
+There are two main reasons for allowing _functions_ to contain functions, not just arrows:
 
 1. A curried function may have either functions or arrows as values, so making a partial function from such a curried function might result in either a set of arrows or a set of functions. For example, a curried function `{ a -> b -> c}` could also be written `{ a -> { b -> c}}`, so its partial function could be `{ b -> c }` or `{{ b -> c }}`. Either way, the partial function should work the same way.
 
@@ -266,6 +270,8 @@ Sequences are functions that map the natural numbers, or the first `n` natural n
 Sequences can be applied in the same way as other functions. `Dm` and `Im` apply to sequences in the same way they apply to other functions.
 
 If any of the element expressions in a sequence literal have no values, the sequence literal has no values.
+
+The set `Seq` contains only sequences, not tags of sequences.
 
 ### Sequence syntax
 
@@ -285,7 +291,7 @@ Some examples:
 
 Strings are tags, where the left side is the symbol `'Str` and the right side is a sequence of non-negative integers that are in the set of valid Unicode codepoints.
 
-Strings are functions and can be applied in the same way as other functions. `Dm` and `Im` apply to strings in the same way they apply to other functions.
+Strings can be applied, as can any tagged function. `Dm` and `Im` apply to strings.
 
 ### String syntax
 
@@ -435,11 +441,11 @@ Inspired by Haskell, a name can be declared to have operator (infix) syntax with
 
 <code>#op &lt;<i>precedence level</i>&gt; <i>(</i> &lt;<i>name</i>&gt; <i>)</i>+ </code>.
 
-Similarly, `#opl` and `#opr` declare left- and right-associative infix names.
+Similarly, `#opa`, `#opl` and `#opr` declare associative, left- and right-associative infix names.
 
 The names in the declaration may be separated with either spaces or tabs.
 
-`#op<|l|r>` must be the first token on a line. It is an error for a predefined name to appear in an `#op<|l|r>` declaration.
+`#op<|a|l|r>` must be the first token on a line. It is an error for a predefined name to appear in an `#op<|a|l|r>` declaration.
 
 A name declared to be an operator must be surrounded by parens where it is defined. E.g. if `%` is declared to be an operator, `%` must be defined with an assertion `(%) = ...`.
 

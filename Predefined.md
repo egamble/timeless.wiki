@@ -110,7 +110,11 @@ There is a prefix unary function `-` (numeric negation) which can be distinguish
 
 ### Domain and image
 
-`Dm` returns the domain set of a function. `Im` returns the image set of a function, meaning the image of the domain through the function. Some expressions involving `Dm` and `Im` won't be understandable to the compiler.
+`Dm` returns the domain set of a function or arrow. `Im` returns the image set of a function or arrow, meaning the image of the domain through the function/arrow. `Dm`/`Im` of a function `f` is the union of the `Dm`/`Im` of the elements of the set `f`.
+
+Some well-formed expressions involving `Dm` and `Im` won't be understandable to the compiler.
+
+`Dm`/`Im` can be applied to functions, tagged functions, arrows, and tagged arrows.
 
 `Dm` or `Im` applied to an arrow is a singleton set of the left or right side of the arrow.
 
@@ -145,7 +149,7 @@ These are the precedence levels and associativity of the predefined operators:
   <tr>
     <td><code>*</code></td>
     <td>10</td>
-    <td>left</td>
+    <td>assoc</td>
   </tr>
   <tr>
     <td><code>/</code></td>
@@ -155,7 +159,7 @@ These are the precedence levels and associativity of the predefined operators:
   <tr>
     <td><code>+</code></td>
     <td>9</td>
-    <td>left</td>
+    <td>assoc</td>
   </tr>
   <tr>
     <td><code>-</code></td>
@@ -175,17 +179,17 @@ These are the precedence levels and associativity of the predefined operators:
   <tr>
     <td><code>++</code></td>
     <td>8</td>
-    <td>right</td>
+    <td>assoc</td>
   </tr>
   <tr>
     <td><code>∩</code></td>
     <td>7</td>
-    <td>left</td>
+    <td>assoc</td>
   </tr>
   <tr>
     <td><code>∪</code></td>
     <td>6</td>
-    <td>left</td>
+    <td>assoc</td>
   </tr>
   <tr>
     <td><code>= ≠ &lt; &gt; ≤ ≥ ∈ ∉ ⊂ ⊃</code></td>
@@ -195,12 +199,12 @@ These are the precedence levels and associativity of the predefined operators:
   <tr>
     <td><code>∧</code></td>
     <td>4</td>
-    <td>right</td>
+    <td>assoc</td>
   </tr>
   <tr>
     <td><code>∨</code></td>
     <td>3</td>
-    <td>right</td>
+    <td>assoc</td>
   </tr>
   <tr>
     <td><code>-></code></td>
