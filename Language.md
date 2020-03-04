@@ -351,7 +351,9 @@ TODO: ...
 
 #### Destructuring expressions
 
-In practice, the compiler won't know how to restrict names used within some complicated expressions. The expressions on the left side of arrows that are guaranteed to successfully restrict their names are the following _destructuring expressions_. When these expressions are used in a pattern, or on either side of an `=` operation in a guard, the compiler is guaranteed to successfully restrict names used within them.
+In practice, the compiler won't always know how to bind the free names of some complicated expressions.
+
+Expressions in the following list are called _destructuring expressions_. The compiler is guaranteed to successfully bind free names in destructuring expressions.
 
 * `:`, `++`, `->` and `;` operations,
 * sequence literals,
