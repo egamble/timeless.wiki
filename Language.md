@@ -40,6 +40,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
 
 * [Evaluation](#evaluation)
   * [Multiple values](#multiple-values)
+    * [Order of multiple values](#order-of-multiple-values)
   * [Bindings](#bindings)
   * [Set literal semantics](#set-literal-semantics)
   * [Destructuring expressions](#destructuring-expressions)
@@ -306,39 +307,45 @@ Initially, there will be many syntactically and semantically valid expressions t
 
 ## Multiple values
 
-Expressions have one or more values.
+Expressions have zero or more values.
 
 Expressions propagate all their values to surrounding expressions. For example, if `x` has the two values `1` and `2`, then `x+1` has the two values `2` and `3`.
-
-The values of an expression are theoretically unordered, but in practice, when multiple values are produced individually they are produced in a deterministic order. For example, the three values of `{s++_ -> s} "ab"` will always be produced in the order `""`, `"a"`, `"ab"`.
-
-If an outer expression produces multiple values for each value of an inner expression, all the outer values for each inner value are produced before the outer values for the next inner value. E.g., if `x∈{"ab","cd"}`, then the values of `{s++_ -> s} x` will be produced in the order `""`, `"a"`, `"ab"`, `""`, `"c"`, `"cd"`. Note that `""` is produced twice, despite the values theoretically forming a set. In many cases it would be inefficient or prohibitively difficult to avoid producing duplicate values.
 
 If `x∈Any` is asserted, then `x` has every object as a value.
 
 If `x∈{}` is asserted, then `x` has no values.
 
+### Order of multiple values
+
+The values of an expression are theoretically unordered, but in practice, when multiple values are produced individually they are produced in a deterministic order. For example, the three values of `{s++_ -> s} "ab"` will always be produced in the order `""`, `"a"`, `"ab"`.
+
+If an outer expression produces multiple values for each value of an inner expression, all the outer values for each inner value are produced before the outer values for the next inner value. E.g., if `x∈{"ab","cd"}`, then the values of `{s++_ -> s} x` will be produced in the order `""`, `"a"`, `"ab"`, `""`, `"c"`, `"cd"`. Note that `""` is produced twice, despite the values theoretically forming a set. In many cases it would be inefficient or prohibitively difficult to avoid producing duplicate values.
+
 ## Bindings
 
-TODO: Free names at the top level and in each clause of a set literal...
+The top level of a program is considered to be a single expression, which is composed of nested guard expressions. The leftmost subexpression of the guard expressions is missing at compile time, but will be supplied at runtime.
 
-Names are bound to all objects unless they are restricted by assertions. Assertions at the top level restrict names globally. Assertions within comprehensions restrict only within their [local context](#local-context).
+A _binding context_ is either the top level context or a clause within a set literal, both of which consist of a single expression. When discussing a given binding context, i.e. the _current context_, the term _inner context_ means a clause of a set literal within the current context, and the term _outer context_ means the binding context immediately surrounding the current context.
 
-An assertion within a comprehension can further restrict a name, in the local context, that has already been restricted in a surrounding context or at top level. In a sense, all names have global scope, but can become progressively more restricted in inner contexts.
+A _free name_ of the current context is a name that is found in the current context but not in an outer context, and is not _only_ found in inner contexts.
+
+The group of free names in a given context is bound to every combination of values (for each free name) such that the context's expression has one or more values. If there is no combination of values for the free names that makes the context's expression have a value, the expression has no values.
 
 ## Set literal semantics
 
-A clause expression in a set literal has all the values produced by setting all the unbound names in the clause to every value in `Any`.
+Each clause in a set literal is a separate binding context. A clause is an inner context from the perspective of its outer context, i.e. the binding context surrounding the set literal containing the clause.
 
-There is no semantic difference between an embedded assertion in a pattern, and the same assertion appearing instead in the guard(s) surrounding the pattern.
+A clause's expression has all the values from every combination of values (from `Any`) for its free names. All the values of the expression become elements of the set, along with all the values of the other clauses in the set literal. If a clause has no values for any combination of values of its free names, the clause contributes no elements to the set.
 
-Assertions in a clause always apply only to that clause, not to other clauses in the same comprehension.
+A particular combination of values, one value for each of the free names of a clause, could produce multiple values for the clause's expression.
 
-In practice, the compiler won't know how to restrict names used within some complicated patterns. In some cases, the name can successfully be used within the domain pattern, but the compiler won't know how to use the restricted name in some other expression in the local context. The expressions that are guaranteed to successfully restrict their names are the [destructuring expressions](#destructuring-expressions).
+### Evaluating function applications
 
-## Destructuring expressions
+TODO: ...
 
-The following list describes the _destructuring expressions_. When these expressions are used in a pattern, or on either side of an `=` operation in a guard, the compiler is guaranteed to successfully restrict names used within them.
+#### Destructuring expressions
+
+In practice, the compiler won't know how to restrict names used within some complicated expressions. The expressions on the left side of arrows that are guaranteed to successfully restrict their names are the following _destructuring expressions_. When these expressions are used in a pattern, or on either side of an `=` operation in a guard, the compiler is guaranteed to successfully restrict names used within them.
 
 * `:`, `++`, `->` and `;` operations,
 * sequence literals,
