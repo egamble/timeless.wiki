@@ -259,7 +259,7 @@ The domain/image sets of a function are unions of the domain/image sets of its e
 
 ### Function syntax
 
-A _function literal_ is a set literal that satifies the definition of _function_.
+A _function literal_ is a set literal that satisfies the definition of _function_.
 
 ## Sequences
 
