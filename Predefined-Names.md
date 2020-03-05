@@ -27,7 +27,7 @@ Predefined names are built in to the Timeless language, i.e. they are not themse
 
 Some predefined functions and operators in Timeless have both [ASCII and non-ASCII names](#ascii-and-non-ascii-equivalents).
 
-Some useful definitions that are not built in to the language are [here](Library).
+Some useful definitions that are not built in to the language are in the [standard library](Standard-library).
 
 ## Predefined sets
 

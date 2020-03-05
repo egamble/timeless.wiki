@@ -56,8 +56,8 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Clause prefix copying](#clause-prefix-copying)
   * [Embedded assertions](#embedded-assertions)
   * [Comparison chains](#comparison-chains)
-* [Predefined names](Predefined-Names)
-* [Standard library](Standard-Library)
+* [Predefined names](Predefined-names)
+* [Standard library](Standard-library)
 
 # Timeless source files
 
@@ -69,7 +69,7 @@ A source file thus consists of alternating guard operators `|` and boolean expre
 
 Timeless source files have a `.tl` extension.
 
-Some examples of Timeless code are the [standard library](Standard-Library) and [other examples](Examples).
+Some examples of Timeless code are the [standard library](Standard-library) and [other examples](Examples).
 
 ## Included files
 
