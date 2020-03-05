@@ -1,6 +1,6 @@
 Welcome to the Timeless wiki!
 
-* [Language specification](Language)
+* [Language specification](LanguageDescription)
 * [Predefined names](PredefinedNames)
 * [Standard library](StandardLibrary)
 * [Examples](Examples)
