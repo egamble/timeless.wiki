@@ -7,16 +7,13 @@ Type checking in Timeless is dynamic because types are specified with assertions
 # Table of contents
 
 * [Table of contents](#table-of-contents)
-
 * [Timeless source files](#timeless-source-files)
   * [Library files](#library-files)
   * [Comments](#comments)
-
 * [Names](#names)
   * [Whitespace](#whitespace)
   * [Name declarations](#name-declarations)
   * [Wildcard](#wildcard)
-
 * [Data types](#data-types)
   * [Numbers](#numbers)
     * [Number syntax](#number-syntax)
@@ -32,46 +29,41 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Sets](#sets)
     * [Set syntax](#set-syntax)
   * [Functions](#functions)
+    * [Function syntax](#function-syntax)
   * [Sequences](#sequences)
     * [Sequence syntax](#sequence-syntax)
     * [Range syntax](#range-syntax)
   * [Strings](#strings)
     * [String syntax](#string-syntax)
-
 * [Evaluation](#evaluation)
   * [Multiple values](#multiple-values)
     * [Order of multiple values](#order-of-multiple-values)
   * [Bindings](#bindings)
   * [Set literal semantics](#set-literal-semantics)
   * [Destructuring expressions](#destructuring-expressions)
-
 * [Application](#application)
   * [Application syntax](#application-syntax)
   * [Application semantics](#application-semantics)
   * [Application to multiple values](#application-to-multiple-values)
-
 * [Operators](#operators)
-  * [Operator syntax](#operator-syntax)
   * [Using operators as prefix functions](#using-operators-as-prefix-functions)
-  * [Bare expression](#bare-expression)
   * [Operator sections](#operator-sections)
   * [User-defined operators](#user-defined-operators)
-  * [Sequence and tuple sections](#sequence-and-tuple-sections)
-
+* [Sequence and tuple sections](#sequence-and-tuple-sections)
 * [Convenience syntax](#convenience-syntax)
   * [Clause prefix copying](#clause-prefix-copying)
   * [Embedded assertions](#embedded-assertions)
   * [Comparison chains](#comparison-chains)
-
 * [Predefined names](Predefined)
-
 * [Standard library](Library)
 
 # Timeless source files
 
 Timeless source files, and input and output streams to Timeless programs, have UTF-8 encoding.
 
-A Timeless source file contains one or more nested guard expressions without a leftmost value, e.g. `| a = f b | b ∈ Int`.
+A Timeless source file, at top level, consists of one or more nested guard operations without a leftmost expression, e.g. `| a = f b | b ∈ Int`. A leftmost expression will be supplied at runtime, resulting in a single top-level expression, consisting of nested guard operations. Running the program is equivalent to evaluating the single top-level expression.
+
+A source file thus consists of alternating guard operators `|` and boolean expressions, called _assertions_.
 
 Timeless source files have a `.tl` extension.
 
@@ -247,6 +239,8 @@ The literal syntax for sets is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>cl
 
 A _function_ is a set that contains only arrows (or tagged arrows) or functions (or tagged functions). A set containing anything else, such as numbers, symbols, etc., is not a function, even if it also contains arrows or functions. The empty set is a function.
 
+Timeless functions play the roles that in other languages are played by two distinct types: lambdas (first class functions) and dictionaries (associative arrays).
+
 A function or tagged function can be applied.
 
 The set `Fn` contains only functions, not tagged functions, or arrows, or tagged arrows.
@@ -261,7 +255,11 @@ There are two main reasons for allowing _functions_ to contain functions, not ju
 
 Functions in Timeless may be multivalued, i.e. a function may map an object in its domain to more than one object in its image. An example of a multivalued function is: `{ s ++ _ -> s}`.
 
-Timeless functions play the roles that in other languages are played by two distinct types: lambdas (first class functions) and dictionaries (associative arrays).
+The domain/image sets of a function are unions of the domain/image sets of its elements. The domain and image sets of the empty function are empty sets.
+
+### Function syntax
+
+A _function literal_ is a set literal that satifies the definition of _function_.
 
 ## Sequences
 
@@ -347,7 +345,11 @@ A particular combination of values, one value for each of the free names of a cl
 
 ### Evaluating function applications
 
-TODO: ...
+Abstractly, applications of function literals can be evaluated by first finding all the elements of the function set, then applying each element of the function set individually, so that the values of the overall application are all the values of the individual applications. In practice, of course, this doesn't work.
+
+Instead, each arrow-valued clause of a function literal is applied by first binding the free names on the left side of the arrow operation, then evaluating the right side of the arrow operation with the free names from the left side bound. There may still be free unbound names on the right side, which are bound to every combination of values that yields values for the right side. The resulting values of the right side, if any, are values of the overall function application, along with any values from similarly applying the other clauses of the function.
+
+The clauses of a function literal are conceptually unordered, and can be applied in any order. [Clause prefix copying](#clause-prefix-copying) relies on the order of the clauses, but this is only a syntactic convenience, and doesn't affect the unordered semantics of function literals.
 
 #### Destructuring expressions
 
@@ -369,7 +371,7 @@ Operator sections, sequence sections, and tuple sections are not destructuring e
 
 # Application
 
-Functions (and tagged function) and arrows (and tagged arrows)  may be applied.
+Functions (and tagged function) and arrows (and tagged arrows) may be applied.
 
 ## Application syntax
 
@@ -399,25 +401,7 @@ If `x` is multivalued, the set of values of `f x` is the union of the sets of va
 
 Some values of a multivalued `x` may be in the domain of `f` where others are not. If a `y` value of multivalued `x` is not in the domain of `f`, `f y` has no values.
 
-# Sequence and tuple sections
-
-Literal sequences and tuples that are missing one or more expressions, before or after commas, are functions ("sections") that produce sequences or tuples when applied to values to fill the missing positions.
-
-Sequence sections can't include a range indicator `..`.
-
-Unlike [operator sections](#operator-sections), the parentheses or brackets delimiting a sequence or tuple section are always required.
-
-Some examples:
-
-- `(,) 3 4 = (,4) 3 = (3,) 4 = (3,4)`
-- `[,] 3 4 = [,4] 3 = [3,] 4 = [3,4]`
-- `(,,) 3 4 5 = (3,4,) 5 = (,4,5) 3 = (,4,) 3 5 = (3,4,5)`
-
-# Bare expression
-
-An operation, or a section of an operation, is called _bare_ if it isn't immediately surrounded by parentheses on both sides.
-
-# Operator syntax
+# Operators
 
 Operators are curried binary functions with infix syntax.
 
@@ -451,11 +435,25 @@ The names in the declaration may be separated with either spaces or tabs.
 
 A name declared to be an operator must be surrounded by parens where it is defined. E.g. if `%` is declared to be an operator, `%` must be defined with an assertion `(%) = ...`.
 
+# Sequence and tuple sections
+
+Literal sequences and tuples that are missing one or more expressions, before or after commas, are functions ("sections") that produce sequences or tuples when applied to values to fill the missing positions.
+
+Sequence sections can't include a range indicator `..`.
+
+Unlike [operator sections](#operator-sections), the parentheses or brackets delimiting a sequence or tuple section are always required.
+
+Some examples:
+
+- `(,) 3 4 = (,4) 3 = (3,) 4 = (3,4)`
+- `[,] 3 4 = [,4] 3 = [3,] 4 = [3,4]`
+- `(,,) 3 4 5 = (3,4,) 5 = (,4,5) 3 = (,4,) 3 5 = (3,4,5)`
+
 # Convenience syntax
 
 ## Clause prefix copying
 
-As coding convenience, a clause in a set literal that starts with `->`, not in parens, is not a right section. Expressions are implicitly copied from the left side of the previous clause to make the two clauses have the same number of nested `->` operations. The previous clause must have enough nested `->` operations to copy, otherwise a syntax error is generated.
+As coding convenience, a clause in a function literal that starts with `->`, not in parens, is not a right section. Expressions are implicitly copied from the left side of the previous clause to make the two clauses have the same number of nested `->` operations. The previous clause must have enough nested `->` operations to copy, otherwise a syntax error is generated.
 
 ## Embedded assertions
 
@@ -464,7 +462,7 @@ An comparison operation using one of the predefined comparison operators, or suc
 The predefined comparison operators are `= != < > <= >= !@ @ << >>`, or their non-ASCII equivalents `= ≠ < > ≤ ≥ ∉ ∈ ⊂ ⊃`.
 
 Such an operation is not considered an embedded assertion, and is not expanded into a guard operation, when:
-- it's not bare, i.e. it's immediately surrounded by parentheses, or
+- it's not _bare_, i.e. it's immediately surrounded by parentheses on both sides, or
 - it's the immediate right-hand argument of a guard operation, or
 - it's an immediate argument of an `∧` or `∨` operation.
 
@@ -480,7 +478,7 @@ Examples:
 
 <table>
   <tr>
-    <th>function or set</th>
+    <th>set literal</th>
     <th>is equivalent to</th>
   </tr>
   <tr>
@@ -515,4 +513,4 @@ Examples:
 
 ## Comparison chains
 
-The omparison operators `= ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉` can be chained. For example, `a ≤ b = c < d` is equivalent to `a ≤ b ∧ b = c ∧ c < d`.
+The comparison operators `= ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉` can be chained. For example, `a ≤ b = c < d` is equivalent to `a ≤ b ∧ b = c ∧ c < d`.
