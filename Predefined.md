@@ -1,11 +1,8 @@
 # Table of contents
 
 * [Table of contents](#table-of-contents)
-
 * [Predefined names](#predefined-names)
-
   * [Predefined sets](#predefined-sets)
-
   * [Predefined operators](#predefined-operators)
     * [Comparison operators](#comparison-operators)
     * [Numeric comparison](#numeric-comparison)
@@ -17,21 +14,18 @@
     * [Arrow operator](#arrow-operator)
     * [Tag operator](#tag-operator)
     * [Boolean operators](#boolean-operators)
-
   * [Predefined functions](#predefined-functions)
     * [Numeric negation](#numeric-negation)
     * [Domain and image](#domain-and-image)
     * [Cardinality](#cardinality)
-
 * [Precedence and associativity table](#precedence-and-associativity-table)
-
 * [ASCII and non-ASCII equivalents](#ascii-and-non-ascii-equivalents)
 
 # Predefined names
 
 Predefined names are built in to the Timeless language, i.e. they are not themselves written in Timeless. Some names are predefined for efficiency and some because they can't be defined as Timeless code.
 
-Some predefined functions and operators in Timeless have both [ASCII and non-ASCII names](#non-ascii-equivalents).
+Some predefined functions and operators in Timeless have both [ASCII and non-ASCII names](#ascii-and-non-ascii-equivalents).
 
 Some useful definitions that are not built in to the language are [here](Library).
 
