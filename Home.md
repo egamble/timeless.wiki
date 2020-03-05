@@ -1,7 +1,8 @@
 Welcome to the Timeless wiki!
 
 * [Language specification](Language)
-* [Library](Library)
+* [Predefined names](PredefinedNames)
+* [Standard library](StandardLibrary)
 * [Examples](Examples)
 * [Interpreter](Interpreter)
 * [Editor](Editor)
