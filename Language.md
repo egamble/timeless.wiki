@@ -35,16 +35,18 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Range syntax](#range-syntax)
   * [Strings](#strings)
     * [String syntax](#string-syntax)
+* [Application](#application)
+  * [Application syntax](#application-syntax)
+  * [Application semantics](#application-semantics)
+  * [Application to multiple values](#application-to-multiple-values)
 * [Evaluation](#evaluation)
   * [Multiple values](#multiple-values)
     * [Order of multiple values](#order-of-multiple-values)
   * [Bindings](#bindings)
   * [Set literal semantics](#set-literal-semantics)
+  * [Evaluating function applications](#evaluating-function-applications)
   * [Destructuring expressions](#destructuring-expressions)
-* [Application](#application)
-  * [Application syntax](#application-syntax)
-  * [Application semantics](#application-semantics)
-  * [Application to multiple values](#application-to-multiple-values)
+  * [Errors](#errors)
 * [Operators](#operators)
   * [Using operators as prefix functions](#using-operators-as-prefix-functions)
   * [Operator sections](#operator-sections)
@@ -305,6 +307,38 @@ There is no special Unicode escape sequence for string literals because Timeless
 
 There is no literal syntax for individual characters that are not in strings, partly because they are just integers, and partly because there are simple alternatives to such literals and reserving a delimiter for this purpose would make it unavailable for use as an operator name. The character _A_ can be denoted as simply the number 65, or as `"A"0`, since `"A"` is a function with domain `{0}`. The set comprising the characters _A_, _B_, and _C_ can be denoted `{65, 66, 67}` or `Im "ABC"`.
 
+# Application
+
+Functions (and tagged function) and arrows (and tagged arrows) may be applied.
+
+## Application syntax
+
+Prefix function application is denoted by adjacency, with intervening [whitespace](#whitespace) if necessary or desired.
+
+Application denoted by adjacency is left-associative. Parens around the application argument are allowed, but are only necessary for overriding left-associativity.
+
+Application by adjacency has higher precedence than all operators.
+
+## Application semantics
+
+Applying a function `f` to `x` yields all the values of applying each of the elements of `f` to `x`.
+
+An arrow `a -> b` applied to `a` is `b`, applied to anything else has no values.
+
+When a function or arrow is applied to an element of its domain set, it yields all the corresponding mapped elements in its image set. When a function or arrow is applied to an object that is not in its domain set, the application has no values.
+
+Applying a tagged function or arrow is the same as applying the same function or arrow without its tag.
+
+Applying any object other than a function (or tagged function) or arrow (or tagged arrow) yields no values.
+
+Infix operations are evaluated as if they are curried function applications.
+
+## Application to multiple values
+
+If `x` is multivalued, the set of values of `f x` is the union of the sets of values of `f y`, for each `y` a single value of `x`.
+
+Some values of a multivalued `x` may be in the domain of `f` where others are not. If a `y` value of multivalued `x` is not in the domain of `f`, `f y` has no values.
+
 # Evaluation
 
 Initially, there will be many syntactically and semantically valid expressions that the Timeless interpreter (or compiler) can't evaluate. Over time, the interpreter/compiler will be improved, and more valid expressions will be evaluable.
@@ -343,15 +377,17 @@ A clause's expression has all the values from every combination of values (from 
 
 A particular combination of values, one value for each of the free names of a clause, could produce multiple values for the clause's expression.
 
-### Evaluating function applications
+## Evaluating function applications
 
 Abstractly, applications of function literals can be evaluated by first finding all the elements of the function set, then applying each element of the function set individually, so that the values of the overall application are all the values of the individual applications. In practice, of course, this doesn't work.
 
 Instead, each arrow-valued clause of a function literal is applied by first binding the free names on the left side of the arrow operation, then evaluating the right side of the arrow operation with the free names from the left side bound. There may still be free unbound names on the right side, which are bound to every combination of values that yields values for the right side. The resulting values of the right side, if any, are values of the overall function application, along with any values from similarly applying the other clauses of the function.
 
+Often, function literals will be designed such that only one of several clauses will yield a value when applied.
+
 The clauses of a function literal are conceptually unordered, and can be applied in any order. [Clause prefix copying](#clause-prefix-copying) relies on the order of the clauses, but this is only a syntactic convenience, and doesn't affect the unordered semantics of function literals.
 
-#### Destructuring expressions
+## Destructuring expressions
 
 In practice, the compiler won't always know how to bind the free names of some complicated expressions.
 
@@ -369,37 +405,9 @@ Currently, only `++` destructuring operations have multiple values.
 
 Operator sections, sequence sections, and tuple sections are not destructuring expressions.
 
-# Application
+## Errors
 
-Functions (and tagged function) and arrows (and tagged arrows) may be applied.
-
-## Application syntax
-
-Prefix function application is denoted by adjacency, with intervening [whitespace](#whitespace) if necessary or desired.
-
-Application denoted by adjacency is left-associative. Parens around the application argument are allowed, but are only necessary for overriding left-associativity.
-
-Application by adjacency has higher precedence than all operators.
-
-## Application semantics
-
-Applying a function `f` to `x` yields all the values of applying each of the elements of `f` to `x`.
-
-An arrow `a -> b` applied to `a` is `b`, applied to anything else has no values.
-
-When a function or arrow is applied to an element of its domain set, it yields all the corresponding mapped elements in its image set. When a function or arrow is applied to an object that is not in its domain set, the application has no values.
-
-Applying a tagged function or arrow is the same as applying the same function or arrow without its tag.
-
-Applying any object other than a function (or tagged function) or arrow (or tagged arrow) yields no values.
-
-Infix operations are evaluated as if they are curried function applications.
-
-## Application to multiple values
-
-If `x` is multivalued, the set of values of `f x` is the union of the sets of values of `f y`, for each `y` a single value of `x`.
-
-Some values of a multivalued `x` may be in the domain of `f` where others are not. If a `y` value of multivalued `x` is not in the domain of `f`, `f y` has no values.
+Normally, an expression that evaluates to no values doesn't imply an error, but if the compiler or interpreter can prove that an expression has no values for any binding of its free names, the compiler or interpreter will generate an error. For example, if the left side of an application is provably never a function, an error is generated, since applying a non-function yields no values.
 
 # Operators
 
