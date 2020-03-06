@@ -16,7 +16,7 @@ These are useful definitions of sets and functions that can be collected into a 
   * [Function composition](#function-composition)
   * [Application operator](#application-operator)
   * [Guard operator](#guard-operator)
-* [Functions](#functions)
+* [Prefix functions](#prefix-functions)
   * [Identity](#identity)
   * [Constant function](#constant-function)
   * [Increment and decrement](#increment-and-decrement)
@@ -156,7 +156,7 @@ The right-hand expression in a guard operation is called an _assertion_.
 (|) = {x -> true -> x}
 ```
 
-## Functions
+## Prefix functions
 
 ### Identity
 

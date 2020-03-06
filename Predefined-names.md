@@ -14,7 +14,7 @@
     * [Arrow operator](#arrow-operator)
     * [Tag operator](#tag-operator)
     * [Boolean operators](#boolean-operators)
-  * [Predefined functions](#predefined-functions)
+  * [Predefined prefix functions](#predefined-prefix-functions)
     * [Numeric negation](#numeric-negation)
     * [Domain and image](#domain-and-image)
     * [Cardinality](#cardinality)
@@ -99,7 +99,7 @@ Evaluation of `⊂` and `⊃` operations is handled differently for different ki
 
 `∧`, `∨` apply only to booleans.
 
-## Predefined functions
+## Predefined prefix functions
 
 ### Numeric negation
 

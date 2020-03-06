@@ -227,6 +227,9 @@ The literal syntax for tuples is <code>( &lt;<i>expr</i>&gt; <i>(</i>, &lt;<i>ex
 
 Sets may be predefined or user-defined sets. The predefined name for the set of all objects is `Any`. (This is naïve set theory, so we won't worry much about Russell's Paradox). Other predefined set names include: `Num`, `Int`, `Sym`, `Tag`, `Arr`, `Set`, `Fn`, `Seq` and `Str`.
 
+In addition to the predefined sets, some sets and set-producing functions are defined in the [standard library](Standard-library#sets-and-set-producing-functions).
+
+
 Sets are useful in assertions and, as functions, in applications.
 
 `A = B`, where `A` and `B` are sets (including functions), is `true` if all the elements of `A` and `B` are equal.
@@ -242,6 +245,8 @@ The literal syntax for sets is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>cl
 A _function_ is a set that contains only arrows (or tagged arrows) or functions (or tagged functions). A set containing anything else, such as numbers, symbols, etc., is not a function, even if it also contains arrows or functions. The empty set is a function.
 
 Timeless functions play the roles that in other languages are played by two distinct types: lambdas (first class functions) and dictionaries (associative arrays).
+
+The predefined _prefix functions_, i.e. functions that are not defined as operators, are [here](Predefined-names#predefined-prefix-functions). Other prefix functions are defined in the [standard library](Standard-library#prefix-functions).
 
 A function or tagged function can be applied.
 
@@ -411,7 +416,8 @@ Normally, an expression that evaluates to no values doesn't imply an error, but 
 
 # Operators
 
-Operators are curried binary functions with infix syntax.
+Operators are curried binary functions with infix syntax. The predefined operators are [here](Predefined-names#predefined-operators). Additional operators are defined in the [Standard library](Standard-library#operators).
+
 
 ## Using operators as prefix functions
 
