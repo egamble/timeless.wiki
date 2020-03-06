@@ -10,23 +10,22 @@ These are useful definitions of sets and functions that can be collected into a 
   * [Set of booleans](#set-of-booleans)
   * [Sets of sets or sequences](#sets-of-sets-or-sequences)
 * [Operators](#operators)
-  * [Ternary if](#ternary-if)
+  * [Ternary conditional](#ternary-conditional)
   * [Restriction operator](#restriction-operator)
   * [Set difference](#set-difference)
   * [Function composition](#function-composition)
   * [Application operator](#application-operator)
-  * [Guard operator](#guard-operator)
 * [Prefix functions](#prefix-functions)
   * [Identity](#identity)
   * [Constant function](#constant-function)
   * [Increment and decrement](#increment-and-decrement)
-  * [If](#if)
+  * [Boolean negation](#boolean-negation)
+  * [Conditional](#conditional)
   * [Logical implication](#logical-implication)
   * [Flip](#flip)
   * [Sequence extraction](#sequence-extraction)
   * [Higher order sequence functions](#higher-order-sequence-functions)
   * [Zip](#zip)
-  * [Boolean negation](#boolean-negation)
 
 ## Sets and set-producing functions
 
@@ -86,7 +85,7 @@ SeqOf = {S@Set -> Seq <> Nat~>S)}
 
 ## Operators
 
-### Ternary if
+### Ternary conditional
 
 ```
 #opr 0 ?
@@ -145,17 +144,6 @@ One way to express the image of a set `S` under a function `f` is `Im(f <> S=>An
 ($) = {f -> x -> f x}
 ```
 
-### Guard operator
-
-`x | P` is `x` if `P` is true, otherwise `⊥`. `|` is left-associative.
-
-The right-hand expression in a guard operation is called an _assertion_.
-
-```
-#opl 0 |
-(|) = {x -> true -> x}
-```
-
 ## Prefix functions
 
 ### Identity
@@ -177,9 +165,16 @@ inc = {x -> x+1}
 dec = {x -> x-1}
 ```
 
-### If
+### Boolean negation
 
-Note that comparison operations in the condition expression will only work if the `if` expression is in a guard, rather than a pattern. In a pattern, comparisons are interpreted as embedded assertions.
+`¬` applies only to booleans.
+
+```
+#name ¬
+¬ = {true -> false, false -> true}
+```
+
+### Conditional
 
 ```
 if =
@@ -318,13 +313,4 @@ zip =
 {[]   -> _    -> [],
  _    -> []   -> [],
  x:xs -> y:ys -> (x,y): zip xs ys}
-```
-
-### Boolean negation
-
-`¬` applies only to booleans.
-
-```
-#name ¬
-¬ = {true -> false, false -> true}
 ```

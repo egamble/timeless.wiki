@@ -4,12 +4,13 @@
 * [Predefined names](#predefined-names)
   * [Predefined sets](#predefined-sets)
   * [Predefined operators](#predefined-operators)
+    * [Guard operator](#guard-operator)
     * [Comparison operators](#comparison-operators)
     * [Numeric comparison](#numeric-comparison)
     * [Set comparison](#set-comparison)
-    * [Cons](#cons)
-    * [Concatenation](#concatenation)
-    * [Union and intersection](#union-and-intersection)
+    * [Cons operator](#cons-operator)
+    * [Concatenation operator](#concatenation-operator)
+    * [Union and intersection operators](#union-and-intersection-operators)
       * [Function restriction](#function-restriction)
     * [Arrow operator](#arrow-operator)
     * [Tag operator](#tag-operator)
@@ -40,21 +41,36 @@ There is no predefined set of all tuples, as there are no functions that operate
 The predefined operators (infix functions), are `* / + - : ++ <> >< = != < > <= >= @ !@ << >> && || | -> --> ;`.
 Some of the predefined operators have alternate non-ASCII names: `* / + - : ++ ∩ ∪ = ≠ < > ≤ >= ∈ ∉ ⊂ ⊃ ∧ ∨ | → ⟶ ;`.
 
-### Cons
+### Guard operator
+
+`x | P` is `x` if `P` is true, otherwise has no values. `|` is left-associative.
+
+The right-hand expression in a guard operation is called an _assertion_.
+
+`|` is predefined, but could be defined as:
+
+```
+#opl 0 |
+(|) = {x -> true -> x}
+```
+
+### Cons operator
 
 `:` is cons for sequences and strings. `:` is right-associative, so `[a,b,c]` is equivalent to `a:b:c:[]`.
 
 Only integers that represent valid Unicode codepoints can be cons'ed onto a string.
 
-### Concatenation
+### Concatenation operator
 
 `++` is concat for sequences and strings. `++` is right-associative.
 
 A non-string sequence can be concat'ed with a string, producing a string, as long as the non-string sequence contains numbers representing valid Unicode codepoints.
 
-### Union and intersection
+### Union and intersection operators
 
 `><` and `<>` are _union_ and _intersection_. They can also be written as `∪` and `∩`.
+
+`∪` and `∩` are associative.
 
 The arguments of `∪` and `∩` are sets.
 
@@ -66,19 +82,19 @@ The arguments of `∪` and `∩` are sets.
 
 ### Arrow operator
 
-The value of `a->b` is the arrow object from `a` to `b`.
+The value of `a -> b` is the arrow object from `a` to `b`.
 
 `->` is right-associative. The arrow operator can also be written as `-->`.
 
 ### Tag operator
 
-The value of `a;b` is the tag object with symbol `a` and value `b`.
+The value of `a ; b` is the tag object with symbol `a` and value `b`.
 
 `;` is right-associative.
 
 ### Equality operator
 
-An equality operation `a=b` is `true` if `a` and `b` are:
+An equality operation `a = b` is `true` if `a` and `b` are:
 
 - sets and all their elements are equal,
 - arrows or tags, and both their left and right sides are equal
@@ -86,6 +102,8 @@ An equality operation `a=b` is `true` if `a` and `b` are:
 - equal booleans, numbers or symbols
 
 Functions with identical domains and images and mappings are not necessarily equal, unless they've been flattened and so they contain only arrows, and the arrows are untagged.
+
+An inequality operation `a != b` has the opposite truth value to `a = b`.
 
 ### Set comparison
 
@@ -97,7 +115,7 @@ Evaluation of `⊂` and `⊃` operations is handled differently for different ki
 
 ### Boolean operators
 
-`∧`, `∨` apply only to booleans.
+`∧` (conjunction) and `∨` (disjunction) operations apply only to booleans, otherwise have no values. `∧` and `∨` are associative.
 
 ## Predefined prefix functions
 
@@ -142,6 +160,11 @@ These are the precedence levels and associativity of the predefined operators:
     <th>operators</th>
     <th>precedence level</th>
     <th>associativity</th>
+  </tr>
+  <tr>
+    <td><code><i>application</i></code></td>
+    <td>infinity</td>
+    <td>left</td>
   </tr>
   <tr>
     <td><code>*</code></td>
@@ -207,6 +230,16 @@ These are the precedence levels and associativity of the predefined operators:
     <td><code>-></code></td>
     <td>2</td>
     <td>right</td>
+  </tr>
+  <tr>
+    <td><code>-></code></td>
+    <td>2</td>
+    <td>right</td>
+  </tr>
+  <tr>
+    <td><code>|</code></td>
+    <td>0</td>
+    <td>left</td>
   </tr>
 </table>
 

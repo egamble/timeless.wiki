@@ -399,10 +399,11 @@ In practice, the compiler won't always know how to bind the free names of some c
 Expressions in the following list are called _destructuring expressions_. The compiler is guaranteed to successfully bind free names in destructuring expressions.
 
 * free names, including `_`
-* literal numbers, symbols, booleans and strings
+* _atomic literals_: literal numbers, symbols, booleans and strings
 * `:`, `++`, `->` and `;` operations on destructuring expressions
 * sequence and tuple literals of destructuring expressions
-* set literals, including function literals, whose clauses are destructuring expressions
+* function literals composed of arrow operations whose left sides are atomic literals and right sides are destructuring expressions
+* function literals can include a clause that is just `_`
 * `+ - * /` operations, where one side is a literal number
 * unary `-`
 
