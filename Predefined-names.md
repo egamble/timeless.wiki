@@ -37,7 +37,8 @@ There is no predefined set of all tuples, as there are no functions that operate
 
 ## Predefined operators
 
-The predefined operators (infix functions), are `* / + - : ++ <> >< = != < > <= >= @ !@ << >> && || | -> ;`. Some can also be written with non-ASCII equivalents: ``* / + - : ++ ∩ ∪ = ≠ < > ≤ >= ∈ ∉ ⊂ ⊃ ∧ ∨ | → ⟶ ;`.
+The predefined operators (infix functions), are `* / + - : ++ <> >< = != < > <= >= @ !@ << >> && || | -> ;`.
+Some of the predefined operators have alternate non-ASCII names: `* / + - : ++ ∩ ∪ = ≠ < > ≤ >= ∈ ∉ ⊂ ⊃ ∧ ∨ | → ⟶ ;`.
 
 ### Cons
 
