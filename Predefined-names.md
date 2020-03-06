@@ -54,7 +54,9 @@ A non-string sequence can be concat'ed with a string, producing a string, as lon
 
 ### Union and intersection
 
-The arguments of the union and intersection operators, `∪` and `∩`, are two sets.
+`><` and `<>` are _union_ and _intersection_. They can also be written as `∪` and `∩`.
+
+The arguments of `∪` and `∩` are sets.
 
 #### Function restriction
 
