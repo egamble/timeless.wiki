@@ -416,7 +416,7 @@ Normally, an expression that evaluates to no values doesn't imply an error, but 
 
 # Operators
 
-Operators are curried binary functions with infix syntax. The predefined operators are [here](Predefined-names#predefined-operators). Additional operators are defined in the [Standard library](Standard-library#operators).
+Operators are curried binary functions with infix syntax. The predefined operators are [here](Predefined-names#predefined-operators). Additional operators are defined in the [standard library](Standard-library#operators).
 
 
 ## Using operators as prefix functions
