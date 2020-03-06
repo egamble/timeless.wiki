@@ -398,15 +398,17 @@ In practice, the compiler won't always know how to bind the free names of some c
 
 Expressions in the following list are called _destructuring expressions_. The compiler is guaranteed to successfully bind free names in destructuring expressions.
 
-* `:`, `++`, `->` and `;` operations,
-* sequence literals,
-* tuple literals,
-* comprehensions without guards and with single domain patterns that are atomic literals, i.e. literal numbers, booleans and strings,
-* operations of the form `f ∪ _`, where `f` is a destructuring comprehension,
-* `+ - * /` operations, where one side is a literal number,
-* unary `-`.
+* free names, including `_`
+* literal numbers, symbols, booleans and strings
+* `:`, `++`, `->` and `;` operations on destructuring expressions
+* sequence and tuple literals of destructuring expressions
+* set literals, including function literals, whose clauses are destructuring expressions
+* `+ - * /` operations, where one side is a literal number
+* unary `-`
 
-Currently, only `++` destructuring operations have multiple values.
+A `++` destructuring operation can have multiple values.
+
+Over time, the compiler will be extended to consider more expressions as destructuring expressions.
 
 Operator sections, sequence sections, and tuple sections are not destructuring expressions.
 
