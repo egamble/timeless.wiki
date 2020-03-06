@@ -168,72 +168,67 @@ These are the precedence levels and associativity of the predefined operators:
   </tr>
   <tr>
     <td><code>*</code></td>
-    <td>10</td>
+    <td>9</td>
     <td>assoc</td>
   </tr>
   <tr>
     <td><code>/</code></td>
-    <td>10</td>
+    <td>9</td>
     <td>left</td>
   </tr>
   <tr>
     <td><code>+</code></td>
-    <td>9</td>
+    <td>8</td>
     <td>assoc</td>
   </tr>
   <tr>
     <td><code>-</code></td>
-    <td>9</td>
+    <td>8</td>
     <td>left</td>
   </tr>
   <tr>
     <td><code>;</code></td>
-    <td>9</td>
+    <td>8</td>
     <td>right</td>
   </tr>
   <tr>
     <td><code>:</code></td>
-    <td>8</td>
+    <td>7</td>
     <td>right</td>
   </tr>
   <tr>
     <td><code>++</code></td>
-    <td>8</td>
-    <td>assoc</td>
-  </tr>
-  <tr>
-    <td><code>∩</code></td>
     <td>7</td>
     <td>assoc</td>
   </tr>
   <tr>
-    <td><code>∪</code></td>
+    <td><code>∩</code></td>
     <td>6</td>
     <td>assoc</td>
   </tr>
   <tr>
-    <td><code>= ≠ &lt; &gt; ≤ ≥ ∈ ∉ ⊂ ⊃</code></td>
+    <td><code>∪</code></td>
     <td>5</td>
+    <td>assoc</td>
+  </tr>
+  <tr>
+    <td><code>= ≠ &lt; &gt; ≤ ≥ ∈ ∉ ⊂ ⊃</code></td>
+    <td>4</td>
     <td>non</td>
   </tr>
   <tr>
     <td><code>∧</code></td>
-    <td>4</td>
-    <td>assoc</td>
-  </tr>
-  <tr>
-    <td><code>∨</code></td>
     <td>3</td>
     <td>assoc</td>
   </tr>
   <tr>
-    <td><code>-></code></td>
+    <td><code>∨</code></td>
     <td>2</td>
-    <td>right</td>
+    <td>assoc</td>
   </tr>
   <tr>
     <td><code>-></code></td>
-    <td>2</td>
+    <td>1</td>
     <td>right</td>
   </tr>
   <tr>
