@@ -379,7 +379,7 @@ A particular combination of values, one value for each of the free names of a cl
 
 ## Evaluating function applications
 
-Abstractly, applications of function literals can be evaluated by first finding all the elements of the function set, then applying each element of the function set individually, so that the values of the overall application are all the values of the individual applications. In practice, of course, this doesn't work.
+Conceptually, applications of function literals can be evaluated by first finding all the elements of the function set, then applying each element of the function set individually, so that the values of the overall application are all the values of the individual applications. In practice, of course, this doesn't work.
 
 Instead, each arrow-valued clause of a function literal is applied by first binding the free names on the left side of the arrow operation, then evaluating the right side of the arrow operation with the free names from the left side bound. There may still be free unbound names on the right side, which are bound to every combination of values that yields values for the right side. The resulting values of the right side, if any, are values of the overall function application, along with any values from similarly applying the other clauses of the function.
 
