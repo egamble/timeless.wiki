@@ -64,9 +64,9 @@ Type checking in Timeless is dynamic because types are specified with assertions
 
 Timeless source files, and input and output streams to Timeless programs, have UTF-8 encoding.
 
-A Timeless source file, at top level, consists of one or more nested guard operations without a leftmost expression, e.g. `| a = f b | b ∈ Int`. A leftmost expression will be supplied at runtime, resulting in a single top-level expression, consisting of nested guard operations. Running the program is equivalent to evaluating the single top-level expression.
+A Timeless source file, at top level, consists of one or more nested [guard operations](#Predefined-names#guard-operator) without a leftmost expression, e.g. `| a = f b | b ∈ Int`. A leftmost expression will be supplied at runtime, resulting in a single top-level expression, consisting of nested guard operations. Running the program is equivalent to evaluating the single top-level expression.
 
-A source file thus consists of alternating guard operators `|` and boolean expressions, called _assertions_.
+A source file thus consists of alternating guard operators `|` and boolean expressions. The boolean expressions are called _assertions_.
 
 Timeless source files have a `.tl` extension.
 
@@ -78,7 +78,7 @@ Source files can be included, i.e. imported, with an `#include <filepath>` direc
 
 ## Comments
 
-Characters following a `#` on a line are comments, except for `#include`, `#name`, and `#op<|l|r>`.
+Characters following a `#` on a line are comments, except for `#include`, `#name`, `#op<|l|r>` and `#pr<<|=|>>`.
 
 # Names
 
@@ -463,7 +463,7 @@ The relative precedence of operators can be declared with `#pr<`, `#pr>` or `#pr
 
 The names following `#pr=` are declared to all have the same precedence. The names following `#pr<` and `#pr>` are declared to have ascending and descending precedence, respectively.
 
-It is an error to declare a cycle in the relative precedence of operators.
+The full graph of relative precedence of operators is obtained by transitive closure of the declared relative precedences. It is an error to declare a cycle in the graph of relative precedence.
 
 `#pr<`, `#pr>`, or `#pr=` must be the first token on a line.
 
