@@ -173,7 +173,7 @@ Examples:
 
 # ASCII and non-ASCII equivalents
 
-Several ASCII names in Timeless, either predefined) or defined in the [standard library](Standard-library), have non-ASCII equivalents. The table below lists these equivalent names.
+Several ASCII names in Timeless, either predefined or defined in the [standard library](Standard-library), have non-ASCII equivalents. The table below lists these equivalent names.
 
 Glyphs for the arrows and inequalities can also be produced from their ASCII equivalents using a font with ligatures, such as Fira Code. The Fira Code ligatures for the arrows seem to look better than their non-ASCII equivalents.
 
