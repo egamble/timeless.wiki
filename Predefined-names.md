@@ -45,7 +45,7 @@ The arrow operator can be written in four ways: `→ -> ⟶ -->`.
 
 ### Associativity
 
-The associativity of the predefined operators, and some operators in the [standard library](Standard-library#operators), is:
+The associativity of the predefined operators, and of some operators in the [standard library](Standard-library#operators), is:
 * Associative: `* + ++ ∩ ∪ ∧ ∨ =>`
 * Non-associative: `= ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉ ?`
 * Left-associative: `/ - | \`
@@ -55,7 +55,7 @@ The associativity of the predefined operators, and some operators in the [standa
 
 ### Precedence
 
-The [relative precedence](Language-description#operator-precedence) of the predefined operators, and some operators in the [standard library](Standard-library#operators), is:
+The [relative precedence](Language-description#operator-precedence) of the predefined operators, and of some operators in the [standard library](Standard-library#operators), is:
 * `#pr= = ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉ != <= >= << >> @ !@`
 * `#pr= * /`
 * `#pr= + -`
