@@ -525,6 +525,10 @@ Examples:
     <td><code>{(n | n∈Int) -> inc n}</code></td>
   </tr>
   <tr>
+    <td><code>{n∈Int | n>=0}</code></td>
+    <td><code>{(n | n∈Int) | n>=0}</code></td>
+  </tr>
+  <tr>
     <td><code>{x -> x∈S}</code></td>
     <td><code>{x -> (x | x∈S)}</code></td>
   </tr>
