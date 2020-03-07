@@ -509,7 +509,7 @@ Examples:
 
 <table>
   <tr>
-    <th>set literal</th>
+    <th>expression</th>
     <th>is expanded into</th>
   </tr>
   <tr>
