@@ -499,7 +499,7 @@ Such an operation is considered an embedded assertion, and is expanded into a gu
 
 The left side of an embedded assertion will often be the [wildcard](#wildcard) name `_`. The left side can also be omitted entirely, in which case `_` is assumed for the left side. This is an exception to the [section interpretation](#partial-application-of-operators) for operators.
 
-An embedded assertion of the form `E1 <op> E2` is expanded into `(E1 | E1 <op> E2)`.
+An embedded assertion of the form `E1 <op> E2` is expanded into `(E1 | E1 <op> E2)`. If `E1` is `_` or missing, a new name for `E1` is generated and used in the expansion.
 
 Embedded assertions can't be nested, because they can't be immediately surrounded by parentheses, and comparison operations are non-associative.
 
@@ -514,11 +514,11 @@ Examples:
   </tr>
   <tr>
     <td><code>{∈Int}</code></td>
-    <td><code>{(n | n∈Int)}</code></td>
+    <td><code>{(x | x∈Int)}</code></td>
   </tr>
   <tr>
     <td><code>{_∈Int}</code></td>
-    <td><code>{(n | n∈Int)}</code></td>
+    <td><code>{(x | x∈Int)}</code></td>
   </tr>
   <tr>
     <td><code>{n∈Int -> inc n}</code></td>
