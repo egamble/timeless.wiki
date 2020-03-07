@@ -5,9 +5,6 @@
   * [Predefined sets](#predefined-sets)
   * [Predefined operators](#predefined-operators)
     * [Guard operator](#guard-operator)
-    * [Comparison operators](#comparison-operators)
-    * [Numeric comparison](#numeric-comparison)
-    * [Set comparison](#set-comparison)
     * [Cons operator](#cons-operator)
     * [Concatenation operator](#concatenation-operator)
     * [Union and intersection operators](#union-and-intersection-operators)
@@ -15,6 +12,9 @@
     * [Arrow operator](#arrow-operator)
     * [Tag operator](#tag-operator)
     * [Boolean operators](#boolean-operators)
+    * [Comparison operators](#comparison-operators)
+      * [Equality operator](#equality-operator)
+      * [Set comparison](#set-comparison)
   * [Predefined prefix functions](#predefined-prefix-functions)
     * [Numeric negation](#numeric-negation)
     * [Domain and image](#domain-and-image)
@@ -92,7 +92,15 @@ The value of `a ; b` is the tag object with symbol `a` and value `b`.
 
 `;` is right-associative.
 
-### Equality operator
+### Boolean operators
+
+`∧` (conjunction) and `∨` (disjunction) operations apply only to booleans, otherwise have no values. `∧` and `∨` are associative.
+
+### Comparison operators
+
+Note that the predefined comparison operators `= ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉` are formally non-associative, but [can be chained](Language-description#comparison-chains) nonetheless.
+
+#### Equality operator
 
 An equality operation `a = b` is `true` if `a` and `b` are:
 
@@ -103,19 +111,15 @@ An equality operation `a = b` is `true` if `a` and `b` are:
 
 Functions with identical domains and images and mappings are not necessarily equal, unless they've been flattened and so they contain only arrows, and the arrows are untagged.
 
-An inequality operation `a != b` has the opposite truth value to `a = b`.
+`a ≠ b` has the opposite truth value to `a = b`.
 
-### Set comparison
+#### Set comparison
 
 `@`, `!@`, `<<` and `>>` are _member of_, _not member of_, _subset of_ and _superset of_. They can also be written as `∈`, `∉`, `⊂` and `⊃`.
 
 The right side of `∈` and `∉`, and each side of `⊂` and `⊃`, must be a set. Tuples of sets are considered Cartesian products of sets, which enables assertions such as `(n,s) ∈ (Int,Str)`.
 
 Evaluation of `⊂` and `⊃` operations is handled differently for different kinds of sets, e.g. predefined sets, sets of constants, power sets, etc.
-
-### Boolean operators
-
-`∧` (conjunction) and `∨` (disjunction) operations apply only to booleans, otherwise have no values. `∧` and `∨` are associative.
 
 ## Predefined prefix functions
 
@@ -153,7 +157,7 @@ Examples:
 
 ## Precedence and associativity table
 
-These are the precedence levels and associativity of the predefined operators:
+These are the precedence levels and associativity of the predefined operators and some operators in the [standard library](Standard-library#operators):
 
 <table>
   <tr>
@@ -167,67 +171,87 @@ These are the precedence levels and associativity of the predefined operators:
     <td>left</td>
   </tr>
   <tr>
+    <td><code>.</code></td>
+    <td>12</td>
+    <td>right</td>
+  </tr>
+  <tr>
     <td><code>*</code></td>
-    <td>9</td>
+    <td>11</td>
     <td>assoc</td>
   </tr>
   <tr>
     <td><code>/</code></td>
-    <td>9</td>
+    <td>11</td>
     <td>left</td>
   </tr>
   <tr>
     <td><code>+</code></td>
-    <td>8</td>
+    <td>10</td>
     <td>assoc</td>
   </tr>
   <tr>
     <td><code>-</code></td>
-    <td>8</td>
+    <td>10</td>
     <td>left</td>
   </tr>
   <tr>
     <td><code>;</code></td>
-    <td>8</td>
+    <td>10</td>
     <td>right</td>
   </tr>
   <tr>
     <td><code>:</code></td>
-    <td>7</td>
+    <td>9</td>
     <td>right</td>
   </tr>
   <tr>
     <td><code>++</code></td>
-    <td>7</td>
+    <td>9</td>
     <td>assoc</td>
   </tr>
   <tr>
+    <td><code>\</code></td>
+    <td>8</td>
+    <td>left</td>
+  </tr>
+  <tr>
     <td><code>∩</code></td>
-    <td>6</td>
+    <td>8</td>
     <td>assoc</td>
   </tr>
   <tr>
     <td><code>∪</code></td>
-    <td>5</td>
+    <td>7</td>
+    <td>assoc</td>
+  </tr>
+  <tr>
+    <td><code>=></code></td>
+    <td>6</td>
     <td>assoc</td>
   </tr>
   <tr>
     <td><code>= ≠ &lt; &gt; ≤ ≥ ∈ ∉ ⊂ ⊃</code></td>
-    <td>4</td>
+    <td>5</td>
     <td>non</td>
   </tr>
   <tr>
     <td><code>∧</code></td>
-    <td>3</td>
+    <td>4</td>
     <td>assoc</td>
   </tr>
   <tr>
     <td><code>∨</code></td>
-    <td>2</td>
+    <td>3</td>
     <td>assoc</td>
   </tr>
   <tr>
     <td><code>-></code></td>
+    <td>2</td>
+    <td>right</td>
+  </tr>
+  <tr>
+    <td><code>$</code></td>
     <td>1</td>
     <td>right</td>
   </tr>
@@ -237,8 +261,6 @@ These are the precedence levels and associativity of the predefined operators:
     <td>left</td>
   </tr>
 </table>
-
-Note that the predefined numeric and equality operators `= ≠ < > ≤ ≥` are formally non-associative, but [can be chained](#numeric-comparison) nonetheless.
 
 # ASCII and non-ASCII equivalents
 
