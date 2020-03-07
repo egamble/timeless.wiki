@@ -548,4 +548,4 @@ Examples:
 
 ## Comparison chains
 
-The comparison operators `= ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉` can be chained. For example, `a ≤ b = c < d` is equivalent to `a ≤ b ∧ b = c ∧ c < d`.
+Despite being non-associative, the comparison operators `= ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉` can be chained, as a coding convenience. Such chains are expanded into [conjunctions](Standard-library#boolean-operators). For example, `a ≤ b = c < d` is expanded into `a ≤ b ∧ b = c ∧ c < d`.
