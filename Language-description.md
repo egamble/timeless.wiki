@@ -538,7 +538,7 @@ Examples:
   </tr>
   <tr>
     <td><code>{(a∈Str,b∈Str) -> a++b}</code></td>
-    <td><code>{((a | a∈Str),(b | b∈Str)) -> a++b}</code></td>
+    <td><code>{((a | a∈Str) , (b | b∈Str)) -> a++b}</code></td>
   </tr>
   <tr>
     <td><code>{(a,b)∈(Str,Str) -> a++b}</code></td>
