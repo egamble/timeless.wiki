@@ -39,7 +39,7 @@ There is no predefined set of all tuples, as there are no functions that operate
 ## Predefined operators
 
 The predefined operators (infix functions), are: `* / + - : ++ ∩ ∪ = ≠ < > ≤ >= ∈ ∉ ⊂ ⊃ ∧ ∨ | → ⟶ ;`.
-The non-ASCII predefined operators also have ASCII names: `* / + - : ++ <> >< = != < > <= >= @ !@ << >> && || | -> --> ;`.
+The predefined operators can also be written as: `* / + - : ++ <> >< = != < > <= >= @ !@ << >> && || | -> --> ;`.
 
 ### Guard operator
 
@@ -72,7 +72,7 @@ A non-string sequence can be concat'ed with a string, producing a string, as lon
 
 `∪` and `∩` are associative.
 
-The arguments of `∪` and `∩` are sets.
+The arguments of `∪` and `∩` must be sets.
 
 #### Function restriction
 
@@ -95,6 +95,8 @@ The value of `a ; b` is the tag object with symbol `a` and value `b`.
 ### Boolean operators
 
 `∧` (conjunction) and `∨` (disjunction) operations apply only to booleans, otherwise have no values. `∧` and `∨` are associative.
+
+`∧` and `∨` can also be written as `&&` and `||`.
 
 ### Comparison operators
 
