@@ -38,8 +38,8 @@ There is no predefined set of all tuples, as there are no functions that operate
 
 ## Predefined operators
 
-The predefined operators (infix functions), are `* / + - : ++ <> >< = != < > <= >= @ !@ << >> && || | -> --> ;`.
-Some of the predefined operators have alternate non-ASCII names: `* / + - : ++ ∩ ∪ = ≠ < > ≤ >= ∈ ∉ ⊂ ⊃ ∧ ∨ | → ⟶ ;`.
+The predefined operators (infix functions), are: `* / + - : ++ ∩ ∪ = ≠ < > ≤ >= ∈ ∉ ⊂ ⊃ ∧ ∨ | → ⟶ ;`.
+The non-ASCII predefined operators also have ASCII names: `* / + - : ++ <> >< = != < > <= >= @ !@ << >> && || | -> --> ;`.
 
 ### Guard operator
 
@@ -68,7 +68,7 @@ A non-string sequence can be concat'ed with a string, producing a string, as lon
 
 ### Union and intersection operators
 
-`><` and `<>` are _union_ and _intersection_. They can also be written as `∪` and `∩`.
+`∪` and `∩` are _union_ and _intersection_. They can also be written as `><` and `<>`.
 
 `∪` and `∩` are associative.
 
@@ -115,11 +115,11 @@ Functions with identical domains and images and mappings are not necessarily equ
 
 #### Set comparison
 
-`@`, `!@`, `<<` and `>>` are _member of_, _not member of_, _subset of_ and _superset of_. They can also be written as `∈`, `∉`, `⊂` and `⊃`.
+`∈`, `∉`, `⊂` and `⊃` are _member of_, _not member of_, _subset of_ and _superset of_. They can also be written as `@`, `!@`, `<<` and `>>`.
 
 The right side of `∈` and `∉`, and each side of `⊂` and `⊃`, must be a set. Tuples of sets are considered Cartesian products of sets, which enables assertions such as `(n,s) ∈ (Int,Str)`.
 
-Evaluation of `⊂` and `⊃` operations is handled differently for different kinds of sets, e.g. predefined sets, sets of constants, power sets, etc.
+Evaluation of `⊂` and `⊃` operations is handled differently for different kinds of sets, e.g. predefined sets, set literals, etc.
 
 ## Predefined prefix functions
 

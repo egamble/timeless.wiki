@@ -476,7 +476,7 @@ As coding convenience, a clause in a function literal that starts with `->`, not
 
 An comparison operation using one of the predefined comparison operators, or such a comparison operation omitting a left argument, is called an _embedded assertion_ and expanded (in place) into a guard operation, except in specific situations.
 
-The predefined comparison operators are `= != < > <= >= !@ @ << >>`, or their non-ASCII equivalents `= ≠ < > ≤ ≥ ∉ ∈ ⊂ ⊃`.
+The predefined comparison operators are  `= ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉`, or their ASCII equivalents `= != < > <= >= << >> @ !@`.
 
 Such an operation is not considered an embedded assertion, and is not expanded into a guard operation, when:
 - it's not _bare_, i.e. it's immediately surrounded by parentheses on both sides, or
