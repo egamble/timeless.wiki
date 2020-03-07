@@ -493,7 +493,7 @@ An comparison operation using one of the predefined comparison operators, or suc
 
 The predefined comparison operators are  `= ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉`, or their ASCII equivalents `= != < > <= >= << >> @ !@`.
 
-Such an operation is considered an embedded assertion, and is expanded into a guard operation, when the token preceding the operations is `{`, `[` or `,`, or the token following the operation is `}`, `]`, `,`, `|` or `->` (or one of the equivalents of `->`).
+Such an operation is considered an embedded assertion, and is expanded into a guard operation, when the token preceding the operation is `{`, `[` or a comma, or the token following the operation is `}`, `]`, `|`, `->` (or one of the equivalents of `->`) or a comma.
 
 The left side of an embedded assertion will often be the [wildcard](#wildcard) name `_`. The left side can also be omitted entirely, in which case `_` is assumed for the left side. This is an exception to the [section interpretation](#partial-application-of-operators) for operators.
 
