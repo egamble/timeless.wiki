@@ -489,20 +489,17 @@ As coding convenience, a clause in a function literal that starts with `->`, not
 
 ## Embedded assertions
 
-An comparison operation using one of the predefined comparison operators, or such a comparison operation omitting a left argument, is called an _embedded assertion_ and expanded (in place) into a guard operation, except in specific situations.
+An comparison operation using one of the predefined comparison operators, or such a comparison operation omitting a left argument, is called an _embedded assertion_ and expanded (in place) into a parenthesized guard operation, in certain situations.
 
 The predefined comparison operators are  `= ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉`, or their ASCII equivalents `= != < > <= >= << >> @ !@`.
 
-Such an operation is not considered an embedded assertion, and is not expanded into a guard operation, when:
-- it's not _bare_, i.e. it's immediately surrounded by parentheses on both sides, or
-- it's the immediate right-hand argument of a guard operation, or
-- it's an immediate argument of an `∧` or `∨` operation.
+Such an operation is considered an embedded assertion, and is expanded into a guard operation, when the token preceding the operations is `{`, `[` or `,`, or the token following the operation is `}`, `]`, `,` or `|`.
 
 The left side of an embedded assertion will often be the [wildcard](#wildcard) name `_`. The left side can also be omitted entirely, in which case `_` is assumed for the left side. This is an exception to the [section interpretation](#partial-application-of-operators) for operators.
 
 An embedded assertion of the form `E1 <op> E2` is expanded into `(E1 | E1 <op> E2)`.
 
-Embedded assertions can't be nested, because they can't be surrounded by parentheses, and comparison operations are non-associative.
+Embedded assertions can't be nested, because they can't be immediately surrounded by parentheses, and comparison operations are non-associative.
 
 Embedded assertions are just syntactic sugar, because an embedded assertion can always be written as its expansion instead.
 

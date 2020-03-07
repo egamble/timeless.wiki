@@ -35,9 +35,9 @@ These are useful definitions of sets and functions that are collected into a sta
 ### Sets of integers
 
 ```
-| Nat    = {(∈Int)>=0}
-| PosInt = {(∈Int)>0}
-| NegInt = {(∈Int)<0}
+| Nat    = {n∈Int | n>=0}
+| PosInt = {n∈Int | n>0}
+| NegInt = {n∈Int | n<0}
 ```
 
 ### Sets of sets or sequences
