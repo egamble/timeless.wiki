@@ -510,7 +510,7 @@ Examples:
 <table>
   <tr>
     <th>set literal</th>
-    <th>is equivalent to</th>
+    <th>is expanded into</th>
   </tr>
   <tr>
     <td><code>{∈Int}</code></td>
@@ -538,7 +538,7 @@ Examples:
   </tr>
   <tr>
     <td><code>{(a∈Str,b∈Str) -> a++b}</code></td>
-    <td><code>{((a,b) | a∈Str | b∈Str) -> a++b}</code></td>
+    <td><code>{((a | a∈Str),(b | b∈Str)) -> a++b}</code></td>
   </tr>
   <tr>
     <td><code>{(a,b)∈(Str,Str) -> a++b}</code></td>
