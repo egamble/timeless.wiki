@@ -489,7 +489,7 @@ As coding convenience, a clause in a function literal that starts with `->`, not
 
 ## Embedded assertions
 
-An comparison operation using one of the predefined comparison operators, or such a comparison operation omitting a left argument, is called an _embedded assertion_ and expanded (in place) into a parenthesized guard operation, in certain situations.
+A comparison operation using one of the predefined comparison operators, or such a comparison operation omitting a left argument, is called an _embedded assertion_ and expanded (in place) into a parenthesized guard operation, in certain situations.
 
 The predefined comparison operators are  `= ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉`, or their ASCII equivalents `= != < > <= >= << >> @ !@`.
 
