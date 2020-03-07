@@ -88,11 +88,9 @@ A non-string sequence can be concat'ed with a string, producing a string, as lon
 
 ### Union and intersection operators
 
-`∪` and `∩` are _union_ and _intersection_. They can also be written as `><` and `<>`.
+`∪` and `∩` are _union_ and _intersection_ of sets. They can also be written as `><` and `<>`.
 
 `∪` and `∩` are associative.
-
-The arguments of `∪` and `∩` must be sets.
 
 #### Function restriction
 
