@@ -51,6 +51,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Using operators as prefix functions](#using-operators-as-prefix-functions)
   * [Operator sections](#operator-sections)
   * [User-defined operators](#user-defined-operators)
+  * [Operator precedence](#operator-precedence)
 * [Sequence and tuple sections](#sequence-and-tuple-sections)
 * [Convenience syntax](#convenience-syntax)
   * [Clause prefix copying](#clause-prefix-copying)
@@ -85,7 +86,7 @@ All names, including operator names, have the same composition rules, unlike Has
 
 Literal numbers are considered names, which are bound to their own values. Literal strings are not considered names.
 
-_Quote_ `'` and _unquote_ `~` are names, but have special interpretations and are not bound to values. The range indicator `..` and the comma `,` are also names with special interpretations that are treated syntactically like operators, with lower [precedence](#precedence-and-associativity-table) than all operators.
+_Quote_ `'` and _unquote_ `~` are names, but have special interpretations and are not bound to values. The range indicator `..` and the comma `,` are also names with special interpretations that are treated syntactically like operators, with lower precedence than all operators.
 
 Names are case sensitive. By convention, names of sets, or functions whose values are sets, begin with an upper case letter.
 
@@ -421,7 +422,6 @@ Normally, an expression that evaluates to no values doesn't imply an error, but 
 
 Operators are curried binary functions with infix syntax. The predefined operators are [here](Predefined-names#predefined-operators). Additional operators are defined in the [standard library](Standard-library#operators).
 
-
 ## Using operators as prefix functions
 
 An operator can be surrounded by parens for use as a curried binary prefix function. Such a function, called the "prefix form" of an operator, is a first-class object which can be applied, to which other functions can be applied, and to which names can be bound. E.g., `a / b` is equivalent to `(/) a b`. An operator immediately surrounded by a comprehension or a literal tuple or sequence doesn't need surrounding parens to be considered a prefix function. E.g., `[*,/]` and `{0->*, 1->/}`.
@@ -440,17 +440,29 @@ Second, <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> in a pattern, where
 
 ## User-defined operators
 
-Inspired by Haskell, a name can be declared to have operator (infix) syntax with a given precedence level. One or more names are declared to be non-associative operators with
+Inspired by Haskell, a name can be declared to have operator (infix) syntax with a given associativity.
 
-<code>#op &lt;<i>precedence level</i>&gt; <i>(</i> &lt;<i>name</i>&gt; <i>)</i>+ </code>.
+One or more names are declared to be non-associative operators with
+
+<code>#op <i>(</i> &lt;<i>name</i>&gt; <i>)</i>+ </code>.
 
 Similarly, `#opa`, `#opl` and `#opr` declare associative, left- and right-associative infix names.
 
-The names in the declaration may be separated with either spaces or tabs.
-
 `#op<|a|l|r>` must be the first token on a line. It is an error for a predefined name to appear in an `#op<|a|l|r>` declaration.
 
+The names in the declaration may be separated with either spaces or tabs.
+
 A name declared to be an operator must be surrounded by parens where it is defined. E.g. if `%` is declared to be an operator, `%` must be defined with an assertion `(%) = ...`.
+
+## Operator precedence
+
+The relative precedence of operators can be declared with `#pr<`, `#pr>` or `#pr=`, followed by names separated by spaces or tabs.
+
+The names following `#pr=` are declared to all have the same precedence. The names following `#pr<` and `#pr>` are declared to have ascending and descending precedence, respectively.
+
+It is an error to declare a cycle in the relative precedence of operators.
+
+`#pr<`, `#pr>`, or `#pr=` must be the first token on a line.
 
 # Sequence and tuple sections
 

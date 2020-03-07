@@ -4,6 +4,8 @@
 * [Predefined names](#predefined-names)
   * [Predefined sets](#predefined-sets)
   * [Predefined operators](#predefined-operators)
+    * [Associativity](#associativity)
+    * [Precedence](#precedence)
     * [Guard operator](#guard-operator)
     * [Cons operator](#cons-operator)
     * [Concatenation operator](#concatenation-operator)
@@ -11,7 +13,6 @@
       * [Function restriction](#function-restriction)
     * [Arrow operator](#arrow-operator)
     * [Tag operator](#tag-operator)
-    * [Boolean operators](#boolean-operators)
     * [Comparison operators](#comparison-operators)
       * [Equality operator](#equality-operator)
       * [Set comparison](#set-comparison)
@@ -19,7 +20,6 @@
     * [Numeric negation](#numeric-negation)
     * [Domain and image](#domain-and-image)
     * [Cardinality](#cardinality)
-* [Precedence and associativity table](#precedence-and-associativity-table)
 * [ASCII and non-ASCII equivalents](#ascii-and-non-ascii-equivalents)
 
 # Predefined names
@@ -38,21 +38,41 @@ There is no predefined set of all tuples, as there are no functions that operate
 
 ## Predefined operators
 
-The predefined operators (infix functions), are: `* / + - : ++ ∩ ∪ = ≠ < > ≤ >= ∈ ∉ ⊂ ⊃ ∧ ∨ | → ⟶ ;`.
-The predefined operators can also be written as: `* / + - : ++ <> >< = != < > <= >= @ !@ << >> && || | -> --> ;`.
+The predefined operators (infix functions), are: `* / + - : ++ ∩ ∪ = ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉ | ; →`.
+The predefined operators can also be written using ASCII characters as: `* / + - : ++ <> >< = != < > <= >= << >> @ !@ | ; ->`.
+
+The arrow operator can be written in four ways: `→ -> ⟶ -->`.
+
+### Associativity
+
+The associativity of the predefined operators, and some operators in the [standard library](Standard-library#operators), is:
+* Associative: `* + ++ ∩ ∪ ∧ ∨ =>`
+* Non-associative: `= ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉`
+* Left-associative: `/ - | \`
+* Right-associative: `: -> ; ∘ $`
+
+[Application](language-description#application) can be considered a left-associative operation.
+
+### Precedence
+
+The [relative precedence](Language-description#operator-precedence) of the predefined operators, and some operators in the [standard library](Standard-library#operators), is:
+* `#pr= = ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉ != <= >= << >> @ !@`
+* `#pr= * /`
+* `#pr= + -`
+
+* `#pr> ∘ * + =`
+* `#pr> ∘ : ++ ∩`
+* `#pr> ∘ \ => ∩`
+* `#pr> ∩ ∪ =`
+* `#pr> = ∧ ∨ -> ? :? $ |`
+
+[Application by adjacency](Language-description#application-syntax) has higher precedence than all operators. The range indicator `..` and the comma `,` are treated syntactically [as if they were operators](Language-description#names), with lower precedence than all operators.
 
 ### Guard operator
 
 `x | P` is `x` if `P` is true, otherwise has no values. `|` is left-associative.
 
 The right-hand expression in a guard operation is called an _assertion_.
-
-`|` is predefined, but could be defined as:
-
-```
-#opl 0 |
-(|) = {x -> true -> x}
-```
 
 ### Cons operator
 
@@ -84,19 +104,13 @@ The arguments of `∪` and `∩` must be sets.
 
 The value of `a -> b` is the arrow object from `a` to `b`.
 
-`->` is right-associative. The arrow operator can also be written as `-->`.
+`->` is right-associative. The arrow operator can also be written as `-->` and `→` and `⟶`.
 
 ### Tag operator
 
 The value of `a ; b` is the tag object with symbol `a` and value `b`.
 
 `;` is right-associative.
-
-### Boolean operators
-
-`∧` (conjunction) and `∨` (disjunction) operations apply only to booleans, otherwise have no values. `∧` and `∨` are associative.
-
-`∧` and `∨` can also be written as `&&` and `||`.
 
 ### Comparison operators
 
@@ -157,116 +171,9 @@ Examples:
 
 `size` applied to a tag yields `size` applied to the right-hand value of the tag.
 
-## Precedence and associativity table
-
-These are the precedence levels and associativity of the predefined operators and some operators in the [standard library](Standard-library#operators):
-
-<table>
-  <tr>
-    <th>operators</th>
-    <th>precedence level</th>
-    <th>associativity</th>
-  </tr>
-  <tr>
-    <td><code><i>application</i></code></td>
-    <td>infinity</td>
-    <td>left</td>
-  </tr>
-  <tr>
-    <td><code>.</code></td>
-    <td>12</td>
-    <td>right</td>
-  </tr>
-  <tr>
-    <td><code>*</code></td>
-    <td>11</td>
-    <td>assoc</td>
-  </tr>
-  <tr>
-    <td><code>/</code></td>
-    <td>11</td>
-    <td>left</td>
-  </tr>
-  <tr>
-    <td><code>+</code></td>
-    <td>10</td>
-    <td>assoc</td>
-  </tr>
-  <tr>
-    <td><code>-</code></td>
-    <td>10</td>
-    <td>left</td>
-  </tr>
-  <tr>
-    <td><code>;</code></td>
-    <td>10</td>
-    <td>right</td>
-  </tr>
-  <tr>
-    <td><code>:</code></td>
-    <td>9</td>
-    <td>right</td>
-  </tr>
-  <tr>
-    <td><code>++</code></td>
-    <td>9</td>
-    <td>assoc</td>
-  </tr>
-  <tr>
-    <td><code>\</code></td>
-    <td>8</td>
-    <td>left</td>
-  </tr>
-  <tr>
-    <td><code>∩</code></td>
-    <td>8</td>
-    <td>assoc</td>
-  </tr>
-  <tr>
-    <td><code>∪</code></td>
-    <td>7</td>
-    <td>assoc</td>
-  </tr>
-  <tr>
-    <td><code>=></code></td>
-    <td>6</td>
-    <td>assoc</td>
-  </tr>
-  <tr>
-    <td><code>= ≠ &lt; &gt; ≤ ≥ ∈ ∉ ⊂ ⊃</code></td>
-    <td>5</td>
-    <td>non</td>
-  </tr>
-  <tr>
-    <td><code>∧</code></td>
-    <td>4</td>
-    <td>assoc</td>
-  </tr>
-  <tr>
-    <td><code>∨</code></td>
-    <td>3</td>
-    <td>assoc</td>
-  </tr>
-  <tr>
-    <td><code>-></code></td>
-    <td>2</td>
-    <td>right</td>
-  </tr>
-  <tr>
-    <td><code>$</code></td>
-    <td>1</td>
-    <td>right</td>
-  </tr>
-  <tr>
-    <td><code>|</code></td>
-    <td>0</td>
-    <td>left</td>
-  </tr>
-</table>
-
 # ASCII and non-ASCII equivalents
 
-Several ASCII names in Timeless, either predefined or defined in the standard library, have predefined non-ASCII equivalents. The table below lists these equivalent names.
+Several ASCII names in Timeless, either predefined) or defined in the [standard library](Standard-library), have non-ASCII equivalents. The table below lists these equivalent names.
 
 Glyphs for the arrows and inequalities can also be produced from their ASCII equivalents using a font with ligatures, such as Fira Code. The Fira Code ligatures for the arrows seem to look better than their non-ASCII equivalents.
 

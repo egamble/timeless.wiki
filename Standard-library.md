@@ -1,4 +1,4 @@
-These are useful definitions of sets and functions that can be collected into a standard library file.
+These are useful definitions of sets and functions that are collected into a standard library file.
 
 ## Table of Contents
 
@@ -10,18 +10,19 @@ These are useful definitions of sets and functions that can be collected into a 
   * [Set of booleans](#set-of-booleans)
   * [Sets of sets or sequences](#sets-of-sets-or-sequences)
 * [Operators](#operators)
+  * [Boolean operators](#boolean-operators)
   * [Ternary conditional](#ternary-conditional)
   * [Restriction operator](#restriction-operator)
   * [Set difference](#set-difference)
   * [Function composition](#function-composition)
   * [Application operator](#application-operator)
 * [Prefix functions](#prefix-functions)
-  * [Identity](#identity)
-  * [Constant function](#constant-function)
-  * [Increment and decrement](#increment-and-decrement)
   * [Boolean negation](#boolean-negation)
   * [Conditional](#conditional)
   * [Logical implication](#logical-implication)
+  * [Identity](#identity)
+  * [Constant function](#constant-function)
+  * [Increment and decrement](#increment-and-decrement)
   * [Flip](#flip)
   * [Sequence extraction](#sequence-extraction)
   * [Higher order sequence functions](#higher-order-sequence-functions)
@@ -32,33 +33,33 @@ These are useful definitions of sets and functions that can be collected into a 
 ### Sets of integers
 
 ```
-Nat    = {(∈Int)>=0}
-PosInt = {(∈Int)>0}
-NegInt = {(∈Int)<0}
+| Nat    = {(∈Int)>=0}
+| PosInt = {(∈Int)>0}
+| NegInt = {(∈Int)<0}
 ```
 
 ### Set of arrows
 
 ```
-Arr = Any => Any
+| Arr = Any => Any
 ```
 
 ### Set of functions
 
 ```
-Fn = SetOf Arr
+| Fn = SetOf Arr
 ```
 
 ### Set of tags
 
 ```
-Tag = {∈Sym ; _}
+| Tag = {∈Sym ; _}
 ```
 
 ### Set of booleans
 
 ```
-Bool = {true, false}
+| Bool = {true, false}
 ```
 
 ### Sets of sets or sequences
@@ -70,33 +71,49 @@ Bool = {true, false}
 * `SeqOf Int` is the set of sequences with integer values
 
 ```
-SetOf = {S∈Set -> {⊂ S}}
+| SetOf = {S∈Set -> {⊂ S}}
 ```
 
 ```
-SeqOf = {S∈Set -> {s∈Seq | Im s ⊂ S}}
+| SeqOf = {S∈Set -> {s∈Seq | Im s ⊂ S}}
 ```
 
 Alternatively:
 
 ```
-SeqOf = {S∈Set -> Seq ∩ Nat~>S)}
+| SeqOf = {S∈Set -> Seq ∩ Nat~>S)}
 ```
 
 ## Operators
 
+### Boolean operators
+
+`∧` (conjunction) and `∨` (disjunction) operations apply only to booleans, otherwise have no values. `∧` and `∨` are associative.
+
+`∧` and `∨` can also be written as `&&` and `||`.
+
+```
+#opa ∧ ∨ && ||
+| (&&) = (∧) =
+{}
+| (||) = (∨) =
+{}
+```
+
 ### Ternary conditional
 
 ```
-#opr 0 ?
-(?) =
+#pr> -> ? :? $
+
+#opr ?
+| (?) =
 {cond -> (then, else) -> then | cond,
                       -> else | ¬cond}
 ```
 
 ```
-#opr 0 :?
-(:?) =
+#opr :?
+| (:?) =
 {then -> else -> (then, else)}
 ```
 
@@ -104,15 +121,17 @@ SeqOf = {S∈Set -> Seq ∩ Nat~>S)}
 
 The restriction operator `=>` produces a set useful for restricting, by intersection, the domain and image of a function.
 
-`=>` is a cross product for arrows. `A=>B=>C` is equivalent to `{∈A->∈B->∈C}`.
-
 `=>` is associative.
+
+`=>` is a cross product for arrows. `A=>B=>C` is equivalent to `{∈A->∈B->∈C}`.
 
 One way to express the image of a set `S` under a function `f` is `Im(f ∩ S=>Any)`.
 
 ```
-#opa 8 =>
-(=>) =
+#pr> ∘ \ => ∩
+
+#opa =>
+| (=>) =
 {S∈Set -> T∈Set -> {∈S -> ∈T}}
 ```
 
@@ -121,18 +140,18 @@ One way to express the image of a set `S` under a function `f` is `Im(f ∩ S=>A
 `\` is set difference, a.k.a. relative complement of sets. `\` is left-associative.
 
 ```
-#opl 7 \
-(\) = Set=>Set=>Set ∩
+#opl \
+| (\) = Set=>Set=>Set ∩
 {A -> B -> {x∈A | x∉B}}
 ```
 
 ### Function composition
 
-`f . g` is the composition of functions `f` and `g`. Thus `(f . g) x` is equivalent to `f (g x)`. `.` is right-associative.
+`f ∘ g` is the composition of functions `f` and `g`. Thus `(f ∘ g) x` is equivalent to `f (g x)`. `∘` is right-associative.
 
 ```
-#opr 11 .
-(.) = {f -> g -> x -> f (g x)}
+#opr . ∘
+| (.) = (∘) = {f -> g -> x -> f (g x)}
 ```
 
 ### Application operator
@@ -140,52 +159,33 @@ One way to express the image of a set `S` under a function `f` is `Im(f ∩ S=>A
 `f $ g $ x` is equivalent to `f (g x)`. `$` is right-associative.
 
 ```
-#opr 1 $
-($) = {f -> x -> f x}
+#opr $
+| ($) = {f -> x -> f x}
 ```
 
 ## Prefix functions
-
-### Identity
-
-```
-id = {x -> x}
-```
-
-### Constant function
-
-```
-const = {x -> {_ -> x}}
-```
-
-### Increment and decrement
-
-```
-inc = {x -> x+1}
-dec = {x -> x-1}
-```
 
 ### Boolean negation
 
 `¬` applies only to booleans.
 
 ```
-#name ¬
-¬ = {true -> false, false -> true}
+#name ¬ !
+| ! = ¬ = {true -> false, false -> true}
 ```
 
 ### Conditional
 
 ```
-if =
-{cond∈Bool -> then -> else -> then | cond,
-                           -> else | ¬cond}
+| if =
+{cond ∈Bool -> then -> else -> then | cond,
+                            -> else | ¬cond}
 ```
 
 An equivalent definition:
 
 ```
-if =
+| if =
 {true  -> then -> _    -> then,
  false -> _    -> else -> else}
 ```
@@ -195,43 +195,62 @@ if =
 It isn't necessary to explicitly constrain `p` and `q` to `Bool`.
 
 ```
-implies = {p -> q -> ¬p ∨ q}
+| implies = {p -> q -> ¬p ∨ q}
+```
+
+### Identity
+
+```
+| id = {x -> x}
+```
+
+### Constant function
+
+```
+| const = {x -> {_ -> x}}
+```
+
+### Increment and decrement
+
+```
+| inc = {x -> x+1}
+| dec = {x -> x-1}
 ```
 
 ### Flip
 
 ```
-flip = {f -> a -> b -> f b a}
+| flip = {f -> a -> b -> f b a}
 ```
 
 ### Sequence extraction
 
 ```
-first = {x:_ -> x}
+| first = {x:_ -> x}
 ```
 
 ```
-rest = {_:xs -> xs}
+| rest = {_:xs -> xs}
 ```
 
 Three equivalent definitions of `second`:
 
 ```
-second = {_:x:_ -> x}
+| second = {_:x:_ -> x}
 ```
 
 ```
-second = {s -> first(rest s) | len s≥2}
+| second = {s -> first(rest s) | len s≥2}
 ```
 
 The Timeless compiler can infer that `s` has length ≥ 2 from the domains of `first` and `rest`, so the definition of `second` can be simply:
 
 ```
-second = {s->first(rest s)}
+| second = {s->first(rest s)}
 ```
 
 ```
-take = Nat=>Seq=>Seq ∩
+| take = Nat=>Seq=>Seq ∩
 {0 -> _    -> [],
  n -> x:xs -> x:take(dec n)xs}
 ```
@@ -239,39 +258,37 @@ take = Nat=>Seq=>Seq ∩
 ### Higher order sequence functions
 
 ```
-map = Fn=>Seq=>Seq ∩
+| map = Fn=>Seq=>Seq ∩
 {_ -> []   -> [],
  f -> x:xs -> f x : map f xs}
 ```
 
 ```
-filter = Set=>Seq=>Seq ∩
+| filter = Set=>Seq=>Seq ∩
 {_ -> []   -> [],
  S -> x:xs -> x∈S?x:r:?r | r=filter S xs}
 ```
 
 ```
-remove = Set=>Seq=>Seq ∩
+| remove = Set=>Seq=>Seq ∩
 {_ -> []   -> [],
  S -> x:xs -> x∈S?r:?x:r | r=remove S xs}
 ```
 
 ```
-foldl = SetOf(Any=>Any=>Any)=>Any=>Seq=>Any ∩
+| reduce = foldl = SetOf(Any=>Any=>Any)=>Any=>Seq=>Any ∩
 {_ -> z -> []   -> z,
  f -> z -> x:xs -> foldl f (f z x) xs}
-
-reduce = foldl
 ```
 
 ```
-foldr = SetOf(Any=>Any=>Any)=>Any=>Seq=>Any ∩
+| foldr = SetOf(Any=>Any=>Any)=>Any=>Seq=>Any ∩
 {_ -> z -> []   -> z,
  f -> z -> x:xs -> f x (foldr f z xs)}
 ```
 
 ```
-mapcat = SetOf(Any=>Seq)=>Seq=>Seq ∩
+| mapcat = SetOf(Any=>Seq)=>Seq=>Seq ∩
 {f -> s -> reduce(++) [] (map f s)}
 ```
 
@@ -282,7 +299,7 @@ Several definitions of `zip` are given, illustrating various approaches to [type
 The first two definitions use simple type assertions that cover all cases.
 
 ```
-zip =
+| zip =
 {a∈Seq -> b∈Seq
   -> [] | a=[] ∨ b=[],
   -> (x,y): zip xs ys
@@ -291,7 +308,7 @@ zip =
 ```
 
 ```
-zip = Seq=>Seq=>Seq ∩
+| zip = Seq=>Seq=>Seq ∩
 {[]   -> _    -> [],
  _    -> []   -> [],
  x:xs -> y:ys -> (x,y): zip xs ys}
@@ -300,7 +317,7 @@ zip = Seq=>Seq=>Seq ∩
 The next definition is an example of declaring a type only for the cases that aren't implicitly typed, where the function has an overall non-dependent type.
 
 ```
-zip =
+| zip =
 {[]   -> ∈Seq -> [],
  ∈Seq -> []   -> [],
  x:xs -> y:ys -> (x,y): zip xs ys}
@@ -309,7 +326,7 @@ zip =
 The last definition has no explicit type assertions, thereby allowing one argument to be a non-sequence when the other argument is `[]`, which means the function has a dependent type.
 
 ```
-zip =
+| zip =
 {[]   -> _    -> [],
  _    -> []   -> [],
  x:xs -> y:ys -> (x,y): zip xs ys}
