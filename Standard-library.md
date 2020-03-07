@@ -3,11 +3,8 @@ These are useful definitions of sets and functions that are collected into a sta
 ## Table of Contents
 
 * [Sets and set-producing functions](#sets-and-set-producing-functions)
-  * [Sets of integers](#sets-of-integers)
-  * [Set of arrows](#set-of-arrows)
-  * [Set of functions](#set-of-functions)
-  * [Set of tags](#set-of-tags)
   * [Set of booleans](#set-of-booleans)
+  * [Sets of integers](#sets-of-integers)
   * [Sets of sets or sequences](#sets-of-sets-or-sequences)
 * [Operators](#operators)
   * [Boolean operators](#boolean-operators)
@@ -29,36 +26,18 @@ These are useful definitions of sets and functions that are collected into a sta
 
 ## Sets and set-producing functions
 
+### Set of booleans
+
+```
+| Bool = {true, false}
+```
+
 ### Sets of integers
 
 ```
 | Nat    = {(∈Int)>=0}
 | PosInt = {(∈Int)>0}
 | NegInt = {(∈Int)<0}
-```
-
-### Set of arrows
-
-```
-| Arr = Any => Any
-```
-
-### Set of functions
-
-```
-| Fn = SetOf Arr
-```
-
-### Set of tags
-
-```
-| Tag = {∈Sym ; _}
-```
-
-### Set of booleans
-
-```
-| Bool = {true, false}
 ```
 
 ### Sets of sets or sequences
