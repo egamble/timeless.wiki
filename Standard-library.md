@@ -19,7 +19,6 @@ These are useful definitions of sets and functions that are collected into a sta
 * [Prefix functions](#prefix-functions)
   * [Boolean negation](#boolean-negation)
   * [Conditional](#conditional)
-  * [Logical implication](#logical-implication)
   * [Identity](#identity)
   * [Constant function](#constant-function)
   * [Increment and decrement](#increment-and-decrement)
@@ -64,7 +63,7 @@ These are useful definitions of sets and functions that are collected into a sta
 
 ### Sets of sets or sequences
 
-`SetOf` and `SeqOf` are fns that are applied to a set and return a set. E.g.:
+`SetOf` and `SeqOf` are functions that are applied to a set and return a set. E.g.:
 
 * `SetOf Num` is the set of sets of numbers
 * `SetOf (SetOf Int)` is the set of sets of sets of integers
@@ -75,46 +74,76 @@ These are useful definitions of sets and functions that are collected into a sta
 ```
 
 ```
-| SeqOf = {S∈Set -> {s∈Seq | Im s ⊂ S}}
-```
-
-Alternatively:
-
-```
-| SeqOf = {S∈Set -> Seq ∩ Nat~>S)}
+| SeqOf = {S∈Set -> {s ∈ Seq | Im s ⊂ S}}
 ```
 
 ## Operators
 
 ### Boolean operators
 
-`∧` (conjunction) and `∨` (disjunction) operations apply only to booleans, otherwise have no values. `∧` and `∨` are associative.
+Boolean operations apply only to booleans, otherwise have no values.
+
+`∧` and `∨` are the conjunction and disjunction operators. `∧` and `∨` are associative.
 
 `∧` and `∨` can also be written as `&&` and `||`.
 
 ```
+#pr> = ∧ ∨ ->> ->
+
 #opa ∧ ∨ && ||
+
 | (&&) = (∧) =
-{}
-| (||) = (∨) =
-{}
+{true  -> true  -> true,
+ true  -> false -> false,
+ false -> true  -> false,
+ false -> false -> false,
+ false -> null  -> false,
+ null  -> false -> false}
 ```
+
+```
+| (||) = (∨) =
+{true  -> true  -> true,
+ true  -> false -> true,
+ false -> true  -> true,
+ false -> false -> false,
+ true  -> null  -> true,
+ null  -> true  -> true}
+```
+
+This definition of `∨` allows `x ⊂ T ∨ x = 0`, when `x = 0`, to be true rather than have no values.
+
+`->>` is the implication operator. `->>` is right-associative.
+
+```
+#opr ->>
+
+| (->>) =
+{true  -> true  -> true,
+ true  -> false -> false,
+ false -> true  -> true,
+ false -> false -> true,
+ false -> null  -> true,
+ null  -> true  -> true}
+```
+
+These definitions of `∧`, `∨` and `->>` are consistent with each other by De Morgan's laws.
 
 ### Ternary conditional
 
-```
-#pr> -> ? :? $
+`?` is the first operator in a ternary conditional. `?` is non-associative. The second operator in a ternary conditional is `$`, the [application operator](#application-operator). `?` has higher precedence than `$`, so a ternary conditional expression doesn't need parentheses within it.
 
-#opr ?
+`cond ? then $ else` has the values of `then` if `cond` is true (even when `else` has no values), and the values of `else` if `cond` is false (even when `then` has no values).
+
+```
+#pr> -> ? $
+
+#op ?
 | (?) =
-{cond -> (then, else) -> then | cond,
-                      -> else | ¬cond}
-```
-
-```
-#opr :?
-| (:?) =
-{then -> else -> (then, else)}
+{true -> then -> else -> then,
+ true -> then -> null -> then,
+ false -> then -> else -> else,
+ false -> null -> else -> else}
 ```
 
 ### Restriction operator
@@ -177,25 +206,7 @@ One way to express the image of a set `S` under a function `f` is `Im(f ∩ S=>A
 ### Conditional
 
 ```
-| if =
-{cond ∈Bool -> then -> else -> then | cond,
-                            -> else | ¬cond}
-```
-
-An equivalent definition:
-
-```
-| if =
-{true  -> then -> _    -> then,
- false -> _    -> else -> else}
-```
-
-### Logical implication
-
-It isn't necessary to explicitly constrain `p` and `q` to `Bool`.
-
-```
-| implies = {p -> q -> ¬p ∨ q}
+| if = (?)
 ```
 
 ### Identity

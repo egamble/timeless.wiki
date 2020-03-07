@@ -230,12 +230,11 @@ Sets may be predefined or user-defined sets. The predefined name for the set of 
 
 In addition to the predefined sets, some sets and set-producing functions are defined in the [standard library](Standard-library#sets-and-set-producing-functions).
 
-
 Sets are useful in assertions and, as functions, in applications.
 
 `A = B`, where `A` and `B` are sets (including functions), is `true` if all the elements of `A` and `B` are equal.
 
-If a clause in a set literal has no values, that clause contribute no elements to the set. A set literal always has a value, if only the empty set. This is unlike the semantics of tuple and sequence literals.
+If a clause in a set literal has no values, that clause contribute no elements to the set. If all clauses of a set literal have no values, the set is empty. A set literal always has a value, if only the empty set. This is unlike the semantics of tuple and sequence literals.
 
 ### Set syntax
 
@@ -246,6 +245,8 @@ The literal syntax for sets is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>cl
 A _function_ is a set that contains only arrows (or tagged arrows) or functions (or tagged functions). A set containing anything else, such as numbers, symbols, etc., is not a function, even if it also contains arrows or functions. The empty set is a function.
 
 Timeless functions play the roles that in other languages are played by two distinct types: lambdas (first class functions) and dictionaries (associative arrays).
+
+The mathematical definition of a function has only one value in its image for each value in its domain, but a Timeless function can have multiple values in its image for each value in its domain.
 
 The predefined _prefix functions_, i.e. functions that are not defined as operators, are [here](Predefined-names#predefined-prefix-functions). Other prefix functions are defined in the [standard library](Standard-library#prefix-functions).
 
@@ -377,7 +378,9 @@ The group of free names in a given context is bound to every combination of valu
 
 ## Set literal semantics
 
-Each clause in a set literal is a separate binding context. A clause is an inner context from the perspective of its outer context, i.e. the binding context surrounding the set literal containing the clause.
+Each clause in a set literal is a separate binding context, so the free names in one clause can be considered different names from the free names in another clause.
+
+A clause is an inner context from the perspective of its outer context, i.e. the binding context surrounding the set literal containing the clause.
 
 A clause's expression has all the values from every combination of values (from `Any`) for its free names. All the values of the expression become elements of the set, along with all the values of the other clauses in the set literal. If a clause has no values for any combination of values of its free names, the clause contributes no elements to the set.
 

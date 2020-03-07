@@ -47,9 +47,9 @@ The arrow operator can be written in four ways: `→ -> ⟶ -->`.
 
 The associativity of the predefined operators, and some operators in the [standard library](Standard-library#operators), is:
 * Associative: `* + ++ ∩ ∪ ∧ ∨ =>`
-* Non-associative: `= ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉`
+* Non-associative: `= ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉ ?`
 * Left-associative: `/ - | \`
-* Right-associative: `: -> ; ∘ $`
+* Right-associative: `: -> ; ∘ ->> $`
 
 [Application](language-description#application) can be considered a left-associative operation.
 
@@ -64,7 +64,7 @@ The [relative precedence](Language-description#operator-precedence) of the prede
 * `#pr> ∘ : ++ ∩`
 * `#pr> ∘ \ => ∩`
 * `#pr> ∩ ∪ =`
-* `#pr> = ∧ ∨ -> ? :? $ |`
+* `#pr> = ∧ ∨ ->> -> ? $ |`
 
 [Application by adjacency](Language-description#application-syntax) has higher precedence than all operators. The range indicator `..` and the comma `,` are treated syntactically [as if they were operators](Language-description#names), with lower precedence than all operators.
 
@@ -147,15 +147,17 @@ There is a prefix unary function `-` (numeric negation) which can be distinguish
 
 `Dm` returns the domain set of a function or arrow. `Im` returns the image set of a function or arrow, meaning the image of the domain through the function/arrow. `Dm`/`Im` of a function `f` is the union of the `Dm`/`Im` of the elements of the set `f`.
 
-Some well-formed expressions involving `Dm` and `Im` won't be understandable to the compiler.
-
 `Dm`/`Im` can be applied to functions, tagged functions, arrows, and tagged arrows.
+
+`Dm`/`Im` applied to the empty set is the empty set.
 
 `Dm` or `Im` applied to an arrow is a singleton set of the left or right side of the arrow.
 
 `Dm` and `Im` can be applied to sequences, including strings. The image of a sequence is exactly the elements of the sequence.
 
 `Dm` and `Im` applied to anything other than a function (or tagged function) or arrow (or tagged arrow) yields no values.
+
+Some applications of `Dm` and `Im` to functions with complicated definitions won't be evaluable by the compiler.
 
 Examples:
 
