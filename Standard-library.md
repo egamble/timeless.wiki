@@ -68,10 +68,12 @@ Boolean operations apply only to booleans, otherwise have no values.
 
 ```
 #pr> = ∧ ∨ ->> ->
+#pr= ∧ &&
+#pr= ∨ ||
 
 #opa ∧ ∨ && ||
 
-| (&&) = (∧) =
+| (∧) = (&&) =
 {true  -> true  -> true,
  true  -> false -> false,
  false -> true  -> false,
@@ -81,7 +83,7 @@ Boolean operations apply only to booleans, otherwise have no values.
 ```
 
 ```
-| (||) = (∨) =
+| (∨) = (||) =
 {true  -> true  -> true,
  true  -> false -> true,
  false -> true  -> true,
@@ -94,10 +96,13 @@ This definition of `∨` allows `x ⊂ T ∨ x = 0`, when `x = 0`, to be true ra
 
 `->>` is the implication operator. `->>` is right-associative.
 
-```
-#opr ->>
+`->>` can also be written as `↠`.
 
-| (->>) =
+```
+#opr ↠ ->>
+#pr= ↠ ->>
+
+| (↠) = (->>) =
 {true  -> true  -> true,
  true  -> false -> false,
  false -> true  -> true,
@@ -115,7 +120,7 @@ These definitions of `∧`, `∨` and `->>` are consistent with each other by De
 `cond ? then $ else` has the values of `then` if `cond` is true (even when `else` has no values), and the values of `else` if `cond` is false (even when `then` has no values).
 
 ```
-#pr> -> ? $
+#pr> -> ? $ |
 
 #op ?
 | (?) =
@@ -131,15 +136,18 @@ The restriction operator `=>` produces a set useful for restricting, by intersec
 
 `=>` is associative.
 
+`=>` can also be written as `⇒`.
+
 `=>` is a cross product for arrows. `A=>B=>C` is equivalent to `{∈A->∈B->∈C}`.
 
 One way to express the image of a set `S` under a function `f` is `Im(f ∩ S=>Any)`.
 
 ```
 #pr> ∘ \ => ∩
+#pr= ⇒ =>
+#opa ⇒ =>
 
-#opa =>
-| (=>) =
+| (⇒) = (=>) =
 {S∈Set -> T∈Set -> {∈S -> ∈T}}
 ```
 
@@ -149,6 +157,7 @@ One way to express the image of a set `S` under a function `f` is `Im(f ∩ S=>A
 
 ```
 #opl \
+
 | (\) = Set=>Set=>Set ∩
 {A -> B -> {x∈A | x∉B}}
 ```
@@ -158,8 +167,10 @@ One way to express the image of a set `S` under a function `f` is `Im(f ∩ S=>A
 `f ∘ g` is the composition of functions `f` and `g`. Thus `(f ∘ g) x` is equivalent to `f (g x)`. `∘` is right-associative.
 
 ```
-#opr . ∘
-| (.) = (∘) = {f -> g -> x -> f (g x)}
+#opr ∘ .
+#pr= ∘ .
+
+| (∘) = (.) = {f -> g -> x -> f (g x)}
 ```
 
 ### Application operator
@@ -168,6 +179,7 @@ One way to express the image of a set `S` under a function `f` is `Im(f ∩ S=>A
 
 ```
 #opr $
+
 | ($) = {f -> x -> f x}
 ```
 

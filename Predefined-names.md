@@ -56,15 +56,24 @@ The associativity of the predefined operators, and of some operators in the [sta
 ### Precedence
 
 The [relative precedence](Language-description#declaring-operator-precedence) of the predefined operators, and of some operators in the [standard library](Standard-library#operators), is:
-* `#pr= = ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉ != <= >= << >> @ !@`
-* `#pr= * /`
-* `#pr= + -`
 
 * `#pr> ∘ * + =`
 * `#pr> ∘ : ++ ∩`
 * `#pr> ∘ \ => ∩`
 * `#pr> ∩ ∪ =`
+
 * `#pr> = ∧ ∨ ->> -> ? $ |`
+* `#pr= = ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉ != <= >= << >> @ !@`
+* `#pr= * /`
+* `#pr= + -`
+
+* `#pr= ∘ .`
+* `#pr= ∧ &&`
+* `#pr= ∨ ||`
+* `#pr= ↠ ->>`
+* `#pr= ∩ <>`
+* `#pr= ∪ ><`
+* `#pr= → -> ⟶ -->`
 
 [Application by adjacency](Language-description#application-syntax) has higher precedence than all operators. The range indicator `..` and the comma `,` are treated syntactically [as if they were operators](Language-description#names), with lower precedence than all operators.
 
@@ -263,6 +272,12 @@ Glyphs for the arrows and inequalities can also be produced from their ASCII equ
     <td><code>⟶</code></td>
     <td>U+27F6</td>
   </tr>
+  <tr>
+    <td><code>-&gt;&gt;</code></td>
+    <td><code>↠</code></td>
+    <td>U+21A0</td>
+  </tr>
+
   <tr>
     <td><code>infinity</code></td>
     <td><code>∞</code></td>
