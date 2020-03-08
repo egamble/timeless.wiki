@@ -553,3 +553,5 @@ Despite being non-associative, the comparison operators `= ≠ < > ≤ ≥ ⊂ �
 Comparison chains are not allowed in places where a comparison operation is treated as an (embedded assertion)[#embedded-assertions].
 
 A comparison or comparison chain surrounded by parentheses can't be part of a larger chain. For example, `(a < b) = c` is not a comparison chain.
+
+Comparison chains can't omit their leftmost or rightmost expressions to form sections.
