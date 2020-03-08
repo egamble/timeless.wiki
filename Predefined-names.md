@@ -55,7 +55,7 @@ The associativity of the predefined operators, and of some operators in the [sta
 
 ### Precedence
 
-The [relative precedence](Language-description#operator-precedence) of the predefined operators, and of some operators in the [standard library](Standard-library#operators), is:
+The [relative precedence](Language-description#declaring-operator-precedence) of the predefined operators, and of some operators in the [standard library](Standard-library#operators), is:
 * `#pr= = ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉ != <= >= << >> @ !@`
 * `#pr= * /`
 * `#pr= + -`

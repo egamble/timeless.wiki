@@ -50,8 +50,8 @@ Type checking in Timeless is dynamic because types are specified with assertions
 * [Operators](#operators)
   * [Using operators as prefix functions](#using-operators-as-prefix-functions)
   * [Operator sections](#operator-sections)
-  * [User-defined operators](#user-defined-operators)
-  * [Operator precedence](#operator-precedence)
+  * [Declaring operators](#declaring-operators)
+  * [Declaring operator precedence](#declaring-operator-precedence)
 * [Sequence and tuple sections](#sequence-and-tuple-sections)
 * [Convenience syntax](#convenience-syntax)
   * [Clause prefix copying](#clause-prefix-copying)
@@ -441,7 +441,7 @@ First, the prefix unary function `-` (numeric negation) can be distinguished fro
 
 Second, <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> in a pattern, where <code>&lt;<i>op</i>&gt;</code> is a predefined comparison operator, is not interpreted as a right section, but rather as an [embedded assertion](#embedded-assertions) with an implied `_` on the left side. As with the section interpretation, parens are not necessary in some cases.
 
-## User-defined operators
+## Declaring operators
 
 Inspired by Haskell, a name can be declared to have operator (infix) syntax with a given associativity.
 
@@ -457,7 +457,7 @@ The names in the declaration may be separated with either spaces or tabs.
 
 A name declared to be an operator must be surrounded by parens where it is defined. E.g. if `%` is declared to be an operator, `%` must be defined with an assertion `(%) = ...`.
 
-## Operator precedence
+## Declaring operator precedence
 
 The relative precedence of operators can be declared with `#pr<`, `#pr>` or `#pr=`, followed by names separated by spaces or tabs.
 
