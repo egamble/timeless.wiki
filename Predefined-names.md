@@ -41,15 +41,13 @@ There is no predefined set of all tuples, as there are no functions that operate
 The predefined operators (infix functions), are: `* / + - : ++ ∩ ∪ = ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉ | ; →`.
 The predefined operators can also be written using ASCII characters as: `* / + - : ++ <> >< = != < > <= >= << >> @ !@ | ; ->`.
 
-The arrow operator can be written in four ways: `→ -> ⟶ -->`.
-
 ### Associativity
 
 The associativity of the predefined operators, and of some operators in the [standard library](Standard-library#operators), is:
 * Associative: `* + ++ ∩ ∪ ∧ ∨ =>`
 * Non-associative: `= ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉ ?`
 * Left-associative: `/ - | \`
-* Right-associative: `: -> ; ∘ ->> $`
+* Right-associative: `: -> ; ∘ --> $`
 
 [Application](language-description#application) can be considered a left-associative operation.
 
@@ -62,7 +60,7 @@ The [relative precedence](Language-description#declaring-operator-precedence) of
 * `#pr> ∘ \ => ∩`
 * `#pr> ∩ ∪ =`
 
-* `#pr> = ∧ ∨ ->> -> ? $ |`
+* `#pr> = ∧ ∨ --> -> ? $ |`
 * `#pr= = ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉ != <= >= << >> @ !@`
 * `#pr= * /`
 * `#pr= + -`
@@ -70,10 +68,10 @@ The [relative precedence](Language-description#declaring-operator-precedence) of
 * `#pr= ∘ .`
 * `#pr= ∧ &&`
 * `#pr= ∨ ||`
-* `#pr= ↠ ->>`
+* `#pr= ⟶ -->`
 * `#pr= ∩ <>`
 * `#pr= ∪ ><`
-* `#pr= → -> ⟶ -->`
+* `#pr= → ->`
 
 [Application by adjacency](Language-description#application-syntax) has higher precedence than all operators. The range indicator `..` and the comma `,` are treated syntactically [as if they were operators](Language-description#names), with lower precedence than all operators.
 
@@ -111,7 +109,7 @@ A non-string sequence can be concat'ed with a string, producing a string, as lon
 
 The value of `a -> b` is the arrow object from `a` to `b`.
 
-`->` is right-associative. The arrow operator can also be written as `-->` and `→` and `⟶`.
+`->` is right-associative. The arrow operator can also be written as `→`.
 
 ### Tag operator
 
@@ -272,12 +270,6 @@ Glyphs for the arrows and inequalities can also be produced from their ASCII equ
     <td><code>⟶</code></td>
     <td>U+27F6</td>
   </tr>
-  <tr>
-    <td><code>-&gt;&gt;</code></td>
-    <td><code>↠</code></td>
-    <td>U+21A0</td>
-  </tr>
-
   <tr>
     <td><code>infinity</code></td>
     <td><code>∞</code></td>

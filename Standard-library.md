@@ -67,7 +67,7 @@ Boolean operations apply only to booleans, otherwise have no values.
 `∧` and `∨` can also be written as `&&` and `||`.
 
 ```
-#pr> = ∧ ∨ ->> ->
+#pr> = ∧ ∨ --> ->
 #pr= ∧ &&
 #pr= ∨ ||
 
@@ -94,15 +94,15 @@ Boolean operations apply only to booleans, otherwise have no values.
 
 This definition of `∨` allows `x ⊂ T ∨ x = 0`, when `x = 0`, to be true rather than have no values.
 
-`->>` is the implication operator. `->>` is right-associative.
+`-->` is the implication operator. `-->` is right-associative.
 
-`->>` can also be written as `↠`.
+`-->` can also be written as `⟶`.
 
 ```
-#opr ↠ ->>
-#pr= ↠ ->>
+#opr ⟶ -->
+#pr= ⟶ -->
 
-| (↠) = (->>) =
+| (⟶) = (-->) =
 {true  -> true  -> true,
  true  -> false -> false,
  false -> true  -> true,
@@ -111,7 +111,7 @@ This definition of `∨` allows `x ⊂ T ∨ x = 0`, when `x = 0`, to be true ra
  null  -> true  -> true}
 ```
 
-These definitions of `∧`, `∨` and `->>` are consistent with each other by De Morgan's laws.
+These definitions of `∧`, `∨` and `-->` are consistent with each other by De Morgan's laws.
 
 ### Ternary conditional
 
