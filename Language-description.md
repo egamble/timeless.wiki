@@ -88,7 +88,9 @@ Literal numbers are considered names, which are bound to their own values. Liter
 
 _Quote_ `'` and _unquote_ `~` are names, but have special interpretations and are not bound to values. The range indicator `..` and the comma `,` are also names with special interpretations that are treated syntactically like operators, with lower precedence than all operators.
 
-Names are case sensitive. By convention, names of sets, or functions whose values are sets, begin with an upper case letter.
+Names are case sensitive. A set that is not a function is called a _non-function set_. By convention, certain names begin with an upper case letter: names of non-function sets, and names of functions whose values (after application) are non-function sets.
+
+By convention, short (one or two character) alphanumeric names are not bound globally, i.e. at the top level, so they're free in clauses. `Fn` (the set of functions) is an exception to this convention.
 
 If a sequence of characters in a Timeless source file could be parsed as two different names, the longer name wins. For example, `-->` is parsed as a single name, rather than `-` followed by `->`.
 
