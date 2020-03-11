@@ -491,7 +491,7 @@ As coding convenience, a clause in a function literal that starts with `->`, not
 
 ## Embedded assertions
 
-A comparison operation using one of the predefined comparison operators, or such a comparison operation omitting a left argument, is called an _embedded assertion_ and expanded (in place) into a parenthesized guard operation, in certain situations.
+A comparison operation using one of the predefined comparison operators, in certain situations, is called an _embedded assertion_ and expanded (in place) into a parenthesized guard operation.
 
 The predefined comparison operators are  `= ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉`, or their ASCII equivalents `= != < > <= >= << >> @ !@`.
 
@@ -499,7 +499,7 @@ Such an operation is considered an embedded assertion, and is expanded into a gu
 * the operation is not immediately surrounded by parentheses on both sides, and
 * the operation is not an argument of a function or operation that requires a boolean-valued expression for that argument.
 
-For example, the equality operation in `a | a = b` is not an _embedded_ assertion (it is called an assertion), because the `|` operator requires a boolean-valued expression on its right side.
+By these rules, the equality operation in `a | a = b` is not an _embedded_ assertion (it is an assertion), because it's the right-hand argument of an operation (the guard operation) that requires a boolean-valued expression on its right side.
 
 The left side of an embedded assertion will often be the [wildcard](#wildcard) name `_`. The left side can also be omitted entirely, in which case `_` is assumed for the left side. This is an exception to the [section interpretation](#partial-application-of-operators) for operators.
 
