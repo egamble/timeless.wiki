@@ -496,8 +496,10 @@ A comparison operation using one of the predefined comparison operators, or such
 The predefined comparison operators are  `= ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉`, or their ASCII equivalents `= != < > <= >= << >> @ !@`.
 
 Such an operation is considered an embedded assertion, and is expanded into a guard operation, when:
-* the token immediately preceding or following the operation is `{`, `}`, `[`, `]`, an arrow operator, or a comma, or
-* the token immediately following the operation is the guard operator `|`.
+* the operation is not immediately surrounded by parentheses on both sides, and
+* the operation is not an argument of a function or operation that requires a boolean-valued expression for that argument.
+
+For example, the equality operation in `a | a = b` is not an _embedded_ assertion (it is called an assertion), because the `|` operator requires a boolean-valued expression on its right side.
 
 The left side of an embedded assertion will often be the [wildcard](#wildcard) name `_`. The left side can also be omitted entirely, in which case `_` is assumed for the left side. This is an exception to the [section interpretation](#partial-application-of-operators) for operators.
 
@@ -550,9 +552,9 @@ Examples:
 
 ## Comparison chains
 
-Despite being non-associative, the comparison operators `= ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉` can be chained, as a coding convenience. Such chains are expanded into [conjunctions](Standard-library#boolean-operators). For example, `a ≤ b = c < d` is expanded into `a ≤ b ∧ b = c ∧ c < d`.
+Despite being non-associative, the comparison operators `= ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉` can be chained, as a coding convenience. Such chains are treated by the compiler as equivalent to [conjunctions](Standard-library#boolean-operators). For example, `a ≤ b = c < d` is equivalent to `a ≤ b ∧ b = c ∧ c < d`.
 
-Comparison chains are not allowed in places where a comparison operation is treated as an (embedded assertion)[#embedded-assertions].
+Comparison chains are allowed wherever a comparison operation is allowed, except in situations where a comparison operation would be treated as an (embedded assertion)[#embedded-assertions].
 
 A comparison or comparison chain surrounded by parentheses can't be part of a larger chain. For example, `(a < b) = c` is not a comparison chain.
 
