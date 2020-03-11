@@ -554,7 +554,7 @@ Examples:
 
 Despite being non-associative, the comparison operators `= ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉` can be chained, as a coding convenience. Such chains are treated by the compiler as equivalent to [conjunctions](Standard-library#boolean-operators). For example, `a ≤ b = c < d` is equivalent to `a ≤ b ∧ b = c ∧ c < d`.
 
-Comparison chains are allowed wherever a comparison operation is allowed, except in situations where a comparison operation would be treated as an (embedded assertion)[#embedded-assertions].
+Comparison chains are allowed wherever a comparison operation is allowed, except in situations where a comparison operation would be treated as an [embedded assertion](#embedded-assertions).
 
 A comparison or comparison chain surrounded by parentheses can't be part of a larger chain. For example, `(a < b) = c` is not a comparison chain.
 
