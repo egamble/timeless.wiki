@@ -2,7 +2,7 @@
 
 ## Type checking
 
-Type checking is dynamic (runtime) in Timeless. Explicit type checking is done when evaluating embedded assertions and guard assertions, and implicit type checking is done by checking that values are in the domain sets of functions applied to them, potentially yielding `⊥`. Explicit and implicit type checks in Timeless correspond to the control flow statements of other languages.
+Type checking is dynamic (runtime) in Timeless. Explicit type checking is done when evaluating embedded assertions and guard assertions, and implicit type checking is done by checking that values are in the domain sets of functions applied to them, potentially yielding no values. Explicit and implicit type checks in Timeless correspond to the control flow statements of other languages.
 
 Explicit and implicit type checking are treated the same with regard to control flow, because they are equally valid ways of indicating type. Types that would be inferred in a statically-checked language like Haskell are detected in Timeless through domain checks.
 
