@@ -244,11 +244,11 @@ The literal syntax for sets is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>cl
 
 ## Functions
 
-A _function_ is a set that contains only arrows (or tagged arrows) or functions (or tagged functions). A set containing anything else, such as numbers, symbols, etc., is not a function, even if it also contains arrows or functions. The empty set is a function.
+A Timeless _function_ is a set that contains only arrows (or tagged arrows) or functions (or tagged functions). A set containing anything else, such as numbers, symbols, etc., is not a function, even if it also contains arrows or functions. The empty set is a function.
+
+The mathematical definition of a ["function"](https://en.wikipedia.org/wiki/Function_(mathematics)) has only one value in its image for each value in its domain, but a Timeless function can have multiple values in its image for each value in its domain. Timeless functions should properly be called ["multivalued functions"](https://en.wikipedia.org/wiki/Multivalued_function).
 
 Timeless functions play the roles that in other languages are played by two distinct types: lambdas (first class functions) and dictionaries (associative arrays).
-
-The mathematical definition of a function has only one value in its image for each value in its domain, but a Timeless function can have multiple values in its image for each value in its domain.
 
 The predefined _prefix functions_, i.e. functions that are not defined as operators, are [here](Predefined-names#predefined-prefix-functions). Other prefix functions are defined in the [standard library](Standard-library#prefix-functions).
 
