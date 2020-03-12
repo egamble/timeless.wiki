@@ -1,6 +1,6 @@
-Timeless is both a functional and a logic language. Timeless is side effect-free and [non-strict](http://en.wikipedia.org/wiki/Strict_programming_language). The syntax and semantics of Timeless are inspired by mathematical notation, by naïve set theory, by functional languages including Haskell, and by Prolog.
+Timeless is both a functional and a logic language. Timeless is side effect-free and [non-strict](http://en.wikipedia.org/wiki/Strict_programming_language). The syntax and semantics of Timeless are inspired by mathematical notation, by [naïve set theory](https://en.wikipedia.org/wiki/Naive_set_theory), by functional languages including Haskell, and by Prolog.
 
-Because Timeless is side effect-free and non-strict, the compiler is free to lazily evaluate expressions, and to make any substitutions of expressions with other provably-equivalent expressions.
+Because Timeless is pure, i.e. side effect-free, and non-strict, the compiler is free to lazily evaluate expressions, and to make any substitutions of expressions with other provably-equivalent expressions.
 
 Type checking in Timeless is dynamic because types are specified with assertions involving first-class objects such as sets.
 
