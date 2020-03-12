@@ -45,7 +45,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Bindings](#bindings)
   * [Set literal semantics](#set-literal-semantics)
   * [Evaluating function applications](#evaluating-function-applications)
-  * [Destructuring expressions](#destructuring-expressions)
+    * [Destructuring expressions](#destructuring-expressions)
   * [Errors](#errors)
 * [Operators](#operators)
   * [Using operators as prefix functions](#using-operators-as-prefix-functions)
@@ -392,15 +392,15 @@ A particular combination of values, one value for each of the free names of a cl
 
 Conceptually, applications of function literals can be evaluated by first finding all the elements of the function set, then applying each element of the function set individually, so that the values of the overall application are all the values of the individual applications. In practice, of course, this doesn't work.
 
-Instead, each arrow-valued clause of a function literal is applied by first binding the free names on the left side of the arrow operation, then evaluating the right side of the arrow operation with the free names from the left side bound. There may still be free unbound names on the right side, which are bound to every combination of values that yields values for the right side. The resulting values of the right side, if any, are values of the overall function application, along with any values from similarly applying the other clauses of the function.
+Instead, each arrow-valued clause of a function literal is applied by first binding the free names of the _pattern_, i.e. the left side of the arrow operation, then evaluating the right side of the arrow operation with the free names from the pattern bound. There may still be free unbound names on the right side, which are bound to every combination of values that yields values for the right side. The resulting values of the right side, if any, are values of the overall function application, along with any values from similarly applying the other clauses of the function.
 
 Often, function literals will be designed such that only one of several clauses will yield a value when applied.
 
 The clauses of a function literal are conceptually unordered, and can be applied in any order. [Clause prefix copying](#clause-prefix-copying) relies on the order of the clauses, but this is only a syntactic convenience, and doesn't affect the unordered semantics of function literals.
 
-## Destructuring expressions
+### Destructuring expressions
 
-In practice, the compiler won't always know how to bind the free names of some complicated expressions.
+In practice, the compiler won't always know how to bind the free names of some complicated patterns during function application.
 
 Expressions in the following list are called _destructuring expressions_. The compiler is guaranteed to successfully bind free names in destructuring expressions.
 

@@ -10,7 +10,7 @@ Examples of Timeless code.
 
 # Parser combinators
 
-Timeless is well suited for writing parser combinators that recognize and transform sequences, e.g. transforming `stdin` to `stdout`. Function or set comprehensions with patterns containing `++` operations can recognize inputs via backtracking search.
+Timeless is well suited for writing parser combinators that recognize and transform sequences, e.g. transforming `stdin` to `stdout`. Function literals with patterns containing `++` operations can recognize inputs via backtracking search.
 
 Examples:
 
@@ -20,13 +20,13 @@ Examples:
 # Factorial
 
 ```
-fact =
-{0-->1,
- n∈PostInt-->n*fact(dec n)}
+| fact =
+{0->1,
+ n∈PosInt -> n*fact(dec n)}
 ```
 
 ```
-fact = Nat ∩
-{0-->1,
- n>0-->n*fact(dec n)}
+| fact = Nat ∩
+{0->1,
+ n>0 -> n*fact(dec n)}
 ```
