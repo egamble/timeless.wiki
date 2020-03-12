@@ -228,7 +228,7 @@ The literal syntax for tuples is <code>( &lt;<i>expr</i>&gt; <i>(</i>, &lt;<i>ex
 
 ## Sets
 
-Sets may be predefined or user-defined sets. The predefined name for the set of all objects is `Any`. (This is naïve set theory, so we won't worry much about Russell's Paradox). Other predefined set names include: `Num`, `Int`, `Sym`, `Tag`, `Arr`, `Set`, `Fn`, `Seq` and `Str`.
+Sets may be predefined or user-defined sets. The predefined name for the set of all objects is `Any`. (This is [naïve set theory](https://en.wikipedia.org/wiki/Naive_set_theory), so we won't worry much about [Russell's paradox](https://en.wikipedia.org/wiki/Russell%27s_paradox)). Other predefined set names include: `Num`, `Int`, `Sym`, `Tag`, `Arr`, `Set`, `Fn`, `Seq` and `Str`.
 
 In addition to the predefined sets, some sets and set-producing functions are defined in the [standard library](Standard-library#sets-and-set-producing-functions).
 

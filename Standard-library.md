@@ -153,7 +153,7 @@ One way to express the image of a set `S` under a function `f` is `Im(f ∩ S=>A
 
 ### Set difference
 
-`\` is set difference, a.k.a. relative complement of sets. `\` is left-associative.
+`\` is set difference, a.k.a. [relative complement](https://en.wikipedia.org/wiki/Complement_(set_theory)) of sets. `\` is left-associative.
 
 ```
 #opl \
