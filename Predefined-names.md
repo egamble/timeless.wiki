@@ -140,7 +140,7 @@ Functions with identical domains and images and mappings are not necessarily equ
 
 The right side of `∈` and `∉`, and each side of `⊂` and `⊃`, must be a set. Tuples of sets are considered Cartesian products of sets, which enables assertions such as `(n,s) ∈ (Int,Str)`.
 
-Evaluation of `⊂` and `⊃` operations is handled differently for different kinds of sets, e.g. predefined sets, set literals with a small number of elements, etc. Some well-formed `⊂` and `⊃` operations will not be evaluable by the compiler. Over time, the compiler will be extended to be able to evaluate more such operations.
+The compiler will handle evaluation of `⊂` and `⊃` operations differently for different kinds of sets, e.g. predefined sets, set with a small number of elements, etc. Initially, many well-formed `⊂` and `⊃` operations will not be evaluable by the compiler. Over time, the compiler will be extended to be able to evaluate more such operations.
 
 ## Predefined prefix functions
 
