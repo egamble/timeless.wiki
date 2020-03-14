@@ -32,7 +32,7 @@ Some useful definitions that are not built in to the language are in the [standa
 
 ## Predefined sets
 
-The predefined set names are: `Any`, `Num`, `Int`, `Sym`, `Tag`, `Arr`, `Set`, `Fn`, `Seq` and `Str`.
+The predefined set names are: `Any`, `Num`, `Int`, `Sym`, `Tag`, `Arr`, `Set`, `Fn`, `Seq`, `Str` and `Char`.
 
 There is no predefined set of all tuples, as there are no functions that operate on tuples of all arities. However, [tuples of sets](#tuples) are in `Set`.
 
@@ -56,11 +56,11 @@ The associativity of the predefined operators, and of some operators in the [sta
 The [relative precedence](Language-description#declaring-operator-precedence) of the predefined operators, and of some operators in the [standard library](Standard-library#operators), is:
 
 * `#pr> ∘ * + =`
-* `#pr> ∘ : ++ ∩`
+* `#pr> ∘ ; : ++ ∩`
 * `#pr> ∘ \ => ∩`
 * `#pr> ∩ ∪ =`
 
-* `#pr> = ∧ ∨ --> -> ? $ |`
+* `#pr> = ∧ ∨ --> ? $ | ->`
 * `#pr= = ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉ != <= >= << >> @ !@`
 * `#pr= * /`
 * `#pr= + -`
@@ -85,7 +85,7 @@ The right-hand expression in a guard operation is called an _assertion_.
 
 `:` is cons for sequences and strings. `:` is right-associative, so `[a,b,c]` is equivalent to `a:b:c:[]`.
 
-Only integers that represent valid Unicode codepoints can be cons'ed onto a string.
+Only integers in `Char`, i.e. integers that represent valid Unicode codepoints, can be cons'ed onto a string.
 
 ### Concatenation operator
 
@@ -140,7 +140,7 @@ Functions with identical domains and images and mappings are not necessarily equ
 
 The right side of `∈` and `∉`, and each side of `⊂` and `⊃`, must be a set. Tuples of sets are considered Cartesian products of sets, which enables assertions such as `(n,s) ∈ (Int,Str)`.
 
-Evaluation of `⊂` and `⊃` operations is handled differently for different kinds of sets, e.g. predefined sets, set literals, etc.
+Evaluation of `⊂` and `⊃` operations is handled differently for different kinds of sets, e.g. predefined sets, set literals with a small number of elements, etc. Some well-formed `⊂` and `⊃` operations will not be evaluable by the compiler. Over time, the compiler will be extended to be able to evaluate more such operations.
 
 ## Predefined prefix functions
 

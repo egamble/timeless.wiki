@@ -21,12 +21,12 @@ Examples:
 
 ```
 | fact =
-{0->1,
+{0 -> 1,
  n∈PosInt -> n*fact(dec n)}
 ```
 
 ```
-| fact = Nat ∩
-{0->1,
+| fact = Nat=>Nat ∩
+{0 -> 1,
  n>0 -> n*fact(dec n)}
 ```

@@ -1,6 +1,6 @@
-Timeless is both a functional and a logic language. Timeless is side effect-free and [non-strict](http://en.wikipedia.org/wiki/Strict_programming_language). The syntax and semantics of Timeless are inspired by mathematical notation, by [naïve set theory](https://en.wikipedia.org/wiki/Naive_set_theory), by functional languages including Haskell, and by Prolog.
+Timeless is both a [functional](https://en.wikipedia.org/wiki/Functional_programming) and a [logic language](https://en.wikipedia.org/wiki/Logic_programming). Timeless is side effect-free and [non-strict](http://en.wikipedia.org/wiki/Strict_programming_language). The syntax and semantics of Timeless are inspired by mathematical notation, by [naïve set theory](https://en.wikipedia.org/wiki/Naive_set_theory), by functional languages including Haskell, and by Prolog.
 
-Because Timeless is pure, i.e. side effect-free, and non-strict, the compiler is free to lazily evaluate expressions, and to make any substitutions of expressions with other provably-equivalent expressions.
+Because Timeless is [pure](https://en.wikipedia.org/wiki/Pure_function), i.e. side effect-free, and non-strict, the compiler is free to lazily evaluate expressions, and to make any substitutions of expressions with other provably-equivalent expressions.
 
 Type checking in Timeless is dynamic because types are specified with assertions involving first-class objects such as sets.
 
@@ -228,7 +228,7 @@ The literal syntax for tuples is <code>( &lt;<i>expr</i>&gt; <i>(</i>, &lt;<i>ex
 
 ## Sets
 
-Sets may be predefined or user-defined sets. The predefined name for the set of all objects is `Any`. (This is [naïve set theory](https://en.wikipedia.org/wiki/Naive_set_theory), so we won't worry much about [Russell's paradox](https://en.wikipedia.org/wiki/Russell%27s_paradox)). Other predefined set names include: `Num`, `Int`, `Sym`, `Tag`, `Arr`, `Set`, `Fn`, `Seq` and `Str`.
+Sets may be predefined or user-defined sets. The predefined name for the set of all objects is `Any`. (This is [naïve set theory](https://en.wikipedia.org/wiki/Naive_set_theory), so we won't worry much about [Russell's paradox](https://en.wikipedia.org/wiki/Russell%27s_paradox)). Other predefined set names include: `Num`, `Int`, `Sym`, `Tag`, `Arr`, `Set`, `Fn`, `Seq`, `Str` and `Char`.
 
 In addition to the predefined sets, some sets and set-producing functions are defined in the [standard library](Standard-library#sets-and-set-producing-functions).
 
@@ -298,7 +298,7 @@ Some examples:
 
 ## Strings
 
-Strings are tags, where the left side is the symbol `'Str` and the right side is a sequence of non-negative integers that are in the set of valid Unicode codepoints.
+Strings are tags, where the left side is the symbol `'Str` and the right side is a sequence of non-negative integers that are in the set `Char` of valid Unicode codepoints.
 
 Strings can be applied, as can any tagged function. `Dm` and `Im` apply to strings.
 
@@ -350,7 +350,7 @@ Some values of a multivalued `x` may be in the domain of `f` where others are no
 
 # Evaluation
 
-Initially, there will be many syntactically and semantically valid expressions that the Timeless interpreter (or compiler) can't evaluate. Over time, the interpreter/compiler will be improved, and more valid expressions will be evaluable.
+Initially, there will be many syntactically and semantically valid expressions that the Timeless interpreter (or compiler) can't evaluate. Over time, the interpreter/compiler will be improved, and more valid expressions will be evaluable. In particular, many `⊂` and `⊃` operations, and applications of the `Im` function, will not be evaluable initially.
 
 ## Multiple values
 
@@ -487,7 +487,15 @@ Some examples:
 
 ## Clause prefix copying
 
-As coding convenience, a clause in a function literal that starts with `->`, not in parens, is not a right section. Expressions are implicitly copied from the left side of the previous clause to make the two clauses have the same number of nested `->` operations. The previous clause must have enough nested `->` operations to copy, otherwise a syntax error is generated.
+As coding convenience, a clause in a set literal that starts with `|`, not in parens, is not a right section. Expressions are implicitly copied from the left side of the previous clause, up to the first `|` of the previous clause that is not in parentheses, to prepend to the current clause.
+
+In the following example, the expression `(n | n∈Int)` is implicitly copied and prepended to the second clause:
+
+```
+| f =
+{(n | n∈Int) | n=0 -> 0,
+             | n>0 -> 1}
+```
 
 ## Embedded assertions
 
