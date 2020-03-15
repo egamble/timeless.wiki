@@ -54,7 +54,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Declaring operator precedence](#declaring-operator-precedence)
 * [Sequence and tuple sections](#sequence-and-tuple-sections)
 * [Convenience syntax](#convenience-syntax)
-  * [Clause prefix copying](#clause-prefix-copying)
+  * [Abbreviated clauses](#abbreviated-clauses)
   * [Embedded assertions](#embedded-assertions)
   * [Comparison chains](#comparison-chains)
 * [Predefined names](Predefined-names)
@@ -350,7 +350,7 @@ Some values of a multivalued `x` may be in the domain of `f` where others are no
 
 # Evaluation
 
-Initially, there will be many syntactically and semantically valid expressions that the Timeless interpreter (or compiler) can't evaluate. Over time, the interpreter/compiler will be improved, and more valid expressions will be evaluable. In particular, many `⊂` and `⊃` operations, and applications of the `Im` function, will not be evaluable initially.
+Initially, there will be many syntactically and semantically valid expressions that the Timeless compiler can't evaluate. In particular, many `⊂` and `⊃` operations, and applications of the `Im` function, will not be evaluable initially. Over time, the compiler will be improved, and more valid expressions will be evaluable.
 
 ## Multiple values
 
@@ -396,7 +396,7 @@ Instead, each arrow-valued clause of a function literal is applied by first bind
 
 Often, function literals will be designed such that only one of several clauses will yield a value when applied.
 
-The clauses of a function literal are conceptually unordered, and can be applied in any order. [Clause prefix copying](#clause-prefix-copying) relies on the order of the clauses, but this is only a syntactic convenience, and doesn't affect the unordered semantics of function literals.
+The clauses of a function literal are conceptually unordered, and can be applied in any order. [Abbreviated clauses](#abbreviated-clauses) rely on the order of the clauses, but this is only a syntactic convenience, and doesn't affect the unordered semantics of function literals.
 
 ### Destructuring expressions
 
@@ -485,17 +485,31 @@ Some examples:
 
 # Convenience syntax
 
-## Clause prefix copying
+## Abbreviated clauses
 
-As coding convenience, a clause in a set literal that starts with `|`, not in parens, is not a right section. Expressions are implicitly copied from the left side of the previous clause, up to the first `|` of the previous clause that is not in parentheses, to prepend to the current clause.
+As coding convenience, a clause in a set literal that starts with `|` or `->`, not in parens, is not a right section, but rather indicates that some expressions are missing from the left side of the clause and will be implicitly copied from the previous clause. Such a clause is called an _abbreviated clause_.
 
-In the following example, the expression `(n | n∈Int)` is implicitly copied and prepended to the second clause:
+The part of the previous clause that is implicitly copied is: every expression starting from the left, up to the `|` or `->` that corresponds to the `|` or `->` in the abbreviated clause.
+
+If the abbreviated clause starts with `->`, the corresponding `->` in the previous clause is determined by counting the same number of `->` operators from right to left in both the abbreviated clause and the previous clause. `->` operators that are within brackets `()[]{}` are not counted.
+
+If the abbreviated clause starts with `|`, the corresponding `|` in the previous is determined by first counting the same number of `->` operators from right to left in both the abbreviated clause and the previous clause, and then continuing from that point to count, right to left, the same number of `|` operators in both clauses. `->` and `|` operators within brackets are not counted.
+
+In the following examples, part of the first clause is implicitly copied and prepended to the second clause:
 
 ```
 | f =
-{(n | n∈Int) | n=0 -> 0,
-             | n>0 -> 1}
+{n | n∈Int | n=0 -> 0,
+           | n>0 -> 1}
 ```
+
+```
+| f =
+{s∈Str -> t∈Str -> s ++ "." | t = "",
+                -> s ++ t   | t ≠ ""}
+```
+
+For efficiency, the compiler may not actually copy part of the previous clause, but rather generate code that is shared by both the abbreviated clause and the previous clause.
 
 ## Embedded assertions
 

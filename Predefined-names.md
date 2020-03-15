@@ -81,6 +81,8 @@ The [relative precedence](Language-description#declaring-operator-precedence) of
 
 The right-hand expression in a guard operation is called an _assertion_.
 
+The guard operator has very low precedence, only higher than the arrow operator.
+
 ### Cons operator
 
 `:` is cons for sequences and strings. `:` is right-associative, so `[a,b,c]` is equivalent to `a:b:c:[]`.
@@ -111,6 +113,8 @@ The value of `a -> b` is the arrow object from `a` to `b`.
 
 `->` is right-associative. The arrow operator can also be written as `→`.
 
+The arrow operator has the lowest precedence of all the predefined operators.
+
 ### Tag operator
 
 The value of `a ; b` is the tag object with symbol `a` and value `b`.
@@ -140,7 +144,7 @@ Functions with identical domains and images and mappings are not necessarily equ
 
 The right side of `∈` and `∉`, and each side of `⊂` and `⊃`, must be a set. Tuples of sets are considered Cartesian products of sets, which enables assertions such as `(n,s) ∈ (Int,Str)`.
 
-The compiler will handle evaluation of `⊂` and `⊃` operations differently for different kinds of sets, e.g. predefined sets, set with a small number of elements, etc. Initially, many well-formed `⊂` and `⊃` operations will not be evaluable by the compiler. Over time, the compiler will be extended to be able to evaluate more such operations.
+The compiler will handle evaluation of `⊂` and `⊃` operations differently for different kinds of sets, e.g. predefined sets, sets with a small number of elements, etc. Initially, many well-formed `⊂` and `⊃` operations will not be evaluable by the compiler. Over time, the compiler will be extended to be able to evaluate more such operations.
 
 ## Predefined prefix functions
 
