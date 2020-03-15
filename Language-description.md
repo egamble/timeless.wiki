@@ -487,7 +487,7 @@ Some examples:
 
 ## Abbreviated clauses
 
-As coding convenience, a clause in a set literal that starts with `|` or `->`, not in parens, is not a right section, but rather indicates that some expressions are missing from the left side of the clause and will be implicitly copied from the previous clause. Such a clause is called an _abbreviated clause_.
+As coding convenience, a clause in a set literal that starts with `|` or `->` is not a right section, but rather indicates that some expressions are missing from the left side of the clause and will be implicitly copied from the previous clause. Such a clause is called an _abbreviated clause_.
 
 The part of the previous clause that is implicitly copied is: every expression starting from the left, up to the `|` or `->` that corresponds to the `|` or `->` in the abbreviated clause.
 
