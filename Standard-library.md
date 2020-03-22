@@ -23,6 +23,7 @@ These are useful definitions of sets and functions that are collected into a sta
   * [Sequence extraction](#sequence-extraction)
   * [Higher order sequence functions](#higher-order-sequence-functions)
   * [Zip](#zip)
+  * [Function from set](#function-from-set)
 
 ## Sets and set-producing functions
 
@@ -332,4 +333,18 @@ The last definition has no explicit type assertions, thereby allowing one argume
 {[]   -> _    -> [],
  _    -> []   -> [],
  x:xs -> y:ys -> (x,y): zip xs ys}
+```
+
+### Function from sets
+
+`setToFn` makes a function from any set, by recursively collecting all the arrows from its elements, which can include sets and tags.
+
+```
+| setToFn =
+{S∈Set -> setToFnRecur S}
+
+| setToFnRecur =
+{S∈Set -> {∈ SetToFn x | x ∈ S},
+ a∈Arr -> {a},
+ _;x   -> SetToFn x}
 ```
