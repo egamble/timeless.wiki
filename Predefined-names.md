@@ -41,6 +41,8 @@ There is no predefined set of all tuples, as there are no functions that operate
 The predefined operators (infix functions), are: `* / + - : ++ ∩ ∪ = ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉ | ; →`.
 The predefined operators can also be written using ASCII characters as: `* / + - : ++ <> >< = != < > <= >= << >> @ !@ | ; ->`.
 
+Operations using any of the predefined operators have no values when either side of the operation is no-valued in the current context. There are operators defined in the [standard library](Standard-library) that do have values in some cases when one of their arguments is no-valued.
+
 ### Associativity
 
 The associativity of the predefined operators, and of some operators in the [standard library](Standard-library#operators), is:

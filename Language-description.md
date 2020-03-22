@@ -198,7 +198,7 @@ The set `Arr` contains only arrows, not tags of arrows.
 
 Two arrows are equal if both their left and right sides are equal.
 
-The `->` operation yields arrows. The left and right sides can be any expression.
+The `->` operation yields arrows. The left and right sides can be any expression. If either side of an `->` operation has no values in the current context, the operation has no values.
 
 The domain and image of `a -> b` are the sets `{a}` and `{b}`.
 
@@ -220,7 +220,7 @@ The set `Set` includes tuples of sets, which are equal to products of sets, i.e.
 
 There is no predefined set of all tuples, as there are no functions that operate on tuples of all arities.
 
-If any of the element expressions in a tuple literal have no values, the tuple literal has no values.
+If any of the element expressions in a tuple literal have no values in the current context, the tuple literal has no values.
 
 ### Tuple syntax
 
@@ -236,7 +236,7 @@ Sets are useful in assertions and, as functions, in applications.
 
 `A = B`, where `A` and `B` are sets (including functions), is `true` if all the elements of `A` and `B` are equal.
 
-If a clause in a set literal has no values, that clause contribute no elements to the set. If all clauses of a set literal have no values, the set is empty. A set literal always has a value, if only the empty set. This is unlike the semantics of tuple and sequence literals.
+If a clause in a set literal has no values in the current context of the set literal, that clause contribute no elements to the set. If all clauses of a set literal have no values, the set is empty. A set literal always has a value, if only the empty set. This is unlike the semantics of tuple and sequence literals.
 
 ### Set syntax
 
@@ -278,7 +278,7 @@ Sequences are functions that map the natural numbers, or the first `n` natural n
 
 Sequences can be applied in the same way as other functions. `Dm` and `Im` apply to sequences in the same way they apply to other functions.
 
-If any of the element expressions in a sequence literal have no values, the sequence literal has no values.
+If any of the element expressions in a sequence literal have no values in the current context, the sequence literal has no values.
 
 The set `Seq` contains only sequences, not tags of sequences.
 
@@ -427,6 +427,8 @@ Normally, an expression that evaluates to no values doesn't imply an error, but 
 
 Operators are curried binary functions with infix syntax. The predefined operators are [here](Predefined-names#predefined-operators). Additional operators are defined in the [standard library](Standard-library#operators).
 
+Operations using any of the predefined operators have no values when either side of the operation is no-valued in the current context. There are operators defined in the standard library that do have values in some cases when one of their arguments is no-valued.
+
 ## Using operators as prefix functions
 
 An operator can be surrounded by parens for use as a curried binary prefix function. Such a function, called the "prefix form" of an operator, is a first-class object which can be applied, to which other functions can be applied, and to which names can be bound. E.g., `a / b` is equivalent to `(/) a b`. An operator immediately surrounded by a comprehension or a literal tuple or sequence doesn't need surrounding parens to be considered a prefix function. E.g., `[*,/]` and `{0->*, 1->/}`.
@@ -517,17 +519,17 @@ A comparison operation using one of the predefined comparison operators, in cert
 
 The predefined comparison operators are  `= ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉`, or their ASCII equivalents `= != < > <= >= << >> @ !@`.
 
-Such an operation is considered an embedded assertion, and is expanded into a guard operation, when:
-* the operation is not immediately surrounded by parentheses on both sides, and
-* the operation is not an argument of a function or operation that requires a boolean-valued expression for that argument.
+Such an operation is considered an embedded assertion, and is expanded into a guard operation, unless:
+* the operation is an argument of a function or operation that requires a boolean-valued expression for that argument, or
+* the operation is an argument of another comparison operation.
 
-By these rules, the equality operation in `a | a = b` is not an _embedded_ assertion (it is an assertion), because it's the right-hand argument of an operation (the guard operation) that requires a boolean-valued expression on its right side.
+By these rules, the equality operation in `a | a = b` is not an _embedded_ assertion (it is an assertion), because it's the right-hand argument of an operation (the guard operation) that requires a boolean-valued expression on its right side. Also, `b ∈ S` in `a = (b ∈ S)` is not an embedded assertion, because it's the argument of another comparison operation.
+
+Also by these rules, and by the definition of [_comparison chains_](#comparison-chains), embedded assertions can't be nested.
 
 The left side of an embedded assertion will often be the [wildcard](#wildcard) name `_`. The left side can also be omitted entirely, in which case `_` is assumed for the left side. This is an exception to the [section interpretation](#partial-application-of-operators) for operators.
 
 An embedded assertion of the form `E1 <op> E2` is expanded into `(E1 | E1 <op> E2)`. If `E1` is `_` or missing, a new name for `E1` is generated and used in the expansion.
-
-Embedded assertions can't be nested, because they can't be immediately surrounded by parentheses, and comparison operations are non-associative.
 
 Embedded assertions are just syntactic sugar, because an embedded assertion can always be written as its expansion instead.
 
@@ -578,6 +580,6 @@ Despite being non-associative, the comparison operators `= ≠ < > ≤ ≥ ⊂ �
 
 Comparison chains are allowed wherever a comparison operation is allowed, except in situations where a comparison operation would be treated as an [embedded assertion](#embedded-assertions).
 
-A comparison or comparison chain surrounded by parentheses can't be part of a larger chain. For example, `(a < b) = c` is not a comparison chain.
+A comparison or comparison chain surrounded by parentheses is not part of a larger chain. For example, `(a < b) = c` is a comparison of the value of `a < b` with `c`, rather than a comparison chain.
 
 Comparison chains can't omit their leftmost or rightmost expressions to form sections.
