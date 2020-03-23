@@ -190,7 +190,7 @@ The `;` operation yields tags, with a symbol-valued expression on the left side 
 
 ## Arrows
 
-An arrow is a pair, similar to a tuple of arity two, but not a tuple, which maps one object to one other object. Arrows can be applied. The arrow `a -> b` applied to `a` is `b`, applied to anything else yields no value.
+An arrow is a pair, similar to a tuple of arity two, but not a tuple, which maps one object to one other object. Arrows are considered functions and can be applied. The arrow `a -> b` applied to `a` is `b`, applied to anything else yields no value.
 
 Tags of arrows can also be applied.
 
@@ -244,7 +244,16 @@ The literal syntax for sets is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>cl
 
 ## Functions
 
-A Timeless _function_ is a set that contains only arrows (or tagged arrows) or functions (or tagged functions). A set containing anything else, such as numbers, symbols, etc., is not a function, even if it also contains arrows or functions. The empty set is a function.
+Timeless _functions_ are defined as follows:
+
+- Arrows are functions.
+- Tags of functions are functions.
+- Sets of functions are functions.
+- The empty set is a function.
+
+_Function sets_ are functions that are not arrows or tagged arrows. A set containing anything other than a function, such as numbers, symbols, etc., is not a function, even if it also contains functions.
+
+`Fn` is the set of all functions.
 
 The mathematical definition of a ["function"](https://en.wikipedia.org/wiki/Function_(mathematics)) has only one value in its image for each value in its domain, but a Timeless function can have multiple values in its image for each value in its domain. Timeless functions should properly be called ["multivalued functions"](https://en.wikipedia.org/wiki/Multivalued_function).
 
@@ -252,21 +261,17 @@ Timeless functions play the roles that in other languages are played by two dist
 
 The predefined _prefix functions_, i.e. functions that are not defined as operators, are [here](Predefined-names#predefined-prefix-functions). Other prefix functions are defined in the [standard library](Standard-library#prefix-functions).
 
-A function or tagged function can be applied.
+Functions can be applied. Functions have only one argument. Higher arity functions are represented by functions returning functions (i.e. currying). A curried function is often referred to as a higher arity function, but this is only a shorthand way of saying the function is curried.
 
-The set `Fn` contains only functions, not tagged functions, or arrows, or tagged arrows.
+There are two main reasons for allowing function sets to contain function sets, rather than only arrows:
 
-Functions have only one argument. Higher arity functions are represented by functions returning functions (i.e. currying). A curried function is often referred to as a higher arity function, but this is only a shorthand way of saying the function is curried.
-
-There are two main reasons for allowing _functions_ to contain functions, not just arrows:
-
-1. A curried function may have either functions or arrows as values, so making a partial function from such a curried function might result in either a set of arrows or a set of functions. For example, a curried function `{ a -> b -> c}` could also be written `{ a -> { b -> c}}`, so its partial function could be `{ b -> c }` or `{{ b -> c }}`. Either way, the partial function should work the same way.
+1. A curried function may have either function sets or arrows as values, so making a partial function from such a curried function might result in either a set of arrows or a set of function sets. For example, a curried function `{ a -> b -> c}` could also be written `{ a -> { b -> c}}`, so its partial function could be `{ b -> c }` or `{{ b -> c }}`. Either way, the partial function should work the same way.
 
 2. It's often a programming convenience to apply several functions simultaneously to yield all the application values. For example, `{{ "foo", "bar" } 0}` yields the set `{ "f"0, "b"0 }`.
 
 Functions in Timeless may be multivalued, i.e. a function may map an object in its domain to more than one object in its image. An example of a multivalued function is: `{ s ++ _ -> s}`.
 
-The domain/image sets of a function are unions of the domain/image sets of its elements. The domain and image sets of the empty function are empty sets.
+The domain/image sets of a function are unions of the domain/image sets of its elements. The domain and image sets of the empty set are the empty set.
 
 ### Function syntax
 
@@ -334,11 +339,11 @@ Applying a function `f` to `x` yields all the values of applying each of the ele
 
 An arrow `a -> b` applied to `a` is `b`, applied to anything else has no values.
 
-When a function or arrow is applied to an element of its domain set, it yields all the corresponding mapped elements in its image set. When a function or arrow is applied to an object that is not in its domain set, the application has no values.
+When a function is applied to an element of its domain set, it yields all the corresponding mapped elements in its image set. When a function is applied to an object that is not in its domain set, the application has no values.
 
-Applying a tagged function or arrow is the same as applying the same function or arrow without its tag.
+Applying a tagged function is the same as applying the same function without its tag.
 
-Applying any object other than a function (or tagged function) or arrow (or tagged arrow) yields no values.
+Applying any object other than a function yields no values.
 
 Infix operations are evaluated as if they are curried function applications.
 

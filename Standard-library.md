@@ -23,7 +23,7 @@ These are useful definitions of sets and functions that are collected into a sta
   * [Sequence extraction](#sequence-extraction)
   * [Higher order sequence functions](#higher-order-sequence-functions)
   * [Zip](#zip)
-  * [Function from set](#function-from-set)
+  * [Coerce to arrows](#coerce-to-arrows)
 
 ## Sets and set-producing functions
 
@@ -307,14 +307,16 @@ The first two definitions use simple type assertions that cover all cases.
   -> [] | a=[] ∨ b=[],
   -> (x,y): zip xs ys
   | a=x:xs
-    b=y:ys}
+    b=y:ys
+}
 ```
 
 ```
 | zip = Seq=>Seq=>Seq ∩
 {[]   -> _    -> [],
  _    -> []   -> [],
- x:xs -> y:ys -> (x,y): zip xs ys}
+ x:xs -> y:ys -> (x,y): zip xs ys
+}
 ```
 
 The next definition is an example of declaring a type only for the cases that aren't implicitly typed, where the function has an overall non-dependent type.
@@ -323,7 +325,8 @@ The next definition is an example of declaring a type only for the cases that ar
 | zip =
 {[]   -> ∈Seq -> [],
  ∈Seq -> []   -> [],
- x:xs -> y:ys -> (x,y): zip xs ys}
+ x:xs -> y:ys -> (x,y): zip xs ys
+}
 ```
 
 The last definition has no explicit type assertions, thereby allowing one argument to be a non-sequence when the other argument is `[]`, which means the function has a dependent type.
@@ -332,19 +335,21 @@ The last definition has no explicit type assertions, thereby allowing one argume
 | zip =
 {[]   -> _    -> [],
  _    -> []   -> [],
- x:xs -> y:ys -> (x,y): zip xs ys}
+ x:xs -> y:ys -> (x,y): zip xs ys
+}
 ```
 
-### Function from sets
+### Coerce to arrows
 
-`setToFn` makes a function from any set, by recursively collecting all the arrows from its elements, which can include sets and tags.
+`toArr` coerces tags and sets to multivalued arrows. `toSetOfArr` wraps the arrows from `toArr` in a set.
 
 ```
-| setToFn =
-{S∈Set -> setToFnRecur S}
+| toSetOfArr =
+{x -> toArr x}
 
-| setToFnRecur =
-{S∈Set -> {∈ SetToFn x | x ∈ S},
- a∈Arr -> {a},
- _;x   -> SetToFn x}
+| toArr =
+{a∈Arr -> a,
+ _;x   -> toArr x,
+ S∈Set -> toArr x | x ∈ S
+}
 ```

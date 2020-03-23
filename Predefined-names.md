@@ -156,17 +156,17 @@ There is a prefix unary function `-` (numeric negation) which can be distinguish
 
 ### Domain and image
 
-`Dm` returns the domain set of a function or arrow. `Im` returns the image set of a function or arrow, meaning the image of the domain through the function/arrow. `Dm`/`Im` of a function `f` is the union of the `Dm`/`Im` of the elements of the set `f`.
+`Dm` returns the domain set of a function, i.e. an element of `Fn`. `Im` returns the image set of a function, meaning the image of the domain through the function. `Dm`/`Im` of a function set `f` is the union of the `Dm`/`Im` of the elements of the function set `f`.
 
-`Dm`/`Im` can be applied to functions, tagged functions, arrows, and tagged arrows.
-
-`Dm`/`Im` applied to the empty set is the empty set.
+`Dm` and `Im` applied to anything other than a function yields no values.
 
 `Dm` or `Im` applied to an arrow is a singleton set of the left or right side of the arrow.
 
-`Dm` and `Im` can be applied to sequences, including strings. The image of a sequence is exactly the elements of the sequence.
+`Dm`/`Im` applied to a tagged function is the same as `Dm`/`Im` applied to the function.
 
-`Dm` and `Im` applied to anything other than a function (or tagged function) or arrow (or tagged arrow) yields no values.
+`Dm` or `Im` applied to the empty set is the empty set.
+
+`Dm` and `Im` can be applied to sequences, including strings. The image of a sequence is exactly the elements of the sequence.
 
 Some applications of `Dm` and `Im` to functions with complicated definitions won't be evaluable by the compiler.
 
