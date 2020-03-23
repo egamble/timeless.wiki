@@ -341,10 +341,10 @@ The last definition has no explicit type assertions, thereby allowing one argume
 
 ### Coerce to arrows
 
-`toArr` coerces tags and sets to multivalued arrows. `toSetOfArr` wraps the arrows from `toArr` in a set.
+`toArr` coerces tags and sets to multivalued arrows. `toFn` wraps the arrows from `toArr` in a set.
 
 ```
-| toSetOfArr =
+| toFn =
 {x -> toArr x}
 
 | toArr =
