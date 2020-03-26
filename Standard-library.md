@@ -23,7 +23,7 @@ These are useful definitions of sets and functions that are collected into a sta
   * [Sequence extraction](#sequence-extraction)
   * [Higher order sequence functions](#higher-order-sequence-functions)
   * [Zip](#zip)
-  * [Coerce to arrows](#coerce-to-arrows)
+  * [Coerce to function](#coerce-to-function)
 
 ## Sets and set-producing functions
 
@@ -339,9 +339,11 @@ The last definition has no explicit type assertions, thereby allowing one argume
 }
 ```
 
-### Coerce to arrows
+### Coerce to function
 
-`toArr` coerces tags and sets to multivalued arrows. `toFn` wraps the arrows from `toArr` in a set.
+`toArr` coerces an object to multivalued arrows. `toFn` coerces an object to a function by wrapping the arrows from `toArr` in a set.
+
+`toFn x`, where `x∈Any` is treated as a [generalized function](Language_description#generalized-functions), generates a function with the same [domain and image sets](Language_description#domain-and-image-sets) as `x`.
 
 ```
 | toFn =
