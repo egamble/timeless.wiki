@@ -30,7 +30,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Set syntax](#set-syntax)
   * [Functions](#functions)
     * [Function syntax](#function-syntax)
-    * [Generalized functions](#generalized-functions)
+  * [Generalized functions](#generalized-functions)
     * [Domain and image sets](#domain-and-image-sets)
   * [Sequences](#sequences)
     * [Sequence syntax](#sequence-syntax)
@@ -266,15 +266,15 @@ The domain/image sets of a function are unions of the domain/image sets of its c
 
 A _function literal_ is a set literal that satisfies the Timeless definition of _function_.
 
-### Generalized functions
+## Generalized functions
 
-A _generalized function_ is a broadening of _function_ to include sets of functions, tags of functions, and other objects. In fact, in Timeless, every object is treated as generalized function, with the concept defined by the [semantics of application](#application-semantics), and the definitions of [domain and image sets](#domain-and-image-sets).
+A _generalized function_ is a broadening of _function_ to include sets of functions, tags of functions, and other objects. In fact, in Timeless, every object can be treated as generalized function, with the concept defined by the [semantics of application](#application-semantics), and the definitions of [domain and image sets](#domain-and-image-sets).
 
 There is no predefined set of generalized functions, because every object can be treated as a generalized function.
 
 ### Domain and image sets
 
-The _domain set_ of a generalized function, i.e. any object, is defined as follows:
+The _domain set_ of a generalized function, i.e. of any object, is defined as follows:
 
 * The domain set of a set `S` is the union of the domain sets of the elements of `S`.
 * The domain set of an arrow is the singleton set of the left side of the arrow, unless the arrow is a [null arrow](#null-arrows), in which case the domain set is the empty set.
@@ -284,6 +284,8 @@ The _domain set_ of a generalized function, i.e. any object, is defined as follo
 The _image set_ of a generalized function is defined similarly, except that the image set of an arrow, including a null arrow, is the singleton set of the right side of the arrow.
 
 There are [predefined functions](Predefined_names#domain-and-image-sets) `Dm` and `Im` that yield the domain and image sets of any object.
+
+There is a [function](Standard_library#coerce-to-function) defined in the standard library that coerces any object, treated as a generalized function, into a function with the same domain and image sets.
 
 ## Sequences
 
