@@ -18,7 +18,7 @@
       * [Set comparison](#set-comparison)
   * [Predefined prefix functions](#predefined-prefix-functions)
     * [Numeric negation](#numeric-negation)
-    * [Domain and image](#domain-and-image)
+    * [Domain and image sets](#domain-and-image-sets)
     * [Cardinality](#cardinality)
 * [ASCII and non-ASCII equivalents](#ascii-and-non-ascii-equivalents)
 
@@ -136,8 +136,6 @@ An equality operation `a = b` is `true` if `a` and `b` are:
 - tuples and all corresponding elements are equal
 - equal booleans, numbers or symbols
 
-Functions with identical domains and images and mappings are not necessarily equal, unless they've been flattened and so they contain only arrows, and the arrows are untagged.
-
 `a ≠ b` has the opposite truth value to `a = b`.
 
 #### Set comparison
@@ -154,21 +152,9 @@ The compiler will handle evaluation of `⊂` and `⊃` operations differently fo
 
 There is a prefix unary function `-` (numeric negation) which can be distinguished from the binary operator `-`, if necessary, by surrounding both the prefix `-` and its argument with parens, e.g. `(-x)`. As in Haskell, this is an exception to the section syntax, so that `(-x)` is not a right section of the operator `-`.
 
-### Domain and image
+### Domain and image sets
 
-`Dm` returns the domain set of a function, i.e. an element of `Fn`. `Im` returns the image set of a function, meaning the image of the domain through the function. `Dm`/`Im` of a function set `f` is the union of the `Dm`/`Im` of the elements of the function set `f`.
-
-`Dm` and `Im` applied to anything other than a function yields no values.
-
-`Dm` or `Im` applied to an arrow is a singleton set of the left or right side of the arrow.
-
-`Dm`/`Im` applied to a tagged function is the same as `Dm`/`Im` applied to the function.
-
-`Dm` or `Im` applied to the empty set is the empty set.
-
-`Dm` and `Im` can be applied to sequences, including strings. The image of a sequence is exactly the elements of the sequence.
-
-Some applications of `Dm` and `Im` to functions with complicated definitions won't be evaluable by the compiler.
+`Dm` returns the domain set of a [generalized function](Language_description#generalized-functions). `Im` returns the image set of a generalized function, meaning the image of the domain through the function.
 
 Examples:
 
@@ -177,6 +163,8 @@ Examples:
 `Im {"abc", "def"} = Im "abcdef"`
 
 `Dm (1->2) = {1}`
+
+Some applications of `Dm` and `Im` to objects with complicated definitions won't be evaluable by the compiler.
 
 ### Cardinality
 

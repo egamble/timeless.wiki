@@ -30,6 +30,8 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Set syntax](#set-syntax)
   * [Functions](#functions)
     * [Function syntax](#function-syntax)
+    * [Generalized functions](#generalized-functions)
+    * [Domain and image sets](#domain-and-image-sets)
   * [Sequences](#sequences)
     * [Sequence syntax](#sequence-syntax)
     * [Range syntax](#range-syntax)
@@ -118,7 +120,7 @@ The name `_`, called the _wildcard_, is always a [free name](#bindings). Every i
 
 The data types in Timeless are: numbers, booleans, symbols, tags, arrows, tuples and sets.
 
-Functions are sets of arrows or functions. Sequences are a subset of functions, and strings are tagged sequences of numbers.
+Functions are sets of arrows. Sequences are a subset of functions, and strings are tagged sequences of numbers.
 
 ## Numbers
 
@@ -180,9 +182,9 @@ Examples:
 
 ## Tags
 
-A tag, e.g. `a;b`, is a pair, similar to arrows, and tuples of arity two, but distinct from both. The left side of a tag must be a symbol, the right side can be any object.
+A tag, e.g. `a;b`, is a pair, similar to arrows, and tuples of arity two, but distinct from both. The left side of a tag, called the _tag type_, must be a symbol. The right side of a tag, called the _tag value_, can be any object.
 
-Two tags are equal if both their left and right sides are equal.
+Two tags are equal if their types and values are equal.
 
 Tags are used to make objects distinct, i.e. unequal, that wouldn't otherwise be.
 
@@ -190,9 +192,9 @@ The `;` operation yields tags, with a symbol-valued expression on the left side 
 
 ## Arrows
 
-An arrow is a pair, similar to a tuple of arity two, but not a tuple, which maps one object to one other object. Arrows are considered functions and can be applied. The arrow `a -> b` applied to `a` is `b`, applied to anything else yields no value.
+An arrow is a pair, similar to a tuple of arity two, but not a tuple, which maps one object to one other object.
 
-Tags of arrows can also be applied.
+The arrow `a -> b` applied to `a` is `b`, applied to anything else yields no value.
 
 The set `Arr` contains only arrows, not tags of arrows.
 
@@ -244,14 +246,7 @@ The literal syntax for sets is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>cl
 
 ## Functions
 
-Timeless _functions_ are defined as follows:
-
-- Arrows are functions.
-- Tags of functions are functions.
-- Sets of functions are functions.
-- The empty set is a function.
-
-_Function sets_ are functions that are not arrows or tagged arrows. A set containing anything other than a function, such as numbers, symbols, etc., is not a function, even if it also contains functions.
+Timeless _functions_ are sets of exclusively arrows. The empty set is a function. If anything other than arrows is in a set, including tagged arrows, the set is not a function.
 
 `Fn` is the set of all functions.
 
@@ -261,35 +256,48 @@ Timeless functions play the roles that in other languages are played by two dist
 
 The predefined _prefix functions_, i.e. functions that are not defined as operators, are [here](Predefined-names#predefined-prefix-functions). Other prefix functions are defined in the [standard library](Standard-library#prefix-functions).
 
-Functions can be applied. Functions have only one argument. Higher arity functions are represented by functions returning functions (i.e. currying). A curried function is often referred to as a higher arity function, but this is only a shorthand way of saying the function is curried.
-
-There are two main reasons for allowing function sets to contain function sets, rather than only arrows:
-
-1. A curried function may have either function sets or arrows as values, so making a partial function from such a curried function might result in either a set of arrows or a set of function sets. For example, a curried function `{ a -> b -> c}` could also be written `{ a -> { b -> c}}`, so its partial function could be `{ b -> c }` or `{{ b -> c }}`. Either way, the partial function should work the same way.
-
-2. It's often a programming convenience to apply several functions simultaneously to yield all the application values. For example, `{{ "foo", "bar" } 0}` yields the set `{ "f"0, "b"0 }`.
+Functions have only one argument. Higher arity functions are represented by functions returning functions (i.e. currying). A curried function is often referred to as a higher arity function, but this is only a shorthand way of saying the function is curried.
 
 Functions in Timeless may be multivalued, i.e. a function may map an object in its domain to more than one object in its image. An example of a multivalued function is: `{ s ++ _ -> s}`.
 
-The domain/image sets of a function are unions of the domain/image sets of its elements. The domain and image sets of the empty set are the empty set.
+The domain/image sets of a function are unions of the domain/image sets of its constituate arrows. The domain and image sets of the empty set are the empty set.
 
 ### Function syntax
 
 A _function literal_ is a set literal that satisfies the Timeless definition of _function_.
 
+### Generalized functions
+
+A _generalized function_ is a broadening of _function_ to include sets of functions, tags of functions, and other objects. In fact, in Timeless, every object is treated as generalized function, with the concept defined by the [semantics of application](#application-semantics), and the definitions of [domain and image sets](#domain-and-image-sets).
+
+There is no predefined set of generalized functions, because every object can be treated as a generalized function.
+
+### Domain and image sets
+
+The _domain set_ of a generalized function, i.e. any object, is defined as follows:
+
+* The domain set of a set `S` is the union of the domain sets of the elements of `S`.
+* The domain set of an arrow is the singleton set of the left side of the arrow, unless the arrow is a [null arrow](#null-arrows), in which case the domain set is the empty set.
+* The domain set of a tag is the domain set of the tag value.
+* The domain set of anything else is the empty set.
+
+The _image set_ of a generalized function is defined similarly, except that the image set of an arrow, including a null arrow, is the singleton set of the right side of the arrow.
+
+There are [predefined functions](Predefined_names#domain-and-image-sets) `Dm` and `Im` that yield the domain and image sets of any object.
+
 ## Sequences
 
-Sequences are functions that map the natural numbers, or the first `n` natural numbers, to a single object for each.
+A sequence is a function, the domain set of which is the natural numbers, or the first `n` natural numbers, and which maps each number to one object in the image set.
 
-Sequences can be applied in the same way as other functions. `Dm` and `Im` apply to sequences in the same way they apply to other functions.
-
-If any of the element expressions in a sequence literal have no values in the current context, the sequence literal has no values.
+Sequences can be applied in the same way as other functions.
 
 The set `Seq` contains only sequences, not tags of sequences.
 
 ### Sequence syntax
 
 The literal syntax for sequences, other than ranges, is <code>[ &lt;<i>expr</i>&gt; <i>(</i>, &lt;<i>expr</i>&gt;<i>)</i>* ]</code> or `[]`.
+
+If any of the element expressions in a sequence literal have no values in the current context, the sequence literal has no values.
 
 ### Range syntax
 
@@ -303,7 +311,7 @@ Some examples:
 
 ## Strings
 
-Strings are tags, where the left side is the symbol `'Str` and the right side is a sequence of non-negative integers that are in the set `Char` of valid Unicode codepoints.
+Strings are tags, where the tag type is the symbol `'Str` and the tag value is a sequence of non-negative integers that are in the set `Char` of valid Unicode codepoints.
 
 Strings can be applied, as can any tagged function. `Dm` and `Im` apply to strings.
 
