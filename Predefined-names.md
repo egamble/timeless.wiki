@@ -154,7 +154,7 @@ There is a prefix unary function `-` (numeric negation) which can be distinguish
 
 ### Domain and image sets
 
-`Dm` returns the domain set of a [generalized function](Language_description#generalized-functions). `Im` returns the image set of a generalized function, meaning the image of the domain through the function.
+`Dm` returns the domain set of a [generalized function](Language-description#generalized-functions). `Im` returns the image set of a generalized function, meaning the image of the domain through the function.
 
 Examples:
 

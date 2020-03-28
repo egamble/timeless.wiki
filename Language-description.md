@@ -283,9 +283,9 @@ The _domain set_ of a generalized function, i.e. of any object, is defined as fo
 
 The _image set_ of a generalized function is defined similarly, except that the image set of an arrow, including a null arrow, is the singleton set of the right side of the arrow.
 
-There are [predefined functions](Predefined_names#domain-and-image-sets) `Dm` and `Im` that yield the domain and image sets of any object.
+There are [predefined functions](Predefined-names#domain-and-image-sets) `Dm` and `Im` that yield the domain and image sets of any object.
 
-There is a [function](Standard_library#coerce-to-function) defined in the standard library that coerces any object, treated as a generalized function, into a function with the same domain and image sets.
+There is a [function](Standard-library#coerce-to-function) defined in the standard library that coerces any object, treated as a generalized function, into a function with the same domain and image sets.
 
 ## Sequences
 
@@ -367,7 +367,7 @@ Some values of a multivalued `x` may be in the domain of `f` where others are no
 
 # Evaluation
 
-Initially, there will be many syntactically and semantically valid expressions that the Timeless compiler can't evaluate. In particular, many `⊂` and `⊃` operations, and applications of the [`Im` function](Predefined_names#domain-and-image-sets), will not be evaluable initially. Over time, the compiler will be improved, and more valid expressions will be evaluable.
+Initially, there will be many syntactically and semantically valid expressions that the Timeless compiler can't evaluate. In particular, many `⊂` and `⊃` operations, and applications of the [`Im` function](Predefined-names#domain-and-image-sets), will not be evaluable initially. Over time, the compiler will be improved, and more valid expressions will be evaluable.
 
 ## Multiple values
 
