@@ -182,13 +182,13 @@ Examples:
 
 ## Tags
 
-A tag, e.g. `a;b`, is a pair, similar to arrows, and tuples of arity two, but distinct from both. The left side of a tag, called the _tag type_, must be a symbol. The right side of a tag, called the _tag value_, can be any object.
+A tag, e.g. `t ; v`, is a pair, similar to arrows, and tuples of arity two, but distinct from both. The left side of a tag, called the _tag type_, must be a symbol. The right side of a tag, called the _tag value_, can be any object.
 
 Two tags are equal if their types and values are equal.
 
 Tags are used to make objects distinct, i.e. unequal, that wouldn't otherwise be.
 
-The `;` operation yields tags, with a symbol-valued expression on the left side and any expression on the right side.
+The `;` operation yields tags, with a symbol-valued expression on the left side (the tag type) and any expression on the right side (the tag value).
 
 ## Arrows
 
@@ -234,7 +234,7 @@ Sets may be predefined or user-defined sets. The predefined name for the set of 
 
 In addition to the predefined sets, some sets and set-producing functions are defined in the [standard library](Standard-library#sets-and-set-producing-functions).
 
-Sets are useful in assertions and, as functions, in applications.
+Sets are useful in assertions and, as functions or generalized functions, in applications.
 
 `A = B`, where `A` and `B` are sets (including functions), is `true` if all the elements of `A` and `B` are equal.
 
@@ -260,7 +260,7 @@ Functions have only one argument. Higher arity functions are represented by func
 
 Functions in Timeless may be multivalued, i.e. a function may map an object in its domain to more than one object in its image. An example of a multivalued function is: `{ s ++ _ -> s}`.
 
-The domain/image sets of a function are unions of the domain/image sets of its constituate arrows. The domain and image sets of the empty set are the empty set.
+The domain and image sets of a function are unions of the domain and image sets of its constituate arrows. The domain and image sets of the empty set are the empty set.
 
 ### Function syntax
 
@@ -289,7 +289,7 @@ There is a [function](Standard_library#coerce-to-function) defined in the standa
 
 ## Sequences
 
-A sequence is a function, the domain set of which is the natural numbers, or the first `n` natural numbers, and which maps each number to one object in the image set.
+A sequence is a function that maps each of the first `n` natural numbers (where `n` could be `infinity`) to one object in its image set.
 
 Sequences can be applied in the same way as other functions.
 
@@ -315,11 +315,11 @@ Some examples:
 
 Strings are tags, where the tag type is the symbol `'Str` and the tag value is a sequence of non-negative integers that are in the set `Char` of valid Unicode codepoints.
 
-Strings can be applied, as can any tagged function. `Dm` and `Im` apply to strings.
+A string, considered as a generalized function, can be applied to natural numbers in its domain to yield its Unicode codepoints.
 
 ### String syntax
 
-A string can be written as a string literal delimited by double quotes, or as a tag literal whose left side is the symbol `'Str` and right side is an expression whose value is a sequence of numbers representing Unicode codepoints.
+A string can be written as a string literal delimited by double quotes, or as a tag literal whose tag type is the symbol `'Str` and tag value is an expression whose value is a sequence of numbers representing Unicode codepoints.
 
 An example of the tagged literal form of a string is `'Str;[65, 66, 67]`.
 
@@ -345,15 +345,17 @@ Application by adjacency has higher precedence than all operators.
 
 ## Application semantics
 
-Applying a function `f` to `x` yields all the values of applying each of the elements of `f` to `x`.
+Any object, treated as a [generalized function](#generalized-functions), may be applied, as follows:
 
-An arrow `a -> b` applied to `a` is `b`, applied to anything else has no values.
+- The set `S` applied to `a` yields all the values of `x a`, where `x ∈ S`.
+- The arrow `a -> b` applied to `a` is `b`, applied to anything else yields no value.
+- The null arrow `null -> b` applied to an expression with no values (in the current context) yields `b`, applied to anything else yields no value.
+- The tag `t ; x` applied to `a` yields `x a`.
+- Anything else, i.e. anything other than a set, arrow or tag, yields no values when applied.
 
-When a function is applied to an element of its domain set, it yields all the corresponding mapped elements in its image set. When a function is applied to an object that is not in its domain set, the application has no values.
+The reason that the semantics of application allows "anything else" objects (i.e. other than sets, arrows or tags) to be members of an applied set, without forcing the application to be no-valued, is so that `f a b` is always equivalent to `{f a} b`, for any generalized function `f`.
 
-Applying a tagged function is the same as applying the same function without its tag.
-
-Applying any object other than a function yields no values.
+When a generalized function is applied to an element in its domain set, it yields all the corresponding mapped elements in its image set. When a generalized function is applied to an object that is not in its domain set, the application has no values.
 
 Infix operations are evaluated as if they are curried function applications.
 
@@ -365,7 +367,7 @@ Some values of a multivalued `x` may be in the domain of `f` where others are no
 
 # Evaluation
 
-Initially, there will be many syntactically and semantically valid expressions that the Timeless compiler can't evaluate. In particular, many `⊂` and `⊃` operations, and applications of the `Im` function, will not be evaluable initially. Over time, the compiler will be improved, and more valid expressions will be evaluable.
+Initially, there will be many syntactically and semantically valid expressions that the Timeless compiler can't evaluate. In particular, many `⊂` and `⊃` operations, and applications of the [`Im` function](Predefined_names#domain-and-image-sets), will not be evaluable initially. Over time, the compiler will be improved, and more valid expressions will be evaluable.
 
 ## Multiple values
 

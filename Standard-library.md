@@ -165,7 +165,7 @@ One way to express the image of a set `S` under a function `f` is `Im(f ∩ S=>A
 
 ### Function composition
 
-`f ∘ g` is the composition of functions `f` and `g`. Thus `(f ∘ g) x` is equivalent to `f (g x)`. `∘` is right-associative.
+`f ∘ g` is the composition of [generalized functions](Language_description#generalized-functions) `f` and `g`. Thus `(f ∘ g) x` is equivalent to `f (g x)`. `∘` is right-associative.
 
 ```
 #opr ∘ .
@@ -176,7 +176,7 @@ One way to express the image of a set `S` under a function `f` is `Im(f ∩ S=>A
 
 ### Application operator
 
-`f $ g $ x` is equivalent to `f (g x)`. `$` is right-associative.
+`f $ g $ x` is equivalent to `f (g x)`, where `f` and `g` are [generalized functions](Language_description#generalized-functions). `$` is right-associative.
 
 ```
 #opr $
@@ -222,6 +222,10 @@ One way to express the image of a set `S` under a function `f` is `Im(f ∩ S=>A
 
 ### Flip
 
+`f a b` is equivalent to `flip f b a`, where `f` is a generalized function.
+
+`flip f` is arrow-valued, not function-valued. If a function is desired, write `{flip f}`.
+
 ```
 | flip = {f -> a -> b -> f b a}
 ```
@@ -260,8 +264,10 @@ The Timeless compiler can infer that `s` has length ≥ 2 from the domains of `f
 
 ### Higher order sequence functions
 
+`map` applies a generalized function to each element of a sequence to form another sequence.
+
 ```
-| map = Fn=>Seq=>Seq ∩
+| map = Any=>Seq=>Seq ∩
 {_ -> []   -> [],
  f -> x:xs -> f x : map f xs}
 ```

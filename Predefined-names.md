@@ -119,7 +119,7 @@ The arrow operator has the lowest precedence of all the predefined operators.
 
 ### Tag operator
 
-The value of `a ; b` is the tag object with symbol `a` and value `b`.
+The value of `t ; v` is the tag object with tag type `t` (which must be a symbol) and tag value `v`.
 
 `;` is right-associative.
 
