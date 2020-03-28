@@ -333,13 +333,13 @@ There is no literal syntax for individual characters that are not in strings, pa
 
 # Application
 
-Functions (and tagged function) and arrows (and tagged arrows) may be applied.
+Any object may be applied to any other object. An application may yield zero, one, or multiple values.
 
 ## Application syntax
 
-Prefix function application is denoted by adjacency, with intervening [whitespace](#whitespace) if necessary or desired.
+Application is denoted by adjacency, with intervening [whitespace](#whitespace) if necessary or desired.
 
-Application denoted by adjacency is left-associative. Parens around the application argument are allowed, but are only necessary for overriding left-associativity.
+Application denoted by adjacency is left-associative. Parentheses around the application argument are allowed, but are only necessary for overriding left-associativity.
 
 Application by adjacency has higher precedence than all operators.
 
@@ -348,7 +348,7 @@ Application by adjacency has higher precedence than all operators.
 Any object, treated as a [generalized function](#generalized-functions), may be applied, as follows:
 
 - A set `S` applied to `a` yields all the values of `x a`, where `x ∈ S`.
-- An arrow `a -> b` applied to `a` is `b`, applied to anything else yields no value.
+- An arrow `a -> b` applied to `a` yields `b`, applied to anything else yields no value.
 - A null arrow `null -> b` applied to an expression with no values (in the current context) yields `b`, applied to anything else yields no value.
 - A tag `t ; x` applied to `a` yields `x a`.
 - Applying anything else, i.e. anything other than a set, arrow or tag, yields no values.
