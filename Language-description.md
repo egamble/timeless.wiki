@@ -353,7 +353,7 @@ Any object, treated as a [generalized function](#generalized-functions), may be 
 - A tag `t ; x` applied to `a` yields `x a`.
 - Anything else, i.e. anything other than a set, arrow or tag, yields no values when applied.
 
-This definition of application semantics allows sets to include "anything else" objects (i.e. other than sets, arrows or tags), without forcing the application of such sets to be no-valued. This enables `f a b` to always be equivalent to `{f a} b`, for any generalized function `f`.
+This definition of application semantics allows sets to include "anything else" objects (i.e. objects other than sets, arrows or tags), without forcing the application of such sets to be no-valued. This enables `f a b` to always be equivalent to `{f a} b`, for any generalized function `f`.
 
 When a generalized function is applied to an element in its domain set, it yields all the corresponding mapped elements in its image set. When a generalized function is applied to an object that is not in its domain set, the application has no values.
 
