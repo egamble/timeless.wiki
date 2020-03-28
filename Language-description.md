@@ -270,7 +270,7 @@ A _function literal_ is a set literal that satisfies the Timeless definition of 
 
 A _generalized function_ is a broadening of the definition of _function_ to include sets of functions, tags of functions, and other objects. In fact, in Timeless, every object can be treated as generalized function, with the concept defined by the [semantics of application](#application-semantics), and the definitions of [domain and image sets](#domain-and-image-sets).
 
-There is no predefined set of generalized functions, because every object can be treated as a generalized function.
+The set of all objects, `Any`, can be considered to be the set of generalized functions.
 
 ### Domain and image sets
 
