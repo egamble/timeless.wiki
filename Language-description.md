@@ -347,7 +347,7 @@ Application by adjacency has higher precedence than all operators.
 
 Any object, treated as a [generalized function](#generalized-functions), may be applied, as follows:
 
-- A set `S` applied to `a` yields all the values of `x a`, where `x ∈ S`.
+- A set `S` applied to `a` yields all the values of `x a` for every `x ∈ S`.
 - An arrow `a -> b` applied to `a` yields `b`, applied to anything else yields no value.
 - A null arrow `null -> b` applied to an expression with no values (in the current context) yields `b`, applied to anything else yields no value.
 - A tag `t ; x` applied to `a` yields `x a`.
