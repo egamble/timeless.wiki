@@ -347,10 +347,10 @@ Application by adjacency has higher precedence than all operators.
 
 Any object, treated as a [generalized function](#generalized-functions), may be applied, as follows:
 
-- The set `S` applied to `a` yields all the values of `x a`, where `x ∈ S`.
-- The arrow `a -> b` applied to `a` is `b`, applied to anything else yields no value.
-- The null arrow `null -> b` applied to an expression with no values (in the current context) yields `b`, applied to anything else yields no value.
-- The tag `t ; x` applied to `a` yields `x a`.
+- A set `S` applied to `a` yields all the values of `x a`, where `x ∈ S`.
+- An arrow `a -> b` applied to `a` is `b`, applied to anything else yields no value.
+- A null arrow `null -> b` applied to an expression with no values (in the current context) yields `b`, applied to anything else yields no value.
+- A tag `t ; x` applied to `a` yields `x a`.
 - Anything else, i.e. anything other than a set, arrow or tag, yields no values when applied.
 
 The reason that the semantics of application allows "anything else" objects (i.e. other than sets, arrows or tags) to be members of an applied set, without forcing the application to be no-valued, is so that `f a b` is always equivalent to `{f a} b`, for any generalized function `f`.
