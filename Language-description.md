@@ -351,7 +351,7 @@ Any object, treated as a [generalized function](#generalized-functions), may be 
 - An arrow `a -> b` applied to `a` yields `b`, applied to anything else yields no value.
 - A null arrow `null -> b` applied to an expression with no values (in the current context) yields `b`, applied to anything else yields no value.
 - A tag `t ; x` applied to `a` yields `x a`.
-- Applying anything else, i.e. anything other than a set, arrow or tag, yields no values.
+- Anything else, i.e. anything other than a set, arrow or tag, yields no values when applied.
 
 This definition of application semantics allows sets to include "anything else" objects (i.e. other than sets, arrows or tags), without forcing the application of such sets to be no-valued. This enables `f a b` to always be equivalent to `{f a} b`, for any generalized function `f`.
 
