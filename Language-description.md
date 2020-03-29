@@ -1,4 +1,4 @@
-Timeless is both a [functional](https://en.wikipedia.org/wiki/Functional_programming) and a [logic language](https://en.wikipedia.org/wiki/Logic_programming). Timeless is side effect-free and [non-strict](http://en.wikipedia.org/wiki/Strict_programming_language). The syntax and semantics of Timeless are inspired by mathematical notation, by [naïve set theory](https://en.wikipedia.org/wiki/Naive_set_theory), by functional languages including Haskell, and by Prolog.
+Timeless is a [functional](https://en.wikipedia.org/wiki/Functional_programming) programming language. Timeless is side effect-free and [non-strict](http://en.wikipedia.org/wiki/Strict_programming_language). The syntax and semantics of Timeless are inspired by mathematical notation, by [naïve set theory](https://en.wikipedia.org/wiki/Naive_set_theory), by functional languages including Haskell, and by [logic programming](https://en.wikipedia.org/wiki/Logic_programming).
 
 Because Timeless is [pure](https://en.wikipedia.org/wiki/Pure_function), i.e. side effect-free, and non-strict, the compiler is free to lazily evaluate expressions, and to make any substitutions of expressions with other provably-equivalent expressions.
 
@@ -222,11 +222,11 @@ The set `Set` includes tuples of sets, which are equal to products of sets, i.e.
 
 There is no predefined set of all tuples, as there are no functions that operate on tuples of all arities.
 
-If any of the element expressions in a tuple literal have no values in the current context, the tuple literal has no values.
-
 ### Tuple syntax
 
 The literal syntax for tuples is <code>( &lt;<i>expr</i>&gt; <i>(</i>, &lt;<i>expr</i>&gt;<i>)</i>&#x207a; )</code>. There are no singleton or empty tuples, thus <code>( &lt;<i>expr</i>&gt; )</code> is not a tuple and `()` is not legal syntax.
+
+If any of the element expressions in a tuple literal have no values in the current context, the tuple literal has no values.
 
 ## Sets
 
@@ -238,11 +238,11 @@ Sets are useful in assertions and, as functions or generalized functions, in app
 
 `A = B`, where `A` and `B` are sets (including functions), is `true` if all the elements of `A` and `B` are equal.
 
-If a clause in a set literal has no values in the current context of the set literal, that clause contribute no elements to the set. If all clauses of a set literal have no values, the set is empty. A set literal always has a value, if only the empty set. This is unlike the semantics of tuple and sequence literals.
-
 ### Set syntax
 
 The literal syntax for sets is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>clause</i>&gt;<i>)</i>* }</code> or `{}`.
+
+If a clause in a set literal has no values in the current context of the set literal, that clause contribute no elements to the set. If all clauses of a set literal have no values, the set is empty. A set literal always has a value, if only the empty set. This is unlike the semantics of tuple and sequence literals.
 
 ## Functions
 
@@ -250,9 +250,11 @@ Timeless _functions_ are sets of exclusively arrows. The empty set is a function
 
 `Fn` is the set of all functions.
 
-The mathematical definition of a ["function"](https://en.wikipedia.org/wiki/Function_(mathematics)) has only one value in its image for each value in its domain, but a Timeless function can have multiple values in its image for each value in its domain. Timeless functions should properly be called ["multivalued functions"](https://en.wikipedia.org/wiki/Multivalued_function).
-
 Timeless functions play the roles that in other languages are played by two distinct types: lambdas (first class functions) and dictionaries (associative arrays).
+
+The mathematical definition of a ["function"](https://en.wikipedia.org/wiki/Function_(mathematics)) has only one value in its image for each value in its domain, but a Timeless function can have multiple values in its image for each value in its domain. Timeless functions should properly be called ["multivalued functions"](https://en.wikipedia.org/wiki/Multivalued_function), but that name is impractically long.
+
+Given that a Timeless function can be applied to objects that are not in its domain set, resulting in no values, we could, theoretically, broaden the definition of the domain of a Timeless function to include all objects, and thus consider a Timeless function to be a [binary relation](https://en.wikipedia.org/wiki/Binary_relation) with domain and codomain `Any`.
 
 The predefined _prefix functions_, i.e. functions that are not defined as operators, are [here](Predefined-names#predefined-prefix-functions). Other prefix functions are defined in the [standard library](Standard-library#prefix-functions).
 
@@ -268,9 +270,11 @@ A _function literal_ is a set literal that satisfies the Timeless definition of 
 
 ## Generalized functions
 
-A _generalized function_ is a broadening of the definition of _function_ to include sets of functions, tags of functions, and other objects. In fact, in Timeless, every object can be treated as generalized function, with the concept defined by the [semantics of application](#application-semantics), and the definitions of [domain and image sets](#domain-and-image-sets).
+A _generalized function_ is a broadening of the Timeless definition of _function_ to include sets of functions, tags of functions, and other objects. In fact, in Timeless, every object can be treated as generalized function, with the concept defined by the [semantics of application](#application-semantics), and the definitions of [domain and image sets](#domain-and-image-sets).
 
 The set of all objects, `Any`, can be considered to be the set of generalized functions.
+
+Timeless functions can be called _proper functions_, to emphasize their distinction from _generalized functions_.
 
 ### Domain and image sets
 
@@ -353,9 +357,13 @@ Any object, treated as a [generalized function](#generalized-functions), may be 
 - A tag `t ; x` applied to `a` yields `x a`.
 - Anything else, i.e. anything other than a set, arrow or tag, yields no values when applied.
 
-This definition of application semantics allows sets to include "anything else" objects (i.e. objects other than sets, arrows or tags), without forcing the application of such sets to be no-valued. This enables `f a b` to always be equivalent to `{f a} b`, for any generalized function `f`.
-
 When a generalized function is applied to an element in its domain set, it yields all the corresponding mapped elements in its image set. When a generalized function is applied to an object that is not in its domain set, the application has no values.
+
+The definition of application semantics allows sets to include "anything else" objects (i.e. objects other than sets, arrows or tags), without forcing the application of such sets to be always no-valued. This enables `f a b` to always be equivalent to `{f a} b`, for any generalized function `f`, even when the value of `f a` is an "anything else" object.
+
+Application semantics are defined recursively for sets of sets, for two main reasons:
+* First, a curried function may have either arrows or functions as values, so making a partial function from such a curried function might result in either a set of arrows or a set of functions. For example, a curried function `{a -> b -> c}` could also be written `{a -> {b -> c}}`, so its partial function would be either `{b -> c}` or `{{b -> c}}`. Either way, the partial function, considered as a generalized function, has the same values when applied.
+* Second, it's often a programming convenience to apply several functions simultaneously to yield all the application values. For example, `{{"foo", "bar"} 0}` yields the set `{"f"0, "b"0}`.
 
 Infix operations are evaluated as if they are curried function applications.
 

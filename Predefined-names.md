@@ -10,7 +10,7 @@
     * [Cons operator](#cons-operator)
     * [Concatenation operator](#concatenation-operator)
     * [Union and intersection operators](#union-and-intersection-operators)
-      * [Function restriction](#function-restriction)
+      * [Function restriction and expansion](#function-restriction-and-expansion)
     * [Arrow operator](#arrow-operator)
     * [Tag operator](#tag-operator)
     * [Comparison operators](#comparison-operators)
@@ -103,11 +103,15 @@ A non-string sequence can be concat'ed with a string, producing a string, as lon
 
 `∪` and `∩` are associative.
 
-#### Function restriction
+#### Function restriction and expansion
 
-`∩` can be used to restrict the domain and image of a function. For example, `{n∈Int->foo n}` is equivalent to `{∈Int->∈Any} ∩ {n->foo n}`.
+`∩` can be used to restrict the domain and image sets of a function. For example, `{n∈Int->foo n}` is equivalent to `{∈Int->∈Any} ∩ {n->foo n}`.
 
-`∩` can also be used to restrict the domains and image of a curried function. For example, `{n ∈Int -> p ∈Bool -> (foo n p) ∈Int}` is equivalent to `{∈Int->∈Bool->∈Int} ∩ {n -> p -> foo n p}`.
+`∩` can also be used to restrict a multi-argument, curried function. For example, `{n ∈Int -> p ∈Bool -> (foo n p) ∈Int}` is equivalent to `{∈Int->∈Bool->∈Int} ∩ {n -> p -> foo n p}`.
+
+`∪` can be used to expand a function. For example, `reciprocal`, where `reciprocal = {n≠0 -> 1/n}` could be expanded to include zero in its domain set with `reciprocal ∪ {n=0 -> infinity}`.
+
+A union of set literals is exactly equivalent to a single set literal with the clauses of all the set literals in the union. The order of the clauses is irrelevant. For example, `{n≠0 -> 1/n} ∪ {n=0 -> infinity}` is exactly equivalent to `{n≠0 -> 1/n, n=0 -> infinity}` and to `{n=0 -> infinity, n≠0 -> 1/n}`
 
 ### Arrow operator
 
