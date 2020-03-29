@@ -295,16 +295,16 @@ There is a [function](Standard-library#coerce-to-function) defined in the standa
 
 ## Curried functions
 
-Functions with multiple arguments are usually implemented with curried functions, rather than functions with tuples in their domain sets.
+Functions that take multiple arguments are usually implemented with curried functions, rather than functions with tuples in their domain sets.
 
 _Arrow-valued functions_ are sets of arrows with arrows on their right sides. _Function-valued functions_ are sets of arrows with functions on their right sides. For example, `{a -> b -> c}` is an arrow-valued function, and `{a -> {b -> c}}` is a function-valued function.
 
 Curried functions can be implemented as either _arrow-valued_ or _function-valued_ functions, although most curried functions are arrow-valued, for the following reasons:
 * Arrow-valued function literals are visually simpler
-* [Abbreviated clauses](#abbreviated-clauses) are more effective in arrow-valued function literals
+* [Abbreviated clauses](#abbreviated-clauses) are more useful in arrow-valued function literals
 * Arrow-valued functions can be [restricted or expanded easily](Predefined-names#function-restriction-and-expansion).
 
-A _partial function_ of a curried function `f`, that takes `n` arguments, is `f` applied to fewer than `n` expressions. A partial function might be arrow-valued or function-valued.
+Given a curried function `f` that takes `n` arguments, a _partial function_ of `f` is `f` applied to fewer than `n` expressions. A partial function might be arrow-valued or function-valued.
 
 An arrow-valued partial function is really a misnomer, as it isn't a proper function, rather it consists of one or more arrow values. By contrast, the values of a function-valued partial function are proper functions, rather than arrows.
 
