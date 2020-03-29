@@ -30,8 +30,9 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Set syntax](#set-syntax)
   * [Functions](#functions)
     * [Function syntax](#function-syntax)
-  * [Generalized functions](#generalized-functions)
-    * [Domain and image sets](#domain-and-image-sets)
+    * [Generalized functions](#generalized-functions)
+      * [Domain and image sets](#domain-and-image-sets)
+    * [Curried functions](#curried-functions)
   * [Sequences](#sequences)
     * [Sequence syntax](#sequence-syntax)
     * [Range syntax](#range-syntax)
@@ -40,7 +41,8 @@ Type checking in Timeless is dynamic because types are specified with assertions
 * [Application](#application)
   * [Application syntax](#application-syntax)
   * [Application semantics](#application-semantics)
-  * [Application to multiple values](#application-to-multiple-values)
+  * [Application of and to multiple values](#application-of-and-to-multiple-values)
+  * [Application of curried functions](#application-of-curried-functions)
 * [Evaluation](#evaluation)
   * [Multiple values](#multiple-values)
     * [Order of multiple values](#order-of-multiple-values)
@@ -280,16 +282,38 @@ Timeless functions can be called _proper functions_, to emphasize their distinct
 
 The _domain set_ of a generalized function, i.e. of any object, is defined as follows:
 
-* The domain set of a set `S` is the union of the domain sets of the elements of `S`.
-* The domain set of an arrow is the singleton set of the left side of the arrow, unless the arrow is a [null arrow](#null-arrows), in which case the domain set is the empty set.
-* The domain set of a tag is the domain set of the tag value.
-* The domain set of anything else is the empty set.
+* The domain set of a set `S` is the union of the domain sets of the elements of `S`
+* The domain set of an arrow is the singleton set of the left side of the arrow, unless the arrow is a [null arrow](#null-arrows), in which case the domain set is the empty set
+* The domain set of a tag is the domain set of the tag value
+* The domain set of anything else is the empty set
 
 The _image set_ of a generalized function is defined similarly, except that the image set of an arrow, including a null arrow, is the singleton set of the right side of the arrow.
 
 There are [predefined functions](Predefined-names#domain-and-image-sets) `Dm` and `Im` that yield the domain and image sets of any object.
 
 There is a [function](Standard-library#coerce-to-function) defined in the standard library that coerces any object, treated as a generalized function, into a function with the same domain and image sets.
+
+## Curried functions
+
+Functions with multiple arguments are usually implemented with curried functions, rather than functions with tuples in their domain sets.
+
+_Arrow-valued functions_ are sets of arrows with arrows on their right sides. _Function-valued functions_ are sets of arrows with functions on their right sides. For example, `{a -> b -> c}` is an arrow-valued function, and `{a -> {b -> c}}` is a function-valued function.
+
+Curried functions can be implemented as either _arrow-valued_ or _function-valued_ functions, although most curried functions are arrow-valued, for the following reasons:
+* Arrow-valued function literals are visually simpler
+* [Abbreviated clauses](#abbreviated-clauses) are more effective in arrow-valued function literals
+* Arrow-valued functions can be [restricted or expanded easily](Predefined-names#function-restriction-and-expansion).
+
+A _partial function_ of a curried function `f`, that takes `n` arguments, is `f` applied to fewer than `n` expressions. A partial function might be arrow-valued or function-valued.
+
+An arrow-valued partial function is really a misnomer, as it isn't a proper function, rather it consists of one or more arrow values. By contrast, the values of a function-valued partial function are proper functions, rather than arrows.
+
+An example of an arrow-valued partial function is `g a`, where `g` is defined as `{x -> y -> x+y}`. `g a` has all the values of `y -> a+y`, for all objects `y`.
+An example of a function-valued partial function is `h a`, where `h` is defined as `{x -> {y -> x+y}}`. `h a` is the proper function `{y -> a+y}`.
+
+Even though the functions `g` and `h` in the above examples have different partial functions, the effect of applying those partial functions to another value is the same for both `g` and `h`, because of the semantics of [application](#application-semantics) of generalized functions. So, `g a b` has the same value as `h a b`, for all `a` and `b`.
+
+All operators, including user-defined operators, when used in [prefix form](#using-operators-as-prefix-functions), e.g. `(+)`, are arrow-valued curried functions.
 
 ## Sequences
 
@@ -365,13 +389,9 @@ Application semantics are defined recursively for sets of sets, for two main rea
 * First, a curried function may have either arrows or functions as values, so making a partial function from such a curried function might result in either a set of arrows or a set of functions. For example, a curried function `{a -> b -> c}` could also be written `{a -> {b -> c}}`, so its partial function would be either `{b -> c}` or `{{b -> c}}`. Either way, the partial function, considered as a generalized function, has the same values when applied.
 * Second, it's often a programming convenience to apply several functions simultaneously to yield all the application values. For example, `{{"foo", "bar"} 0}` yields the set `{"f"0, "b"0}`.
 
-Infix operations are evaluated as if they are curried function applications.
+## Application of and to multiple values
 
-## Application to multiple values
-
-If `x` is multivalued, the set of values of `f x` is the union of the sets of values of `f y`, for each `y` a single value of `x`.
-
-Some values of a multivalued `x` may be in the domain of `f` where others are not. If a `y` value of multivalued `x` is not in the domain of `f`, `f y` has no values.
+If either or both sides of an application is multivalued, the application has all the values of all the combinations of applications. So, `f x` has all the values of `f_prime x_prime`, for each `f_prime` a single value of `f`, and each `x_prime` a single value of `x`. A particular `f_prime x_prime` could have no values, if `x_prime` is not in the domain set of `f_prime`.
 
 # Evaluation
 
@@ -413,19 +433,19 @@ A clause's expression has all the values from every combination of values (from 
 
 A particular combination of values, one value for each of the free names of a clause, could produce multiple values for the clause's expression.
 
-## Evaluating function applications
+## Evaluating set applications
 
-Conceptually, applications of function literals can be evaluated by first finding all the elements of the function set, then applying each element of the function set individually, so that the values of the overall application are all the values of the individual applications. In practice, of course, this doesn't work.
+Conceptually, applications of set literals, including function literals, can be evaluated by first finding all the elements of the function set, then applying each element of the function set individually, so that the values of the overall application are all the values of the individual applications. In practice, of course, this doesn't work.
 
-Instead, each arrow-valued clause of a function literal is applied by first binding the free names of the _pattern_, i.e. the left side of the arrow operation, then evaluating the right side of the arrow operation with the free names from the pattern bound. There may still be free unbound names on the right side, which are bound to every combination of values that yields values for the right side. The resulting values of the right side, if any, are values of the overall function application, along with any values from similarly applying the other clauses of the function.
+Instead, each arrow-valued clause of a set literal is applied by first binding the free names of the _pattern_, i.e. the left side of the arrow operation, then evaluating the right side of the arrow operation with the free names from the pattern bound. There may still be free unbound names on the right side, which are bound to every combination of values that yields values for the right side. The resulting values of the right side, if any, are values of the overall set application, along with any values from similarly applying the other clauses of the set.
 
-Often, function literals will be designed such that only one of several clauses will yield a value when applied.
+Often, set literals will be designed such that only one of several clauses will yield a value when applied.
 
-The clauses of a function literal are conceptually unordered, and can be applied in any order. [Abbreviated clauses](#abbreviated-clauses) rely on the order of the clauses, but this is only a syntactic convenience, and doesn't affect the unordered semantics of function literals.
+The clauses of a set literal are conceptually unordered, and can be applied in any order. [Abbreviated clauses](#abbreviated-clauses) rely on the order of the clauses, but this is only a syntactic convenience, and doesn't affect the unordered semantics of function literals.
 
 ### Destructuring expressions
 
-In practice, the compiler won't always know how to bind the free names of some complicated patterns during function application.
+In practice, the compiler won't always know how to bind the free names of some complicated patterns when evaluating an application.
 
 Expressions in the following list are called _destructuring expressions_. The compiler is guaranteed to successfully bind free names in destructuring expressions.
 
@@ -452,11 +472,13 @@ Normally, an expression that evaluates to no values doesn't imply an error, but 
 
 Operators are curried binary functions with infix syntax. The predefined operators are [here](Predefined-names#predefined-operators). Additional operators are defined in the [standard library](Standard-library#operators).
 
+Operations are evaluated as curried function applications.
+
 Operations using any of the predefined operators have no values when either side of the operation is no-valued in the current context. There are operators defined in the standard library that do have values in some cases when one of their arguments is no-valued.
 
 ## Using operators as prefix functions
 
-An operator can be surrounded by parens for use as a curried binary prefix function. Such a function, called the "prefix form" of an operator, is a first-class object which can be applied, to which other functions can be applied, and to which names can be bound. E.g., `a / b` is equivalent to `(/) a b`. An operator immediately surrounded by a comprehension or a literal tuple or sequence doesn't need surrounding parens to be considered a prefix function. E.g., `[*,/]` and `{0->*, 1->/}`.
+An operator can be surrounded by parens for use as a curried prefix function. Such a function, called the "prefix form" of an operator, is a first-class object which can be applied, to which other functions can be applied, and to which names can be bound. E.g., `a / b` is equivalent to `(/) a b`. An operator immediately surrounded by a comprehension or a literal tuple or sequence doesn't need surrounding parens to be considered a prefix function. E.g., `[*,/]` and `{0->*, 1->/}`.
 
 There is no mechanism similar to the Haskell `` `foo` `` for using a prefix function name as an operator, because any name can be declared to be an operator.
 
