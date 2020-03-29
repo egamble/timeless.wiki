@@ -24,6 +24,7 @@ These are useful definitions of sets and functions that are collected into a sta
   * [Higher order sequence functions](#higher-order-sequence-functions)
   * [Zip](#zip)
   * [Coerce to function](#coerce-to-function)
+  * [Tag accessors](#tag-accessors)
 
 ## Sets and set-producing functions
 
@@ -250,7 +251,7 @@ Three equivalent definitions of `second`:
 | second = {s -> first(rest s) | len s≥2}
 ```
 
-The Timeless compiler can infer that `s` has length ≥ 2 from the domains of `first` and `rest`, so the definition of `second` can be simply:
+The `| len s≥2` can be omitted, because `first(rest s)` will return no values if the length of `s` is zero or one:
 
 ```
 | second = {s->first(rest s)}
@@ -259,7 +260,7 @@ The Timeless compiler can infer that `s` has length ≥ 2 from the domains of `f
 ```
 | take = Nat=>Seq=>Seq ∩
 {0 -> _    -> [],
- n -> x:xs -> x:take(dec n)xs}
+ n -> x:xs -> x: take(dec n)xs}
 ```
 
 ### Higher order sequence functions
@@ -275,13 +276,13 @@ The Timeless compiler can infer that `s` has length ≥ 2 from the domains of `f
 ```
 | filter = Set=>Seq=>Seq ∩
 {_ -> []   -> [],
- S -> x:xs -> x∈S?x:r:?r | r=filter S xs}
+ S -> x:xs -> x∈S ? x:r $ r | r=filter S xs}
 ```
 
 ```
 | remove = Set=>Seq=>Seq ∩
 {_ -> []   -> [],
- S -> x:xs -> x∈S?r:?x:r | r=remove S xs}
+ S -> x:xs -> x∈S ? r $ x:r | r=remove S xs}
 ```
 
 ```
@@ -360,4 +361,12 @@ The last definition has no explicit type assertions, thereby allowing one argume
  _;x   -> toArr x,
  S∈Set -> toArr x | x ∈ S
 }
+```
+
+### Tag accessors
+
+```
+| tagType = {t;_ -> t} 
+
+| tagValue = {_;v -> v} 
 ```
