@@ -214,11 +214,11 @@ Null arrows are useful in defining some operators, including the boolean operato
 
 The domain of `null -> a` is the empty set `{}` and the image is the set `{a}`.
 
-It would have been possible to define `null` as the name of a unique object, so that the domain of `null -> a` would be the set `{null}`, and the object `null` would match an expression with no values. Such a definition was rejected because a `null` object could be easily confused with, and incorrectly used as, a replacement for no values. This confusion could be avoided by defining expressions with no values to instead have the value of `null`, but this would conflict with the semantics of set literals, where expressions without values don't contribute values to a set.
+It would have been possible to define `null` as the name of a unique object, so that the domain of `null -> a` would be the set `{null}`, and the object `null` would match an expression with no values. Such a definition was rejected because a `null` object could be easily confused with, and incorrectly used as, a replacement for no values. This confusion could be avoided by defining expressions with no values to instead have the value of `null`, but this would conflict with the semantics of set literals, where clauses without values don't contribute elements to the set.
 
 ## Tuples
 
-Tuples are an alternative to sequences for containing multiple objects in a given order. There are no singleton or empty tuples.
+Tuples are an alternative to sequences for containing multiple objects in a given order. Tuples may have any finite arity greater than or equal to two. There are no singleton or empty tuples.
 
 The set `Set` includes tuples of sets, which are equal to products of sets, i.e. sets of tuples. E.g., `({1,2}, {3,4}) = {(1,3), (1,4), (2,3), (2,4)}`.
 
@@ -244,7 +244,9 @@ Sets are useful in assertions and, as functions or generalized functions, in app
 
 The literal syntax for sets is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>clause</i>&gt;<i>)</i>* }</code> or `{}`.
 
-If a clause in a set literal has no values in the current context of the set literal, that clause contribute no elements to the set. If all clauses of a set literal have no values, the set is empty. A set literal always has a value, if only the empty set. This is unlike the semantics of tuple and sequence literals.
+If a clause in a set literal has no values in the current context of the set literal, that clause contribute no elements to the set. If all clauses of a set literal have no values, the set is empty, rather than no-valued. A set literal always has a value, if only the empty set. This is unlike the semantics of tuple and sequence literals.
+
+Also unlike the semantics of tuple and sequence literals, a set literal is never multivalued.
 
 ## Functions
 
@@ -274,9 +276,11 @@ A _function literal_ is a set literal that satisfies the Timeless definition of 
 
 A _generalized function_ is a broadening of the Timeless definition of _function_ to include sets of functions, tags of functions, and other objects. In fact, in Timeless, every object can be treated as generalized function, with the concept defined by the [semantics of application](#application-semantics), and the definitions of [domain and image sets](#domain-and-image-sets).
 
+Timeless _functions_ can also be called _proper functions_, to emphasize their distinction from _generalized functions_.
+
 The set of all objects, `Any`, can be considered to be the set of generalized functions.
 
-Timeless functions can be called _proper functions_, to emphasize their distinction from _generalized functions_.
+There is a [function](Standard-library#coerce-to-function) defined in the standard library that coerces any object, treated as a generalized function, into a function with the same domain and image sets.
 
 ### Domain and image sets
 
@@ -290,8 +294,6 @@ The _domain set_ of a generalized function, i.e. of any object, is defined as fo
 The _image set_ of a generalized function is defined similarly, except that the image set of an arrow, including a null arrow, is the singleton set of the right side of the arrow.
 
 There are [predefined functions](Predefined-names#domain-and-image-sets) `Dm` and `Im` that yield the domain and image sets of any object.
-
-There is a [function](Standard-library#coerce-to-function) defined in the standard library that coerces any object, treated as a generalized function, into a function with the same domain and image sets.
 
 ## Curried functions
 
@@ -328,6 +330,8 @@ The set `Seq` contains only sequences, not tags of sequences.
 The literal syntax for sequences, other than ranges, is <code>[ &lt;<i>expr</i>&gt; <i>(</i>, &lt;<i>expr</i>&gt;<i>)</i>* ]</code> or `[]`.
 
 If any of the element expressions in a sequence literal have no values in the current context, the sequence literal has no values.
+
+There is no sequence comprehension syntax equivalent to Haskell's list comprehension, but set literals can be used to create sequences in a somewhat similar way. For example, `{i -> foo i | 0 ≤ i < k}` creates a sequence of length `k`.
 
 ### Range syntax
 
@@ -484,7 +488,11 @@ There is no mechanism similar to the Haskell `` `foo` `` for using a prefix func
 
 ## Operator sections
 
-As in Haskell, partial application of operators is denoted by left and right sections. E.g., `a / b` is equivalent to `(a /) b` and `(/ b) a`. Such sections represent first-class function objects which can be applied, to which other functions can be applied, and to which names can be bound. A section immediately surrounded by a comprehension or a literal tuple or sequence doesn't need surrounding parens to be considered a prefix function. E.g., `[a *, a /]` and `{0->a *, 1->a /}`.
+As in Haskell, partial application of operators is denoted by left and right sections. E.g., `(a /)` is a left section, and `(/ b)` is a right section, of the operator `/`. `(a /) b` and `(/ b) a` are equivalent to `a / b`.
+
+Such sections represent first-class function objects which can be applied, to which other functions can be applied, and to which names can be bound.
+
+A section immediately surrounded by a comprehension or a literal tuple or sequence doesn't need surrounding parens to be considered a prefix function. E.g., `[a *, a /]` and `{0->a *, 1->a /}`.
 
 There are two exceptions to the interpretation of <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> as a section:
 

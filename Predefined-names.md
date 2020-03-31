@@ -10,7 +10,8 @@
     * [Cons operator](#cons-operator)
     * [Concatenation operator](#concatenation-operator)
     * [Union and intersection operators](#union-and-intersection-operators)
-      * [Function restriction and expansion](#function-restriction-and-expansion)
+      * [Function restriction](#function-restriction)
+      * [Function expansion](#function-expansion)
     * [Arrow operator](#arrow-operator)
     * [Tag operator](#tag-operator)
     * [Comparison operators](#comparison-operators)
@@ -103,11 +104,15 @@ A non-string sequence can be concat'ed with a string, producing a string, as lon
 
 `∪` and `∩` are associative.
 
-#### Function restriction and expansion
+#### Function restriction
 
-`∩` can be used to restrict the domain and image sets of a function. For example, `{n∈Int->foo n}` is equivalent to `{∈Int->∈Any} ∩ {n->foo n}`.
+`∩` can be used to restrict the domain and image sets of a function. As an example of restricting a domain set, `{∈Int->∈Any} ∩ {n->foo n}` is equivalent to `{n∈Int->foo n}`.
+
+When the domain set of a function is explicitly restricted, the image set might be implicitly restricted, and vice versa.
 
 `∩` can also be used to restrict a multi-argument, curried function. For example, `{n ∈Int -> p ∈Bool -> (foo n p) ∈Int}` is equivalent to `{∈Int->∈Bool->∈Int} ∩ {n -> p -> foo n p}`.
+
+#### Function expansion
 
 `∪` can be used to expand a function. For example, `reciprocal`, where `reciprocal = {n≠0 -> 1/n}` could be expanded to include zero in its domain set with `reciprocal ∪ {n=0 -> infinity}`.
 
