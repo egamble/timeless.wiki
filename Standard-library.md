@@ -5,7 +5,8 @@ These are useful definitions of sets and functions that are collected into a sta
 * [Sets and set-producing functions](#sets-and-set-producing-functions)
   * [Set of booleans](#set-of-booleans)
   * [Sets of integers](#sets-of-integers)
-  * [Sets of sets or sequences](#sets-of-sets-or-sequences)
+  * [Sets of sets](#sets-of-sets)
+  * [Sets of sequences](#sets-of-sequences)
 * [Operators](#operators)
   * [Boolean operators](#boolean-operators)
   * [Ternary conditional](#ternary-conditional)
@@ -42,20 +43,46 @@ These are useful definitions of sets and functions that are collected into a sta
 | NegInt = {n∈Int | n<0}
 ```
 
-### Sets of sets or sequences
+### Sets of sets
 
-`SetOf` and `SeqOf` are functions that are applied to a set and return a set. E.g.:
+`SetOf` is a function that is applied to a set and returns a set. E.g.:
 
 * `SetOf Num` is the set of sets of numbers
 * `SetOf (SetOf Int)` is the set of sets of sets of integers
-* `SeqOf Int` is the set of sequences with integer values
+
+Three equivalent definitions of `SetOf`:
 
 ```
-| SetOf = {S∈Set -> {⊂ S}}
+| SetOf =
+{S∈Set -> {⊂ S}}
+
+| SetOf = Set=>Set ∩
+{S -> {⊂ S}}
 ```
+
+Normally a domain failure in an inner context is not propagated to an outer context, but this definition of `SetOf` propagates a domain failure of the `⊂` operation to the outer context via a test for the empty set:
+
+```
+| SetOf =
+{S -> {⊂ S} ≠ {}}
+```
+
+### Sets of sequences
+
+`SeqOf` is a function that is applied to a set and returns a set. E.g., `SeqOf Int` is the set of sequences with integer values.
+
+Three equivalent definitions of `SeqOf`:
 
 ```
 | SeqOf = {S∈Set -> {s ∈ Seq | Im s ⊂ S}}
+
+| SeqOf = {S∈Set -> {∈ Seq ∩ Int=>S}}
+```
+
+Normally a domain failure in an inner context is not propagated to an outer context, but this definition of `SeqOf` propagates a domain failure of the `=>` operation to the outer context via a test for the empty set:
+
+```
+| SeqOf = {S -> {∈ Seq ∩ Int=>S} ≠ {}}
 ```
 
 ## Operators

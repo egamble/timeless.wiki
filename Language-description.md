@@ -574,13 +574,16 @@ A comparison operation using one of the predefined comparison operators, in cert
 
 The predefined comparison operators are  `= ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉`, or their ASCII equivalents `= != < > <= >= << >> @ !@`.
 
-Such an operation is considered an embedded assertion, and is expanded into a guard operation, unless:
-* the operation is an argument of a function or operation that requires a boolean-valued expression for that argument, or
-* the operation is an argument of another comparison operation.
+Such an operation is considered an embedded assertion, and is expanded into a guard operation, in three situations:
+* the operation is a clause of a set literal
+* the operation is an argument of an arrow (`->`) operation
+* the operation is the left-hand argument of a guard (`|`) operation
 
-By these rules, the equality operation in `a | a = b` is not an _embedded_ assertion (it is an assertion), because it's the right-hand argument of an operation (the guard operation) that requires a boolean-valued expression on its right side. Also, `b ∈ S` in `a = (b ∈ S)` is not an embedded assertion, because it's the argument of another comparison operation.
+An embedded assertion may be optionally surrounded by parentheses.
 
-Also by these rules, and by the definition of [_comparison chains_](#comparison-chains), embedded assertions can't be nested.
+Examples:
+* The equality operation in `a | a = b` is not an _embedded_ assertion. (But it is an assertion).
+* In the set literal `{= (a ∈ S)}`, the `=` operation is an embedded assertion, but `a ∈ S` is not, because it's an argument of another comparison operation.
 
 The left side of an embedded assertion will often be the [wildcard](#wildcard) name `_`. The left side can also be omitted entirely, in which case `_` is assumed for the left side. This is an exception to the [section interpretation](#partial-application-of-operators) for operators.
 
@@ -618,10 +621,6 @@ Examples:
   <tr>
     <td><code>{x>0 -> -x}</code></td>
     <td><code>{(x | x>0) -> -x}</code></td>
-  </tr>
-  <tr>
-    <td><code>(a∈Str, b∈Str)</code></td>
-    <td><code>((a | a∈Str), (b | b∈Str))</code></td>
   </tr>
   <tr>
     <td><code>{(a,b)∈(Str,Str) -> a++b}</code></td>
