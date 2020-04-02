@@ -581,9 +581,9 @@ Such an operation is considered an embedded assertion, and is expanded into a gu
 
 An embedded assertion may be optionally surrounded by parentheses.
 
-Examples:
+Examples of comparison operations that are not embedded assertions:
 * The equality operation in `a | a = b` is not an _embedded_ assertion. (But it is an assertion).
-* In the set literal `{= (a ∈ S)}`, the `=` operation is an embedded assertion, but `(a ∈ S)` is not, because it's an argument of another comparison operation.
+* In the set literal `{= (a ∈ S)}`, the `=` operation is an embedded assertion, but `(a ∈ S)` is not.
 
 The left side of an embedded assertion will often be the [wildcard](#wildcard) name `_`. The left side can also be omitted entirely, in which case `_` is assumed for the left side. This is an exception to the [section interpretation](#partial-application-of-operators) for operators.
 
