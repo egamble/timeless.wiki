@@ -50,7 +50,7 @@ These are useful definitions of sets and functions that are collected into a sta
 * `SetOf Num` is the set of sets of numbers
 * `SetOf (SetOf Int)` is the set of sets of sets of integers
 
-Three equivalent definitions of `SetOf`:
+Some equivalent definitions of `SetOf`:
 
 ```
 | SetOf =
@@ -71,7 +71,7 @@ Normally a domain failure in an inner context is not propagated to an outer cont
 
 `SeqOf` is a function that is applied to a set and returns a set. E.g., `SeqOf Int` is the set of sequences with integer values.
 
-Three equivalent definitions of `SeqOf`:
+Some equivalent definitions of `SeqOf`:
 
 ```
 | SeqOf = {S∈Set -> {s ∈ Seq | Im s ⊂ S}}
