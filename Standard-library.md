@@ -60,7 +60,7 @@ Some equivalent definitions of `SetOf`:
 {S -> {⊂ S}}
 ```
 
-Normally a domain failure in an inner context is not propagated to an outer context, but this definition of `SetOf` propagates a domain failure of the `⊂` operation to the outer context via a test for the empty set:
+Normally a domain failure in an inner context is not propagated to an outer context, but this definition of `SetOf` propagates a domain failure of the `⊂` operation to the outer context via an inequality with the empty set:
 
 ```
 | SetOf =
@@ -79,7 +79,7 @@ Some equivalent definitions of `SeqOf`:
 | SeqOf = {S∈Set -> {∈ Seq ∩ Int=>S}}
 ```
 
-Normally a domain failure in an inner context is not propagated to an outer context, but this definition of `SeqOf` propagates a domain failure of the `=>` operation to the outer context via a test for the empty set:
+Normally a domain failure in an inner context is not propagated to an outer context, but this definition of `SeqOf` propagates a domain failure of the `=>` operation to the outer context via an inequality with the empty set:
 
 ```
 | SeqOf = {S -> {∈ Seq ∩ Int=>S} ≠ {}}
