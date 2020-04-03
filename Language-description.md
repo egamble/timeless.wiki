@@ -238,13 +238,15 @@ If any of the element expressions in a tuple literal have no values in the curre
 
 ## Sets
 
-Sets may be predefined or user-defined sets. The predefined name for the set of all objects is `Any`. (This is [naïve set theory](https://en.wikipedia.org/wiki/Naive_set_theory), so we won't worry much about [Russell's paradox](https://en.wikipedia.org/wiki/Russell%27s_paradox)). Other predefined set names include: `Num`, `Int`, `Bool`, `Sym`, `Tag`, `Arr`, `Set`, `Fn`, `Seq`, `Str` and `Char`. `Set` is the set of all sets.
+Sets may be predefined or user-defined sets. The predefined name for the set of all objects is `Any`. (This is [naïve set theory](https://en.wikipedia.org/wiki/Naive_set_theory), so we won't worry much about [Russell's paradox](https://en.wikipedia.org/wiki/Russell%27s_paradox)). Other predefined set names include: `Num`, `Int`, `Bool`, `Sym`, `Tag`, `Arr`, `Set`, `Fn`, `Seq`, `Str` and `Char`.
 
 In addition to the predefined sets, some sets and set-producing functions are defined in the [standard library](Standard-library#sets-and-set-producing-functions).
 
 Sets are useful in assertions and, as functions or generalized functions, in applications.
 
 `A = B`, where `A` and `B` are sets (including functions), is `true` if all the elements of `A` and `B` are equal.
+
+`Set` is the set of all sets.
 
 ### Set syntax
 
