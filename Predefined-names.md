@@ -33,7 +33,7 @@ Some useful definitions that are not built in to the language are in the [standa
 
 ## Predefined sets
 
-The predefined set names are: `Any`, `Num`, `Int`, `Sym`, `Tag`, `Arr`, `Set`, `Fn`, `Seq`, `Str` and `Char`.
+The predefined set names are: `Any`, `Num`, `Int`, `Bool`, `Sym`, `Tag`, `Arr`, `Set`, `Fn`, `Seq`, `Str` and `Char`.
 
 There is no predefined set of all tuples, as there are no functions that operate on tuples of all arities. However, [tuples of sets](#tuples) are in `Set`.
 

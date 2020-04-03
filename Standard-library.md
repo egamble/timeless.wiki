@@ -3,7 +3,6 @@ These are useful definitions of sets and functions that are collected into a sta
 ## Table of Contents
 
 * [Sets and set-producing functions](#sets-and-set-producing-functions)
-  * [Set of booleans](#set-of-booleans)
   * [Sets of integers](#sets-of-integers)
   * [Sets of sets](#sets-of-sets)
   * [Sets of sequences](#sets-of-sequences)
@@ -28,12 +27,6 @@ These are useful definitions of sets and functions that are collected into a sta
   * [Tag accessors](#tag-accessors)
 
 ## Sets and set-producing functions
-
-### Set of booleans
-
-```
-| Bool = {true, false}
-```
 
 ### Sets of integers
 

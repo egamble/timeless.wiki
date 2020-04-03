@@ -142,6 +142,8 @@ There is no radix specifier; all finite number literals are decimal.
 
 `true` and `false`, distinct from all other objects.
 
+`Bool` is predefined to be the set `{true, false}`.
+
 ## Symbols
 
 Every name, except literal numbers, has an associated symbol object, distinct from all other objects. Symbols are mostly used as keys in functions, as a lighter-weight alternative to strings.
@@ -188,27 +190,27 @@ Examples:
 
 A tag, e.g. `t ; v`, is a pair, similar to arrows, and tuples of arity two, but distinct from both. The left side of a tag, called the _tag type_, must be a symbol. The right side of a tag, called the _tag value_, can be any object.
 
-`Tag` is the set of all tags.
-
 Two tags are equal if their types and values are equal.
 
 Tags are used to make objects distinct, i.e. unequal, that wouldn't otherwise be.
 
 The `;` operation yields tags, with a symbol-valued expression on the left side (the tag type) and any expression on the right side (the tag value).
 
+`Tag` is the set of all tags.
+
 ## Arrows
 
 An arrow is a pair, similar to a tuple of arity two, but not a tuple, which maps one object to one other object.
 
-`Arr` is the set of all arrows. `Arr` doesn't include tags of arrows.
+The `->` operation yields arrows. The left and right sides can be any expression. If either side of an `->` operation has no values in the current context, the operation has no values.
 
 The arrow `a -> b` applied to `a` is `b`, applied to anything else yields no value.
 
+The domain and image of `a -> b` are the sets `{a}` and `{b}`.
+
 Two arrows are equal if both their left and right sides are equal.
 
-The `->` operation yields arrows. The left and right sides can be any expression. If either side of an `->` operation has no values in the current context, the operation has no values.
-
-The domain and image of `a -> b` are the sets `{a}` and `{b}`.
+`Arr` is the set of all arrows. `Arr` doesn't include tags of arrows.
 
 ### Null arrows
 
@@ -236,7 +238,7 @@ If any of the element expressions in a tuple literal have no values in the curre
 
 ## Sets
 
-Sets may be predefined or user-defined sets. The predefined name for the set of all objects is `Any`. (This is [naïve set theory](https://en.wikipedia.org/wiki/Naive_set_theory), so we won't worry much about [Russell's paradox](https://en.wikipedia.org/wiki/Russell%27s_paradox)). Other predefined set names include: `Num`, `Int`, `Sym`, `Tag`, `Arr`, `Set`, `Fn`, `Seq`, `Str` and `Char`.
+Sets may be predefined or user-defined sets. The predefined name for the set of all objects is `Any`. (This is [naïve set theory](https://en.wikipedia.org/wiki/Naive_set_theory), so we won't worry much about [Russell's paradox](https://en.wikipedia.org/wiki/Russell%27s_paradox)). Other predefined set names include: `Num`, `Int`, `Bool`, `Sym`, `Tag`, `Arr`, `Set`, `Fn`, `Seq`, `Str` and `Char`. `Set` is the set of all sets.
 
 In addition to the predefined sets, some sets and set-producing functions are defined in the [standard library](Standard-library#sets-and-set-producing-functions).
 
@@ -256,8 +258,6 @@ Also unlike the semantics of tuple and sequence literals, a set literal is never
 
 Timeless _functions_ are sets of exclusively arrows. The empty set is a function. If anything other than arrows is in a set, including tagged arrows, the set is not a function.
 
-`Fn` is the set of all functions.
-
 Timeless functions play the roles that in other languages are played by two distinct types: lambdas (first class functions) and dictionaries (associative arrays).
 
 The mathematical definition of a ["function"](https://en.wikipedia.org/wiki/Function_(mathematics)) has only one value in its image for each value in its domain, but a Timeless function can have multiple values in its image for each value in its domain. Timeless functions should properly be called ["multivalued functions"](https://en.wikipedia.org/wiki/Multivalued_function), but that name is impractically long.
@@ -271,6 +271,8 @@ Functions have only one argument. Higher arity functions are represented by func
 Functions in Timeless may be multivalued, i.e. a function may map an object in its domain to more than one object in its image. An example of a multivalued function is: `{ s ++ _ -> s}`.
 
 The domain and image sets of a function are unions of the domain and image sets of its constituate arrows. The domain and image sets of the empty set are the empty set.
+
+`Fn` is the set of all functions.
 
 ### Function syntax
 
@@ -327,7 +329,7 @@ A sequence is a function that maps each of the first `n` natural numbers (where 
 
 Sequences can be applied in the same way as other functions.
 
-The set `Seq` contains only sequences, not tags of sequences.
+`Seq` is the set of all sequences. `Seq` doesn't include tags of sequences.
 
 ### Sequence syntax
 
@@ -349,9 +351,11 @@ Some examples:
 
 ## Strings
 
-Strings are tags, where the tag type is the symbol `'Str` and the tag value is a sequence of non-negative integers that are in the set `Char` of valid Unicode codepoints.
+Strings are tags, where the tag type is the symbol `'Str` and the tag value is a sequence of non-negative integers that are in the set of valid Unicode codepoints.
 
 A string, considered as a generalized function, can be applied to natural numbers in its domain to yield its Unicode codepoints.
+
+`Str` is the set of all strings. `Char` is the set of all valid Unicode codepoints. `Char ⊂ Int`.
 
 ### String syntax
 
