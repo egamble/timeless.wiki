@@ -142,7 +142,7 @@ There is no radix specifier; all finite number literals are decimal.
 
 `true` and `false`, distinct from all other objects.
 
-`Bool` is predefined to be the set `{true, false}`.
+`Bool` is defined to be the set `{true, false}`.
 
 ## Symbols
 
