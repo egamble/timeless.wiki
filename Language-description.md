@@ -146,6 +146,8 @@ There is no radix specifier; all finite number literals are decimal.
 
 Every name, except literal numbers, has an associated symbol object, distinct from all other objects. Symbols are mostly used as keys in functions, as a lighter-weight alternative to strings.
 
+`Sym` is the set of all symbols.
+
 ### Symbol syntax
 
 A literal symbol is a quote `'` preceding a name, e.g. `` 'foo``. The quote and the name may be separated by whitespace.
@@ -186,6 +188,8 @@ Examples:
 
 A tag, e.g. `t ; v`, is a pair, similar to arrows, and tuples of arity two, but distinct from both. The left side of a tag, called the _tag type_, must be a symbol. The right side of a tag, called the _tag value_, can be any object.
 
+`Tag` is the set of all tags.
+
 Two tags are equal if their types and values are equal.
 
 Tags are used to make objects distinct, i.e. unequal, that wouldn't otherwise be.
@@ -196,9 +200,9 @@ The `;` operation yields tags, with a symbol-valued expression on the left side 
 
 An arrow is a pair, similar to a tuple of arity two, but not a tuple, which maps one object to one other object.
 
-The arrow `a -> b` applied to `a` is `b`, applied to anything else yields no value.
+`Arr` is the set of all arrows. `Arr` doesn't include tags of arrows.
 
-The set `Arr` contains only arrows, not tags of arrows.
+The arrow `a -> b` applied to `a` is `b`, applied to anything else yields no value.
 
 Two arrows are equal if both their left and right sides are equal.
 
