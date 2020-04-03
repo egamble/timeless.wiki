@@ -597,7 +597,7 @@ Examples of comparison operations that are not embedded assertions:
 
 The left side of an embedded assertion will often be the [wildcard](#wildcard) name `_`. The left side can also be omitted entirely, in which case `_` is assumed for the left side. This is an exception to the [section interpretation](#partial-application-of-operators) for operators.
 
-An embedded assertion of the form `E1 <op> E2` is expanded into `(E1 | E1 <op> E2)`. If `E1` is `_` or missing, a new name for `E1` is generated and used in the expansion.
+An embedded assertion of the form `E1 <op> E2` is expanded into `E1 | E1 <op> E2`. If `E1` is `_` or missing, a new name for `E1` is generated and used in the expansion.
 
 Embedded assertions are just syntactic sugar, because an embedded assertion can always be written as its expansion instead.
 
@@ -606,35 +606,35 @@ Examples:
 <table>
   <tr>
     <th>expression</th>
-    <th>is expanded into</th>
+    <th>is equivalent to</th>
   </tr>
   <tr>
     <td><code>{∈Int}</code></td>
-    <td><code>{(x | x∈Int)}</code></td>
+    <td><code>{x | x∈Int}</code></td>
   </tr>
   <tr>
     <td><code>{_∈Int}</code></td>
-    <td><code>{(x | x∈Int)}</code></td>
+    <td><code>{x | x∈Int}</code></td>
   </tr>
   <tr>
     <td><code>{n∈Int -> inc n}</code></td>
-    <td><code>{(n | n∈Int) -> inc n}</code></td>
+    <td><code>{n | n∈Int -> inc n}</code></td>
   </tr>
   <tr>
     <td><code>{n∈Int | n>=0}</code></td>
-    <td><code>{(n | n∈Int) | n>=0}</code></td>
+    <td><code>{n | n∈Int | n>=0}</code></td>
   </tr>
   <tr>
     <td><code>{x -> x∈S}</code></td>
-    <td><code>{x -> (x | x∈S)}</code></td>
+    <td><code>{x -> x | x∈S}</code></td>
   </tr>
   <tr>
     <td><code>{x>0 -> -x}</code></td>
-    <td><code>{(x | x>0) -> -x}</code></td>
+    <td><code>{x | x>0 -> -x}</code></td>
   </tr>
   <tr>
     <td><code>{(a,b)∈(Str,Str) -> a++b}</code></td>
-    <td><code>{((a,b) | (a,b)∈(Str,Str)) -> a++b}</code></td>
+    <td><code>{(a,b) | (a,b)∈(Str,Str) -> a++b}</code></td>
   </tr>
 </table>
 
