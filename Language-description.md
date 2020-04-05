@@ -32,7 +32,11 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Function syntax](#function-syntax)
     * [Generalized functions](#generalized-functions)
       * [Domain and image sets](#domain-and-image-sets)
-    * [Curried functions](#curried-functions)
+    * [Arrow-valued and function-valued functions](#arrow-valued-and-function-valued-functions)
+      * [Curried functions](#curried-functions)
+      * [Partial functions](#partial-functions)
+      * [Operators as arrow-valued functions](#operators-as-arrow-valued-functions)
+      * [Sections as functions](#sections-as-functions)
   * [Sequences](#sequences)
     * [Sequence syntax](#sequence-syntax)
     * [Range syntax](#range-syntax)
@@ -202,13 +206,15 @@ The `;` operation yields tags, with a symbol-valued expression on the left side 
 
 An arrow is a pair, similar to a tuple of arity two, but not a tuple, which maps one object to one other object.
 
+Two arrows are equal if both their left and right sides are equal.
+
 The `->` operation yields arrows. The left and right sides can be any expression. If either side of an `->` operation has no values in the current context, the operation has no values.
+
+An `->` operation will often be multivalued, because either or both sides are multivalued.
 
 The arrow `a -> b` applied to `a` is `b`, applied to anything else yields no value.
 
-The domain and image of `a -> b` are the sets `{a}` and `{b}`.
-
-Two arrows are equal if both their left and right sides are equal.
+The domain and image sets of `a -> b` are the sets `{a}` and `{b}`.
 
 `Arr` is the set of all arrows. `Arr` doesn't include tags of arrows.
 
@@ -303,27 +309,46 @@ The _image set_ of a generalized function is defined similarly, except that the 
 
 There are [predefined functions](Predefined-names#domain-and-image-sets) `Dm` and `Im` that yield the domain and image sets of any object.
 
-## Curried functions
-
-Functions that take multiple arguments are usually implemented with curried functions, rather than functions with tuples in their domain sets.
+## Arrow-valued and function-valued functions
 
 _Arrow-valued functions_ are sets of arrows with arrows on their right sides. _Function-valued functions_ are sets of arrows with functions on their right sides. For example, `{a -> b -> c}` is an arrow-valued function, and `{a -> {b -> c}}` is a function-valued function.
 
-Curried functions can be implemented as either _arrow-valued_ or _function-valued_ functions, although most curried functions are arrow-valued, for the following reasons:
+### Curried functions
+
+Functions that take multiple arguments are usually implemented with curried functions, rather than functions with tuples in their domain sets.
+
+Curried functions can be implemented as either arrow-valued or function-valued functions, although most curried functions are arrow-valued, for the following reasons:
 * Arrow-valued function literals are visually simpler
 * [Abbreviated clauses](#abbreviated-clauses) are more useful in arrow-valued function literals
 * Arrow-valued functions can be [restricted or expanded easily](Predefined-names#function-restriction-and-expansion).
 
-Given a curried function `f` that takes `n` arguments, a _partial function_ of `f` is `f` applied to fewer than `n` expressions. A partial function might be arrow-valued or function-valued.
+### Partial functions
 
-An arrow-valued partial function is really a misnomer, as it isn't a proper function, rather it consists of one or more arrow values. By contrast, the values of a function-valued partial function are proper functions, rather than arrows.
+Given a curried function `f` that takes `n` arguments, a _partial function_ of `f` is `f` applied to fewer than `n` expressions.
 
-An example of an arrow-valued partial function is `g a`, where `g` is defined as `{x -> y -> x+y}`. `g a` has all the values of `y -> a+y`, for all objects `y`.
-An example of a function-valued partial function is `h a`, where `h` is defined as `{x -> {y -> x+y}}`. `h a` is the proper function `{y -> a+y}`.
+A "partial function" of an arrow-valued function is not really a function, rather it's an arrow or, more typically, a multivalued arrow. It can be easily converted to a proper function by surrounding the partial function with a set literal.
 
-Even though the functions `g` and `h` in the above examples have different partial functions, the effect of applying those partial functions to another value is the same for both `g` and `h`, because of the semantics of [application](#application-semantics) of generalized functions. So, `g a b` has the same value as `h a b`, for all `a` and `b`.
+By contrast, a partial function of a function-valued function is a proper function, rather than arrow values.
 
-All operators, including user-defined operators, when used in [prefix form](#using-operators-as-prefix-functions), e.g. `(+)`, are arrow-valued curried functions.
+An example of a partial function of an arrow-valued function is `f a`, where `f` is defined as `{x -> y -> h x y}`. `f a` has the values of `y -> h a y`, for every object `y`. `f a` can be converted to a proper function by surrounding it with a set literal: `{f a}`.
+
+An example of a partial function of a function-valued function is `g a`, where `g` is defined as `{x -> {y -> h x y}}`. In this case, `(g a) = {y -> h a y}` is already a proper function.
+
+Even though the functions `f` and `g` in the above examples have unequal partial functions `f a` and `g a`, the effect of applying those partial functions to a value `b` is the same because of the semantics of [application](#application-semantics) of generalized functions. So, `f a b` has the same values as `g a b`.
+
+### Operators as arrow-valued functions
+
+All [predefined operators](Predefined-names#predefined-operators), and most user-defined operators, are defined as arrow-valued curried functions. Therefore, the [prefix function form](#using-operators-as-prefix-functions) of an operator, e.g. `(+)`, is an arrow-valued curried function.
+
+### Sections as functions
+
+Despite operators being defined as arrow-valued, rather than function-valued, functions, the right or left [section](#operator-sections) of an operator is a function, not a multivalued arrow.
+
+E.g. `(a +) = {(+) a}` and `(+ a) = {flip (+) a}`.
+
+[Sequence and tuple sections](#sequence-and-tuple-sections) are also functions, not multivalued arrows. If more than one element is missing from a sequence or tuple section, the section is an arrow-valued function.
+
+E.g. `(a,,b,)` is equivalent to `{x -> y -> (a, x, b, y)}`.
 
 ## Sequences
 
@@ -492,7 +517,7 @@ Operations using any of the predefined operators have no values when either side
 
 ## Using operators as prefix functions
 
-An operator can be surrounded by parens for use as a curried prefix function. Such a function, called the "prefix form" of an operator, is a first-class object which can be applied, to which other functions can be applied, and to which names can be bound. E.g., `a / b` is equivalent to `(/) a b`. An operator immediately surrounded by a comprehension or a literal tuple or sequence doesn't need surrounding parens to be considered a prefix function. E.g., `[*,/]` and `{0->*, 1->/}`.
+An operator can be surrounded by parens for use as a curried prefix function. Such a function, called the "prefix function" form of an operator, is a first-class object which can be applied, to which other functions can be applied, and to which names can be bound. E.g., `a / b` is equivalent to `(/) a b`. An operator that is preceded or followed by a comma or one of the bracket characters `{}[]` doesn't need surrounding parens to be considered a prefix function. E.g., `[*,/]` and `{0->*, 1->/}`.
 
 There is no mechanism similar to the Haskell `` `foo` `` for using a prefix function name as an operator, because any name can be declared to be an operator.
 
@@ -502,7 +527,7 @@ As in Haskell, partial application of operators is denoted by left and right sec
 
 Such sections represent first-class function objects which can be applied, to which other functions can be applied, and to which names can be bound.
 
-A section immediately surrounded by a comprehension or a literal tuple or sequence doesn't need surrounding parens to be considered a prefix function. E.g., `[a *, a /]` and `{0->a *, 1->a /}`.
+A section doesn't need surrounding parentheses if it's preceded or followed by a comma or one of the bracket characters `[]{}`. E.g., `[a *, a /]` and `{0->a *, 1->a /}`.
 
 There are two exceptions to the interpretation of <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> as a section:
 
