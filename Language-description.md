@@ -86,7 +86,7 @@ Source files can be included, i.e. imported, with an `#include <filepath>` direc
 
 ## Comments
 
-Characters following a `#` on a line are comments, except for `#include`, `#name`, `#op<|l|r>` and `#pr<<|=|>>`.
+Characters following a `#` on a line are comments, except for `#include`, `#name`, <code>#op<i>&lt;|</i>l<i>|</i>r<i>&gt;</i></code> and <code>#pr<i>&lt;</i>&lt;<i>|</i>=<i>|</i>&gt;<i>&gt;</i></code>.
 
 # Names
 
@@ -344,7 +344,7 @@ All [predefined operators](Predefined-names#predefined-operators), and most user
 
 Despite operators being defined as arrow-valued, rather than function-valued, functions, the right or left [section](#operator-sections) of an operator is a function, not a multivalued arrow.
 
-E.g. `(a +) = {(+) a}` and `(+ a) = {flip (+) a}`.
+E.g. `(a +) = {(+) a}` and `(+ a) = {flip (+) a}`, with `flip` as defined [here](Standard-library#flip).
 
 [Sequence and tuple sections](#sequence-and-tuple-sections) are also functions, not multivalued arrows. If more than one element is missing from a sequence or tuple section, the section is an arrow-valued function.
 
@@ -517,7 +517,9 @@ Operations using any of the predefined operators have no values when either side
 
 ## Using operators as prefix functions
 
-An operator can be surrounded by parens for use as a curried prefix function. Such a function, called the "prefix function" form of an operator, is a first-class object which can be applied, to which other functions can be applied, and to which names can be bound. E.g., `a / b` is equivalent to `(/) a b`. An operator that is preceded or followed by a comma or one of the bracket characters `{}[]` doesn't need surrounding parens to be considered a prefix function. E.g., `[*,/]` and `{0->*, 1->/}`.
+An operator can be surrounded by parentheses for use as a curried prefix function. Such a function, called the "prefix function" form of an operator, is a first-class object which can be applied, to which other functions can be applied, and to which names can be bound. E.g., `a / b` is equivalent to `(/) a b`.
+
+An operator must be surrounded by parentheses to be considered a prefix function, even in situations where parentheses could normally be dropped, such as between commas. This is for clarity and consistency.
 
 There is no mechanism similar to the Haskell `` `foo` `` for using a prefix function name as an operator, because any name can be declared to be an operator.
 
@@ -525,15 +527,11 @@ There is no mechanism similar to the Haskell `` `foo` `` for using a prefix func
 
 As in Haskell, partial application of operators is denoted by left and right sections. E.g., `(a /)` is a left section, and `(/ b)` is a right section, of the operator `/`. `(a /) b` and `(/ b) a` are equivalent to `a / b`.
 
-Such sections represent first-class function objects which can be applied, to which other functions can be applied, and to which names can be bound.
+An operator section must be immediately surrounded by parentheses, even in situations where parentheses could normally be dropped, such as between commas. This is for clarity, consistency, and to disambiguate some right sections from [embedded assertions](#embedded-assertions).
 
-A section doesn't need surrounding parentheses if it's preceded or followed by a comma or one of the bracket characters `[]{}`. E.g., `[a *, a /]` and `{0->a *, 1->a /}`.
+Operator sections are functions which can be applied, to which other functions can be applied, and to which names can be bound.
 
-There are two exceptions to the interpretation of <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> as a section:
-
-First, the prefix unary function `-` (numeric negation) can be distinguished from the binary operator `-`, if necessary, by surrounding both the prefix `-` and its argument with parens, e.g. `(-x)`. As in Haskell, this is an exception to the section interpretation, so that `(-x)` is not a right section of the operator `-`. As with the section interpretation, parens are not necessary in some cases.
-
-Second, <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> in a pattern, where <code>&lt;<i>op</i>&gt;</code> is a predefined comparison operator, is not interpreted as a right section, but rather as an [embedded assertion](#embedded-assertions) with an implied `_` on the left side. As with the section interpretation, parens are not necessary in some cases.
+There is an exception to the interpretation of <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> as a section: the prefix unary function `-` (numeric negation) can be distinguished from the binary operator `-`, if necessary, by surrounding both the prefix `-` and its argument with parentheses, e.g. `(-x)`. As in Haskell, this is an exception to the section interpretation, so that `(-x)` is not a right section of the operator `-`.
 
 ## Declaring operators
 
@@ -549,7 +547,7 @@ Similarly, `#opa`, `#opl` and `#opr` declare associative, left- and right-associ
 
 The names in the declaration may be separated with either spaces or tabs.
 
-A name declared to be an operator must be surrounded by parens where it is defined. E.g. if `%` is declared to be an operator, `%` must be defined with an assertion `(%) = ...`.
+A name declared to be an operator must be surrounded by parentheses where it is defined. E.g. if `%` is declared to be an operator, `%` must be defined with an assertion `(%) = ...`.
 
 ## Declaring operator precedence
 
@@ -566,8 +564,6 @@ The full graph of relative precedence of operators is obtained by transitive clo
 Literal sequences and tuples that are missing one or more expressions, before or after commas, are functions ("sections") that produce sequences or tuples when applied to values to fill the missing positions.
 
 Sequence sections can't include a range indicator `..`.
-
-Unlike [operator sections](#operator-sections), the parentheses or brackets delimiting a sequence or tuple section are always required.
 
 Some examples:
 
@@ -614,17 +610,20 @@ Such an operation is considered an embedded assertion, and is expanded into a gu
 * the operation is an argument of an arrow (`->`) operation
 * the operation is the left-hand argument of a guard (`|`) operation
 
-An embedded assertion may be optionally surrounded by parentheses.
+An embedded assertion may not be immediately surrounded by parentheses.
 
-Examples of comparison operations that are not embedded assertions:
-* The equality operation in `a | a = b` is not an _embedded_ assertion. (But it is an assertion).
-* In the set literal `{= (a ∈ S)}`, the `=` operation is an embedded assertion, but `(a ∈ S)` is not.
+The left side of an embedded assertion will often be the [wildcard](#wildcard) name `_`. The left side can also be omitted entirely, in which case `_` is assumed for the left side.
 
-The left side of an embedded assertion will often be the [wildcard](#wildcard) name `_`. The left side can also be omitted entirely, in which case `_` is assumed for the left side. This is an exception to the [section interpretation](#partial-application-of-operators) for operators.
+Prohibiting embedded assertions from being immediately surrounded by parentheses avoids ambiguity with [right sections](#operator-sections), and with boolean-valued comparison operations that are surrounded by parentheses.
 
 An embedded assertion of the form `E1 <op> E2` is expanded into `E1 | E1 <op> E2`. If `E1` is `_` or missing, a new name for `E1` is generated and used in the expansion.
 
 Embedded assertions are just syntactic sugar, because an embedded assertion can always be written as its expansion instead.
+
+Examples of comparison operations that are not embedded assertions:
+* The equality operation in `a | a = b` is not an _embedded_ assertion. (But it is an assertion).
+* In `(a ∈ S) | foo a`, `(a ∈ S)` is a boolean-valued expression, not an embedded assertion.
+* In `(∈ S) | foo a`, `(∈ S)` is a right section, not an embedded assertion.
 
 Examples:
 
