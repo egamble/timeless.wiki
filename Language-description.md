@@ -86,7 +86,7 @@ Source files can be included, i.e. imported, with an `#include <filepath>` direc
 
 ## Comments
 
-Characters following a `#` on a line are comments, except for `#include`, `#name`, <code>#op<i>&lt;|</i>l<i>|</i>r<i>&gt;</i></code> and <code>#pr<i>&lt;</i>&lt;<i>|</i>=<i>|</i>&gt;<i>&gt;</i></code>.
+Characters following a `#` on a line are comments, except for `#include`, `#name`, `#op`, `#opa`, `#opl`, `#opr`, `#pr<`, `#pr=` and `#pr>`.
 
 # Names
 
@@ -112,7 +112,7 @@ Literal numbers don't have to be declared. Regular names don't have to be declar
 
 Declaring a regular name with `#name` has no benefit. In particular, declaring a regular name doesn't avoid the need to separate it with whitespace from a following name when the two names together would be tokenized as a single name.
 
-All non-regular names must be declared with either `#name` or [`#op<|a|l|r>`](#user-defined-operators). `#name` or `#op<|a|l|r>`, must be the first token on a line.
+All non-regular names must be declared with either `#name` or one of [`#op`, `#opa`, `#opl` or `#opr`](#user-defined-operators). `#name` or `#op<|a|l|r>`, must be the first token on a line.
 
 One or more non-operator names may be declared with <code>#name <i>(</i> &lt;<i>name</i>&gt; <i>)</i>+ </code>. The names in the declaration may be separated with either spaces or tabs.
 
