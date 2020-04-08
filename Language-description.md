@@ -350,7 +350,7 @@ The right section of an operator is identical to a partial of the [`flip`](Stand
 
 In contrast, [sequence and tuple sections](#sequence-and-tuple-sections) are functions, not multivalued arrows. If more than one element is missing from a sequence or tuple section, the section is an arrow-valued function.
 
-E.g. `(a,,b,)` is equivalent to `{x -> y -> (a, x, b, y)}`.
+Examples: `(a,,b,)` is equivalent to `{x -> y -> (a, x, b, y)}`, and `[,a,]` is equivalent to `{x -> y -> [x, a, y]}`.
 
 ## Sequences
 
@@ -531,7 +531,7 @@ As in Haskell, partial application of operators is denoted by left and right sec
 
 An operator section must be immediately surrounded by parentheses, even in situations where parentheses could normally be dropped, such as between commas. This is for clarity and consistency, and to disambiguate some right sections from [embedded assertions](#embedded-assertions).
 
-Operator sections are functions which can be applied, to which other functions can be applied, and to which names can be bound.
+An operator section is an arrow, or more typically, a [multivalued arrow](#sections-as-multivalued-arrows).
 
 There is an exception to the interpretation of <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> as a section: the prefix unary function `-` (numeric negation) can be distinguished from the binary operator `-`, if necessary, by surrounding both the prefix `-` and its argument with parentheses, e.g. `(-x)`. As in Haskell, this is an exception to the section interpretation, so that `(-x)` is not a right section of the operator `-`.
 
@@ -563,7 +563,7 @@ The full graph of relative precedence of operators is obtained by transitive clo
 
 # Sequence and tuple sections
 
-Literal sequences and tuples that are missing one or more expressions, before or after commas, are functions ("sections") that produce sequences or tuples when applied to values to fill the missing positions.
+Literal sequences and tuples that are missing one or more expressions, before or after commas, are functions called "sections" that produce sequences or tuples when applied to values to fill the missing positions.
 
 Sequence sections can't include a range indicator `..`.
 
