@@ -346,7 +346,7 @@ The right or left [section](#operator-sections) of an operator is an arrow or, m
 
 The left section of an operator is identical to a partial of the prefix function form of the operator. E.g., `(a +) = (+) a`.
 
-The right section of an operator is identical to a partial of the `flip` of the prefix function form of the operator, with `flip` as defined [here](Standard-library#flip). E.g., `(+ a) = flip (+) a`.
+The right section of an operator is identical to a partial of the [`flip`](Standard-library#flip) of the prefix function form of the operator. E.g., `(+ a) = flip (+) a`.
 
 In contrast, [Sequence and tuple sections](#sequence-and-tuple-sections) are functions, not multivalued arrows. If more than one element is missing from a sequence or tuple section, the section is an arrow-valued function.
 
