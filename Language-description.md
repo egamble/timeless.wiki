@@ -34,9 +34,9 @@ Type checking in Timeless is dynamic because types are specified with assertions
       * [Domain and image sets](#domain-and-image-sets)
     * [Arrow-valued and function-valued functions](#arrow-valued-and-function-valued-functions)
       * [Curried functions](#curried-functions)
-      * [Partial functions](#partial-functions)
+      * [Partials of functions](#partials-of-functions)
       * [Operators as arrow-valued functions](#operators-as-arrow-valued-functions)
-      * [Sections as functions](#sections-as-functions)
+      * [Sections as multivalued arrows](#sections-as-multivalued-arrows)
   * [Sequences](#sequences)
     * [Sequence syntax](#sequence-syntax)
     * [Range syntax](#range-syntax)
@@ -112,7 +112,7 @@ Literal numbers don't have to be declared. Regular names don't have to be declar
 
 Declaring a regular name with `#name` has no benefit. In particular, declaring a regular name doesn't avoid the need to separate it with whitespace from a following name when the two names together would be tokenized as a single name.
 
-All non-regular names must be declared with either `#name` or one of [`#op`, `#opa`, `#opl` or `#opr`](#user-defined-operators). `#name` or `#op<|a|l|r>`, must be the first token on a line.
+All non-regular names must be declared with either `#name` or one of [`#op`, `#opa`, `#opl` or `#opr`](#declaring-operators). `#name` or `#op<|a|l|r>`, must be the first token on a line.
 
 One or more non-operator names may be declared with <code>#name <i>(</i> &lt;<i>name</i>&gt; <i>)</i>+ </code>. The names in the declaration may be separated with either spaces or tabs.
 
@@ -322,31 +322,33 @@ Curried functions can be implemented as either arrow-valued or function-valued f
 * [Abbreviated clauses](#abbreviated-clauses) are more useful in arrow-valued function literals
 * Arrow-valued functions can be [restricted or expanded easily](Predefined-names#function-restriction-and-expansion).
 
-### Partial functions
+### Partials of functions
 
-Given a curried function `f` that takes `n` arguments, a _partial function_ of `f` is `f` applied to fewer than `n` expressions.
+Given a curried function `f` that takes `n` arguments, a _partial_ of `f` is `f` applied to fewer than `n` expressions.
 
-A "partial function" of an arrow-valued function is not really a function, rather it's an arrow or, more typically, a multivalued arrow. It can be easily converted to a proper function by surrounding the partial function with a set literal.
+A partial of an arrow-valued function is not a function, rather it's an arrow or, more typically, a multivalued arrow. It can be easily converted to a function by wrapping the partial with a set literal.
 
-By contrast, a partial function of a function-valued function is a proper function, rather than arrow values.
+By contrast, a partial of a function-valued function is a function, rather than arrow values.
 
-An example of a partial function of an arrow-valued function is `f a`, where `f` is defined as `{x -> y -> h x y}`. `f a` has the values of `y -> h a y`, for every object `y`. `f a` can be converted to a proper function by surrounding it with a set literal: `{f a}`.
+An example of a partial of an arrow-valued function is `f a`, where `f` is defined as `{x -> y -> h x y}`. `f a` has the values of `y -> h a y`, for every object `y`. `f a` can be converted to a function by surrounding it with a set literal: `{f a}`.
 
-An example of a partial function of a function-valued function is `g a`, where `g` is defined as `{x -> {y -> h x y}}`. In this case, `(g a) = {y -> h a y}` is already a proper function.
+An example of a partial of a function-valued function is `g a`, where `g` is defined as `{x -> {y -> h x y}}`. In this case, `(g a) = {y -> h a y}` is already a function.
 
-Even though the functions `f` and `g` in the above examples have unequal partial functions `f a` and `g a`, the effect of applying those partial functions to a value `b` is the same because of the semantics of [application](#application-semantics) of generalized functions. So, `f a b` has the same values as `g a b`.
+Even though the functions `f` and `g` in the above examples have unequal partials `f a` and `g a`, the effect of applying those partials to a value `b` is the same because of the semantics of [application](#application-semantics) of generalized functions. So, `f a b` has the same values as `g a b`.
 
 ### Operators as arrow-valued functions
 
-All [predefined operators](Predefined-names#predefined-operators), and most user-defined operators, are defined as arrow-valued curried functions. Therefore, the [prefix function form](#using-operators-as-prefix-functions) of an operator, e.g. `(+)`, is an arrow-valued curried function.
+All operators, including [predefined operators](Predefined-names#predefined-operators) and [user-defined](#declaring-operators) operators, must be defined as arrow-valued curried functions. Therefore, the [prefix function form](#using-operators-as-prefix-functions) of an operator, e.g. `(+)`, is an arrow-valued curried function.
 
-### Sections as functions
+### Sections as multivalued arrows
 
-Despite operators being defined as arrow-valued, rather than function-valued, functions, the right or left [section](#operator-sections) of an operator is a function, not a multivalued arrow.
+The right or left [section](#operator-sections) of an operator is an arrow or, more typically, a multivalued arrow.
 
-E.g. `(a +) = {(+) a}` and `(+ a) = {flip (+) a}`, with `flip` as defined [here](Standard-library#flip).
+The left section of an operator is identical to a partial of the prefix function form of the operator. E.g., `(a +) = (+) a`.
 
-[Sequence and tuple sections](#sequence-and-tuple-sections) are also functions, not multivalued arrows. If more than one element is missing from a sequence or tuple section, the section is an arrow-valued function.
+The right section of an operator is identical to a partial of the `flip` of the prefix function form of the operator, with `flip` as defined [here](Standard-library#flip). E.g., `(+ a) = flip (+) a`.
+
+In contrast, [Sequence and tuple sections](#sequence-and-tuple-sections) are functions, not multivalued arrows. If more than one element is missing from a sequence or tuple section, the section is an arrow-valued function.
 
 E.g. `(a,,b,)` is equivalent to `{x -> y -> (a, x, b, y)}`.
 
@@ -425,7 +427,7 @@ When a generalized function is applied to an element in its domain set, it yield
 The definition of application semantics allows sets to include "anything else" objects (i.e. objects other than sets, arrows or tags), without forcing the application of such sets to be always no-valued. This enables `f a b` to always be equivalent to `{f a} b`, for any generalized function `f`, even when the value of `f a` is an "anything else" object.
 
 Application semantics are defined recursively for sets of sets, for two main reasons:
-* First, a curried function may have either arrows or functions as values, so making a partial function from such a curried function might result in either a set of arrows or a set of functions. For example, a curried function `{a -> b -> c}` could also be written `{a -> {b -> c}}`, so its partial function would be either `{b -> c}` or `{{b -> c}}`. Either way, the partial function, considered as a generalized function, has the same values when applied.
+* First, a curried function may have either arrows or functions as values, so making a function from a [partial](#partials-of-functions) of such a curried function by wrapping the partial with a set literal might result in either a set of arrows or a set of functions. For example, a curried function `{a -> b -> c}` could also be written `{a -> {b -> c}}`, so a set made from its partial could be either `{b -> c}` or `{{b -> c}}`. Either way, a set of the partial, considered as a generalized function, has the same values when applied.
 * Second, it's often a programming convenience to apply several functions simultaneously to yield all the application values. For example, `{{"foo", "bar"} 0}` yields the set `{"f"0, "b"0}`.
 
 ## Application of and to multiple values
@@ -509,7 +511,7 @@ Normally, an expression that evaluates to no values doesn't imply an error, but 
 
 # Operators
 
-Operators are curried binary functions with infix syntax. The predefined operators are [here](Predefined-names#predefined-operators). Additional operators are defined in the [standard library](Standard-library#operators).
+Operators are curried [arrow-valued](#arrow-valued-and-function-valued-functions) functions with infix syntax. The predefined operators are [here](Predefined-names#predefined-operators). Additional operators are defined in the [standard library](Standard-library#operators).
 
 Operations are evaluated as curried function applications.
 
@@ -527,7 +529,7 @@ There is no mechanism similar to the Haskell `` `foo` `` for using a prefix func
 
 As in Haskell, partial application of operators is denoted by left and right sections. E.g., `(a /)` is a left section, and `(/ b)` is a right section, of the operator `/`. `(a /) b` and `(/ b) a` are equivalent to `a / b`.
 
-An operator section must be immediately surrounded by parentheses, even in situations where parentheses could normally be dropped, such as between commas. This is for clarity, consistency, and to disambiguate some right sections from [embedded assertions](#embedded-assertions).
+An operator section must be immediately surrounded by parentheses, even in situations where parentheses could normally be dropped, such as between commas. This is for clarity and consistency, and to disambiguate some right sections from [embedded assertions](#embedded-assertions).
 
 Operator sections are functions which can be applied, to which other functions can be applied, and to which names can be bound.
 

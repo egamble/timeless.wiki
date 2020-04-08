@@ -245,10 +245,10 @@ One way to express the image of a set `S` under a function `f` is `Im(f ∩ S=>A
 
 `f a b` is equivalent to `flip f b a`, where `f` is a generalized function.
 
-`flip f` is [arrow-valued, not function-valued](Language-description#arrow-valued-and-function-valued-functions). If a function is desired, write `{flip f}`.
+`flip f` produces an [arrow-valued](Language-description#arrow-valued-and-function-valued-functions) function.
 
 ```
-| flip = {f -> a -> b -> f b a}
+| flip = {f -> {a -> b -> f b a}}
 ```
 
 ### Sequence extraction
