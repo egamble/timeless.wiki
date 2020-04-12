@@ -86,7 +86,9 @@ Source files can be included, i.e. imported, with an `#include <filepath>` direc
 
 ## Comments
 
-Characters following a `#` on a line are comments, except for `#include`, `#name`, `#op`, `#opa`, `#opl`, `#opr`, `#pr<`, `#pr=` and `#pr>`.
+Characters following a `#` on a line are comments, except when inside a string literal.
+
+When the first token on a line is a declarator, the line is not a comment. The declarators are: `#include`, `#name`, `#op`, `#opa`, `#opl`, `#opr`, `#pr<`, `#pr=` and `#pr>`.
 
 # Names
 
