@@ -84,7 +84,7 @@ Some examples of Timeless code are the [standard library](Standard-library) and 
 
 Files can be included, i.e. imported, with an `#include <filepath>` directive. `#include` must be the first token on a line. Included files can include other files. The `<filepath>` should omit a file extension.
 
-Preprocessed files are included in preference to source files, if available. E.g `#include foo` will attempt to load a preprocessed file, such as `foo.tls`, in preference to `foo.tl`.
+Preprocessed files are included in preference to source files, if available. E.g. `#include foo` will attempt to load a preprocessed file, such as `foo.tls`, in preference to `foo.tl`.
 
 ## Comments
 
