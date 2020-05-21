@@ -94,7 +94,7 @@ Only integers in `Char`, i.e. integers that represent valid Unicode codepoints, 
 
 ### Concatenation operator
 
-`++` is concat for sequences and strings. `++` is right-associative.
+`++` is concat for sequences and strings. `++` is associative.
 
 A non-string sequence can be concat'ed with a string, producing a string, as long as the non-string sequence contains numbers representing valid Unicode codepoints.
 
