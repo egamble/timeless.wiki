@@ -539,6 +539,8 @@ An operator section is an arrow, or more typically, a [multivalued arrow](#secti
 
 There is an exception to the interpretation of <code>(&lt;<i>op</i>&gt; &lt;<i>expr</i>&gt;)</code> as a section: the prefix unary function `-` (numeric negation) can be distinguished from the binary operator `-`, if necessary, by surrounding both the prefix `-` and its argument with parentheses, e.g. `(-x)`. As in Haskell, this is an exception to the section interpretation, so that `(-x)` is not a right section of the operator `-`.
 
+The associativity and precedence rules of operators apply to sections in the same way they do to operations. For example, since the guard operator is left-associative, `(a | b |)` is parsed as the right section `((a | b) |)`, but `(| a | b)` generates a parsing error.
+
 ## Declaring operators
 
 Inspired by Haskell, a name can be declared to have operator (infix) syntax with a given associativity.
@@ -612,9 +614,9 @@ A comparison operation using one of the predefined comparison operators, in cert
 The predefined comparison operators are  `= ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉`, or their ASCII equivalents `= != < > <= >= << >> @ !@`.
 
 Such an operation is considered an embedded assertion, and is expanded into a guard operation, in three situations:
-* the operation is a clause of a set literal
-* the operation is an argument of an arrow (`->`) operation
-* the operation is the left-hand argument of a guard (`|`) operation
+* the operation is a clause of a set literal, or an element of a seq literal or tuple
+* the operation is an argument of an arrow (`->`) operation or an arrow section
+* the operation is the left argument of a guard (`|`) operation or a guard left section
 
 An embedded assertion may not be immediately surrounded by parentheses.
 
@@ -623,6 +625,8 @@ The left side of an embedded assertion will often be the [wildcard](#wildcard) n
 Prohibiting embedded assertions from being immediately surrounded by parentheses avoids ambiguity with [right sections](#operator-sections), and with boolean-valued comparison operations that are surrounded by parentheses.
 
 An embedded assertion of the form `E1 <op> E2` is expanded into `E1 | E1 <op> E2`. If `E1` is `_` or missing, a new name for `E1` is generated and used in the expansion.
+
+Note that the expansion of an embedded assert doesn't include grouping parentheses, because that could alter the count of guard operators for parsing [abbreviated clauses](#abbreviated-clauses). Omitting grouping parentheses works because of the relative precedence of arrow and guard operators, and commas.
 
 Embedded assertions are just syntactic sugar, because an embedded assertion can always be written as its expansion instead.
 
@@ -665,6 +669,14 @@ Examples:
   <tr>
     <td><code>{(a,b)∈(Str,Str) -> a++b}</code></td>
     <td><code>{(a,b) | (a,b)∈(Str,Str) -> a++b}</code></td>
+  </tr>
+  <tr>
+    <td><code>(a∈Str,b∈Str)</code></td>
+    <td><code>(a | a∈Str, b | b∈Str)</code></td>
+  </tr>
+  <tr>
+    <td><code>(∈Str |)</code></td>
+    <td><code>(x | x∈Str |)</code></td>
   </tr>
 </table>
 
