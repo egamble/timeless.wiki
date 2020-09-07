@@ -613,7 +613,7 @@ A comparison operation using one of the predefined comparison operators, in cert
 
 The predefined comparison operators are  `= ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉`, or their ASCII equivalents `= != < > <= >= << >> @ !@`.
 
-Such an operation is considered an embedded assertion, and is expanded into a guard operation, in three situations:
+Such an operation is considered an embedded assertion, and is expanded into a guard operation, in these situations:
 * the operation is a clause of a set literal, or an element of a seq literal or tuple
 * the operation is an argument of an arrow (`->`) operation or an arrow section
 * the operation is the left argument of a guard (`|`) operation or a guard left section
