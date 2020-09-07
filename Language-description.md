@@ -671,7 +671,7 @@ Examples:
     <td><code>{(a,b) | (a,b)∈(Str,Str) -> a++b}</code></td>
   </tr>
   <tr>
-    <td><code>(a∈Str,b∈Str)</code></td>
+    <td><code>(a∈Str, b∈Str)</code></td>
     <td><code>(a | a∈Str, b | b∈Str)</code></td>
   </tr>
   <tr>
