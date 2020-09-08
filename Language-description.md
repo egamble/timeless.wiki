@@ -565,6 +565,10 @@ The names following `#pr=` are declared to all have the same precedence. The nam
 
 The full graph of relative precedence of operators is obtained by transitive closure of the declared relative precedences. It is an error to declare a cycle in the graph of relative precedence.
 
+It is an error to declare two operators to have equal precedence when they have different associativities.
+
+Declaring an operator to have lower precedence than the guard operator `|` will probably confuse the parser.
+
 `#pr<`, `#pr>`, or `#pr=` must be the first token on a line.
 
 # Sequence and tuple sections
