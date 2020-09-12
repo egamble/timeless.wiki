@@ -61,27 +61,27 @@ The relative precedence and associativity of the predefined operators, and of so
   <tr>
     <td>18</td>
     <td>left</td>
-    <td>* /</td>
+    <td><code>* /</code></td>
   </tr>
   <tr>
     <td>17</td>
     <td>left</td>
-    <td>+ -</td>
+    <td><code>+ -</code></td>
   </tr>
   <tr>
     <td>16</td>
     <td>right</td>
-    <td>;</td>
+    <td><code>;</code></td>
   </tr>
   <tr>
     <td>15</td>
     <td>right</td>
-    <td>: ++</td>
+    <td><code>: ++</code></td>
   </tr>
   <tr>
     <td>14</td>
     <td>left</td>
-    <td>\</td>
+    <td><code>\</code></td>
   </tr>
   <tr>
     <td>13</td>
@@ -91,52 +91,52 @@ The relative precedence and associativity of the predefined operators, and of so
   <tr>
     <td>12</td>
     <td>left</td>
-    <td>∩ &lt;&gt;</td>
+    <td><code>∩ &lt;&gt;</code></td>
   </tr>
   <tr>
     <td>11</td>
     <td>left</td>
-    <td>∪ &gt;&lt;</td>
+    <td><code>∪ &gt;&lt;</code></td>
   </tr>
   <tr>
     <td>10</td>
     <td>non</td>
-    <td>= ≠ &lt; &gt; ≤ ≥ ⊂ ⊃ ∈ ∉ != &lt;= &gt;= &lt;&lt; &gt;&gt; @ !@</td>
+    <td><code>= ≠ &lt; &gt; ≤ ≥ ⊂ ⊃ ∈ ∉ != &lt;= &gt;= &lt;&lt; &gt;&gt; @ !@</code></td>
   </tr>
   <tr>
     <td>6</td>
     <td>left</td>
-    <td>∧ &amp;&amp;</td>
+    <td><code>∧ &amp;&amp;</code></td>
   </tr>
   <tr>
     <td>5</td>
     <td>left</td>
-    <td>∨ ||</td>
+    <td><code>∨ ||</code></td>
   </tr>
   <tr>
     <td>4</td>
     <td>right</td>
-    <td>--&gt; ⟶</td>
+    <td><code>--&gt; ⟶</code></td>
   </tr>
   <tr>
     <td>3</td>
     <td>non</td>
-    <td>?</td>
+    <td><code>?</code></td>
   </tr>
   <tr>
     <td>2</td>
     <td>right</td>
-    <td>$</td>
+    <td><code>$</code></td>
   </tr>
   <tr>
     <td>1</td>
     <td>left</td>
-    <td>|</td>
+    <td><code>|</code></td>
   </tr>
   <tr>
     <td>0</td>
     <td>right</td>
-    <td>-&gt; →</td>
+    <td><code>-&gt; →</code></td>
   </tr>
 </table>
 
