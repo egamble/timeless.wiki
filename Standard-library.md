@@ -162,7 +162,7 @@ One way to express the image of a set `S` under a function `f` is `Im(f ∩ S=>A
 ```
 #opl 13 => ⇒
 
-| (⇒) = (=>) =
+| (=>) = (⇒) =
 {S∈Set -> T∈Set -> {∈S -> ∈T}}
 ```
 
