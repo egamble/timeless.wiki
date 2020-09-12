@@ -170,10 +170,9 @@ A non-string sequence can be concat'ed with a string, producing a string, as lon
 
 ### Union and intersection operators
 
-```
-#opl 12 ∩ <>
-#opl 11 ∪ ><
-```
+`#opl 12 ∩ <>`
+<br>
+`#opl 11 ∪ ><`
 
 `∪` and `∩` are _union_ and _intersection_ of sets. They can also be written as `><` and `<>`.
 
