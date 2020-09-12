@@ -4,7 +4,7 @@
 * [Predefined names](#predefined-names)
   * [Predefined sets](#predefined-sets)
   * [Predefined operators](#predefined-operators)
-    * [Associativity and precedence](#associativity-and-precedence)
+    * [Precedence and associativity](#precedence-and-associativity)
     * [Guard operator](#guard-operator)
     * [Cons operator](#cons-operator)
     * [Concatenation operator](#concatenation-operator)
@@ -43,9 +43,9 @@ The predefined operators can also be written using ASCII characters as: `* / + -
 
 Operations using any of the predefined operators have no values when either side of the operation is no-valued in the current context. There are operators defined in the [standard library](Standard-library) that do have values in some cases when one of their arguments is no-valued.
 
-### Associativity and precedence
+### Precedence and associativity
 
-The associativity and relative precedence of the predefined operators, and of some operators in the [standard library](Standard-library#operators), is:
+The relative precedence and associativity of the predefined operators, and of some operators in the [standard library](Standard-library#operators), is:
 
 <table>
   <tr>
@@ -56,7 +56,7 @@ The associativity and relative precedence of the predefined operators, and of so
   <tr>
     <td>19</td>
     <td>right</td>
-    <td>∘ .</td>
+    <td><code>∘ .</code></td>
   </tr>
   <tr>
     <td>18</td>
@@ -86,7 +86,7 @@ The associativity and relative precedence of the predefined operators, and of so
   <tr>
     <td>13</td>
     <td>left</td>
-    <td>=&gt; ⇒</td>
+    <td><code>=&gt; ⇒</code></td>
   </tr>
   <tr>
     <td>12</td>
@@ -170,8 +170,10 @@ A non-string sequence can be concat'ed with a string, producing a string, as lon
 
 ### Union and intersection operators
 
-`#opl 12 ∩ <>`
-`#opl 11 ∪ ><`
+```
+#opl 12 ∩ <>
+#opl 11 ∪ ><
+```
 
 `∪` and `∩` are _union_ and _intersection_ of sets. They can also be written as `><` and `<>`.
 
