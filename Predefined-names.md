@@ -4,8 +4,7 @@
 * [Predefined names](#predefined-names)
   * [Predefined sets](#predefined-sets)
   * [Predefined operators](#predefined-operators)
-    * [Associativity](#associativity)
-    * [Precedence](#precedence)
+    * [Associativity and precedence](#associativity-and-precedence)
     * [Guard operator](#guard-operator)
     * [Cons operator](#cons-operator)
     * [Concatenation operator](#concatenation-operator)
@@ -44,57 +43,127 @@ The predefined operators can also be written using ASCII characters as: `* / + -
 
 Operations using any of the predefined operators have no values when either side of the operation is no-valued in the current context. There are operators defined in the [standard library](Standard-library) that do have values in some cases when one of their arguments is no-valued.
 
-### Associativity
+### Associativity and precedence
 
-The associativity of the predefined operators, and of some operators in the [standard library](Standard-library#operators), is:
-* Associative: `* + ++ ∩ ∪ ∧ ∨ =>`
-* Non-associative: `= ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉ ?`
-* Left-associative: `/ - | \`
-* Right-associative: `: -> ; ∘ --> $`
+The associativity and relative precedence of the predefined operators, and of some operators in the [standard library](Standard-library#operators), is:
 
-[Application](language-description#application) can be considered a left-associative operation.
+<table>
+  <tr>
+    <th>precedence</th>
+    <th>associativity</th>
+    <th>operators</th>
+  </tr>
+  <tr>
+    <td>19</td>
+    <td>right</td>
+    <td>∘ .</td>
+  </tr>
+  <tr>
+    <td>18</td>
+    <td>left</td>
+    <td>* /</td>
+  </tr>
+  <tr>
+    <td>17</td>
+    <td>left</td>
+    <td>+ -</td>
+  </tr>
+  <tr>
+    <td>16</td>
+    <td>right</td>
+    <td>;</td>
+  </tr>
+  <tr>
+    <td>15</td>
+    <td>right</td>
+    <td>: ++</td>
+  </tr>
+  <tr>
+    <td>14</td>
+    <td>left</td>
+    <td>\</td>
+  </tr>
+  <tr>
+    <td>13</td>
+    <td>left</td>
+    <td>=&gt; ⇒</td>
+  </tr>
+  <tr>
+    <td>12</td>
+    <td>left</td>
+    <td>∩ &lt;&gt;</td>
+  </tr>
+  <tr>
+    <td>11</td>
+    <td>left</td>
+    <td>∪ &gt;&lt;</td>
+  </tr>
+  <tr>
+    <td>10</td>
+    <td>non</td>
+    <td>= ≠ &lt; &gt; ≤ ≥ ⊂ ⊃ ∈ ∉ != &lt;= &gt;= &lt;&lt; &gt;&gt; @ !@</td>
+  </tr>
+  <tr>
+    <td>6</td>
+    <td>left</td>
+    <td>∧ &amp;&amp;</td>
+  </tr>
+  <tr>
+    <td>5</td>
+    <td>left</td>
+    <td>∨ ||</td>
+  </tr>
+  <tr>
+    <td>4</td>
+    <td>right</td>
+    <td>--&gt; ⟶</td>
+  </tr>
+  <tr>
+    <td>3</td>
+    <td>non</td>
+    <td>?</td>
+  </tr>
+  <tr>
+    <td>2</td>
+    <td>right</td>
+    <td>$</td>
+  </tr>
+  <tr>
+    <td>1</td>
+    <td>left</td>
+    <td>|</td>
+  </tr>
+  <tr>
+    <td>0</td>
+    <td>right</td>
+    <td>-&gt; →</td>
+  </tr>
 
-### Precedence
+[Application by adjacency](Language-description#application-syntax) can be considered a left-associative operation with higher precedence than all operators.
 
-The [relative precedence](Language-description#declaring-operator-precedence) of the predefined operators, and of some operators in the [standard library](Standard-library#operators), is:
-
-* `#pr> ∘ * + =`
-* `#pr> ∘ ; : ++ ∩`
-* `#pr> ∘ \ => ∩`
-* `#pr> ∩ ∪ =`
-
-* `#pr> = ∧ ∨ --> ? $ | ->`
-* `#pr= = ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉ != <= >= << >> @ !@`
-* `#pr= * /`
-* `#pr= + -`
-
-* `#pr= ∘ .`
-* `#pr= ∧ &&`
-* `#pr= ∨ ||`
-* `#pr= ⟶ -->`
-* `#pr= ∩ <>`
-* `#pr= ∪ ><`
-* `#pr= → ->`
-
-[Application by adjacency](Language-description#application-syntax) has higher precedence than all operators. The range indicator `..` and the comma `,` are treated syntactically [as if they were operators](Language-description#names), with lower precedence than all operators.
+The range indicator `..` and the comma `,` are treated syntactically [as if they were operators](Language-description#names), with lower precedence than all operators.
 
 ### Guard operator
 
-`x | P` is `x` if `P` is true, otherwise has no values. `|` is left-associative.
+`x | P` is `x` if `P` is true, otherwise has no values.
+
+`#opl 1 |`
 
 The right-hand expression in a guard operation is called an _assertion_.
 
-The guard operator has very low precedence, only higher than the arrow operator.
-
 ### Cons operator
 
-`:` is cons for sequences and strings. `:` is right-associative, so `[a,b,c]` is equivalent to `a:b:c:[]`.
+`:` is cons for sequences and strings. `[a,b,c]` is equivalent to `a:b:c:[]`.
 
 Only integers in `Char`, i.e. integers that represent valid Unicode codepoints, can be cons'ed onto a string.
 
+`#opr 15 :`
+
 ### Concatenation operator
 
-`++` is concat for sequences and strings. `++` is associative.
+`++` is concat for sequences and strings.
+
+`#opr 15 ++`
 
 A non-string sequence can be concat'ed with a string, producing a string, as long as the non-string sequence contains numbers representing valid Unicode codepoints.
 
@@ -102,7 +171,8 @@ A non-string sequence can be concat'ed with a string, producing a string, as lon
 
 `∪` and `∩` are _union_ and _intersection_ of sets. They can also be written as `><` and `<>`.
 
-`∪` and `∩` are associative.
+`#opl 12 ∩ <>`
+`#opl 11 ∪ ><`
 
 #### Function restriction
 
@@ -122,19 +192,23 @@ A union of set literals is exactly equivalent to a single set literal with the c
 
 The value of `a -> b` is the arrow object from `a` to `b`.
 
-`->` is right-associative. The arrow operator can also be written as `→`.
+The arrow operator can also be written as `→`.
 
-The arrow operator has the lowest precedence of all the predefined operators.
+`#opr 0 -> →`
 
 ### Tag operator
 
 The value of `t ; v` is the tag object with tag type `t` (which must be a symbol) and tag value `v`.
 
-`;` is right-associative.
+`#opr 16 ;`
 
 ### Comparison operators
 
 Note that the predefined comparison operators `= ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉` are formally non-associative, but [can be chained](Language-description#comparison-chains) nonetheless.
+
+The comparison operators can also be written as `= != < > <= >= << >> @ !@`.
+
+`op 10 = ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉ != <= >= << >> @ !@`
 
 #### Equality operator
 

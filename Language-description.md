@@ -59,7 +59,6 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Using operators as prefix functions](#using-operators-as-prefix-functions)
   * [Operator sections](#operator-sections)
   * [Declaring operators](#declaring-operators)
-  * [Declaring operator precedence](#declaring-operator-precedence)
 * [Sequence and tuple sections](#sequence-and-tuple-sections)
 * [Convenience syntax](#convenience-syntax)
   * [Abbreviated clauses](#abbreviated-clauses)
@@ -90,7 +89,7 @@ Preprocessed files are included in preference to source files, if available. E.g
 
 Characters following a `#` on a line are comments, except when inside a string literal.
 
-When the first token on a line is a declarator, the line is not a comment. The declarators are: `#include`, `#name`, `#op`, `#opa`, `#opl`, `#opr`, `#pr<`, `#pr=` and `#pr>`.
+When the first token on a line is a declarator, the line is not a comment. The declarators are: `#include`, `#name`, `#op`, `#opl` and `#opr`.
 
 # Names
 
@@ -116,7 +115,7 @@ Literal numbers don't have to be declared. Regular names don't have to be declar
 
 Declaring a regular name with `#name` has no benefit. In particular, declaring a regular name doesn't avoid the need to separate it with whitespace from a following name when the two names together would be tokenized as a single name.
 
-All non-regular names must be declared with either `#name` or one of [`#op`, `#opa`, `#opl` or `#opr`](#declaring-operators). `#name` or `#op<|a|l|r>`, must be the first token on a line.
+All non-regular names must be declared with either `#name` or one of [`#op`, `#opl` or `#opr`](#declaring-operators). `#name` or `#op<|l|r>`, must be the first token on a line.
 
 One or more non-operator names may be declared with <code>#name <i>(</i> &lt;<i>name</i>&gt; <i>)</i>+ </code>. The names in the declaration may be separated with either spaces or tabs.
 
@@ -543,33 +542,25 @@ The associativity and precedence rules of operators apply to sections in the sam
 
 ## Declaring operators
 
-Inspired by Haskell, a name can be declared to have operator (infix) syntax with a given associativity.
+Inspired by Haskell, a name can be declared to have operator (infix) syntax with a given associativity and precedence.
 
 One or more names are declared to be non-associative operators with
 
-<code>#op <i>(</i> &lt;<i>name</i>&gt; <i>)</i>+ </code>.
+<code>#op &lt;<i>precedence</i>&gt; <i>(</i> &lt;<i>name</i>&gt; <i>)</i>+ </code>
 
-Similarly, `#opa`, `#opl` and `#opr` declare associative, left- and right-associative infix names.
+where <code> &lt;<i>precedence</i>&gt; </code> is an integer or float.
 
-`#op<|a|l|r>` must be the first token on a line. It is an error for a predefined name to appear in an `#op<|a|l|r>` declaration.
+Similarly, `#opl` and `#opr` declare left- and right-associative infix names.
+
+`#op<|l|r>` must be the first token on a line. It is an error for a predefined name to appear in an `#op<|l|r>` declaration.
 
 The names in the declaration may be separated with either spaces or tabs.
 
 A name declared to be an operator must be surrounded by parentheses where it is defined. E.g. if `%` is declared to be an operator, `%` must be defined with an assertion `(%) = ...`.
 
-## Declaring operator precedence
-
-The relative precedence of operators can be declared with `#pr<`, `#pr>` or `#pr=`, followed by names separated by spaces or tabs.
-
-The names following `#pr=` are declared to all have the same precedence. The names following `#pr<` and `#pr>` are declared to have ascending and descending precedence, respectively.
-
-The full graph of relative precedence of operators is obtained by transitive closure of the declared relative precedences. It is an error to declare a cycle in the graph of relative precedence.
-
 It is an error to declare two operators to have equal precedence when they have different associativities.
 
 Declaring an operator to have lower precedence than the guard operator `|` will probably confuse the parser.
-
-`#pr<`, `#pr>`, or `#pr=` must be the first token on a line.
 
 # Sequence and tuple sections
 

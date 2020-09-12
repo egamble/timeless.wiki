@@ -84,16 +84,13 @@ Normally a domain failure in an inner context is not propagated to an outer cont
 
 Boolean operations apply only to booleans, otherwise have no values.
 
-`∧` and `∨` are the conjunction and disjunction operators. `∧` and `∨` are associative.
+`∧` and `∨` are the conjunction and disjunction operators.
 
 `∧` and `∨` can also be written as `&&` and `||`.
 
 ```
-#pr> = ∧ ∨ --> ->
-#pr= ∧ &&
-#pr= ∨ ||
-
-#opa ∧ ∨ && ||
+#opl 6 ∧ &&
+#opl 5 ∨ ||
 
 | (∧) = (&&) =
 {true  -> true  -> true,
@@ -116,13 +113,12 @@ Boolean operations apply only to booleans, otherwise have no values.
 
 This definition of `∨` allows `x ⊂ T ∨ x = 0`, when `x = 0`, to be true rather than have no values.
 
-`-->` is the implication operator. `-->` is right-associative.
+`-->` is the implication operator.
 
 `-->` can also be written as `⟶`.
 
 ```
-#opr ⟶ -->
-#pr= ⟶ -->
+#opr 4 ⟶ -->
 
 | (⟶) = (-->) =
 {true  -> true  -> true,
@@ -137,14 +133,13 @@ These definitions of `∧`, `∨` and `-->` are consistent with each other by De
 
 ### Ternary conditional
 
-`?` is the first operator in a ternary conditional. `?` is non-associative. The second operator in a ternary conditional is `$`, the [application operator](#application-operator). `?` has higher precedence than `$`, so a ternary conditional expression doesn't need parentheses within it.
+`?` is the first operator in a ternary conditional. The second operator in a ternary conditional is `$`, the [application operator](#application-operator). `?` has higher precedence than `$`, so a ternary conditional expression doesn't need parentheses within it.
 
 `cond ? then $ else` has the values of `then` if `cond` is true (even when `else` has no values), and the values of `else` if `cond` is false (even when `then` has no values).
 
 ```
-#pr> -> ? $ |
+#op 3 ?
 
-#op ?
 | (?) =
 {true -> then -> else -> then,
  true -> then -> null -> then,
@@ -156,8 +151,6 @@ These definitions of `∧`, `∨` and `-->` are consistent with each other by De
 
 The restriction operator `=>` produces a set useful for restricting, by intersection, the domain and image of a function.
 
-`=>` is associative.
-
 `=>` can also be written as `⇒`.
 
 `=>` is a cross product for arrows. `A=>B=>C` is equivalent to `{∈A->∈B->∈C}`.
@@ -165,9 +158,7 @@ The restriction operator `=>` produces a set useful for restricting, by intersec
 One way to express the image of a set `S` under a function `f` is `Im(f ∩ S=>Any)`.
 
 ```
-#pr> ∘ \ => ∩
-#pr= ⇒ =>
-#opa ⇒ =>
+#opl 13 => ⇒
 
 | (⇒) = (=>) =
 {S∈Set -> T∈Set -> {∈S -> ∈T}}
@@ -175,10 +166,10 @@ One way to express the image of a set `S` under a function `f` is `Im(f ∩ S=>A
 
 ### Set difference
 
-`\` is set difference, a.k.a. [relative complement](https://en.wikipedia.org/wiki/Complement_(set_theory)) of sets. `\` is left-associative.
+`\` is set difference, a.k.a. [relative complement](https://en.wikipedia.org/wiki/Complement_(set_theory)) of sets.
 
 ```
-#opl \
+#opl 14 \
 
 | (\) = Set=>Set=>Set ∩
 {A -> B -> {x∈A | x∉B}}
@@ -186,21 +177,22 @@ One way to express the image of a set `S` under a function `f` is `Im(f ∩ S=>A
 
 ### Function composition
 
-`f ∘ g` is the composition of [generalized functions](Language_description#generalized-functions) `f` and `g`. Thus `(f ∘ g) x` is equivalent to `f (g x)`. `∘` is right-associative.
+`f ∘ g` is the composition of [generalized functions](Language_description#generalized-functions) `f` and `g`. Thus `(f ∘ g) x` is equivalent to `f (g x)`.
+
+`∘` can also be written as `.`.
 
 ```
-#opr ∘ .
-#pr= ∘ .
+#opr 19 ∘ .
 
 | (∘) = (.) = {f -> g -> x -> f (g x)}
 ```
 
 ### Application operator
 
-`f $ g $ x` is equivalent to `f (g x)`, where `f` and `g` are [generalized functions](Language_description#generalized-functions). `$` is right-associative.
+`f $ g $ x` is equivalent to `f (g x)`, where `f` and `g` are [generalized functions](Language_description#generalized-functions).
 
 ```
-#opr $
+#opr 2 $
 
 | ($) = {f -> x -> f x}
 ```
