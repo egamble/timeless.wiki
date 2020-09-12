@@ -137,6 +137,8 @@ These definitions of `∧`, `∨` and `-->` are consistent with each other by De
 
 `cond ? then $ else` has the values of `then` if `cond` is true (even when `else` has no values), and the values of `else` if `cond` is false (even when `then` has no values).
 
+`?` is non-associative.
+
 ```
 #op 3 ?
 

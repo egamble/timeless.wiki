@@ -138,6 +138,7 @@ The associativity and relative precedence of the predefined operators, and of so
     <td>right</td>
     <td>-&gt; →</td>
   </tr>
+</table>
 
 [Application by adjacency](Language-description#application-syntax) can be considered a left-associative operation with higher precedence than all operators.
 
@@ -145,34 +146,34 @@ The range indicator `..` and the comma `,` are treated syntactically [as if they
 
 ### Guard operator
 
-`x | P` is `x` if `P` is true, otherwise has no values.
-
 `#opl 1 |`
+
+`x | P` is `x` if `P` is true, otherwise has no values.
 
 The right-hand expression in a guard operation is called an _assertion_.
 
 ### Cons operator
 
+`#opr 15 :`
+
 `:` is cons for sequences and strings. `[a,b,c]` is equivalent to `a:b:c:[]`.
 
 Only integers in `Char`, i.e. integers that represent valid Unicode codepoints, can be cons'ed onto a string.
 
-`#opr 15 :`
-
 ### Concatenation operator
 
-`++` is concat for sequences and strings.
-
 `#opr 15 ++`
+
+`++` is concat for sequences and strings.
 
 A non-string sequence can be concat'ed with a string, producing a string, as long as the non-string sequence contains numbers representing valid Unicode codepoints.
 
 ### Union and intersection operators
 
-`∪` and `∩` are _union_ and _intersection_ of sets. They can also be written as `><` and `<>`.
-
 `#opl 12 ∩ <>`
 `#opl 11 ∪ ><`
+
+`∪` and `∩` are _union_ and _intersection_ of sets. They can also be written as `><` and `<>`.
 
 #### Function restriction
 
@@ -190,25 +191,25 @@ A union of set literals is exactly equivalent to a single set literal with the c
 
 ### Arrow operator
 
+`#opr 0 -> →`
+
 The value of `a -> b` is the arrow object from `a` to `b`.
 
 The arrow operator can also be written as `→`.
 
-`#opr 0 -> →`
-
 ### Tag operator
-
-The value of `t ; v` is the tag object with tag type `t` (which must be a symbol) and tag value `v`.
 
 `#opr 16 ;`
 
+The value of `t ; v` is the tag object with tag type `t` (which must be a symbol) and tag value `v`.
+
 ### Comparison operators
+
+`#op 10 = ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉ != <= >= << >> @ !@`
 
 Note that the predefined comparison operators `= ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉` are formally non-associative, but [can be chained](Language-description#comparison-chains) nonetheless.
 
 The comparison operators can also be written as `= != < > <= >= << >> @ !@`.
-
-`op 10 = ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉ != <= >= << >> @ !@`
 
 #### Equality operator
 
