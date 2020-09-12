@@ -118,9 +118,9 @@ This definition of `∨` allows `x ⊂ T ∨ x = 0`, when `x = 0`, to be true ra
 `-->` can also be written as `⟶`.
 
 ```
-#opr 4 ⟶ -->
+#opr 4 --> ⟶
 
-| (⟶) = (-->) =
+| (-->) = (⟶) =
 {true  -> true  -> true,
  true  -> false -> false,
  false -> true  -> true,
