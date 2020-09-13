@@ -619,9 +619,7 @@ The left side of an embedded assertion will often be the [wildcard](#wildcard) n
 
 Prohibiting embedded assertions from being immediately surrounded by parentheses avoids ambiguity with [right sections](#operator-sections), and with boolean-valued comparison operations that are surrounded by parentheses.
 
-An embedded assertion of the form `E1 <op> E2` is expanded into `E1 | E1 <op> E2`. If `E1` is `_` or missing, a new name for `E1` is generated and used in the expansion.
-
-Note that the expansion of an embedded assert doesn't include grouping parentheses, because that could alter the count of guard operators for parsing [abbreviated clauses](#abbreviated-clauses). Omitting grouping parentheses works because of the relative precedence of arrow and guard operators, and commas.
+An embedded assertion of the form `E1 <op> E2` is expanded into `(E1 | E1 <op> E2)`. If `E1` is `_` or missing, a new name for `E1` is generated and used in the expansion.
 
 Embedded assertions are just syntactic sugar, because an embedded assertion can always be written as its expansion instead.
 
