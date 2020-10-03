@@ -45,7 +45,7 @@ Operations using any of the predefined operators have no values when either side
 
 ### Precedence and associativity
 
-The relative precedence and associativity of the predefined operators, and of some operators in the [standard library](Standard-library#operators), is:
+The relative [precedence and associativity](Language-description#declaring-operators) of the predefined operators, and of some operators in the [standard library](Standard-library#operators), is:
 
 <table>
   <tr>
