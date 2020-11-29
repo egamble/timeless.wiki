@@ -548,7 +548,7 @@ One or more names are declared to be non-associative operators with
 
 <code>#op &lt;<i>precedence</i>&gt; <i>(</i> &lt;<i>name</i>&gt; <i>)</i>+ </code>
 
-where <code> &lt;<i>precedence</i>&gt; </code> is an integer or float.
+where <code> &lt;<i>precedence</i>&gt; </code> is an integer or float greater than one, so as to be greater than the precedence of the [guard operator](#Predefined-names#guard-operator).
 
 Similarly, `#opl` and `#opr` declare left- and right-associative infix names.
 
@@ -559,8 +559,6 @@ The names in the declaration may be separated with either spaces or tabs.
 A name declared to be an operator must be surrounded by parentheses where it is defined. E.g. if `%` is declared to be an operator, `%` must be defined with an assertion `(%) = ...`.
 
 It is an error to declare two operators to have equal precedence when they have different associativities.
-
-Declaring an operator to have lower precedence than the guard operator `|` will probably confuse the parser.
 
 # Sequence and tuple sections
 
