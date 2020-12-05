@@ -8,7 +8,6 @@ Type checking in Timeless is dynamic because types are specified with assertions
 
 * [Table of contents](#table-of-contents)
 * [Timeless source files](#timeless-source-files)
-  * [Library files](#library-files)
   * [Comments](#comments)
 * [Names](#names)
   * [Whitespace](#whitespace)
@@ -79,17 +78,11 @@ Timeless source files have a `.tl` extension.
 
 Some examples of Timeless code are the [standard library](Standard-library) and [other examples](Examples).
 
-## Included files
-
-Files can be included, i.e. imported, with an `#include <filepath>` directive. `#include` must be the first token on a line. Included files can include other files. The `<filepath>` should omit a file extension.
-
-Preprocessed files are included in preference to source files, if available. E.g. `#include foo` will attempt to load a preprocessed file, such as `foo.tls`, in preference to `foo.tl`.
-
 ## Comments
 
 Characters following a `#` on a line are comments, except when inside a string literal.
 
-When the first token on a line is a declarator, the line is not a comment. The declarators are: `#include`, `#name`, `#op`, `#opl` and `#opr`.
+When the first token on a line is a declarator, the line is not a comment. The declarators are: `#name`, `#op`, `#opl` and `#opr`.
 
 # Names
 
@@ -119,7 +112,7 @@ All non-regular names must be declared with either `#name` or one of [`#op`, `#o
 
 One or more non-operator names may be declared with <code>#name <i>(</i> &lt;<i>name</i>&gt; <i>)</i>+ </code>. The names in the declaration may be separated with either spaces or tabs.
 
-Name declarations apply globally, before and after the declaration, including within `#include` files.
+Name declarations apply globally, before and after the declaration.
 
 ## Wildcard
 
