@@ -61,8 +61,9 @@ Type checking in Timeless is dynamic because types are specified with assertions
 * [Sequence and tuple sections](#sequence-and-tuple-sections)
 * [Convenience syntax](#convenience-syntax)
   * [Abbreviated clauses](#abbreviated-clauses)
-  * [Embedded assertions](#embedded-assertions)
-  * [Comparison chains](#comparison-chains)
+  * [Comparison operators](#comparison-operators)
+    * [Embedded assertions](#embedded-assertions)
+    * [Comparison chains](#comparison-chains)
 * [Predefined names](Predefined-names)
 * [Standard library](Standard-library)
 
@@ -593,11 +594,19 @@ In the following examples, part of the first clause is implicitly copied and pre
 
 For efficiency, the compiler may not actually copy part of the previous clause, but rather generate code that is shared by both the abbreviated clause and the previous clause.
 
-## Embedded assertions
+## Comparison operators
 
-A comparison operation using one of the predefined comparison operators, in certain situations, is called an _embedded assertion_ and expanded (in place) into a parenthesized guard operation.
+_Comparison operators_ are non-associative operators that produce boolean values.
 
 The predefined comparison operators are  `= ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉`, or their ASCII equivalents `= != < > <= >= << >> @ !@`.
+
+User-defined operators declared with `#op 10` are also considered comparison operators, and must produce boolean values.
+
+A _comparison operation_ is an operation with a comparison operator that is not an [embedded assertion]#(embedded-assertions) or a [comparison chain]#(comparison-chains).
+
+### Embedded assertions
+
+An operation using a comparison operator, in certain situations, is called an _embedded assertion_ and expanded (in place) into a parenthesized guard operation.
 
 Such an operation is considered an embedded assertion, and is expanded into a guard operation, in these situations:
 * the operation is a clause of a set literal, or an element of a seq literal or tuple
@@ -664,12 +673,12 @@ Examples:
   </tr>
 </table>
 
-## Comparison chains
+### Comparison chains
 
-Despite being non-associative, the comparison operators `= ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉` can be chained, as a coding convenience. Such chains are treated by the compiler as equivalent to [conjunctions](Standard-library#boolean-operators). For example, `a ≤ b = c < d` is equivalent to `a ≤ b ∧ b = c ∧ c < d`.
+Despite being non-associative, comparison operators can be chained, as a coding convenience. Such chains are treated by the compiler as equivalent to [conjunctions](Standard-library#boolean-operators). For example, `a ≤ b = c < d` is equivalent to `a ≤ b ∧ b = c ∧ c < d`.
 
 Comparison chains are allowed wherever a comparison operation is allowed, except in situations where a comparison operation would be treated as an [embedded assertion](#embedded-assertions).
 
-A comparison or comparison chain surrounded by parentheses is not part of a larger chain. For example, `(a < b) = c` is a comparison of the value of `a < b` with `c`, rather than a comparison chain.
+A comparison operation or comparison chain surrounded by parentheses is not part of a larger chain. For example, `(a < b) = c` is a comparison of the value of `a < b` with `c`, rather than a comparison chain.
 
 Comparison chains can't omit their leftmost or rightmost expressions to form sections.
