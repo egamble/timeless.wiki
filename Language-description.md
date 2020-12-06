@@ -602,7 +602,7 @@ The predefined comparison operators are  `= ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉`, or
 
 User-defined operators declared with `#op 10` are also considered comparison operators, and must produce boolean values.
 
-A _comparison operation_ is an operation with a comparison operator that is not an [embedded assertion]#(embedded-assertions) or a [comparison chain]#(comparison-chains).
+A _comparison operation_ is an operation with a comparison operator that is not an [embedded assertion](#embedded-assertions) or a [comparison chain](#comparison-chains).
 
 ### Embedded assertions
 
