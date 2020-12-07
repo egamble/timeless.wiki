@@ -542,7 +542,7 @@ One or more names are declared to be non-associative operators with
 
 <code>#op &lt;<i>precedence</i>&gt; <i>(</i> &lt;<i>name</i>&gt; <i>)</i>+ </code>
 
-where <code> &lt;<i>precedence</i>&gt; </code> is an integer or float greater than one, so as to be greater than the precedence of the [guard operator](#Predefined-names#guard-operator).
+where <code> &lt;<i>precedence</i>&gt; </code> is an integer or float. The precedence must be greater than one, so as to be greater than the precedence of the [guard operator](#Predefined-names#guard-operator).
 
 Similarly, `#opl` and `#opr` declare left- and right-associative infix names.
 
