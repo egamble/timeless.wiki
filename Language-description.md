@@ -617,7 +617,7 @@ An embedded assertion may not be immediately surrounded by parentheses.
 
 The left side of an embedded assertion will often be the [wildcard](#wildcard) name `_`. The left side can also be omitted entirely, in which case `_` is assumed for the left side.
 
-Prohibiting embedded assertions from being immediately surrounded by parentheses avoids ambiguity with [right sections](#operator-sections), and with boolean-valued comparison operations that are surrounded by parentheses.
+Prohibiting embedded assertions from being immediately surrounded by parentheses avoids ambiguity with [right sections](#operator-sections), and with comparison operations that are surrounded by parentheses.
 
 An embedded assertion of the form `E1 <op> E2` is expanded into `(E1 | E1 <op> E2)`. If `E1` is `_` or missing, a new name for `E1` is generated and used in the expansion.
 
