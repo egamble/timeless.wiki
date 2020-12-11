@@ -23,8 +23,6 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Tags](#tags)
   * [Arrows](#arrows)
     * [Null arrows](#null-arrows)
-  * [Tuples](#tuples)
-    * [Tuple syntax](#tuple-syntax)
   * [Sets](#sets)
     * [Set syntax](#set-syntax)
   * [Functions](#functions)
@@ -58,7 +56,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Using operators as prefix functions](#using-operators-as-prefix-functions)
   * [Operator sections](#operator-sections)
   * [Declaring operators](#declaring-operators)
-* [Sequence and tuple sections](#sequence-and-tuple-sections)
+* [Sequence sections](#sequence-sections)
 * [Convenience syntax](#convenience-syntax)
   * [Abbreviated clauses](#abbreviated-clauses)
   * [Comparison operators](#comparison-operators)
@@ -121,7 +119,7 @@ The name `_`, called the _wildcard_, is always a [free name](#bindings). Every i
 
 # Data types
 
-The data types in Timeless are: numbers, booleans, symbols, tags, arrows, tuples and sets.
+The data types in Timeless are: numbers, booleans, symbols, tags, arrows and sets.
 
 Functions are sets of arrows. Sequences are a subset of functions, and strings are tagged sequences of numbers.
 
@@ -189,7 +187,7 @@ Examples:
 
 ## Tags
 
-A tag, e.g. `t ; v`, is a pair, similar to arrows, and tuples of arity two, but distinct from both. The left side of a tag, called the _tag type_, must be a symbol. The right side of a tag, called the _tag value_, can be any object.
+A tag, e.g. `t ; v`, is a pair, similar to but distinct from arrows. The left side of a tag, called the _tag type_, must be a symbol. The right side of a tag, called the _tag value_, can be any object.
 
 Two tags are equal if their types and values are equal.
 
@@ -201,7 +199,7 @@ The `;` operation yields tags, with a symbol-valued expression on the left side 
 
 ## Arrows
 
-An arrow is a pair, similar to a tuple of arity two, but not a tuple, which maps one object to one other object.
+An arrow is a pair which maps one object to one other object.
 
 Two arrows are equal if both their left and right sides are equal.
 
@@ -225,20 +223,6 @@ The domain of `null -> a` is the empty set `{}` and the image is the set `{a}`.
 
 It would have been possible to define `null` as the name of a unique object, so that the domain of `null -> a` would be the set `{null}`, and the object `null` would match an expression with no values. Such a definition was rejected because a `null` object could be easily confused with, and incorrectly used as, a replacement for no values. This confusion could be avoided by defining expressions with no values to instead have the value of `null`, but this would conflict with the semantics of set literals, where clauses without values don't contribute elements to the set.
 
-## Tuples
-
-Tuples are an alternative to sequences for containing multiple objects in a given order. Tuples may have any finite arity greater than or equal to two. There are no singleton or empty tuples.
-
-The set `Set` includes tuples of sets, which are equal to products of sets, i.e. sets of tuples. E.g., `({1,2}, {3,4}) = {(1,3), (1,4), (2,3), (2,4)}`.
-
-There is no predefined set of all tuples, as there are no functions that operate on tuples of all arities.
-
-### Tuple syntax
-
-The literal syntax for tuples is <code>( &lt;<i>expr</i>&gt; <i>(</i>, &lt;<i>expr</i>&gt;<i>)</i>&#x207a; )</code>. There are no singleton or empty tuples, thus <code>( &lt;<i>expr</i>&gt; )</code> is not a tuple and `()` is not legal syntax.
-
-If any of the element expressions in a tuple literal have no values in the current context, the tuple literal has no values.
-
 ## Sets
 
 Sets may be predefined or user-defined sets. The predefined name for the set of all objects is `Any`. (This is [naïve set theory](https://en.wikipedia.org/wiki/Naive_set_theory), so we won't worry much about [Russell's paradox](https://en.wikipedia.org/wiki/Russell%27s_paradox)). Other predefined set names include: `Num`, `Int`, `Bool`, `Sym`, `Tag`, `Arr`, `Set`, `Fn`, `Seq`, `Str` and `Char`.
@@ -255,9 +239,9 @@ Sets are useful in assertions and, as functions or generalized functions, in app
 
 The literal syntax for sets is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>clause</i>&gt;<i>)</i>* }</code> or `{}`.
 
-If a clause in a set literal has no values in the current context of the set literal, that clause contribute no elements to the set. If all clauses of a set literal have no values, the set is empty, rather than no-valued. A set literal always has a value, if only the empty set. This is unlike the semantics of tuple and sequence literals.
+If a clause in a set literal has no values in the current context of the set literal, that clause contribute no elements to the set. If all clauses of a set literal have no values, the set is empty, rather than no-valued. A set literal always has a value, if only the empty set. This is unlike the semantics of sequence literals.
 
-Also unlike the semantics of tuple and sequence literals, a set literal is never multivalued.
+Also unlike the semantics of sequence literals, a set literal is never multivalued.
 
 ## Functions
 
@@ -312,7 +296,7 @@ _Arrow-valued functions_ are sets of arrows with arrows on their right sides. _F
 
 ### Curried functions
 
-Functions that take multiple arguments are usually implemented with curried functions, rather than functions with tuples in their domain sets.
+Functions that take multiple arguments are usually implemented with curried functions.
 
 Curried functions can be implemented as either arrow-valued or function-valued functions, although most curried functions are arrow-valued, for the following reasons:
 * Arrow-valued function literals are visually simpler
@@ -345,9 +329,9 @@ The left section of an operator is identical to a partial of the prefix function
 
 The right section of an operator is identical to a partial of the [`flip`](Standard-library#flip) of the prefix function form of the operator. E.g., `(+ a) = flip (+) a`.
 
-In contrast, [sequence and tuple sections](#sequence-and-tuple-sections) are functions, not multivalued arrows. If more than one element is missing from a sequence or tuple section, the section is an arrow-valued function.
+In contrast, [sequence sections](#sequence-sections) are functions, not multivalued arrows. If more than one element is missing from a sequence section, the section is an arrow-valued function.
 
-Examples: `(a,,b,)` is equivalent to `{x -> y -> (a, x, b, y)}`, and `[,a,]` is equivalent to `{x -> y -> [x, a, y]}`.
+Example: `[,a,]` is equivalent to `{x -> y -> [x, a, y]}`.
 
 ## Sequences
 
@@ -490,7 +474,7 @@ Expressions in the following list are called _destructuring expressions_. The co
 * free names, including `_`
 * _atomic literals_: literal numbers, symbols, booleans and strings
 * `:`, `++`, `->` and `;` operations on destructuring expressions
-* sequence and tuple literals of destructuring expressions
+* sequence literals of destructuring expressions
 * function literals composed of arrow operations whose left sides are atomic literals and right sides are destructuring expressions
 * function literals can include a clause that is just `_`
 * `+ - * /` operations, where one side is a literal number
@@ -500,7 +484,7 @@ A `++` destructuring operation can have multiple values.
 
 Over time, the compiler will be extended to consider more expressions as destructuring expressions.
 
-Operator sections, sequence sections, and tuple sections are not destructuring expressions.
+Operator sections and sequence sections are not destructuring expressions.
 
 ## Errors
 
@@ -554,17 +538,16 @@ A name declared to be an operator must be surrounded by parentheses where it is 
 
 It is an error to declare two operators to have equal precedence when they have different associativities.
 
-# Sequence and tuple sections
+# Sequence sections
 
-Literal sequences and tuples that are missing one or more expressions, before or after commas, are functions called "sections" that produce sequences or tuples when applied to values to fill the missing positions.
+Literal sequences that are missing one or more expressions, before or after commas, are functions called "sections" that produce sequences when applied to values to fill the missing positions.
 
 Sequence sections can't include a range indicator `..`.
 
 Some examples:
 
-- `(,) 3 4 = (,4) 3 = (3,) 4 = (3,4)`
 - `[,] 3 4 = [,4] 3 = [3,] 4 = [3,4]`
-- `(,,) 3 4 5 = (3,4,) 5 = (,4,5) 3 = (,4,) 3 5 = (3,4,5)`
+- `[,,] 3 4 5 = [3,4,] 5 = [,4,5] 3 = [,4,] 3 5 = [3,4,5]`
 
 # Convenience syntax
 
@@ -609,7 +592,7 @@ A _comparison operation_ is an operation with a comparison operator that is not 
 An operation using a comparison operator, in certain situations, is called an _embedded assertion_ and expanded (in place) into a parenthesized guard operation.
 
 Such an operation is considered an embedded assertion, and is expanded into a guard operation, in these situations:
-* the operation is a clause of a set literal, or an element of a seq literal or tuple
+* the operation is a clause of a set literal, or an element of a seq literal
 * the operation is an argument of an arrow (`->`) operation or an arrow section
 * the operation is the left argument of a guard (`|`) operation or a guard left section
 
@@ -660,12 +643,8 @@ Examples:
     <td><code>{x | x>0 -> -x}</code></td>
   </tr>
   <tr>
-    <td><code>{(a,b)∈(Str,Str) -> a++b}</code></td>
-    <td><code>{(a,b) | (a,b)∈(Str,Str) -> a++b}</code></td>
-  </tr>
-  <tr>
-    <td><code>(a∈Str, b∈Str)</code></td>
-    <td><code>(a | a∈Str, b | b∈Str)</code></td>
+    <td><code>[a∈Str, b∈Str]</code></td>
+    <td><code>[a | a∈Str, b | b∈Str]</code></td>
   </tr>
   <tr>
     <td><code>(∈Str |)</code></td>
