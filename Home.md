@@ -6,3 +6,5 @@ Welcome to the Timeless wiki!
 * [Examples](Examples)
 * [Interpreter](Interpreter)
 * [Editor](Editor)
+* [Types](Types)
+* [Possible additions](Possible-additions)
