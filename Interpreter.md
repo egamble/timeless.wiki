@@ -21,7 +21,7 @@ In the descriptions of TLS expressions below, the optional metadata argument is 
 
 ## Predefined names
 
-All the predefined names in Timeless have equivalent values in TLS, including such names as `true`, `false`, `null`, `infinity`, etc.
+All the [predefined names](Predefined-names) in Timeless have equivalent values in TLS, including such names as `true`, `false`, `null`, `infinity`, etc.
 
 ## Timeless operations
 
