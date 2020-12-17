@@ -1,4 +1,6 @@
-Timeless source code is parsed and transformed into an S-expression-based language called TLS, which is closely related to Timeless. TLS code is then executed by an interpreter. The parser, transformer, and interpreter are all written in Clojure.
+Timeless source code is parsed and transformed into an S-expression-based language called TLS, which is closely related to Timeless. TLS code is executed by an interpreter.
+
+The parser, transformer, and interpreter are all written in Clojure.
 
 # TLS
 
