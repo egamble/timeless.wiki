@@ -33,7 +33,7 @@ A `:bind` expression has the form <code>[:bind [:names &lt;<i>name</i>&gt;+] &lt
 
 Any name that appears in a TLS expression that is not listed in a surrounding `:bind` expression is assumed to be a top-level name. The top-level names have all the combinations of values that make every top-level assertion true.
 
-Unlike Timeless, names in TLS can shadow names from an outer context.
+Unlike Timeless, TLS names can shadow names from an outer context.
 
 ## Name
 
