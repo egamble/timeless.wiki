@@ -51,9 +51,9 @@ A `:set` expression has the form <code>[:set &lt;<i>expr</i>&gt;*]</code>. It ev
 
 A `:seq` expression has the form <code>[:seq &lt;<i>expr</i>&gt;*]</code>. It evaluates to a sequence whose elements have the values of the argument expressions.
 
-If any argument expression has the form <code>[:missing]</code>, the `:seq` expression is a [sequence section](Language-description#sequence-sections).
+If any argument expression is <code>[:missing]</code>, the `:seq` expression is a [sequence section](Language-description#sequence-sections).
 
-If the second or third argument expression has the form <code>[:range]</code>, the `:seq` expression is a [range](Language-description#range-syntax).
+If the second or third argument expression is <code>[:range]</code>, the `:seq` expression is a [range](Language-description#range-syntax).
 
 ## Application
 
