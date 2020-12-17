@@ -65,7 +65,7 @@ A right section in Timeless is written in TLS in the form <code>[:apply [:flip [
 
 ## Guards
 
-A `:guard` expression has the form <code>[:guard &lt;<i>expr</i>&gt; &lt;<i>assertion</i>&gt;]</code>. It evaluates to the value(s) of &lt;<i>expr</i>&gt; for all bindings of its names such that &lt;<i>guard</i>&gt; evaluates to `true`, otherwise the `:guard` expression has no value.
+A `:guard` expression has the form <code>[:guard &lt;<i>expr</i>&gt; &lt;<i>assertion</i>&gt;]</code>. It evaluates to the value(s) of &lt;<i>expr</i>&gt; for all bindings of its names such that <code>&lt;<i>assertion</i>&gt;</code> evaluates to `true`, otherwise the `:guard` expression has no value.
 
 Nested Timeless guard operations become a single guard expression in TLS, with an &lt;<i>assertion</i>&gt; that is an `:and` expression combining all the nested assertions.
 
