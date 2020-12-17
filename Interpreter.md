@@ -71,7 +71,7 @@ Nested Timeless guard operations become a single guard expression in TLS, with a
 
 ## Arrows and tags
 
-An `:arrow` or `:tag` expression has the form <code>[<i>(</i>:arrow<i>|</i>:tag<i>)</i> &lt;<i>left-expr</i>&gt; &lt;<i>right-expr</i>&gt;]</code. It evaluate to the [arrow](Language-description#arrows) or [tag](Language-description#tags) with the given left- and right-hand values.
+An `:arrow` or `:tag` expression has the form <code>[<i>(</i>:arrow<i>|</i>:tag<i>)</i> &lt;<i>left-expr</i>&gt; &lt;<i>right-expr</i>&gt;]</code>. It evaluates to the [arrow](Language-description#arrows) or [tag](Language-description#tags) with the given left- and right-hand values.
 
 The left-hand expression of an `:arrow` expression can be `[:name "null"]`, in which case the values are [null arrows](Language-description#null-arrows).
 
