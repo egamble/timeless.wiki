@@ -326,7 +326,7 @@ The first two definitions use simple type assertions that cover all cases.
 | zip =
 {a∈Seq -> b∈Seq
   -> [] | a=[] ∨ b=[],
-  -> (x,y): zip xs ys
+  -> [x,y]: zip xs ys
   | a=x:xs
     b=y:ys
 }
@@ -336,7 +336,7 @@ The first two definitions use simple type assertions that cover all cases.
 | zip = Seq=>Seq=>Seq ∩
 {[]   -> _    -> [],
  _    -> []   -> [],
- x:xs -> y:ys -> (x,y): zip xs ys
+ x:xs -> y:ys -> [x,y]: zip xs ys
 }
 ```
 
@@ -346,7 +346,7 @@ The next definition is an example of declaring a type only for the cases that ar
 | zip =
 {[]   -> ∈Seq -> [],
  ∈Seq -> []   -> [],
- x:xs -> y:ys -> (x,y): zip xs ys
+ x:xs -> y:ys -> [x,y]: zip xs ys
 }
 ```
 
@@ -356,7 +356,7 @@ The last definition has no explicit type assertions, thereby allowing one argume
 | zip =
 {[]   -> _    -> [],
  _    -> []   -> [],
- x:xs -> y:ys -> (x,y): zip xs ys
+ x:xs -> y:ys -> [x,y]: zip xs ys
 }
 ```
 

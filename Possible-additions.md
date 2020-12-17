@@ -13,3 +13,9 @@ Tuple sections have similar syntax and semantics to sequence sections.
 The literal syntax for tuples is <code>( &lt;<i>expr</i>&gt; <i>(</i>, &lt;<i>expr</i>&gt;<i>)</i>&#x207a; )</code>. There are no singleton or empty tuples, thus <code>( &lt;<i>expr</i>&gt; )</code> is not a tuple and `()` is not legal syntax.
 
 If any of the element expressions in a tuple literal have no values in the current context, the tuple literal has no values.
+
+### Why tuples are not in the language
+
+Sequences already provide the functionality of tuples, except for products of sets. Overloading parentheses for both grouping and tuples can be visually confusing.
+
+If sequences used in place of tuples need to be distinguished from sequences used for other purposes, they can be made unique by wrapping them with a tag object.

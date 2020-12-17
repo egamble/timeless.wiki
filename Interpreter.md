@@ -85,47 +85,4 @@ A `:neg` expression has the form <code>[ :neg &lt;<i>expr</i>&gt; ]</code>. It e
 
 An `:and` expression has the form <code>[ :and &lt;<i>expr</i>&gt; &lt;<i>expr</i>&gt;+ ]</code>. It is equivalent to one, or several nested, `&&` operations as defined in the [standard library](Standard-library#boolean-operators).
 
-It is part of the TLS language, despite being in the standard library, in order to simplify guard expressions, and to allow [comparison chains](#comparison-chains) to be transformed into conjunctions of comparison expressions.
-
-
-
-
-
-
-
-
-
-
-
-## Multiple values
-
-Multiple values are returned in a `(:values ...)` lazy Clojure seq. The interpreter is careful to not reduce or count the list.
-
-A function application can produce zero or more values for each of multiple argument values, in which case `mapcat` is used to join all the values together, which keeps the final `:values` structure lazy. After concatenation, the evaluator can check whether there are zero or one values (without counting, so laziness is preserved) and return _fail_ or the single value if so.
-
-## Context maps
-
-The interpreter keeps the current bindings in a context map, which is a Clojure hashmap from names (symbols or keywords) to Clojure atoms containing TLS values.
-
-All expressions returned by the evaluator, except atomic literals, have a metatag `:context` whose value is a context map. The evaluator will tag the result expression with the current context map if the expression is not already tagged. This is so any non-predefined names in the expression will have their original values, even when the expression is used outside the original binding context.
-
-The values in the atoms of a context map also have `:context` tags, unless they are atomic literals. Context maps wrap TLS values in atoms so the values can be tagged with the current context map after it has been created.
-
-## Lazy evaluation
-
-Evaluating a `:cons`, `++`, `:seq`, `:map`, `:set`, `:fn`, `:alt`, or `:values` expression simply returns the expression unevaluated.
-
-All other expressions are fully evaluated.
-
-Unevaluated expressions are evaluated as much as necessary when matched to patterns.
-
-The value of the top-level expression is a TLS string that can be represented by a literal string or a `:seq`, `:cons`, or `++` expression. The top-level value is sent to stdout character by character, by expanding the sequence non-recursively (or using TCO) and without holding on to the head of the sequence. This allows arbitrarily long output strings.
-
-If the top-level expression is multivalued, the first value is used.
-
-## Errors
-
-In most cases a failure in TLS evaluation produces a _fail_ message (represented internally by `nil`) rather than throwing an error, because the failure represents a domain mismatch that could be semantically meaningful. There are some situations, however, where an error is thrown, e.g.:
-
-1. There is an attempt to evaluate an unbound name.
-2. The interpreter doesn't yet know how to evaluate an expression.
+`:and` is part of the TLS language, despite being in the standard library, in order to simplify guard expressions, and to allow [comparison chains](#comparison-chains) to be transformed into conjunctions of comparison expressions.
