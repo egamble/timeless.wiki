@@ -13,7 +13,7 @@ A TLS expression is one of:
 - a literal string, or
 - a Clojure vector of the form <code>[ &lt;<i>keyword</i>&gt; <i>[</i>&lt;<i>metadata</i>&gt;<i>]</i> &lt;<i>expr</i>&gt;* ]</code>.
 
-<code>&lt;<i>keyword</i>&gt;</code> is one of: `:bind`, `:names`, `:name`, `:values`, `:set`, `:seq`, `:missing`, `:apply`, `:flip`, `:guard`, `:arrow`, `:tag`, `:num`, `:str`, `:neg` and `:and`.
+<code>&lt;<i>keyword</i>&gt;</code> is one of: `:bind`, `:names`, `:name`, `:values`, `:set`, `:seq`, `:missing`, `:range`, `:apply`, `:flip`, `:guard`, `:arrow`, `:tag`, `:num`, `:str`, `:neg` and `:and`.
 
 <code>&lt;<i>metadata</i>&gt;</code> is an optional Clojure map of the form <code>{:l &lt;<i>line number</i>&gt; :c &lt;<i>column number</i>&gt; }</code>, containing the line and column numbers of the place in the original source file corresponding to the TLS expression, for use in debugging and runtime error reporting.
 
@@ -52,6 +52,8 @@ A `:set` expression has the form <code>[:set &lt;<i>expr</i>&gt;*]</code>. It ev
 A `:seq` expression has the form <code>[:seq &lt;<i>expr</i>&gt;*]</code>. It evaluates to a sequence whose elements have the values of the argument expressions.
 
 If any argument expression has the form <code>[:missing]</code>, the `:seq` expression is a [sequence section](Language-description#sequence-sections).
+
+If the second or third argument expression has the form <code>[:range]</code>, the `:seq` expression is a [range](Language-description#range-syntax).
 
 ## Application
 
