@@ -2,7 +2,7 @@
 
 A list of some useful features of a Timeless editor, such as a Timeless mode for Emacs.
 
-- Define _bound name_ as one that is restricted by assertions, and _free name_ as one that is unrestricted. Accidental use of a bound name, when a free name is intended, can be avoided if names bound outside a comprehension are highlighted within a comprehension.
+- Accidental use of a bound name, when a free name is intended, can be avoided if names bound outside a binding context are highlighted within the context.
 
 - A fixed-width ligature font such as https://github.com/tonsky/FiraCode would be useful, so that the arrows `->`, `-->`, `=>` and `~>` appear as single glyphs.
 
