@@ -14,8 +14,14 @@ The literal syntax for tuples is <code>( &lt;<i>expr</i>&gt; <i>(</i>, &lt;<i>ex
 
 If any of the element expressions in a tuple literal have no values in the current context, the tuple literal has no values.
 
+### Tuple sections
+
+Literal tuples that are missing one or more expressions, before or after commas, are functions called "tuple sections" that produce tuples when applied to values to fill the missing positions.
+
 ### Why tuples are not in the language
 
-Sequences already provide the functionality of tuples, except for products of sets. Overloading parentheses for both grouping and tuples can be visually confusing.
+Sequences already provide the functionality of tuples, except for products of sets.
+
+Also, overloading parentheses for both grouping and tuples can be visually confusing.
 
 If sequences used in place of tuples need to be distinguished from sequences used for other purposes, they can be made unique by wrapping them with a tag object.

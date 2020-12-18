@@ -540,7 +540,7 @@ It is an error to declare two operators to have equal precedence when they have 
 
 # Sequence sections
 
-Literal sequences that are missing one or more expressions, before or after commas, are functions called "sections" that produce sequences when applied to values to fill the missing positions.
+Literal sequences that are missing one or more expressions, before or after commas, are functions called "sequence sections" that produce sequences when applied to values to fill the missing positions.
 
 Sequence sections can't include a range indicator `..`.
 
