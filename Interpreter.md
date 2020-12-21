@@ -45,7 +45,7 @@ A `:values` expression has the form <code>[:values &lt;<i>expr</i>&gt; &lt;<i>ex
 
 ## Set
 
-A `:set` expression has the form <code>[:set &lt;<i>expr</i>&gt;]</code>. It evaluates to a set of all the values of <code>&lt;<i>expr</i>&gt;</code>.
+A `:set` expression has the form <code>[:set &lt;<i>expr</i>&gt;* ]</code>. It evaluates to a set with all the values of all its argument expressions combined. It is equivalent to <code>[:set [:values &lt;<i>expr</i>&gt;*]]</code>.
 
 ## Sequence
 
