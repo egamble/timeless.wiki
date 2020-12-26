@@ -58,13 +58,13 @@ If the second or third argument expression is <code>[:range]</code>, the `:seq` 
 
 ## Application
 
-Application has the form <code>(&lt;<i>expr</i>&gt; &lt;<i>expr</i>&gt;+)</code>. It evaluates to the value(s) of applying the value(s) of the first expression to the value(s) of the second, then those value(s) to the value(s) of the third expression, etc.
+A Clojure list literal <code>( &lt;<i>expr</i>&gt; &lt;<i>expr</i>&gt;+ )</code> evaluates to the value(s) of applying the value(s) of the first expression to the value(s) of the second, then those value(s) to the value(s) of the third expression, etc.
 
 ## Sections
 
 A [left section](Language-description#sections-as-multivalued-arrows) in Timeless is just an application in TLS of the operator name to the left-hand expression. So, `([:name "+"] [:num 1])` is the TLS equivalent to the Timeless expression `(1 +)`.
 
-A right section in Timeless is written in TLS in the form <code>([:flip [:name &lt;<i>operator name</i>&gt;]] &lt;<i>right-expr</i>&gt;)</code>. A `:flip` expression is equivalent to an application of the `flip` function defined in the [standard library](Standard-library#flip).
+A right section in Timeless is written in TLS in the form <code>(:flip [:name &lt;<i>operator name</i>&gt;] &lt;<i>right-expr</i>&gt;)</code>. A `:flip` expression is equivalent to the `flip` function defined in the [standard library](Standard-library#flip).
 
 ## Number and string literals
 
@@ -72,7 +72,7 @@ A `:num` or `:str` expression has the form <code>[<i>(</i>:num<i>|</i>:str<i>)</
 
 ## Negation
 
-A `:neg` expression has the form <code>[:neg &lt;<i>expr</i>&gt;]</code>. It evaluates to the numeric negation of the value of its argument.
+A `[:neg]` expression represents the unary numeric negation function.
 
 ## Conjunction
 
