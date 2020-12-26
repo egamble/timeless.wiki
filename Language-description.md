@@ -589,9 +589,9 @@ A _comparison operation_ is an operation with a comparison operator that is not 
 
 ### Embedded assertions
 
-An operation using a comparison operator, in certain situations, is called an _embedded assertion_ and expanded (in place) into a parenthesized guard operation.
+An operation using a comparison operator, in certain situations, is called an _embedded assertion_ and is evaluated as if it were a guard operation.
 
-Such an operation is considered an embedded assertion, and is expanded into a guard operation, in these situations:
+Such an operation is considered an embedded assertion, and is evaluated as a guard operation, in these situations:
 * the operation is a clause of a set literal, or an element of a seq literal
 * the operation is an argument of an arrow (`->`) operation or an arrow section
 * the operation is the left argument of a guard (`|`) operation or a guard left section
@@ -602,7 +602,7 @@ The left side of an embedded assertion will often be the [wildcard](#wildcard) n
 
 Prohibiting embedded assertions from being immediately surrounded by parentheses avoids ambiguity with [right sections](#operator-sections), and with comparison operations that are surrounded by parentheses.
 
-An embedded assertion of the form `E1 <op> E2` is expanded into `(E1 | E1 <op> E2)`. If `E1` is `_` or missing, a new name for `E1` is generated and used in the expansion.
+An embedded assertion of the form `E1 <op> E2` is evaluated as if it were replaced by `(E1 | E1 <op> E2)`. If `E1` is `_` or missing, it is evaluated as if a new name for `E1` were generated.
 
 Embedded assertions are just syntactic sugar, because an embedded assertion can always be written as its expansion instead.
 
