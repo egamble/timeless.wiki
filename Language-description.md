@@ -602,7 +602,7 @@ The left side of an embedded assertion will often be the [wildcard](#wildcard) n
 
 Prohibiting embedded assertions from being immediately surrounded by parentheses avoids ambiguity with [right sections](#operator-sections), and with comparison operations that are surrounded by parentheses.
 
-An embedded assertion of the form `E1 <op> E2` is evaluated as if it were replaced by `(E1 | E1 <op> E2)`. If `E1` is `_` or missing, it is evaluated as if a new name for `E1` were generated.
+An embedded assertion of the form `E1 <op> E2` is evaluated as if it were `(E1 | E1 <op> E2)`. If `E1` is `_` or missing, the embedded assertion is evaluated as if a new name for `E1` were generated.
 
 Embedded assertions are just syntactic sugar, because an embedded assertion can always be written as its expansion instead.
 
