@@ -58,7 +58,7 @@ If the second or third argument expression is <code>[:range]</code>, the `:seq` 
 
 ## Application
 
-A Clojure list literal <code>( &lt;<i>expr</i>&gt; &lt;<i>expr</i>&gt;+ )</code> evaluates to the value(s) of applying the value(s) of the first expression to the value(s) of the second, then those value(s) to the value(s) of the third expression, etc.
+An expression of the form <code>(&lt;<i>expr</i>&gt; &lt;<i>expr</i>&gt;+)</code> evaluates to the value(s) of applying the value(s) of the first expression to the value(s) of the second, then those value(s) to the value(s) of the third expression, etc.
 
 ## Sections
 
