@@ -11,9 +11,10 @@ TLS syntax is designed to be compatible with the Clojure `read` function, so tha
 A TLS expression is one of:
 - a literal number
 - a literal string, or
+- a Clojure list, representing application, or
 - a Clojure vector of the form <code>[ &lt;<i>keyword</i>&gt; <i>[</i>&lt;<i>metadata</i>&gt;<i>]</i> &lt;<i>expr</i>&gt;* ]</code>.
 
-<code>&lt;<i>keyword</i>&gt;</code> is one of: `:bind`, `:names`, `:name`, `:values`, `:set`, `:seq`, `:missing`, `:range`, `:apply`, `:flip`, `:guard`, `:arrow`, `:tag`, `:num`, `:str`, `:neg` and `:and`.
+<code>&lt;<i>keyword</i>&gt;</code> is one of: `:bind`, `:name`, `:values`, `:set`, `:seq`, `:missing`, `:range`, `:flip`, `:num`, `:str`, `:neg` and `:and`.
 
 <code>&lt;<i>metadata</i>&gt;</code> is an optional Clojure map of the form <code>{:l &lt;<i>line number</i>&gt; :c &lt;<i>column number</i>&gt; }</code>, containing the line and column numbers of the place in the original source file corresponding to the TLS expression, for use in debugging and runtime error reporting.
 
@@ -21,7 +22,7 @@ In the descriptions of TLS expressions below, the optional metadata argument is 
 
 ## Predefined names
 
-All the [predefined names](Predefined-names) in Timeless have equivalent values in TLS, including such names as `true`, `false`, `null`, `infinity`, etc.
+All the [predefined names](Predefined-names) in Timeless have equivalent values in TLS, including all the predefined operator names, and including such names as `true`, `false`, `null`, `infinity`, etc.
 
 ## Timeless operations
 
@@ -29,7 +30,7 @@ TLS makes no distinction between Timeless operators and prefix functions. A pred
 
 ## Binding context
 
-A `:bind` expression has the form <code>[:bind [:names &lt;<i>name</i>&gt;+] &lt;<i>expr</i>&gt;]</code>, where each <code>&lt;<i>name</i>&gt;</code> has the syntax of a literal Clojure string. A `:bind` expression has all the values of its `expr` argument, given that the names listed in the `:names` expression are bound to every combination of values that gives the `expr` argument a value.
+A `:bind` expression has the form <code>[:bind [&lt;<i>name</i>&gt;+] &lt;<i>expr</i>&gt;]</code>, where each <code>&lt;<i>name</i>&gt;</code> has the syntax of a literal Clojure string. A `:bind` expression has all the values of its `expr` argument, given that the names listed after the `:bind` keyword are bound to every combination of values that gives the `expr` argument a value.
 
 Any name that appears in a TLS expression that is not listed in a surrounding `:bind` expression is assumed to be a top-level name. The top-level names have all the combinations of values that make every top-level assertion true.
 
@@ -57,25 +58,13 @@ If the second or third argument expression is <code>[:range]</code>, the `:seq` 
 
 ## Application
 
-An `:apply` expression has the form <code>[:apply &lt;<i>expr</i>&gt; &lt;<i>expr</i>&gt;+]</code>. It evaluates to the value(s) of applying the value(s) of the first expression to the value(s) of the second, then those value(s) to the value(s) of the third expression, etc.
+Application has the form <code>(&lt;<i>expr</i>&gt; &lt;<i>expr</i>&gt;+)</code>. It evaluates to the value(s) of applying the value(s) of the first expression to the value(s) of the second, then those value(s) to the value(s) of the third expression, etc.
 
 ## Sections
 
-A [left section](Language-description#sections-as-multivalued-arrows) in Timeless is just an application in TLS of the operator name to the left-hand expression. So, `[:apply [:name "+"] [:num 1]]` is the TLS equivalent to the Timeless expression `(1 +)`.
+A [left section](Language-description#sections-as-multivalued-arrows) in Timeless is just an application in TLS of the operator name to the left-hand expression. So, `([:name "+"] [:num 1])` is the TLS equivalent to the Timeless expression `(1 +)`.
 
-A right section in Timeless is written in TLS in the form <code>[:apply [:flip [:name &lt;<i>operator name</i>&gt;]] &lt;<i>right-expr</i>&gt;]</code>. A `:flip` expression is equivalent to the `flip` function defined in the [standard library](Standard-library#flip).
-
-## Guards
-
-A `:guard` expression has the form <code>[:guard &lt;<i>expr</i>&gt; &lt;<i>assertion</i>&gt;]</code>. It evaluates to the value(s) of &lt;<i>expr</i>&gt; for all bindings of its names such that <code>&lt;<i>assertion</i>&gt;</code> evaluates to `true`, otherwise the `:guard` expression has no value.
-
-Nested Timeless guard operations become a single guard expression in TLS, with an &lt;<i>assertion</i>&gt; that is an `:and` expression combining all the nested assertions.
-
-## Arrows and tags
-
-An `:arrow` or `:tag` expression has the form <code>[<i>(</i>:arrow<i>|</i>:tag<i>)</i> &lt;<i>left-expr</i>&gt; &lt;<i>right-expr</i>&gt;]</code>. It evaluates to the [arrow](Language-description#arrows) or [tag](Language-description#tags) with the given left- and right-hand values.
-
-The left-hand expression of an `:arrow` expression can be `[:name "null"]`, in which case the values are [null arrows](Language-description#null-arrows).
+A right section in Timeless is written in TLS in the form <code>([:flip [:name &lt;<i>operator name</i>&gt;]] &lt;<i>right-expr</i>&gt;)</code>. A `:flip` expression is equivalent to an application of the `flip` function defined in the [standard library](Standard-library#flip).
 
 ## Number and string literals
 
