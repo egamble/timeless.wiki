@@ -467,7 +467,7 @@ The clauses of a set literal are conceptually unordered, and can be applied in a
 
 ### Destructuring expressions
 
-In practice, the compiler won't always know how to bind the free names of some complicated patterns when evaluating an application.
+In practice, the compiler won't always know how to bind the free names of some complicated expressions when evaluating an application.
 
 Expressions in the following list are called _destructuring expressions_. The compiler is guaranteed to successfully bind free names in destructuring expressions.
 
