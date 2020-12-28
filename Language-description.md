@@ -8,6 +8,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
 
 * [Table of contents](#table-of-contents)
 * [Timeless source files](#timeless-source-files)
+  * [Included files](#included-files)
   * [Comments](#comments)
 * [Names](#names)
   * [Whitespace](#whitespace)
@@ -77,11 +78,15 @@ Timeless source files have a `.tl` extension.
 
 Some examples of Timeless code are the [standard library](Standard-library) and [other examples](Examples).
 
+## Included files
+
+Timeless source files can be included, i.e. imported, with an `#include <filepath>` directive. `#include` must be the first token on a line. Included files can include other files. The `<filepath>` should omit a file extension.
+
 ## Comments
 
 Characters following a `#` on a line are comments, except when inside a string literal.
 
-When the first token on a line is a declarator, the line is not a comment. The declarators are: `#name`, `#op`, `#opl` and `#opr`.
+When the first token on a line is a declarator, the line is not a comment. The declarators are: `#include`, `#name`, `#op`, `#opl` and `#opr`.
 
 # Names
 
