@@ -14,11 +14,15 @@ A TLS expression is one of:
 - a Clojure list, representing application, or
 - a Clojure vector of the form <code>[ &lt;<i>keyword</i>&gt; <i>[</i>&lt;<i>metadata</i>&gt;<i>]</i> &lt;<i>expr</i>&gt;* ]</code>.
 
-<code>&lt;<i>keyword</i>&gt;</code> is one of: `:bind`, `:name`, `:values`, `:set`, `:seq`, `:missing`, `:range`, `:flip`, `:num`, `:str`, `:neg` and `:and`.
+<code>&lt;<i>keyword</i>&gt;</code> is one of: `:include`, `:bind`, `:name`, `:values`, `:set`, `:seq`, `:missing`, `:range`, `:flip`, `:num`, `:str`, `:neg` and `:and`.
 
 <code>&lt;<i>metadata</i>&gt;</code> is an optional Clojure map of the form <code>{:l &lt;<i>line number</i>&gt; :c &lt;<i>column number</i>&gt; }</code>, containing the line and column numbers of the place in the original source file corresponding to the TLS expression, for use in debugging and runtime error reporting.
 
 In the descriptions of TLS expressions below, the optional metadata argument is omitted for brevity.
+
+## Included files
+
+TLS files can be included, i.e. imported, with an <code>[:include &lt;<i>filepath</i>&gt;]</code> expression. An `:include` expression must be at the top level of a TLS file. Included files can include other files. The filepath should omit a file extension.
 
 ## Predefined names
 
