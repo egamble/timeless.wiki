@@ -82,7 +82,7 @@ The expression `[:neg]` represents the unary numeric negation function.
 
 An `:and` expression has the form <code>[:and &lt;<i>expr</i>&gt; &lt;<i>expr</i>&gt;+]</code>. It is equivalent to one, or several nested, `&&` operations as defined in the [standard library](Standard-library#boolean-operators).
 
-`:and` is part of the TLS language, despite being in the standard library, in order to simplify guard expressions, and to allow [comparison chains](#comparison-chains) to be transformed into conjunctions of comparison expressions.
+`:and` is part of the TLS language, despite being in the standard library, in order to simplify guard expressions, and to allow [comparison chains](Language-description#comparison-chains) to be transformed into conjunctions of comparison expressions.
 
 ## Quoting
 
