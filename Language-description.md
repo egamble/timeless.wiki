@@ -8,6 +8,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
 
 * [Table of contents](#table-of-contents)
 * [Timeless source files](#timeless-source-files)
+  * [Limitation on top-level assertions](#limitation-on-top-level-assertions)
   * [Included files](#included-files)
   * [Comments](#comments)
 * [Names](#names)
@@ -70,13 +71,19 @@ Type checking in Timeless is dynamic because types are specified with assertions
 
 Timeless source files, and input and output streams to Timeless programs, have UTF-8 encoding.
 
-A Timeless source file, at top level, consists of one or more nested [guard operations](#Predefined-names#guard-operator) without a leftmost expression, e.g. `| a = f b | b ∈ Int`. A leftmost expression will be supplied at runtime, resulting in a single top-level expression, consisting of nested guard operations. Running the program is equivalent to evaluating the single top-level expression.
+A Timeless source file, at top level, consists of one or more nested [guard operations](#Predefined-names#guard-operator) without a leftmost expression, e.g. `| a = f b | b = g c `. A leftmost expression can be supplied at runtime, resulting in a single top-level expression, consisting of nested guard operations. Running the program is equivalent to evaluating the single top-level expression.
 
-A source file thus consists of alternating guard operators `|` and boolean expressions. The boolean expressions are called _assertions_.
+A source file thus consists of alternating guard operators `|` and boolean expressions. These boolean expressions are called _top-level assertions_.
 
 Timeless source files have a `.tl` extension.
 
 Some examples of Timeless code are the [standard library](Standard-library) and [other examples](Examples).
+
+## Limitation on top-level assertions
+
+Currently, the compiler only accepts top-level assertions that are equality comparisons, and that have either a name or the [prefix form of an operator](#using-operators-as-prefix-functions) on the left side of the comparison, or are [chains](#comparison-chains) of such equality comparisons.
+
+This limitation is for simplicity of implementing the runtime interpreter, so that only one top-level assertion need be considered to determine the binding of a name in the top-level context. Eventually, this restriction could be relaxed, at the expense of increased runtime complexity. To illustrate this complexity, if the top-level assertions `| a = f n | b = g n | n ∈ Int` were allowed, all three assertions would have to be considered to determine the valid values of `n`, since some integral values for `n` could cause one of the first two assertions to have no values.
 
 ## Included files
 
@@ -422,7 +429,7 @@ If either or both sides of an application is multivalued, the application has al
 
 # Evaluation
 
-Initially, there will be many syntactically and semantically valid expressions that the Timeless compiler can't evaluate. In particular, many `⊂` and `⊃` operations, and applications of the [`Im` function](Predefined-names#domain-and-image-sets), will not be evaluable initially. Over time, the compiler will be improved, and more valid expressions will be evaluable.
+Initially, there will be many syntactically and semantically valid expressions that the Timeless interpreter can't evaluate. In particular, many `⊂` and `⊃` operations, and applications of the [`Im` function](Predefined-names#domain-and-image-sets), will not be evaluable initially. Over time, the interpreter will be improved, and more valid expressions will be evaluable.
 
 ## Multiple values
 
@@ -472,9 +479,9 @@ The clauses of a set literal are conceptually unordered, and can be applied in a
 
 ### Destructuring expressions
 
-In practice, the compiler won't always know how to bind the free names of some complicated expressions when evaluating an application.
+In practice, the interpreter won't always know how to bind the free names of some complicated expressions when evaluating an application.
 
-Expressions in the following list are called _destructuring expressions_. The compiler is guaranteed to successfully bind free names in destructuring expressions.
+Expressions in the following list are called _destructuring expressions_. The interpreter is guaranteed to successfully bind free names in destructuring expressions.
 
 * free names, including `_`
 * _atomic literals_: literal numbers, symbols, booleans and strings
@@ -487,7 +494,7 @@ Expressions in the following list are called _destructuring expressions_. The co
 
 A `++` destructuring operation can have multiple values.
 
-Over time, the compiler will be extended to consider more expressions as destructuring expressions.
+Over time, the interpreter will be extended to consider more expressions as destructuring expressions.
 
 Operator sections and sequence sections are not destructuring expressions.
 
@@ -510,6 +517,8 @@ An operator can be surrounded by parentheses for use as a curried prefix functio
 An operator must be surrounded by parentheses to be considered a prefix function, even in situations where parentheses could normally be dropped, such as between commas. This is for clarity and consistency.
 
 There is no mechanism similar to the Haskell `` `foo` `` for using a prefix function name as an operator, because any name can be declared to be an operator.
+
+A name other than an operator may also be surrounded by parentheses, which are ignored.
 
 ## Operator sections
 
