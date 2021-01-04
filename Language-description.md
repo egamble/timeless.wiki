@@ -83,7 +83,7 @@ Some examples of Timeless code are the [standard library](Standard-library) and 
 
 Currently, the interpreter only accepts top-level assertions that are equality comparisons, and that have either a name or the [prefix form of an operator](#using-operators-as-prefix-functions) on the left side of the comparison, or are [chains](#comparison-chains) of such equality comparisons.
 
-This limitation is for simplicity of implementing the runtime interpreter, so that only one top-level assertion need be considered to determine the binding of a name in the top-level context. Eventually, this restriction could be relaxed, at the expense of increased runtime complexity. To illustrate this complexity, if the top-level assertions `| a = f n | b = g n | n ∈ Int` were allowed, all three assertions would have to be considered to determine the valid values of `n`, since some integral values for `n` could cause one of the first two assertions to have no values.
+This limitation is for simplicity of the runtime interpreter, so that only one top-level assertion need be considered to determine the binding of a name in the top-level context. Eventually, this restriction could be relaxed, at the expense of increased runtime complexity. To illustrate this complexity, if the top-level assertions `| a = f n | b = g n | n ∈ Int` were allowed, all three assertions would have to be considered to determine the valid values of `n`, since some integral values for `n` could cause one of the first two assertions to have no values.
 
 ## Included files
 
