@@ -11,10 +11,11 @@ TLS syntax is designed to be compatible with the Clojure `read` function, so tha
 A TLS expression is one of:
 - a literal number
 - a literal string, or
+- a Clojure symbol, or
 - a Clojure list, representing application, or
 - a Clojure vector of the form <code>[ &lt;<i>keyword</i>&gt; <i>[</i>&lt;<i>metadata</i>&gt;<i>]</i> &lt;<i>expr</i>&gt;* ]</code>.
 
-<code>&lt;<i>keyword</i>&gt;</code> is one of: `:include`, `:bind`, `:name`, `:values`, `:set`, `:seq`, `:missing`, `:range`, `:flip`, `:num`, `:str`, `:neg`, `:and`, `:quote` and `:unquote`.
+<code>&lt;<i>keyword</i>&gt;</code> is one of: `:include`, `:bind`, `:name`, `:values`, `:in`, `:set`, `:seq`, `:missing`, `:range`, `:apply`, `:flip`, `:num`, `:str`, `:neg`, `:and`, `:quote` and `:unquote`.
 
 <code>&lt;<i>metadata</i>&gt;</code> is an optional Clojure map of the form <code>{:l &lt;<i>line number</i>&gt; :c &lt;<i>column number</i>&gt; }</code>, containing the line and column numbers of the place in the original source file corresponding to the TLS expression, for use in debugging and runtime error reporting.
 
@@ -42,11 +43,19 @@ Unlike Timeless, TLS names can shadow names from an outer context.
 
 ## Name
 
-A `:name` expression has the form <code>[:name &lt;<i>name</i>&gt;]</code>, where <code>&lt;<i>name</i>&gt;</code> has the syntax of a literal Clojure string. If the name is bound in an outer context, it evaluates to the value(s) to which it is bound. Otherwise, it will be bound to all the values that make its surrounding `:bind` expression true, or that make all the top-level assertions true if there's no surrounding `:bind` expression.
+Timeless names, including operator names, can be written in TLS as Clojure symbols, or in vector form as <code>[:name &lt;<i>name</i>&gt;]</code>, where <code>&lt;<i>name</i>&gt;</code> has the syntax of a literal Clojure string.
+
+The vector form is used when metadata is attached, or when the name begins with a colon (`:`).
+
+If a TLS name, in either symbol or vector form, is bound in an outer context, it evaluates to the value(s) to which it is bound. Otherwise, it will be bound to all the values that make its surrounding `:bind` expression true, or that make all the top-level assertions true if there's no surrounding `:bind` expression.
 
 ## Values
 
 A `:values` expression has the form <code>[:values &lt;<i>expr</i>&gt; &lt;<i>expr</i>&gt;+]</code>. It evaluates to all the values of all its argument expressions combined.
+
+## Values from a set
+
+An `:in` expression has the form <code>[:in &lt;<i>expr</i>&gt;]</code>. It evaluates to all the values in the set which is the value of its argument expression. It has no value of its argument expression does not evaluate to a set, or if the set is empty.
 
 ## Set
 
@@ -62,7 +71,11 @@ If the second or third argument expression is <code>[:range]</code>, the `:seq` 
 
 ## Application
 
-An expression of the form <code>(&lt;<i>expr</i>&gt; &lt;<i>expr</i>&gt;+)</code> evaluates to the value(s) of applying the value(s) of the first expression to the value(s) of the second, then those value(s) to the value(s) of the third expression, etc.
+Application in Timeless can be written in two forms in TLS: in vector form as <code>[:apply &lt;<i>expr</i>&gt; &lt;<i>expr</i>&gt;+]</code> or in list form as <code>(&lt;<i>expr</i>&gt; &lt;<i>expr</i>&gt;+)</code>.
+
+Both forms evaluate to the value(s) of applying the value(s) of the first expression to the value(s) of the second, then those value(s) to the value(s) of the third expression, etc.
+
+The vector form is used when metadata is attached.
 
 ## Sections
 
@@ -72,7 +85,9 @@ A right section in Timeless is written in TLS in the form <code>([:flip] [:name 
 
 ## Number and string literals
 
-A `:num` or `:str` expression has the form <code>[<i>(</i>:num<i>|</i>:str<i>)</i> &lt;<i>value</i>&gt;]</code>, where the argument has the syntax of a literal Clojure number or string. It evaluates to the number or string.
+Timeless literal numbers or strings can be written in TLS as Clojure literal numbers or strings, or can be written in vector form as <code>[<i>(</i>:num<i>|</i>:str<i>)</i> &lt;<i>value</i>&gt;]</code>, where the argument has the syntax of a literal Clojure number or string.
+
+The vector form is used when metadata is attached.
 
 ## Negation
 

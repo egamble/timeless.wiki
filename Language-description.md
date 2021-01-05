@@ -71,7 +71,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
 
 Timeless source files, and input and output streams to Timeless programs, have UTF-8 encoding.
 
-A Timeless source file, at top level, consists of one or more nested [guard operations](#Predefined-names#guard-operator) without a leftmost expression, e.g. `| a = f b | b = g c `. A leftmost expression can be supplied at runtime, resulting in a single top-level expression, consisting of nested guard operations. Running the program is equivalent to evaluating the single top-level expression.
+A Timeless source file, at top level, consists of one or more nested [guard operations](#Predefined-names#guard-operator) without a leftmost expression, e.g. `| a = f n | n ∈ Int`. A leftmost expression can be supplied at runtime, resulting in a single top-level expression, consisting of nested guard operations. Running the program is equivalent to evaluating the single top-level expression.
 
 A source file thus consists of alternating guard operators `|` and boolean expressions. These boolean expressions are called _top-level assertions_.
 
@@ -81,9 +81,9 @@ Some examples of Timeless code are the [standard library](Standard-library) and 
 
 ## Limitation on top-level assertions
 
-Currently, the interpreter only accepts top-level assertions that are equality comparisons, and that have either a name or the [prefix form of an operator](#using-operators-as-prefix-functions) on the left side of the comparison, or are [chains](#comparison-chains) of such equality comparisons.
+Currently, the interpreter only accepts top-level assertions that are equality or membership comparisons, and that have either a name or the [prefix form of an operator](#using-operators-as-prefix-functions) on the left side of the comparison, or are [chains](#comparison-chains) of such comparisons.
 
-This limitation is for simplicity of the runtime interpreter, so that only one top-level assertion need be considered to determine the binding of a name in the top-level context. Eventually, this restriction could be relaxed, at the expense of increased runtime complexity. To illustrate this complexity, if the top-level assertions `| a = f n | b = g n | n ∈ Int` were allowed, all three assertions would have to be considered to determine the valid values of `n`, since some integral values for `n` could cause one of the first two assertions to have no values.
+This limitation is for simplicity of the runtime interpreter, so that only the top-level assertions with a given name on the left side of the comparison need be considered to determine the binding of that name in the top-level context. Eventually, this restriction could be relaxed, at the expense of increased runtime complexity.
 
 ## Included files
 
