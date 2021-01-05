@@ -55,7 +55,7 @@ A `:values` expression has the form <code>[:values &lt;<i>expr</i>&gt; &lt;<i>ex
 
 ## Values from a set
 
-An `:in` expression has the form <code>[:in &lt;<i>expr</i>&gt;]</code>. It evaluates to all the values in the set which is the value of its argument expression. It has no value of its argument expression does not evaluate to a set, or if the set is empty.
+An `:in` expression has the form <code>[:in &lt;<i>expr</i>&gt;]</code>. It evaluates to all the values in the set which is the value of its argument expression. It has no value if its argument expression does not evaluate to a set, or if the set is empty.
 
 ## Set
 

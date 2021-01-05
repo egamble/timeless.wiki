@@ -83,7 +83,7 @@ Some examples of Timeless code are the [standard library](Standard-library) and 
 
 Currently, the interpreter only accepts top-level assertions that are equality or membership comparisons, and that have either a name or the [prefix form of an operator](#using-operators-as-prefix-functions) on the left side of the comparison, or are [chains](#comparison-chains) of such comparisons.
 
-This limitation is for simplicity of the runtime interpreter, so that only the top-level assertions with a given name on the left side of the comparison need be considered to determine the binding of that name in the top-level context. Eventually, this restriction could be relaxed, at the expense of increased runtime complexity.
+This limitation is for simplicity of the runtime interpreter, so that only the top-level assertions with a given [name](#names) on the left side of the comparison need be considered to determine the binding of that name in the top-level context. Eventually, this restriction could be relaxed, at the expense of increased runtime complexity.
 
 ## Included files
 
