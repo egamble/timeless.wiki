@@ -79,9 +79,9 @@ The vector form is used when metadata is attached.
 
 ## Sections
 
-A [left section](Language-description#sections-as-multivalued-arrows) in Timeless is just an application in TLS of the operator name to the left-hand expression. So, `([:name "+"] [:num 1])` is the TLS equivalent to the Timeless expression `(1 +)`.
+A [left section](Language-description#sections-as-multivalued-arrows) in Timeless is just an application in TLS of the operator name to the left-hand expression. So, `[:apply [:name "+"] [:num 1]]` is the TLS equivalent to the Timeless expression `(1 +)`.
 
-A right section in Timeless is written in TLS in the form <code>([:flip] [:name &lt;<i>operator name</i>&gt;] &lt;<i>right-expr</i>&gt;)</code>. A `:flip` expression is equivalent to the `flip` function defined in the [standard library](Standard-library#flip).
+A right section in Timeless can be written in TLS in the form <code>[:apply [:name "flip"] [:name &lt;<i>operator name</i>&gt;] &lt;<i>right-expr</i>&gt;]</code>.
 
 ## Number and string literals
 
