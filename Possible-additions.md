@@ -2,6 +2,8 @@
 
 Tuples are an alternative to sequences for containing multiple objects in a given order. Tuples may have any finite arity greater than or equal to two. There are no singleton or empty tuples.
 
+Tuples of sets are considered Cartesian products of sets, which enables assertions such as `(n,s) ∈ (Int,Str)`.
+
 The set `Set` includes tuples of sets, which are equal to products of sets, i.e. sets of tuples. E.g., `({1,2}, {3,4}) = {(1,3), (1,4), (2,3), (2,4)}`.
 
 There is no predefined set of all tuples, as there are no functions that operate on tuples of all arities.

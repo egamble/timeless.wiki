@@ -20,6 +20,7 @@
     * [Numeric negation](#numeric-negation)
     * [Domain and image sets](#domain-and-image-sets)
     * [Cardinality](#cardinality)
+    * [Flip](#flip)
 * [ASCII and non-ASCII equivalents](#ascii-and-non-ascii-equivalents)
 
 # Predefined names
@@ -33,8 +34,6 @@ Some useful definitions that are not built in to the language are in the [standa
 ## Predefined sets
 
 The predefined set names are: `Any`, `Num`, `Int`, `Bool`, `Sym`, `Tag`, `Arr`, `Set`, `Fn`, `Seq`, `Str` and `Char`.
-
-There is no predefined set of all tuples, as there are no functions that operate on tuples of all arities. However, [tuples of sets](#tuples) are in `Set`.
 
 ## Predefined operators
 
@@ -218,7 +217,6 @@ An equality operation `a = b` is `true` if `a` and `b` are:
 
 - sets and all their elements are equal,
 - arrows or tags, and both their left and right sides are equal
-- tuples and all corresponding elements are equal
 - equal booleans, numbers or symbols
 
 `a ≠ b` has the opposite truth value to `a = b`.
@@ -227,7 +225,7 @@ An equality operation `a = b` is `true` if `a` and `b` are:
 
 `∈`, `∉`, `⊂` and `⊃` are _member of_, _not member of_, _subset of_ and _superset of_. They can also be written as `@`, `!@`, `<<` and `>>`.
 
-The right side of `∈` and `∉`, and each side of `⊂` and `⊃`, must be a set. Tuples of sets are considered Cartesian products of sets, which enables assertions such as `(n,s) ∈ (Int,Str)`.
+The right side of `∈` and `∉`, and each side of `⊂` and `⊃`, must be a set.
 
 The compiler will handle evaluation of `⊂` and `⊃` operations differently for different kinds of sets, e.g. predefined sets, sets with a small number of elements, etc. Initially, many well-formed `⊂` and `⊃` operations will not be evaluable by the compiler. Over time, the compiler will be extended to be able to evaluate more such operations.
 
@@ -235,7 +233,7 @@ The compiler will handle evaluation of `⊂` and `⊃` operations differently fo
 
 ### Numeric negation
 
-There is a prefix unary function `-` (numeric negation) which can be distinguished from the binary operator `-`, if necessary, by surrounding both the prefix `-` and its argument with parens, e.g. `(-x)`. As in Haskell, this is an exception to the section syntax, so that `(-x)` is not a right section of the operator `-`.
+There is a prefix unary function `-` (numeric negation) which is distinguished from the binary operator `-` by surrounding both the prefix `-` and its argument with parens, e.g. `(-x)`. As in Haskell, this is an exception to the section syntax, so that `(-x)` is not a right section of the operator `-`.
 
 ### Domain and image sets
 
@@ -256,6 +254,18 @@ Some applications of `Dm` and `Im` to objects with complicated definitions won't
 `size` applied to a set gives the cardinality of the set as an integer. `size` of a set with infinite cardinality is `infinity`. The compiler will not always be able to determine cardinality.
 
 `size` applied to a tag yields `size` applied to the right-hand value of the tag.
+
+### Flip
+
+`flip f a b` is equivalent to `f b a`, where `f` is a generalized function.
+
+`flip f` produces an [arrow-valued](Language-description#arrow-valued-and-function-valued-functions) function.
+
+`flip` is predefined, but could have been defined as:
+
+```
+| flip = {f -> {a -> b -> f b a}}
+```
 
 # ASCII and non-ASCII equivalents
 

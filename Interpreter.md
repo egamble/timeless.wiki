@@ -15,7 +15,7 @@ A TLS expression is one of:
 - a Clojure list, representing application, or
 - a Clojure vector of the form <code>[ &lt;<i>keyword</i>&gt; <i>[</i>&lt;<i>metadata</i>&gt;<i>]</i> &lt;<i>expr</i>&gt;* ]</code>.
 
-<code>&lt;<i>keyword</i>&gt;</code> is one of: `:include`, `:bind`, `:name`, `:values`, `:in`, `:set`, `:seq`, `:missing`, `:range`, `:apply`, `:flip`, `:num`, `:str`, `:neg`, `:and`, `:quote` and `:unquote`.
+<code>&lt;<i>keyword</i>&gt;</code> is one of: `:include`, `:bind`, `:name`, `:values`, `:in`, `:set`, `:seq`, `:missing`, `:range`, `:apply`, `:num`, `:str`, `:neg`, `:and`, `:quote` and `:unquote`.
 
 <code>&lt;<i>metadata</i>&gt;</code> is an optional Clojure map of the form <code>{:l &lt;<i>line number</i>&gt; :c &lt;<i>column number</i>&gt; }</code>, containing the line and column numbers of the place in the original source file corresponding to the TLS expression, for use in debugging and runtime error reporting.
 
@@ -27,7 +27,7 @@ TLS files can be included, i.e. imported, with an <code>[:include &lt;<i>filepat
 
 ## Predefined names
 
-All the [predefined names](Predefined-names) in Timeless have equivalent values in TLS, including all the predefined operator names, and including such names as `true`, `false`, `null`, `infinity`, etc.
+All the [predefined names](Predefined-names) in Timeless have equivalent values in TLS, including all the predefined operator names, and including such names as `true`, `false`, `null`, `infinity`, `flip`, etc.
 
 ## Timeless operations
 

@@ -484,19 +484,18 @@ In practice, the interpreter won't always know how to bind the free names of som
 Expressions in the following list are called _destructuring expressions_. The interpreter is guaranteed to successfully bind free names in destructuring expressions.
 
 * free names, including `_`
-* _atomic literals_: literal numbers, symbols, booleans and strings
-* `:`, `++`, `->` and `;` operations on destructuring expressions
+* `:`, `++`, `->`, `;`, `+`, `-`, `*`, and `/` operations on destructuring expressions
 * sequence literals of destructuring expressions
 * function literals composed of arrow operations whose left sides are atomic literals and right sides are destructuring expressions
 * function literals can include a clause that is just `_`
-* `+ - * /` operations, where one side is a literal number
-* unary `-`
+* unary `-` whose argument is a destructuring expression
+* any expression that contains no free names
 
 A `++` destructuring operation can have multiple values.
 
-Over time, the interpreter will be extended to consider more expressions as destructuring expressions.
-
 Operator sections and sequence sections are not destructuring expressions.
+
+Over time, the interpreter may be extended to consider more expressions as destructuring expressions.
 
 ## Errors
 

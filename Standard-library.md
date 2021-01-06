@@ -19,7 +19,6 @@ These are useful definitions of sets and functions that are collected into a sta
   * [Identity](#identity)
   * [Constant function](#constant-function)
   * [Increment and decrement](#increment-and-decrement)
-  * [Flip](#flip)
   * [Sequence extraction](#sequence-extraction)
   * [Higher order sequence functions](#higher-order-sequence-functions)
   * [Zip](#zip)
@@ -233,16 +232,6 @@ One way to express the image of a set `S` under a function `f` is `Im(f ∩ S=>A
 ```
 | inc = {x -> x+1}
 | dec = {x -> x-1}
-```
-
-### Flip
-
-`f a b` is equivalent to `flip f b a`, where `f` is a generalized function.
-
-`flip f` produces an [arrow-valued](Language-description#arrow-valued-and-function-valued-functions) function.
-
-```
-| flip = {f -> {a -> b -> f b a}}
 ```
 
 ### Sequence extraction
