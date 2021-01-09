@@ -17,7 +17,7 @@ A TLS expression is one of:
 
 <code>&lt;<i>keyword</i>&gt;</code> is one of: `:include`, `:bind`, `:name`, `:vals`, `:in`, `:set`, `:seq`, `:missing`, `:range`, `:apply`, `:num`, `:str`, `:neg`, `:and`, `:quote` and `:unquote`.
 
-Expressions in the form of Clojure vectors that take a variable number of arguments, such as a `:set` expression, have the arguments collected into a list, rather than spread out in a variable sized vector. This is because the interpreter may generate such expressions at runtime with lazy sequences of arguments.
+Vector expressions that take a variable number of arguments, such as `:set` expressions, have the arguments collected into a list, rather than spread out in a variable sized vector. This is because the interpreter may generate such expressions at runtime with lazy sequences of arguments.
 
 <code>&lt;<i>metadata</i>&gt;</code> is an optional Clojure map of the form <code>{:l &lt;<i>line number</i>&gt; :c &lt;<i>column number</i>&gt; }</code>, containing the line and column numbers of the place in the original source file corresponding to the TLS expression, for use in debugging and runtime error reporting.
 
@@ -51,21 +51,21 @@ The vector form is used when metadata is attached, or when the name begins with 
 
 If a TLS name, in either symbol or vector form, is bound in an outer context, it evaluates to the value(s) to which it is bound. Otherwise, it will be bound to all the values that make its surrounding `:bind` expression true, or that make all the top-level assertions true if there's no surrounding `:bind` expression.
 
-## Values
+## Multiple values
 
-A `:vals` expression has the form <code>[:vals (&lt;<i>expr</i>&gt;* )]</code>. It evaluates to all the values of all its argument expressions combined.
+A `:vals` expression has the form <code>[:vals (&lt;<i>expr</i>&gt;*)]</code>. It evaluates to all the values of all its argument expressions combined.
 
-## Values from a set
+## Multiple values from a set
 
 An `:in` expression has the form <code>[:in &lt;<i>expr</i>&gt;]</code>. It evaluates to all the values in the set which is the value of its argument expression. It has no value if its argument expression does not evaluate to a set, or if the set is empty.
 
 ## Set
 
-A `:set` expression has the form <code>[:set (&lt;<i>expr</i>&gt;* )]</code>. It evaluates to a set with all the values of all its argument expressions combined. It is equivalent to <code>[:set [:vals (&lt;<i>expr</i>&gt;* )]]</code>.
+A `:set` expression has the form <code>[:set (&lt;<i>expr</i>&gt;*)]</code>. It evaluates to a set with all the values of all its argument expressions combined. It is equivalent to <code>[:set [:vals (&lt;<i>expr</i>&gt;*)]]</code>.
 
 ## Sequence
 
-A `:seq` expression has the form <code>[:seq (&lt;<i>expr</i>&gt;* )]</code>. It evaluates to a sequence whose elements have the values of the argument expressions.
+A `:seq` expression has the form <code>[:seq (&lt;<i>expr</i>&gt;*)]</code>. It evaluates to a sequence whose elements have the values of the argument expressions.
 
 If any argument expression is <code>[:missing]</code>, the `:seq` expression is a [sequence section](Language-description#sequence-sections).
 
@@ -73,7 +73,7 @@ If the second or third argument expression is <code>[:range]</code>, the `:seq` 
 
 ## Application
 
-Application in Timeless can be written in two forms in TLS: in vector form as <code>[:apply &lt;<i>expr</i>&gt; &lt;<i>expr</i>&gt;+]</code> or in list form as <code>(&lt;<i>expr</i>&gt; &lt;<i>expr</i>&gt;+)</code>.
+Application in Timeless can be written in two forms in TLS: in vector form as <code>[:apply (&lt;<i>expr</i>&gt; &lt;<i>expr</i>&gt;+)]</code> or in list form as <code>(&lt;<i>expr</i>&gt; &lt;<i>expr</i>&gt;+)</code>.
 
 Both forms evaluate to the value(s) of applying the value(s) of the first expression to the value(s) of the second, then those value(s) to the value(s) of the third expression, etc.
 
