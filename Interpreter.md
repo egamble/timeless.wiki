@@ -15,7 +15,9 @@ A TLS expression is one of:
 - a Clojure list, representing application, or
 - a Clojure vector of the form <code>[ &lt;<i>keyword</i>&gt; <i>[</i>&lt;<i>metadata</i>&gt;<i>]</i> &lt;<i>expr</i>&gt;* ]</code>.
 
-<code>&lt;<i>keyword</i>&gt;</code> is one of: `:include`, `:bind`, `:name`, `:values`, `:in`, `:set`, `:seq`, `:missing`, `:range`, `:apply`, `:num`, `:str`, `:neg`, `:and`, `:quote` and `:unquote`.
+<code>&lt;<i>keyword</i>&gt;</code> is one of: `:include`, `:bind`, `:name`, `:vals`, `:in`, `:set`, `:seq`, `:missing`, `:range`, `:apply`, `:num`, `:str`, `:neg`, `:and`, `:quote` and `:unquote`.
+
+Expressions in the form of Clojure vectors that take a variable number of arguments, such as a `:set` expression, have the arguments collected into a list, rather than spread out in a variable sized vector. This is because the interpreter may generate such expressions at runtime with lazy sequences of arguments.
 
 <code>&lt;<i>metadata</i>&gt;</code> is an optional Clojure map of the form <code>{:l &lt;<i>line number</i>&gt; :c &lt;<i>column number</i>&gt; }</code>, containing the line and column numbers of the place in the original source file corresponding to the TLS expression, for use in debugging and runtime error reporting.
 
@@ -51,7 +53,7 @@ If a TLS name, in either symbol or vector form, is bound in an outer context, it
 
 ## Values
 
-A `:values` expression has the form <code>[:values &lt;<i>expr</i>&gt; &lt;<i>expr</i>&gt;+]</code>. It evaluates to all the values of all its argument expressions combined.
+A `:vals` expression has the form <code>[:vals (&lt;<i>expr</i>&gt;* )]</code>. It evaluates to all the values of all its argument expressions combined.
 
 ## Values from a set
 
@@ -59,11 +61,11 @@ An `:in` expression has the form <code>[:in &lt;<i>expr</i>&gt;]</code>. It eval
 
 ## Set
 
-A `:set` expression has the form <code>[:set &lt;<i>expr</i>&gt;* ]</code>. It evaluates to a set with all the values of all its argument expressions combined. It is equivalent to <code>[:set [:values &lt;<i>expr</i>&gt;*]]</code>.
+A `:set` expression has the form <code>[:set (&lt;<i>expr</i>&gt;* )]</code>. It evaluates to a set with all the values of all its argument expressions combined. It is equivalent to <code>[:set [:vals (&lt;<i>expr</i>&gt;* )]]</code>.
 
 ## Sequence
 
-A `:seq` expression has the form <code>[:seq &lt;<i>expr</i>&gt;*]</code>. It evaluates to a sequence whose elements have the values of the argument expressions.
+A `:seq` expression has the form <code>[:seq (&lt;<i>expr</i>&gt;* )]</code>. It evaluates to a sequence whose elements have the values of the argument expressions.
 
 If any argument expression is <code>[:missing]</code>, the `:seq` expression is a [sequence section](Language-description#sequence-sections).
 
@@ -79,9 +81,9 @@ The vector form is used when metadata is attached.
 
 ## Sections
 
-A [left section](Language-description#sections-as-multivalued-arrows) in Timeless is just an application in TLS of the operator name to the left-hand expression. So, `[:apply [:name "+"] [:num 1]]` is the TLS equivalent to the Timeless expression `(1 +)`.
+A [left section](Language-description#sections-as-multivalued-arrows) in Timeless is just an application in TLS of the operator name to the left-hand expression. So, `[:apply ([:name "+"] [:num 1])]` is the TLS equivalent to the Timeless expression `(1 +)`.
 
-A right section in Timeless can be written in TLS in the form <code>[:apply [:name "flip"] [:name &lt;<i>operator name</i>&gt;] &lt;<i>right-expr</i>&gt;]</code>.
+A right section in Timeless can be written in TLS in the form <code>[:apply ([:name "flip"] [:name &lt;<i>operator name</i>&gt;] &lt;<i>right-expr</i>&gt;)]</code>.
 
 ## Number and string literals
 
@@ -95,7 +97,7 @@ The expression `[:neg]` represents the unary numeric negation function.
 
 ## Conjunction
 
-An `:and` expression has the form <code>[:and &lt;<i>expr</i>&gt; &lt;<i>expr</i>&gt;+]</code>. It is equivalent to one, or several nested, `&&` operations as defined in the [standard library](Standard-library#boolean-operators).
+An `:and` expression has the form <code>[:and (&lt;<i>expr</i>&gt;+)]</code>. It is equivalent to one, or several nested, `&&` operations as defined in the [standard library](Standard-library#boolean-operators).
 
 `:and` is part of the TLS language, despite being in the standard library, in order to simplify guard expressions, and to allow [comparison chains](Language-description#comparison-chains) to be transformed into conjunctions of comparison expressions.
 
