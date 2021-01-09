@@ -87,7 +87,7 @@ A right section in Timeless can be written in TLS in the form <code>[:apply ( [:
 
 ## Number and string literals
 
-Timeless literal numbers or strings can be written in TLS as Clojure literal numbers or strings, or can be written in vector form as <code>[<i>(</i>:num<i>|</i>:str<i>)</i> &lt;<i>value</i>&gt;]</code>, where the argument has the syntax of a literal Clojure number or string.
+Timeless literal numbers or strings can be written in TLS as Clojure literal numbers or strings, or can be written in vector form as <code>[:num<i>|</i>:str &lt;<i>value</i>&gt;]</code>, where the argument has the syntax of a literal Clojure number or string.
 
 The vector form is used when metadata is attached.
 
@@ -103,4 +103,4 @@ An `:and` expression has the form <code>[:and ( &lt;<i>expr</i>&gt;+ )]</code>. 
 
 ## Quoting
 
-[Quoting and unquoting](Language-description#quoting-expressions) have the form <code>[<i>(</i>:quote<i>|</i>:unquote<i>)</i> &lt;<i>value</i>&gt;]</code>
+[Quoting and unquoting](Language-description#quoting-expressions) have the form <code>[:quote<i>|</i>:unquote &lt;<i>value</i>&gt;]</code>
