@@ -53,7 +53,7 @@ If a TLS name, in either symbol or vector form, is bound in an outer context, it
 
 ## Multiple values
 
-A `:vals` expression has the form <code>[:vals (&lt;<i>expr</i>&gt;*)]</code>. It evaluates to all the values of all its argument expressions combined.
+A `:vals` expression has the form <code>[:vals ( &lt;<i>expr</i>&gt;* )]</code>. It evaluates to all the values of all its argument expressions combined.
 
 ## Multiple values from a set
 
@@ -61,11 +61,11 @@ An `:in` expression has the form <code>[:in &lt;<i>expr</i>&gt;]</code>. It eval
 
 ## Set
 
-A `:set` expression has the form <code>[:set (&lt;<i>expr</i>&gt;*)]</code>. It evaluates to a set with all the values of all its argument expressions combined. It is equivalent to <code>[:set [:vals (&lt;<i>expr</i>&gt;*)]]</code>.
+A `:set` expression has the form <code>[:set ( &lt;<i>expr</i>&gt;* )]</code>. It evaluates to a set with all the values of all its argument expressions combined. It is equivalent to <code>[:set [:vals ( &lt;<i>expr</i>&gt;* )]]</code>.
 
 ## Sequence
 
-A `:seq` expression has the form <code>[:seq (&lt;<i>expr</i>&gt;*)]</code>. It evaluates to a sequence whose elements have the values of the argument expressions.
+A `:seq` expression has the form <code>[:seq ( &lt;<i>expr</i>&gt;* )]</code>. It evaluates to a sequence whose elements have the values of the argument expressions.
 
 If any argument expression is <code>[:missing]</code>, the `:seq` expression is a [sequence section](Language-description#sequence-sections).
 
@@ -73,7 +73,7 @@ If the second or third argument expression is <code>[:range]</code>, the `:seq` 
 
 ## Application
 
-Application in Timeless can be written in two forms in TLS: in vector form as <code>[:apply (&lt;<i>expr</i>&gt; &lt;<i>expr</i>&gt;+)]</code> or in list form as <code>(&lt;<i>expr</i>&gt; &lt;<i>expr</i>&gt;+)</code>.
+Application in Timeless can be written in two forms in TLS: in vector form as <code>[:apply ( &lt;<i>expr</i>&gt; &lt;<i>expr</i>&gt;+ )]</code> or in list form as <code>( &lt;<i>expr</i>&gt; &lt;<i>expr</i>&gt;+ )</code>.
 
 Both forms evaluate to the value(s) of applying the value(s) of the first expression to the value(s) of the second, then those value(s) to the value(s) of the third expression, etc.
 
@@ -81,9 +81,9 @@ The vector form is used when metadata is attached.
 
 ## Sections
 
-A [left section](Language-description#sections-as-multivalued-arrows) in Timeless is just an application in TLS of the operator name to the left-hand expression. So, `[:apply ([:name "+"] [:num 1])]` is the TLS equivalent to the Timeless expression `(1 +)`.
+A [left section](Language-description#sections-as-multivalued-arrows) in Timeless is just an application in TLS of the operator name to the left-hand expression. So, `[:apply ( [:name "+"] [:num 1] )]` is the TLS equivalent to the Timeless expression `(1 +)`.
 
-A right section in Timeless can be written in TLS in the form <code>[:apply ([:name "flip"] [:name &lt;<i>operator name</i>&gt;] &lt;<i>right-expr</i>&gt;)]</code>.
+A right section in Timeless can be written in TLS in the form <code>[:apply ( [:name "flip"] [:name &lt;<i>operator name</i>&gt;] &lt;<i>right-expr</i>&gt; )]</code>.
 
 ## Number and string literals
 
@@ -97,7 +97,7 @@ The expression `[:neg]` represents the unary numeric negation function.
 
 ## Conjunction
 
-An `:and` expression has the form <code>[:and (&lt;<i>expr</i>&gt;+)]</code>. It is equivalent to one, or several nested, `&&` operations as defined in the [standard library](Standard-library#boolean-operators).
+An `:and` expression has the form <code>[:and ( &lt;<i>expr</i>&gt;+ )]</code>. It is equivalent to one, or several nested, `&&` operations as defined in the [standard library](Standard-library#boolean-operators).
 
 `:and` is part of the TLS language, despite being in the standard library, in order to simplify guard expressions, and to allow [comparison chains](Language-description#comparison-chains) to be transformed into conjunctions of comparison expressions.
 
