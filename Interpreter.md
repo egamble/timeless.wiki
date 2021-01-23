@@ -17,7 +17,7 @@ A TLS expression is one of:
 
 <code>&lt;<i>keyword</i>&gt;</code> is one of: `:include`, `:bind`, `:name`, `:vals`, `:in`, `:set`, `:seq`, `:missing`, `:range`, `:apply`, `:num`, `:str`, `:neg`, `:and`, `:quote` and `:unquote`.
 
-Vector expressions that take a variable number of arguments, such as `:set` expressions, have the arguments collected into a list, rather than spread out in a variable sized vector. This is because the interpreter may generate such expressions at runtime with lazy sequences of arguments.
+Vector expressions that take a variable number of arguments, such as `:set` expressions, have the arguments collected into a single list argument, rather than spread out in a variably-sized vector. This is because the interpreter may generate such expressions at runtime with a single argument that is a lazy sequence of arguments.
 
 <code>&lt;<i>metadata</i>&gt;</code> is an optional Clojure map of the form <code>{:l &lt;<i>line number</i>&gt; :c &lt;<i>column number</i>&gt; }</code>, containing the line and column numbers of the place in the original source file corresponding to the TLS expression, for use in debugging and runtime error reporting.
 
