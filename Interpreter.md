@@ -48,6 +48,8 @@ If a TLS name is bound in an outer context, it evaluates to the value(s) to whic
 
 A `:vals` expression has the form <code>[:vals ( &lt;<i>expr</i>&gt;* )]</code>. It evaluates to all the values of all its argument expressions combined.
 
+"No values" can be represented as `[:vals ()]` or simply as `[:vals]`.
+
 ### Multiple values from a set
 
 An `:in` expression has the form <code>[:in &lt;<i>expr</i>&gt;]</code>. It evaluates to all the values in the set which is the value of its argument expression. It has no value if its argument expression does not evaluate to a set, or if the set is empty.
@@ -99,5 +101,4 @@ When TL expressions are evaluated and printed in a REPL, the values are printed 
 * An application is printed as a Clojure list, i.e. <code>( &lt;<i>expr</i>&gt; &lt;<i>expr</i>&gt;+ )</code>.
 * A name that doesn't begin with a colon is printed as a Clojure symbol.
 * A literal number or string is printed as a Clojure literal number or string.
-* A "no values" result is printed as a Clojure `nil`, rather than `[:vals ()]`.
 * All other expressions are printed in the vector forms described above.
