@@ -12,7 +12,6 @@ A TLS expression is one of:
 - a literal number
 - a literal string, or
 - a Clojure symbol, or
-- a Clojure list, representing application, or
 - a Clojure vector of the form <code>[ &lt;<i>keyword</i>&gt; <i>[</i>&lt;<i>metadata</i>&gt;<i>]</i> &lt;<i>expr</i>&gt;* ]</code>.
 
 <code>&lt;<i>keyword</i>&gt;</code> is one of: `:include`, `:bind`, `:name`, `:vals`, `:in`, `:set`, `:seq`, `:missing`, `:range`, `:apply`, `:num`, `:str`, `:neg`, `:and`, `:quote` and `:unquote`.
@@ -73,11 +72,7 @@ If the second or third argument expression is <code>[:range]</code>, the `:seq` 
 
 ## Application
 
-Application in Timeless can be written in two forms in TLS: in vector form as <code>[:apply ( &lt;<i>expr</i>&gt; &lt;<i>expr</i>&gt;+ )]</code> or in list form as <code>( &lt;<i>expr</i>&gt; &lt;<i>expr</i>&gt;+ )</code>.
-
-Both forms evaluate to the value(s) of applying the value(s) of the first expression to the value(s) of the second, then those value(s) to the value(s) of the third expression, etc.
-
-The vector form is used when metadata is attached.
+An `:apply` expression has the form <code>[:apply ( &lt;<i>expr</i>&gt; &lt;<i>expr</i>&gt;+ )]</code>. It evaluates to the value(s) of applying the value(s) of the first expression to the value(s) of the second, then those value(s) to the value(s) of the third expression, etc.
 
 ## Sections
 
