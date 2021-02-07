@@ -99,4 +99,5 @@ When TL expressions are evaluated and printed in a REPL, the values are printed 
 * An application is printed as a Clojure list, i.e. <code>( &lt;<i>expr</i>&gt; &lt;<i>expr</i>&gt;+ )</code>.
 * A name that doesn't begin with a colon is printed as a Clojure symbol.
 * A literal number or string is printed as a Clojure literal number or string.
+* A "no values" result is printed as a Clojure `nil`, rather than `[:vals ()]`.
 * All other expressions are printed in the vector forms described above.
