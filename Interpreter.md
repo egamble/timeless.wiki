@@ -10,7 +10,7 @@ TLS syntax is designed to be compatible with the Clojure `read` function, so tha
 
 A TLS expression is a Clojure vector of the form <code>[ &lt;<i>keyword</i>&gt; <i>[</i>&lt;<i>metadata</i>&gt;<i>]</i> &lt;<i>expr</i>&gt;* ]</code>.
 
-<code>&lt;<i>keyword</i>&gt;</code> is one of: `:include`, `:bind`, `:name`, `:vals`, `:in`, `:set`, `:seq`, `:missing`, `:range`, `:apply`, `:num`, `:str`, `:neg`, `:and`, `:quote` and `:unquote`.
+<code>&lt;<i>keyword</i>&gt;</code> is one of: `:include`, `:bind`, `:name`, `:vals`, `:in`, `:set`, `:seq`, `:missing`, `:range`, `:apply`, `:num`, `:str`, `:char`, `:neg`, `:and`, `:quote` and `:unquote`.
 
 Expressions that take a variable number of arguments, such as `:set` expressions, have the arguments collected into a single list argument, rather than spread out in a variably-sized vector. This is because the interpreter may generate such expressions at runtime with a single argument that is a lazy sequence of arguments.
 
@@ -48,11 +48,13 @@ If a TLS name is bound in an outer context, it evaluates to the value(s) to whic
 
 A `:vals` expression has the form <code>[:vals ( &lt;<i>expr</i>&gt;* )]</code>. It evaluates to all the values of all its argument expressions combined.
 
-"No values" can be represented as `[:vals ()]` or simply as `[:vals]`.
+"No value" can be represented as `[:vals ()]` or simply as `[:vals]`.
 
 ### Multiple values from a set
 
 An `:in` expression has the form <code>[:in &lt;<i>expr</i>&gt;]</code>. It evaluates to all the values in the set which is the value of its argument expression. It has no value if its argument expression does not evaluate to a set, or if the set is empty.
+
+<code>[:in [:set ( &lt;<i>expr</i>&gt;* )]]</code> is equivalent to  <code>[:vals ( &lt;<i>expr</i>&gt;* )]</code>.
 
 ### Set
 
