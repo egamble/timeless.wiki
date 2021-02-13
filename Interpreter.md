@@ -8,11 +8,14 @@ TLS syntax is designed to be compatible with the Clojure `read` function, so tha
 
 ## Expressions
 
-A TLS expression is a Clojure vector of the form <code>[ &lt;<i>keyword</i>&gt; <i>[</i>&lt;<i>metadata</i>&gt;<i>]</i> &lt;<i>expr</i>&gt;* ]</code>.
+A TLS expression is one of:
+- a literal number
+- a literal string, or
+- a Clojure symbol, or
+- a Clojure list, representing application, or
+- a Clojure vector of the form <code>[ &lt;<i>keyword</i>&gt; <i>[</i>&lt;<i>metadata</i>&gt;<i>]</i> &lt;<i>expr</i>&gt;* ]</code>.
 
-<code>&lt;<i>keyword</i>&gt;</code> is one of: `:include`, `:bind`, `:name`, `:vals`, `:in`, `:set`, `:seq`, `:missing`, `:range`, `:apply`, `:num`, `:str`, `:char`, `:neg`, `:and`, `:quote` and `:unquote`.
-
-Expressions that take a variable number of arguments, such as `:set` expressions, have the arguments collected into a single list argument, rather than spread out in a variably-sized vector. This is because the interpreter may generate such expressions at runtime with a single argument that is a lazy sequence of arguments.
+<code>&lt;<i>keyword</i>&gt;</code> is one of: `:include`, `:bind`, `:name`, `:vals`, `:in`, `:set`, `:seq`, `:missing`, `:range`, `:apply`, `:num`, `:str`, `:neg`, `:and`, `:quote` and `:unquote`.
 
 <code>&lt;<i>metadata</i>&gt;</code> is an optional Clojure map of the form <code>{:l &lt;<i>line number</i>&gt; :c &lt;<i>column number</i>&gt; }</code>, containing the line and column numbers of the place in the original source file corresponding to the TLS expression, for use in debugging and runtime error reporting.
 
@@ -40,29 +43,31 @@ Unlike Timeless, TLS names can shadow names from an outer context.
 
 ### Name
 
-Timeless names, including operator names, have the form <code>[:name &lt;<i>name</i>&gt;]</code>, where <code>&lt;<i>name</i>&gt;</code> has the syntax of a literal Clojure string.
+Timeless names, including operator names, can be written in TLS as Clojure symbols, or in vector form as <code>[:name &lt;<i>name</i>&gt;]</code>, where <code>&lt;<i>name</i>&gt;</code> has the syntax of a literal Clojure string.
 
-If a TLS name is bound in an outer context, it evaluates to the value(s) to which it is bound. Otherwise, it will be bound to all the values that make its surrounding `:bind` expression true, or that make all the top-level assertions true if there's no surrounding `:bind` expression.
+The vector form is used when metadata is attached, or when the name begins with a colon (`:`).
+
+If a TLS name, in either symbol or vector form, is bound in an outer context, it evaluates to the value(s) to which it is bound. Otherwise, it will be bound to all the values that make its surrounding `:bind` expression true, or that make all the top-level assertions true if there's no surrounding `:bind` expression.
 
 ### Multiple values
 
-A `:vals` expression has the form <code>[:vals ( &lt;<i>expr</i>&gt;* )]</code>. It evaluates to all the values of all its argument expressions combined.
+A `:vals` expression has the form <code>[:vals &lt;<i>expr</i>&gt;* ]</code>. It evaluates to all the values of all its argument expressions combined.
 
-"No value" can be represented as `[:vals ()]` or simply as `[:vals]`.
+"No value" is represented as `[:vals]`.
 
 ### Multiple values from a set
 
 An `:in` expression has the form <code>[:in &lt;<i>expr</i>&gt;]</code>. It evaluates to all the values in the set which is the value of its argument expression. It has no value if its argument expression does not evaluate to a set, or if the set is empty.
 
-<code>[:in [:set ( &lt;<i>expr</i>&gt;* )]]</code> is equivalent to  <code>[:vals ( &lt;<i>expr</i>&gt;* )]</code>.
+<code>[:in [:set &lt;<i>expr</i>&gt;* ]]</code> is equivalent to  <code>[:vals &lt;<i>expr</i>&gt;* ]</code>.
 
 ### Set
 
-A `:set` expression has the form <code>[:set ( &lt;<i>expr</i>&gt;* )]</code>. It evaluates to a set with all the values of all its argument expressions combined. It is equivalent to <code>[:set [:vals ( &lt;<i>expr</i>&gt;* )]]</code>.
+A `:set` expression has the form <code>[:set &lt;<i>expr</i>&gt;* ]</code>. It evaluates to a set with all the values of all its argument expressions combined. It is equivalent to <code>[:set [:vals &lt;<i>expr</i>&gt;* ]]</code>.
 
 ### Sequence
 
-A `:seq` expression has the form <code>[:seq ( &lt;<i>expr</i>&gt;* )]</code>. It evaluates to a sequence whose elements have the values of the argument expressions.
+A `:seq` expression has the form <code>[:seq &lt;<i>expr</i>&gt;* ]</code>. It evaluates to a sequence whose elements have the values of the argument expressions.
 
 If any argument expression is <code>[:missing]</code>, the `:seq` expression is a [sequence section](Language-description#sequence-sections).
 
@@ -70,17 +75,23 @@ If the second or third argument expression is <code>[:range]</code>, the `:seq` 
 
 ### Application
 
-An `:apply` expression has the form <code>[:apply ( &lt;<i>expr</i>&gt; &lt;<i>expr</i>&gt;+ )]</code>. It evaluates to the value(s) of applying the value(s) of the first expression to the value(s) of the second, then those value(s) to the value(s) of the third expression, etc.
+Application in Timeless can be written in two forms in TLS: in vector form as <code>[:apply &lt;<i>expr</i>&gt; &lt;<i>expr</i>&gt;+ ]</code> or in list form as <code>( &lt;<i>expr</i>&gt; &lt;<i>expr</i>&gt;+ )</code>.
+
+Both forms evaluate to the value(s) of applying the value(s) of the first expression to the value(s) of the second, then those value(s) to the value(s) of the third expression, etc.
+ 
+The vector form is used when metadata is attached.
 
 ### Sections
 
-A [left section](Language-description#sections-as-multivalued-arrows) in Timeless is just an application in TLS of the operator name to the left-hand expression. So, `[:apply ( [:name "+"] [:num 1] )]` is the TLS equivalent to the Timeless expression `(1 +)`.
+A [left section](Language-description#sections-as-multivalued-arrows) in Timeless is just an application in TLS of the operator name to the left-hand expression. So, `[:apply [:name "+"] [:num 1] ]` is the TLS equivalent to the Timeless expression `(1 +)`.
 
-A right section in Timeless can be written in TLS in the form <code>[:apply ( [:name "flip"] [:name &lt;<i>operator name</i>&gt;] &lt;<i>right-expr</i>&gt; )]</code>.
+A right section in Timeless can be written in TLS in the form <code>[:apply [:name "flip"] [:name &lt;<i>operator name</i>&gt;] &lt;<i>right-expr</i>&gt; ]</code>.
 
 ### Number and string literals
 
-Timeless literal numbers and strings have the form <code>[:num<i>|</i>:str &lt;<i>value</i>&gt;]</code>, where the argument has the syntax of a literal Clojure number or string.
+Timeless literal numbers or strings can be written in TLS as Clojure literal numbers or strings, or can be written in vector form as <code>[:num<i>|</i>:str &lt;<i>value</i>&gt;]</code>, where the argument has the syntax of a literal Clojure number or string.
+
+The vector form is used when metadata is attached.
 
 ### Negation
 
@@ -88,7 +99,7 @@ The expression `[:neg]` represents the unary numeric negation function.
 
 ### Conjunction
 
-An `:and` expression has the form <code>[:and ( &lt;<i>expr</i>&gt;+ )]</code>. It is equivalent to one, or several nested, `&&` operations as defined in the [standard library](Standard-library#boolean-operators).
+An `:and` expression has the form <code>[:and &lt;<i>expr</i>&gt;+ ]</code>. It is equivalent to one, or several nested, `&&` operations as defined in the [standard library](Standard-library#boolean-operators).
 
 `:and` is part of the TLS language, despite being in the standard library, in order to simplify guard expressions, and to allow [comparison chains](Language-description#comparison-chains) to be transformed into conjunctions of comparison expressions.
 
@@ -96,9 +107,9 @@ An `:and` expression has the form <code>[:and ( &lt;<i>expr</i>&gt;+ )]</code>. 
 
 [Quoting and unquoting](Language-description#quoting-expressions) have the form <code>[:quote<i>|</i>:unquote &lt;<i>value</i>&gt;]</code>
 
-## Simplified TLS
+## REPL
 
-When TL expressions are evaluated and printed in a REPL, the values are printed in a simplified TLS form:
+When TL or TLS expressions are evaluated and printed in a REPL, the values are printed in their simpler TLS forms:
 
 * An application is printed as a Clojure list, i.e. <code>( &lt;<i>expr</i>&gt; &lt;<i>expr</i>&gt;+ )</code>.
 * A name that doesn't begin with a colon is printed as a Clojure symbol.
