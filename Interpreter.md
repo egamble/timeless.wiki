@@ -9,8 +9,7 @@ TLS syntax is designed to be compatible with the Clojure `read` function, so tha
 ## Expressions
 
 A TLS expression is one of:
-- a literal number
-- a literal string, or
+- a literal number or string, or
 - a Clojure symbol, or
 - a Clojure list, representing application, or
 - a Clojure vector of the form <code>[ &lt;<i>keyword</i>&gt; <i>[</i>&lt;<i>metadata</i>&gt;<i>]</i> &lt;<i>expr</i>&gt;* ]</code>.
@@ -109,7 +108,7 @@ An `:and` expression has the form <code>[:and &lt;<i>expr</i>&gt;+ ]</code>. It 
 
 ## REPL
 
-When TL or TLS expressions are evaluated and printed in a REPL, the values are printed in their simpler TLS forms:
+When TL or TLS expressions are evaluated and printed in a REPL, the values are printed by default without metadata and in their simpler TLS forms:
 
 * An application is printed as a Clojure list, i.e. <code>( &lt;<i>expr</i>&gt; &lt;<i>expr</i>&gt;+ )</code>.
 * A name that doesn't begin with a colon is printed as a Clojure symbol.
