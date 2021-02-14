@@ -109,6 +109,8 @@ By convention, short (one or two character) alphanumeric names are not bound glo
 
 If a sequence of characters in a Timeless source file could be parsed as two different names, the longer name wins. For example, `-->` is parsed as a single name, rather than `-` followed by `->`.
 
+The predefined names of Timeless are described [here](Predefined-names).
+
 ## Whitespace
 
 Whitespace (newline, tab, or space) is only necessary to separate names when the names would be tokenized incorrectly otherwise.
