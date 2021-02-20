@@ -104,7 +104,7 @@ An `:and` expression has the form <code>[:and &lt;<i>expr</i>&gt;+ ]</code>. It 
 
 ### Union and intersection
 
-A set union or intersection expression has the form <code>[:union<i>|</i>:inter &lt;<i>expr</i>&gt;+ ]</code>. It is equivalent to one, or several nested, `<>` or `><` operations as described [here](Predefined-names#union-and-intersection-operators).
+A union or intersection expression has the form <code>[:union<i>|</i>:inter &lt;<i>expr</i>&gt;+ ]</code>. It is equivalent to one, or several nested, `<>` or `><` operations as described [here](Predefined-names#union-and-intersection-operators).
 
 
 ### Quoting
