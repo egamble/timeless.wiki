@@ -14,7 +14,7 @@ A TLS expression is one of:
 - a Clojure list, representing application, or
 - a Clojure vector of the form <code>[ &lt;<i>keyword</i>&gt; <i>[</i>&lt;<i>metadata</i>&gt;<i>]</i> &lt;<i>expr</i>&gt;* ]</code>.
 
-<code>&lt;<i>keyword</i>&gt;</code> is one of: `:include`, `:bind`, `:name`, `:vals`, `:in`, `:set`, `:seq`, `:missing`, `:range`, `:apply`, `:num`, `:str`, `:neg`, `:and`, `:quote` and `:unquote`.
+<code>&lt;<i>keyword</i>&gt;</code> is one of: `:include`, `:bind`, `:name`, `:vals`, `:in`, `:set`, `:seq`, `:missing`, `:range`, `:apply`, `:num`, `:str`, `:neg`, `:and`, `:union`, `:inter`, `:quote` and `:unquote`.
 
 <code>&lt;<i>metadata</i>&gt;</code> is an optional Clojure map of the form <code>{:l &lt;<i>line number</i>&gt; :c &lt;<i>column number</i>&gt; }</code>, containing the line and column numbers of the place in the original source file corresponding to the TLS expression, for use in debugging and runtime error reporting.
 
@@ -101,6 +101,11 @@ The expression `[:neg]` represents the unary numeric negation function.
 An `:and` expression has the form <code>[:and &lt;<i>expr</i>&gt;+ ]</code>. It is equivalent to one, or several nested, `&&` operations as defined in the [standard library](Standard-library#boolean-operators).
 
 `:and` is part of the TLS language, despite being in the standard library, in order to simplify guard expressions, and to allow [comparison chains](Language-description#comparison-chains) to be transformed into conjunctions of comparison expressions.
+
+### Union and intersection
+
+A set union or intersection expression has the form <code>[:union<i>|</i>:inter &lt;<i>expr</i>&gt;+ ]</code>. It is equivalent to one, or several nested, `<>` or `><` operations as described [here](Predefined-names#union-and-intersection-operators).
+
 
 ### Quoting
 
