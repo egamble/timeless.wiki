@@ -14,7 +14,7 @@ A TLS expression is one of:
 - a Clojure list, representing application, or
 - a Clojure vector of the form <code>[ &lt;<i>keyword</i>&gt; <i>[</i>&lt;<i>metadata</i>&gt;<i>]</i> &lt;<i>expr</i>&gt;* ]</code>.
 
-<code>&lt;<i>keyword</i>&gt;</code> is one of: `:include`, `:bind`, `:name`, `:vals`, `:in`, `:set`, `:seq`, `:missing`, `:range`, `:apply`, `:num`, `:str`, `:neg`, `:and`, `:union`, `:inter`, `:quote` and `:unquote`.
+<code>&lt;<i>keyword</i>&gt;</code> is one of: `:include`, `:bind`, `:name`, `:vals`, `:vals*`, `:in`, `:set`, `:set*`, `:seq`, `:seq*`, `:missing`, `:range`, `:apply`, `:num`, `:str`, `:neg`, `:and`, `:union`, `:inter`, `:quote`, `:unquote`, `:setof` and `:seqof`.
 
 <code>&lt;<i>metadata</i>&gt;</code> is an optional Clojure map of the form <code>{:l &lt;<i>line number</i>&gt; :c &lt;<i>column number</i>&gt; }</code>, containing the line and column numbers of the place in the original source file corresponding to the TLS expression, for use in debugging and runtime error reporting.
 
@@ -106,10 +106,19 @@ An `:and` expression has the form <code>[:and &lt;<i>expr</i>&gt;+ ]</code>. It 
 
 A union or intersection expression has the form <code>[:union<i>|</i>:inter &lt;<i>expr</i>&gt;+ ]</code>. It is equivalent to one, or several nested, `<>` or `><` operations as described [here](Predefined-names#union-and-intersection-operators).
 
+### Set of and seq of
+
+`:setof` and `:seqof` expressions have the form <code>[:setof<i>|</i>:seqof &lt;<i>expr</i>&gt;]</code>. They are equivalent to the functions `SetOf` and `SeqOf` defined in the [standard library](Standard-library#sets-and-set-producing-functions).
+
+`:setof` and `:seqof` are part of the TLS language, despite being in the standard library, so the interpreter can use them to keep track of the types of objects.
 
 ### Quoting
 
-[Quoting and unquoting](Language-description#quoting-expressions) have the form <code>[:quote<i>|</i>:unquote &lt;<i>value</i>&gt;]</code>
+[Quoting and unquoting](Language-description#quoting-expressions) have the form <code>[:quote<i>|</i>:unquote &lt;<i>value</i>&gt;]</code>.
+
+### Expressions containing Clojure collections
+
+`:vals*`, `:set*` and `:seq*` expressions are used internally in the interpreter. Rather than having a variable number of argument expressions, they have a single argument that is a Clojure collection containing the element expressions. The Clojure collection can be a lazy sequence for `:vals*`, `:set*` and `:seq*`, or a Clojure set or map for `:vals*` and `:set*`. A Clojure map represents a set of arrows.
 
 ## REPL
 
