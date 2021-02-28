@@ -14,7 +14,7 @@ A TLS expression is one of:
 - a Clojure list, representing application, or
 - a Clojure vector of the form <code>[ &lt;<i>keyword</i>&gt; <i>[</i>&lt;<i>metadata</i>&gt;<i>]</i> &lt;<i>expr</i>&gt;* ]</code>.
 
-<code>&lt;<i>keyword</i>&gt;</code> is one of: `:include`, `:bind`, `:name`, `:vals`, `:vals*`, `:in`, `:set`, `:set*`, `:seq`, `:seq*`, `:missing`, `:range`, `:apply`, `:num`, `:str`, `:neg`, `:and`, `:union`, `:inter`, `:quote`, `:unquote`, `:setof` and `:seqof`.
+<code>&lt;<i>keyword</i>&gt;</code> is one of: `:include`, `:bind`, `:name`, `:vals`, `:vals*`, `:in`, `:set`, `:set*`, `:seq`, `:seq*`, `:missing`, `:range`, `:apply`, `:num`, `:str`, `:neg`, `:and`, `:union`, `:inter`, `:setof`, `:seqof`. `:quote` and `:unquote`.
 
 <code>&lt;<i>metadata</i>&gt;</code> is an optional Clojure map of the form <code>{:l &lt;<i>line number</i>&gt; :c &lt;<i>column number</i>&gt; }</code>, containing the line and column numbers of the place in the original source file corresponding to the TLS expression, for use in debugging and runtime error reporting.
 
