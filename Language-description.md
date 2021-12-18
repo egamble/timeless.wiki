@@ -253,7 +253,7 @@ Sets are useful in assertions and, as functions or generalized functions, in app
 
 The literal syntax for sets is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>clause</i>&gt;<i>)</i>* }</code> or `{}`.
 
-If a clause in a set literal has no values in the current context of the set literal, that clause contribute no elements to the set. If all clauses of a set literal have no values, the set is empty, rather than no-valued. A set literal always has a value, if only the empty set. This is unlike the semantics of sequence literals.
+If a clause in a set literal has no values in the current context of the set literal, that clause contributes no elements to the set. If all clauses of a set literal have no values, the set is empty, rather than no-valued. A set literal always has a value, if only the empty set. This is unlike the semantics of sequence literals.
 
 Also unlike the semantics of sequence literals, a set literal is never multivalued.
 

@@ -6,7 +6,6 @@ Examples of Timeless code.
   * [A parser that recognizes S-expressions and builds an AST](https://github.com/egamble/timeless/blob/master/src/tl/sexp.tl)
   * [A parser that recognizes composite-length strings](https://github.com/egamble/timeless/blob/master/src/tl/composite.tl)
 * [Factorial](#factorial)
-* [Library](Library)
 
 # Parser combinators
 
