@@ -71,7 +71,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
 
 Timeless source files, and input and output streams to Timeless programs, have UTF-8 encoding.
 
-A Timeless source file, at top level, consists of one or more nested [guard operations](#Predefined-names#guard-operator) without a leftmost expression, e.g. `| a = f b | b ∈ S`. A leftmost expression can be supplied at runtime, resulting in a single top-level expression, consisting of nested guard operations. Running the program is equivalent to evaluating the single top-level expression.
+A Timeless source file, at top level, consists of one or more nested [guard operations](Predefined-names#guard-operator) without a leftmost expression, e.g. `| a = f b | b ∈ S`. A leftmost expression can be supplied at runtime, resulting in a single top-level expression, consisting of nested guard operations. Running the program is equivalent to evaluating the single top-level expression.
 
 A source file thus consists of alternating guard operators `|` and boolean expressions. These boolean expressions are called _top-level assertions_.
 
@@ -251,7 +251,7 @@ Sets are useful in assertions and, as functions or generalized functions, in app
 
 ### Set syntax
 
-The literal syntax for sets is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>clause</i>&gt;<i>)</i>* }</code> or `{}`.
+The literal syntax for sets is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>clause</i>&gt;<i>)</i>* }</code> or `{}`. <code>&lt;<i>clause</i>&gt;</code> is any expression.
 
 If a clause in a set literal has no values in the current context of the set literal, that clause contributes no elements to the set. If all clauses of a set literal have no values, the set is empty, rather than no-valued. A set literal always has a value, if only the empty set. This is unlike the semantics of sequence literals.
 
@@ -361,7 +361,7 @@ The literal syntax for sequences, other than ranges, is <code>[ &lt;<i>expr</i>&
 
 If any of the element expressions in a sequence literal have no values in the current context, the sequence literal has no values.
 
-There is no sequence comprehension syntax equivalent to Haskell's list comprehension, but set literals can be used to create sequences in a somewhat similar way. For example, `{i -> foo i | 0 ≤ i < k}` creates a sequence of length `k`.
+There is no sequence comprehension syntax equivalent to Haskell's list comprehension, but set literals can be used to create sequences in a somewhat similar way. For example, `{i | 0 ≤ i < k -> foo i}` creates a sequence of length `k`.
 
 ### Range syntax
 
