@@ -477,9 +477,9 @@ There are several ways of marking a name as free. In a given context, it is reco
 
 * The name in an [embedded assertion](#embedded-assertions) is automatically considered to be marked as free. Examples: the `x` in `x∈Int | foo x = y` is considered to be marked as free, as is the `x` in `x∈Int -> foo x`. This automatic marking can be prevented by surrounding the name in parentheses, e.g., the `x` in `(x)∈Int | foo x = y` is not automatically marked as free.
 
-* Any name can be explicitly marked as free by preceding the name with `::` or `□`. These markers are treated syntactically as if they are prefix operators, but they have no semantic meaning apart from indicating that the following name is free in the current context. For example, the `x` in foo x | □ x∈Int` is marked as free, as are the `x` and the `y` in `[□ x, □ y] = z`.
+* Any name can be explicitly marked as free by preceding the name with `::` or `□`. These markers are treated syntactically as if they are prefix operators, but they have no semantic meaning apart from indicating that the following name is free in the current context. For example, the `x` in `foo x | □ x∈Int` is marked as free, as are the `x` and the `y` in `[□ x, □ y] = z`.
 
-* The operator `:=` has the same semantics as `=`, except that the left side must be a single name, and that name is then implicitly marked as free. Thus, `x := foo y` is equivalent to `□ x = foo y`.
+* The operator `:=` has the same semantics as `=`, except that the left side must be a single name (otherwise a syntax error), and that name is then implicitly marked as free. Thus, `x := foo y` is equivalent to `□ x = foo y`.
 
 * The operator `;=`, which [simplifies defining sets of tags](#sets-of-tags), is similar to `:=` in that it also requires that its left side be a single name, and that name is then implicitly marked as free.
 
