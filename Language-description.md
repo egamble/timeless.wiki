@@ -23,6 +23,7 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Symbol syntax](#symbol-syntax)
     * [Quoting expressions](#quoting-expressions)
   * [Tags](#tags)
+    * [Sets of tags](#sets-of-tags)
   * [Arrows](#arrows)
     * [Null arrows](#null-arrows)
   * [Sets](#sets)
@@ -50,7 +51,8 @@ Type checking in Timeless is dynamic because types are specified with assertions
   * [Multiple values](#multiple-values)
     * [Order of multiple values](#order-of-multiple-values)
   * [Bindings](#bindings)
-  * [Set literal semantics](#set-literal-semantics)
+    * [Marking a name as free](#marking-a-name-as-free)
+* [Set literal semantics](#set-literal-semantics)
   * [Evaluating function applications](#evaluating-function-applications)
     * [Destructuring expressions](#destructuring-expressions)
   * [Errors](#errors)
@@ -211,6 +213,12 @@ The `;` operation yields tags, with a symbol-valued expression on the left side 
 
 `Tag` is the set of all tags.
 
+### Sets of tags
+
+The operator `;=` is useful in defining sets of tags. The left side must be a single name (otherwise a syntax error) and the right side a set-valued expression. The left-side name of a `;=` operation is implicitly [marked as free](#marking-a-name-as-free), in the same way as the `:=` operation.
+
+A `;=` operation defines a set of tags whose tag type is the same as the name on the left side. Thus, an operation `Foo ;= S` is equivalent to `Foo := {'Foo;x | □ x∈S}`.
+
 ## Arrows
 
 An arrow is a pair which maps one object to one other object.
@@ -251,7 +259,7 @@ Sets are useful in assertions and, as functions or generalized functions, in app
 
 ### Set syntax
 
-The literal syntax for sets is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>clause</i>&gt;<i>)</i>* }</code> or `{}`, where <code>&lt;<i>clause</i>&gt;</code> is any expression.
+The literal syntax for sets is <code>{ &lt;<i>clause</i>&gt; <i>(</i>, &lt;<i>clause</i>&gt;<i>)</i>* }</code> or `{}`, where <code>&lt;<i>clause</i>&gt;</code> is any one expression.
 
 If a clause in a set literal has no values in the current context of the set literal, that clause contributes no elements to the set. If all clauses of a set literal have no values, the set is empty, rather than no-valued. A set literal always has a value, if only the empty set. This is unlike the semantics of sequence literals.
 
@@ -453,11 +461,27 @@ If an outer expression produces multiple values for each value of an inner expre
 
 The top level of a program is considered to be a single expression, which is composed of nested guard expressions. The leftmost subexpression of the guard expressions is missing at compile time, but will be supplied at runtime.
 
-A _binding context_ is either the top level context or a clause within a set literal, both of which consist of a single expression. When discussing a given binding context, i.e. the _current context_, the term _inner context_ means a clause of a set literal within the current context, and the term _outer context_ means the binding context immediately surrounding the current context.
+A _binding context_ is either the top level context or a clause within a set literal, both of which consist of a single expression. When discussing a given binding context, i.e. the _current context_, the term _inner context_ means a clause of a set literal within the current context, and the term _outer context_ means a binding context surrounding the current context.
 
-A _free name_ of the current context is a name that is found in the current context but not in an outer context, and is not _only_ found in inner contexts.
+A _free name_ of the current context is a name that is [marked as free](#marking-a-name-as-free) in the current context rather than an outer or an inner context. A _bound name_ of the current context is a name that is marked as free in an outer context. A name that is marked as free in an outer context can be _overridden_, i.e. re-marked as free in the current context. It is a syntax error for a name to appear in the current context without being marked as free in either the current context or an outer context. 
+
+[Predefined names](Predefined-names) are considered to be marked as free in some outer context and are thus bound names, but may be overridden.
 
 The group of free names in a given context is bound to every combination of values (for each free name) such that the context's expression has one or more values. If there is no combination of values for the free names that makes the context's expression have a value, the expression has no values.
+
+### Marking a name as free
+
+There are several ways of marking a name as free. In a given context, it is recommended that for clarity a name be marked only once as free, but it is not an error to so mark a name multiple times. These are the various ways of marking a name as free:
+
+* If left side of a guard expression is just a name, that name is automatically considered to be marked as free in the current context, regardless of whether it is bound in an outer context. For example, the `x` in `x | x∈Int` is considered to be marked as free. This automatic marking can be prevented by surrounding the name in parentheses, e.g., the `x` in `(x) | x∈Int` is not automatically marked as free.
+
+* The name in an [embedded assertion](#embedded-assertions) is automatically considered to be marked as free. Examples: the `x` in `x∈Int | foo x = y` is considered to be marked as free, as is the `x` in `x∈Int -> foo x`. This automatic marking can be prevented by surrounding the name in parentheses, e.g., the `x` in `(x)∈Int | foo x = y` is not automatically marked as free.
+
+* Any name can be explicitly marked as free by preceding the name with `::` or `□`. These markers are treated syntactically as if they are prefix operators, but they have no semantic meaning apart from indicating that the following name is free in the current context. For example, the `x` in foo x | □ x∈Int` is marked as free, as are the `x` and the `y` in `[□ x, □ y] = z`.
+
+* The operator `:=` has the same semantics as `=`, except that the left side must be a single name, and that name is then implicitly marked as free. Thus, `x := foo y` is equivalent to `□ x = foo y`.
+
+* The operator `;=`, which [simplifies defining sets of tags](#sets-of-tags), is similar to `:=` in that it also requires that its left side be a single name, and that name is then implicitly marked as free.
 
 ## Set literal semantics
 
@@ -541,7 +565,7 @@ One or more names are declared to be non-associative operators with
 
 <code>#op &lt;<i>precedence</i>&gt; <i>(</i> &lt;<i>name</i>&gt; <i>)</i>+ </code>
 
-where <code> &lt;<i>precedence</i>&gt; </code> is an integer or float. The precedence must be greater than one, so as to be greater than the precedence of the [guard operator](#Predefined-names#guard-operator).
+where <code> &lt;<i>precedence</i>&gt; </code> is an integer or float. The precedence must be greater than one, so as to be greater than the precedence of the [guard operator](Predefined-names#guard-operator).
 
 Similarly, `#opl` and `#opr` declare left- and right-associative infix names.
 

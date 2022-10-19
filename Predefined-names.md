@@ -100,7 +100,7 @@ The relative [precedence and associativity](Language-description#declaring-opera
   <tr>
     <td>10</td>
     <td>non</td>
-    <td><code>= ≠ &lt; &gt; ≤ ≥ ⊂ ⊃ ∈ ∉ != &lt;= &gt;= &lt;&lt; &gt;&gt; @ !@</code></td>
+    <td><code>= ≠ := ;= &lt; &gt; ≤ ≥ ⊂ ⊃ ∈ ∉ != &lt;= &gt;= &lt;&lt; &gt;&gt; @ !@</code></td>
   </tr>
   <tr>
     <td>6</td>
@@ -359,7 +359,12 @@ Glyphs for the arrows and inequalities can also be produced from their ASCII equ
     <td><code>⟶</code></td>
     <td>U+27F6</td>
   </tr>
-  <tr>
+ <tr>
+    <td><code>::</code></td>
+    <td><code>□</code></td>
+    <td>U+25A1</td>
+  </tr>
+   <tr>
     <td><code>infinity</code></td>
     <td><code>∞</code></td>
     <td>U+221E</td>
