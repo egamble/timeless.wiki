@@ -37,8 +37,8 @@ The predefined set names are: `Any`, `Num`, `Int`, `Bool`, `Sym`, `Tag`, `Arr`, 
 
 ## Predefined operators
 
-The predefined operators (infix functions), are: `* / + - : ++ ∩ ∪ = ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉ | ; →`.
-The predefined operators can also be written using ASCII characters as: `* / + - : ++ <> >< = != < > <= >= << >> @ !@ | ; ->`.
+The predefined operators (infix functions), are: `* / + - : ++ ∩ ∪ = ≠ := ;= < > ≤ ≥ ⊂ ⊃ ∈ ∉ | ; →`.
+The predefined operators can also be written using ASCII characters as: `* / + - : ++ <> >< = != := ;= < > <= >= << >> @ !@ | ; ->`.
 
 Operations using any of the predefined operators have no values when either side of the operation is no-valued in the current context. There are operators defined in the [standard library](Standard-library) that do have values in some cases when one of their arguments is no-valued.
 
