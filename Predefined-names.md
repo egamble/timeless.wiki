@@ -205,9 +205,9 @@ The value of `t ; v` is the tag object with tag type `t` (which must be a symbol
 
 ### Comparison operators
 
-`#op 10 = ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉ != <= >= << >> @ !@`
+`#op 10 = ≠ := ;= < > ≤ ≥ ⊂ ⊃ ∈ ∉ != <= >= << >> @ !@`
 
-Note that the predefined comparison operators `= ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉` are formally non-associative, but [can be chained](Language-description#comparison-chains) nonetheless.
+Note that the predefined comparison operators `= ≠ := ;= < > ≤ ≥ ⊂ ⊃ ∈ ∉` are formally non-associative, but [can be chained](Language-description#comparison-chains) nonetheless.
 
 The comparison operators can also be written as `= != < > <= >= << >> @ !@`.
 
@@ -271,7 +271,7 @@ Some applications of `Dm` and `Im` to objects with complicated definitions won't
 
 Several ASCII names in Timeless, either predefined or defined in the [standard library](Standard-library), have non-ASCII equivalents. The table below lists these equivalent names.
 
-Glyphs for the arrows and inequalities can also be produced from their ASCII equivalents using a font with ligatures, such as Fira Code. The Fira Code ligatures for the arrows and inequalities seem to look better than their non-ASCII equivalents. Fira Code also has nice ligatures for the ASCII names `<<`, `>>`, `||` and `&&`.
+Glyphs for the arrows and inequalities can also be produced from their ASCII equivalents using a font with ligatures, such as Fira Code. The Fira Code ligatures for the arrows and inequalities seem to look better than their non-ASCII equivalents. Fira Code also has nice ligatures for the ASCII names `<<`, `>>`, `||`, `&&` and `::`.
 
 <table>
   <tr>
