@@ -19,13 +19,13 @@ Examples:
 # Factorial
 
 ```
-| fact =
+| fact :=
 {0 -> 1,
  n∈PosInt -> n*fact(dec n)}
 ```
 
 ```
-| fact = Nat=>Nat ∩
+| fact := Nat=>Nat ∩
 {0 -> 1,
  n>0 -> n*fact(dec n)}
 ```
