@@ -215,9 +215,9 @@ The `;` operation yields tags, with a symbol-valued expression on the left side 
 
 ### Sets of tags
 
-The operator `;=` is useful in defining sets of tags. The left side must be a single name (otherwise a syntax error) and the right side a set-valued expression. The left-side name of a `;=` operation is implicitly [marked as free](#marking-a-name-as-free), in the same way as the `:=` operation.
+The operator `;=` is useful in defining sets of tags. The left side must be a single name (otherwise a syntax error) and the right side a set-valued expression. The left-side name of a `;=` operation is [marked as free](#marking-a-name-as-free), in the same way as the `:=` operation.
 
-A `;=` operation defines a set of tags whose tag type is the same as the name on the left side. Thus, an operation `Foo ;= S` is equivalent to `Foo := {'Foo;x | □ x∈S}`.
+A `;=` operation defines a set of tags whose tag type is the same as the name on the left side. Thus, an operation `<name> ;= <set-valued expr>` is exactly equivalent to `□ <name> = {'<name>;x | □ x∈<set-valued expr>}`.
 
 ## Arrows
 
@@ -459,29 +459,25 @@ If an outer expression produces multiple values for each value of an inner expre
 
 ## Bindings
 
-The top level of a program is considered to be a single expression, which is composed of nested guard expressions. The leftmost subexpression of the guard expressions is missing at compile time, but will be supplied at runtime.
+The top level of a program is considered to be a single expression, which is composed of nested guard expressions. The leftmost subexpression of the guard expressions is missing at compile time, but will be supplied at runtime. The leftmost subexpression will be some expression that a user wishes to evaluate in the context of the top level nested guard expressions.
 
-A _binding context_ is either the top level context or a clause within a set literal, both of which consist of a single expression. When discussing a given binding context, i.e. the _current context_, the term _inner context_ means a clause of a set literal within the current context, and the term _outer context_ means a binding context surrounding the current context.
+A _binding context_ is either the top level expression or a clause within a set literal, both of which consist of a single expression. When discussing a given binding context, i.e. the _current context_, the term _inner context_ means a binding context (a clause of a set literal) within the current context, and the term _outer context_ means a binding context surrounding the current context.
 
-A _free name_ of the current context is a name that is [marked as free](#marking-a-name-as-free) in the current context rather than an outer or an inner context. A _bound name_ of the current context is a name that is marked as free in an outer context. A name that is marked as free in an outer context can be _overridden_, i.e. re-marked as free in the current context. It is a syntax error for a name to appear in the current context without being marked as free in either the current context or an outer context. 
+A _free name_ of the current context is a name that appears in the current context (not only in an inner context) that is free either because it doesn't appear at all in any outer context, or because it is explicitly [marked as free](#marking-a-name-as-free) in the current context. A _bound name_ of the current context is a name that appears in an outer context and is not explicitly marked as free in the current context.
 
-[Predefined names](Predefined-names) are considered to be marked as free in some outer context and are thus bound names, but may be overridden.
+[Predefined names](Predefined-names) are considered to appear in some outer context and are thus bound names in the current context, unless explicitly [marked as free](#marking-a-name-as-free) in the current context.
 
-The group of free names in a given context is bound to every combination of values (for each free name) such that the context's expression has one or more values. If there is no combination of values for the free names that makes the context's expression have a value, the expression has no values.
+The group of free names in the current context is bound to every combination of values (for each free name) such that the current context's expression has one or more values. If there is no combination of values for the free names that makes the current context's expression have a value, the expression has no values.
 
 ### Marking a name as free
 
-There are several ways of marking a name as free. In a given context, it is recommended that for clarity a name be marked only once as free, but it is not an error to so mark a name multiple times. These are the various ways of marking a name as free:
+There are various ways of marking a name as free. If a name is already free because it doesn't appear in an outer context, it is not necessary to mark it as free, but it is not an error to do so, and in fact could protect the name in the current context in case it is later added to an outer context. In a given context, it is recommended that for clarity a name be marked only once as free, but it is not an error to so mark a name multiple times. These are the various ways of marking a name as free:
 
-* If left side of a guard expression is just a name, that name is automatically considered to be marked as free in the current context, regardless of whether it is bound in an outer context. For example, the `x` in `x | x∈Int` is considered to be marked as free. This automatic marking can be prevented by surrounding the name in parentheses, e.g., the `x` in `(x) | x∈Int` is not automatically marked as free.
+* Any name in the current context can be explicitly marked as free by preceding the name with `::` or `□`. These markers are treated syntactically as if they are prefix operators, but they have no semantic meaning apart from indicating that the following name is free in the current context. It is a syntax error to precede any expression other than a name with these markers.
 
-* The name in an [embedded assertion](#embedded-assertions) is automatically considered to be marked as free. Examples: the `x` in `x∈Int | foo x = y` is considered to be marked as free, as is the `x` in `x∈Int -> foo x`. This automatic marking can be prevented by surrounding the name in parentheses, e.g., the `x` in `(x)∈Int | foo x = y` is not automatically marked as free.
+* The operator `:=` has the same semantics as `=`, except that the left side must be a single name (otherwise a syntax error), and that name is marked as free. Thus, `<name> := <expr>` is exactly equivalent to `□ <name> = <expr>`.
 
-* Any name can be explicitly marked as free by preceding the name with `::` or `□`. These markers are treated syntactically as if they are prefix operators, but they have no semantic meaning apart from indicating that the following name is free in the current context. For example, the `x` in `foo x | □ x∈Int` is marked as free, as are the `x` and the `y` in `[□ x, □ y] = z`.
-
-* The operator `:=` has the same semantics as `=`, except that the left side must be a single name (otherwise a syntax error), and that name is then implicitly marked as free. Thus, `x := foo y` is equivalent to `□ x = foo y`.
-
-* The operator `;=`, which [simplifies defining sets of tags](#sets-of-tags), is similar to `:=` in that it also requires that its left side be a single name, and that name is then implicitly marked as free.
+* The operator `;=`, which [simplifies defining sets of tags](#sets-of-tags), is similar to `:=` in that it also requires that its left side be a single name, and that name is marked as free.
 
 ## Set literal semantics
 
