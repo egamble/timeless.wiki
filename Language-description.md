@@ -217,7 +217,7 @@ The `;` operation yields tags, with a symbol-valued expression on the left side 
 
 The operator `;=` is useful in defining sets of tags. The left side must be a single name (otherwise a syntax error) and the right side a set-valued expression. The left-side name of a `;=` operation is [marked as free](#marking-a-name-as-free), in the same way as the `:=` operation.
 
-A `;=` operation defines a set of tags whose tag type is the same as the name on the left side. Thus, an operation `<name> ;= <set-valued expr>` is exactly equivalent to `□ <name> = {'<name>;x | □ x∈<set-valued expr>}`.
+A `;=` operation defines a set of tags whose tag type is the same as the name on the left side. Thus, an operation `<name> ;= <set-valued expr>` is exactly equivalent to `□ <name> = {'<name> ; x | □ x ∈ <set-valued expr>}`.
 
 ## Arrows
 
