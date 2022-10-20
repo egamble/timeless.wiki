@@ -97,7 +97,8 @@ Boolean operations apply only to booleans, otherwise have no values.
  false -> true  -> false,
  false -> false -> false,
  false -> null  -> false,
- null  -> false -> false}
+ null  -> false -> false
+}
 ```
 
 ```
@@ -107,7 +108,8 @@ Boolean operations apply only to booleans, otherwise have no values.
  false -> true  -> true,
  false -> false -> false,
  true  -> null  -> true,
- null  -> true  -> true}
+ null  -> true  -> true
+}
 ```
 
 This definition of `∨` allows `x ⊂ T ∨ x = 0`, when `x = 0`, to be true rather than have no values.
@@ -125,7 +127,8 @@ This definition of `∨` allows `x ⊂ T ∨ x = 0`, when `x = 0`, to be true ra
  false -> true  -> true,
  false -> false -> true,
  false -> null  -> true,
- null  -> true  -> true}
+ null  -> true  -> true
+}
 ```
 
 These definitions of `∧`, `∨` and `-->` are consistent with each other by De Morgan's laws.
@@ -145,7 +148,8 @@ These definitions of `∧`, `∨` and `-->` are consistent with each other by De
 {true -> then -> else -> then,
  true -> then -> null -> then,
  false -> then -> else -> else,
- false -> null -> else -> else}
+ false -> null -> else -> else
+}
 ```
 
 ### Restriction operator
@@ -263,7 +267,8 @@ The `| len s≥2` can be omitted, because `first(rest s)` will return no values 
 ```
 | take := Nat=>Seq=>Seq ∩
 {0 -> _    -> [],
- n -> x:xs -> x: take(dec n)xs}
+ n -> x:xs -> x: take(dec n)xs
+}
 ```
 
 ### Higher order sequence functions
@@ -273,31 +278,36 @@ The `| len s≥2` can be omitted, because `first(rest s)` will return no values 
 ```
 | map := Any=>Seq=>Seq ∩
 {_ -> []   -> [],
- f -> x:xs -> f x : map f xs}
+ f -> x:xs -> f x : map f xs
+}
 ```
 
 ```
 | filter := Set=>Seq=>Seq ∩
 {_ -> []   -> [],
- S -> x:xs -> x∈S ? x:r $ r | r=filter S xs}
+ S -> x:xs -> x∈S ? x:r $ r | r=filter S xs
+}
 ```
 
 ```
 | remove := Set=>Seq=>Seq ∩
 {_ -> []   -> [],
- S -> x:xs -> x∈S ? r $ x:r | r=remove S xs}
+ S -> x:xs -> x∈S ? r $ x:r | r=remove S xs
+}
 ```
 
 ```
 | reduce := foldl := SetOf(Any=>Any=>Any)=>Any=>Seq=>Any ∩
 {_ -> z -> []   -> z,
- f -> z -> x:xs -> foldl f (f z x) xs}
+ f -> z -> x:xs -> foldl f (f z x) xs
+}
 ```
 
 ```
 | foldr := SetOf(Any=>Any=>Any)=>Any=>Seq=>Any ∩
 {_ -> z -> []   -> z,
- f -> z -> x:xs -> f x (foldr f z xs)}
+ f -> z -> x:xs -> f x (foldr f z xs)
+}
 ```
 
 ```
