@@ -83,7 +83,7 @@ Some examples of Timeless code are the [standard library](Standard-library) and 
 
 ## Limitation on top-level assertions
 
-Currently, the interpreter only accepts top-level assertions that are equality (`=`) or membership (`∈` or `@`) comparisons, and that have either a [name](#names) or the [prefix form of an operator](#using-operators-as-prefix-functions) on the left side of the comparison.
+Currently, the interpreter only accepts top-level assertions that are equality (`=` or `:=` or `;=`) or membership (`∈` or `@`) comparisons, and that have either a [name](#names) or the [prefix form of an operator](#using-operators-as-prefix-functions) on the left side of the comparison.
 
 This limitation is for simplicity of the runtime interpreter, so that only the top-level assertions with a given name on the left side of the comparison need be considered to determine the binding of that name in the top-level context. Eventually, this restriction could be relaxed, at the expense of increased runtime complexity.
 
@@ -471,7 +471,7 @@ The group of free names in the current context is bound to every combination of 
 
 ### Marking a name as free
 
-There are various ways of marking a name as free. If a name is already free because it doesn't appear in an outer context, it is not necessary to mark it as free, but it is not an error to do so, and in fact could protect the name in the current context in case it is later added to an outer context. In a given context, it is recommended that for clarity a name be marked only once as free, but it is not an error to so mark a name multiple times. These are the various ways of marking a name as free:
+There are various ways of marking a name as free. If a name is already free because it doesn't appear in an outer context, it is not necessary to mark it as free, but it is not an error to do so, and in fact could protect the name in the current context in case it is later added to an outer context. In a given context, it is recommended that for clarity a name be marked only once as free, but it is not an error to so mark multiple occurences of a name. These are the various ways of marking a name as free:
 
 * Any name in the current context can be explicitly marked as free by preceding the name with `::` or `□`. These markers are treated syntactically as if they are prefix operators, but they have no semantic meaning apart from indicating that the following name is free in the current context. It is a syntax error to precede any expression other than a name with these markers.
 
@@ -599,13 +599,13 @@ If the abbreviated clause starts with `|`, the corresponding `|` in the previous
 In the following examples, part of the first clause is implicitly copied and prepended to the second clause:
 
 ```
-| f =
+| f :=
 {n | n∈Int | n=0 -> 0,
            | n>0 -> 1}
 ```
 
 ```
-| f =
+| f :=
 {s∈Str -> t∈Str -> s ++ "." | t = "",
                 -> s ++ t   | t ≠ ""}
 ```
@@ -616,7 +616,7 @@ For efficiency, the compiler may not actually copy part of the previous clause, 
 
 _Comparison operators_ are non-associative operators that produce boolean values.
 
-The predefined comparison operators are  `= ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉`, or their ASCII equivalents `= != < > <= >= << >> @ !@`.
+The predefined comparison operators are  `= ≠ := ;= < > ≤ ≥ ⊂ ⊃ ∈ ∉`, or their ASCII equivalents `= != := ;= < > <= >= << >> @ !@`.
 
 User-defined operators declared with `#op 10` are also considered comparison operators, and must produce boolean values.
 
