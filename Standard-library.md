@@ -59,6 +59,8 @@ Normally a domain failure in an inner context is not propagated to an outer cont
 {S -> {⊂ S} ≠ {}}
 ```
 
+Note that the right side of the arrow is an [embedded assertion](Language-description#embedded-assertions).
+
 ### Sets of sequences
 
 `SeqOf` is a function that is applied to a set and returns a set. E.g., `SeqOf Int` is the set of sequences with integer values.
