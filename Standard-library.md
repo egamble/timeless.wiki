@@ -178,7 +178,7 @@ One way to express the image of a set `S` under a function `f` is `Im(f ∩ S=>A
 #opl 14 \
 
 | `(\) = Set=>Set=>Set ∩
-{`A -> `B -> {x∈A | x∉B}}
+{`A -> `B -> {`x∈A | x∉B}}
 ```
 
 ### Function composition
