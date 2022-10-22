@@ -462,7 +462,7 @@ The group of free names in the current context is bound to every combination of 
 
 ### Marking a name as free
 
-To be considered free in the current context, one of the occurences of the name must be marked as free by preceding the name with a backquote, `` ` ``. It is an error to mark multiple occurences of the same name in the same context with a backquote. It is an error for a name to appear in the current context that is not marked as free in either the current context or an outer context, or is predefined.
+To be considered free in the current context, one of the occurences of the name must be marked as free by preceding the name with a backquote `` ` ``. It is an error to mark multiple occurences of the same name in the same context with a backquote. It is an error for a name to appear in the current context that is not marked as free in either the current context or an outer context, or is predefined.
 
 The occurence of a name that is marked as free should be where the name is most generally defined, because the interpreter will assume that occurence is the starting point for defining the name. An example is ``{`x | x∈Int}``, where in this case it is the first occurence of `x` that should be marked as free.
 
