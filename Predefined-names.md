@@ -37,8 +37,8 @@ The predefined set names are: `Any`, `Num`, `Int`, `Bool`, `Sym`, `Tag`, `Arr`, 
 
 ## Predefined operators
 
-The predefined operators (infix functions), are: `* / + - : ++ ∩ ∪ = ≠ := ;= < > ≤ ≥ ⊂ ⊃ ∈ ∉ | ; →`.
-The predefined operators can also be written using ASCII characters as: `* / + - : ++ <> >< = != := ;= < > <= >= << >> @ !@ | ; ->`.
+The predefined operators (infix functions), are: `* / + - : ++ ∩ ∪ = ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉ | ; →`.
+The predefined operators can also be written using ASCII characters as: `* / + - : ++ <> >< = != < > <= >= << >> @ !@ | ; ->`.
 
 Operations using any of the predefined operators have no values when either side of the operation is no-valued in the current context. There are operators defined in the [standard library](Standard-library) that do have values in some cases when one of their arguments is no-valued.
 
@@ -100,7 +100,7 @@ The relative [precedence and associativity](Language-description#declaring-opera
   <tr>
     <td>10</td>
     <td>non</td>
-    <td><code>= ≠ := ;= &lt; &gt; ≤ ≥ ⊂ ⊃ ∈ ∉ != &lt;= &gt;= &lt;&lt; &gt;&gt; @ !@</code></td>
+    <td><code>= ≠ &lt; &gt; ≤ ≥ ⊂ ⊃ ∈ ∉ != &lt;= &gt;= &lt;&lt; &gt;&gt; @ !@</code></td>
   </tr>
   <tr>
     <td>6</td>
@@ -177,17 +177,17 @@ A non-string sequence can be concat'ed with a string, producing a string, as lon
 
 #### Function restriction
 
-`∩` can be used to restrict the domain and image sets of a function. As an example of restricting a domain set, `{∈Int->∈Any} ∩ {n->foo n}` is equivalent to `{n∈Int->foo n}`.
+`∩` can be used to restrict the domain and image sets of a function. As an example of restricting a domain set, ``{∈Int->∈Any} ∩ {`n->foo n}`` is equivalent to ``{`n∈Int->foo n}``.
 
 When the domain set of a function is explicitly restricted, the image set might be implicitly restricted, and vice versa.
 
-`∩` can also be used to restrict a multi-argument, curried function. For example, `{n ∈Int -> p ∈Bool -> (foo n p) ∈Int}` is equivalent to `{∈Int->∈Bool->∈Int} ∩ {n -> p -> foo n p}`.
+`∩` can also be used to restrict a multi-argument, curried function. For example, ``{`n ∈Int -> `p ∈Bool -> (foo n p) ∈Int}`` is equivalent to ``{∈Int->∈Bool->∈Int} ∩ {`n -> `p -> foo n p}``.
 
 #### Function expansion
 
-`∪` can be used to expand a function. For example, `reciprocal`, where `reciprocal = {n≠0 -> 1/n}` could be expanded to include zero in its domain set with `reciprocal ∪ {n=0 -> infinity}`.
+`∪` can be used to expand a function. For example, `reciprocal`, where ``reciprocal = {`n≠0 -> 1/n}`` could be expanded to include zero in its domain set with `reciprocal ∪ {0 -> infinity}`.
 
-A union of set literals is exactly equivalent to a single set literal with the clauses of all the set literals in the union. The order of the clauses is irrelevant. For example, `{n≠0 -> 1/n} ∪ {n=0 -> infinity}` is exactly equivalent to `{n≠0 -> 1/n, n=0 -> infinity}` and to `{n=0 -> infinity, n≠0 -> 1/n}`
+A union of set literals is exactly equivalent to a single set literal with the clauses of all the set literals in the union. The order of the clauses is irrelevant. For example, ``{`n≠0 -> 1/n} ∪ {0 -> infinity}`` is exactly equivalent to ``{`n≠0 -> 1/n, 0 -> infinity}`` and to ``{0 -> infinity, `n≠0 -> 1/n}``
 
 ### Arrow operator
 
@@ -205,9 +205,9 @@ The value of `t ; v` is the tag object with tag type `t` (which must be a symbol
 
 ### Comparison operators
 
-`#op 10 = ≠ := ;= < > ≤ ≥ ⊂ ⊃ ∈ ∉ != <= >= << >> @ !@`
+`#op 10 = ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉ != <= >= << >> @ !@`
 
-Note that the predefined comparison operators `= ≠ := ;= < > ≤ ≥ ⊂ ⊃ ∈ ∉` are formally non-associative, but [can be chained](Language-description#comparison-chains) nonetheless.
+Note that the predefined comparison operators `= ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉` are formally non-associative, but [can be chained](Language-description#comparison-chains) nonetheless.
 
 The comparison operators can also be written as `= != < > <= >= << >> @ !@`.
 
@@ -264,14 +264,14 @@ Some applications of `Dm` and `Im` to objects with complicated definitions won't
 `flip` is predefined, but could have been defined as:
 
 ```
-| flip = {f -> {a -> b -> f b a}}
+| `flip = {`f -> {`a -> `b -> f b a}}
 ```
 
 # ASCII and non-ASCII equivalents
 
 Several ASCII names in Timeless, either predefined or defined in the [standard library](Standard-library), have non-ASCII equivalents. The table below lists these equivalent names.
 
-Glyphs for the arrows and inequalities can also be produced from their ASCII equivalents using a font with ligatures, such as Fira Code. The Fira Code ligatures for the arrows and inequalities seem to look better than their non-ASCII equivalents. Fira Code also has nice ligatures for the ASCII names `<<`, `>>`, `||`, `&&` and `::`.
+Glyphs for the arrows and inequalities can also be produced from their ASCII equivalents using a font with ligatures, such as Fira Code. The Fira Code ligatures for the arrows and inequalities seem to look better than their non-ASCII equivalents. Fira Code also has nice ligatures for the ASCII names `<<`, `>>`, `||` and `&&`.
 
 <table>
   <tr>
@@ -358,11 +358,6 @@ Glyphs for the arrows and inequalities can also be produced from their ASCII equ
     <td><code>--&gt;</code></td>
     <td><code>⟶</code></td>
     <td>U+27F6</td>
-  </tr>
- <tr>
-    <td><code>::</code></td>
-    <td><code>□</code></td>
-    <td>U+25A1</td>
   </tr>
    <tr>
     <td><code>infinity</code></td>

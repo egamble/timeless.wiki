@@ -23,7 +23,6 @@ Type checking in Timeless is dynamic because types are specified with assertions
     * [Symbol syntax](#symbol-syntax)
     * [Quoting expressions](#quoting-expressions)
   * [Tags](#tags)
-    * [Sets of tags](#sets-of-tags)
   * [Arrows](#arrows)
     * [Null arrows](#null-arrows)
   * [Sets](#sets)
@@ -83,7 +82,7 @@ Some examples of Timeless code are the [standard library](Standard-library) and 
 
 ## Limitation on top-level assertions
 
-Currently, the interpreter only accepts top-level assertions that are equality (`=` or `:=` or `;=`) or membership (`∈` or `@`) comparisons, and that have either a [name](#names) or the [prefix form of an operator](#using-operators-as-prefix-functions) on the left side of the comparison.
+Currently, the interpreter only accepts top-level assertions that are equality (`=`) or membership (`∈` or `@`) comparisons, and that have either a [name](#names) or the [prefix form of an operator](#using-operators-as-prefix-functions) on the left side of the comparison.
 
 This limitation is for simplicity of the runtime interpreter, so that only the top-level assertions with a given name on the left side of the comparison need be considered to determine the binding of that name in the top-level context. Eventually, this restriction could be relaxed, at the expense of increased runtime complexity.
 
@@ -213,12 +212,6 @@ The `;` operation yields tags, with a symbol-valued expression on the left side 
 
 `Tag` is the set of all tags.
 
-### Sets of tags
-
-The operator `;=` is useful in defining sets of tags. The left side must be a single name (otherwise a syntax error) and the right side a set-valued expression. The left-side name of a `;=` operation is [marked as free](#marking-a-name-as-free), in the same way as the `:=` operation.
-
-A `;=` operation defines a set of tags whose tag type is the same as the name on the left side. Thus, an operation `<name> ;= <set-valued expr>` is exactly equivalent to `□ <name> = {'<name> ; x | □ x ∈ <set-valued expr>}`.
-
 ## Arrows
 
 An arrow is a pair which maps one object to one other object.
@@ -333,9 +326,9 @@ A partial of an arrow-valued function is not a function, rather it's an arrow or
 
 By contrast, a partial of a function-valued function is a function, rather than arrow values.
 
-An example of a partial of an arrow-valued function is `f a`, where `f` is defined as `{x -> y -> h x y}`. `f a` has the values of `y -> h a y`, for every object `y`. `f a` can be converted to a function by surrounding it with a set literal: `{f a}`.
+An example of a partial of an arrow-valued function is `f a`, where `f` is defined as ``{`x -> `y -> h x y}``. `f a` has the values of `y -> h a y`, for every object `y`. `f a` can be converted to a function by surrounding it with a set literal: `{f a}`.
 
-An example of a partial of a function-valued function is `g a`, where `g` is defined as `{x -> {y -> h x y}}`. In this case, `(g a) = {y -> h a y}` is already a function.
+An example of a partial of a function-valued function is `g a`, where `g` is defined as ``{`x -> {`y -> h x y}}``. In this case, ``(g a) = {`y -> h a y}`` is already a function.
 
 Even though the functions `f` and `g` in the above examples have unequal partials `f a` and `g a`, the effect of applying those partials to a value `b` is the same because of the semantics of [application](#application-semantics) of generalized functions. So, `f a b` has the same values as `g a b`.
 
@@ -353,7 +346,7 @@ The right section of an operator is identical to a partial of the [`flip`](Stand
 
 In contrast, [sequence sections](#sequence-sections) are functions, not multivalued arrows. If more than one element is missing from a sequence section, the section is an arrow-valued function.
 
-Example: `[,a,]` is equivalent to `{x -> y -> [x, a, y]}`.
+Example: `[,a,]` is equivalent to ``{`x -> `y -> [x, a, y]}``.
 
 ## Sequences
 
@@ -369,7 +362,7 @@ The literal syntax for sequences, other than ranges, is <code>[ &lt;<i>expr</i>&
 
 If any of the element expressions in a sequence literal have no values in the current context, the sequence literal has no values.
 
-There is no sequence comprehension syntax equivalent to Haskell's list comprehension, but set literals can be used to create sequences in a somewhat similar way. For example, `{i | 0 ≤ i < k -> foo i}` creates a sequence of length `k`.
+There is no sequence comprehension syntax equivalent to Haskell's list comprehension, but set literals can be used to create sequences in a somewhat similar way. For example, ``{`i | 0 ≤ i < k -> foo i}`` creates a sequence of length `k`.
 
 ### Range syntax
 
@@ -463,21 +456,19 @@ The top level of a program is considered to be a single expression, which is com
 
 A _binding context_ is either the top level expression or a clause within a set literal, both of which consist of a single expression. When discussing a given binding context, i.e. the _current context_, the term _inner context_ means a binding context (a clause of a set literal) within the current context, and the term _outer context_ means a binding context surrounding the current context.
 
-A _free name_ of the current context is a name that appears in the current context (not only in an inner context) that is free either because it doesn't appear at all in any outer context, or because it is explicitly [marked as free](#marking-a-name-as-free) in the current context. A _bound name_ of the current context is a name that appears in an outer context and is not explicitly marked as free in the current context.
+A _free name_ of the current context is a name that appears in the current context (not only in an inner context) that is [marked as free](#marking-a-name-as-free) in the current context. A _bound name_ of the current context is a name that appears in an outer context and is not marked as free in the current context.
 
-[Predefined names](Predefined-names) are considered to appear in some outer context and are thus bound names in the current context, unless explicitly [marked as free](#marking-a-name-as-free) in the current context.
+[Predefined names](Predefined-names) are considered to appear in some outer context and are thus bound names in the current context, unless [marked as free](#marking-a-name-as-free) in the current context.
 
 The group of free names in the current context is bound to every combination of values (for each free name) such that the current context's expression has one or more values. If there is no combination of values for the free names that makes the current context's expression have a value, the expression has no values.
 
 ### Marking a name as free
 
-There are various ways of marking a name as free. If a name is already free because it doesn't appear in an outer context, it is not necessary to mark it as free, but it is not an error to do so, and in fact could protect the name in the current context in case it is later added to an outer context. In a given context, it is recommended that for clarity a name be marked only once as free, but it is not an error to so mark multiple occurences of a name. These are the various ways of marking a name as free:
+To be considered free in the current context, one of the occurences of the name must be marked as free by preceding the name with a backquote, `` ` ``. It is an error to mark multiple occurences of the same name in the same context with a backquote. It is an error for a name to appear in the current context that is not marked as free somewhere in the current context and is not bound in an outer context and is not predefined.
 
-* Any name in the current context can be explicitly marked as free by preceding the name with `::` or `□`. These markers are treated syntactically as if they are prefix operators, but they have no semantic meaning apart from indicating that the following name is free in the current context. It is a syntax error to precede any expression other than a name with these markers.
+The occurence of a name that is marked as free should be where the name is primarily defined, because the interpreter will assume that occurence is the starting point for defining the name.
 
-* The operator `:=` has the same semantics as `=`, except that the left side must be a single name (otherwise a syntax error), and that name is marked as free. Thus, `<name> := <expr>` is exactly equivalent to `□ <name> = <expr>`.
-
-* The operator `;=`, which [simplifies defining sets of tags](#sets-of-tags), is similar to `:=` in that it also requires that its left side be a single name, and that name is marked as free.
+An operator treated as a [prefix function](#using-operators-as-prefix-functions) by surrounding the operator with parentheses can be marked as free by preceding the left parenthesis with a backquote, e.g. `` `(+) ``.
 
 ## Set literal semantics
 
@@ -599,15 +590,15 @@ If the abbreviated clause starts with `|`, the corresponding `|` in the previous
 In the following examples, part of the first clause is implicitly copied and prepended to the second clause:
 
 ```
-| f :=
-{n | n∈Int | n=0 -> 0,
-           | n>0 -> 1}
+| `f =
+{`n | n∈Int | n=0 -> 0,
+            | n>0 -> 1}
 ```
 
 ```
-| f :=
-{s∈Str -> t∈Str -> s ++ "." | t = "",
-                -> s ++ t   | t ≠ ""}
+| `f =
+{`s∈Str -> `t∈Str -> s ++ "." | t = "",
+                  -> s ++ t   | t ≠ ""}
 ```
 
 For efficiency, the compiler may not actually copy part of the previous clause, but rather generate code that is shared by both the abbreviated clause and the previous clause.
@@ -616,7 +607,7 @@ For efficiency, the compiler may not actually copy part of the previous clause, 
 
 _Comparison operators_ are non-associative operators that produce boolean values.
 
-The predefined comparison operators are  `= ≠ := ;= < > ≤ ≥ ⊂ ⊃ ∈ ∉`, or their ASCII equivalents `= != := ;= < > <= >= << >> @ !@`.
+The predefined comparison operators are  `= ≠ < > ≤ ≥ ⊂ ⊃ ∈ ∉`, or their ASCII equivalents `= != < > <= >= << >> @ !@`.
 
 User-defined operators declared with `#op 10` are also considered comparison operators, and must produce boolean values.
 
@@ -655,35 +646,35 @@ Examples:
   </tr>
   <tr>
     <td><code>{∈Int}</code></td>
-    <td><code>{x | x∈Int}</code></td>
+    <td><code>{`x | x∈Int}</code></td>
   </tr>
   <tr>
     <td><code>{_∈Int}</code></td>
-    <td><code>{x | x∈Int}</code></td>
+    <td><code>{`x | x∈Int}</code></td>
   </tr>
   <tr>
-    <td><code>{n∈Int -> inc n}</code></td>
-    <td><code>{n | n∈Int -> inc n}</code></td>
+    <td><code>{`n∈Int -> inc n}</code></td>
+    <td><code>{`n | n∈Int -> inc n}</code></td>
   </tr>
   <tr>
-    <td><code>{n∈Int | n≥0}</code></td>
-    <td><code>{n | n∈Int | n≥0}</code></td>
+    <td><code>{`n∈Int | n≥0}</code></td>
+    <td><code>{`n | n∈Int | n≥0}</code></td>
   </tr>
   <tr>
-    <td><code>{x -> x∈S}</code></td>
-    <td><code>{x -> x | x∈S}</code></td>
+    <td><code>{x -> `x∈S}</code></td>
+    <td><code>{x -> `x | x∈S}</code></td>
   </tr>
   <tr>
-    <td><code>{x>0 -> -x}</code></td>
-    <td><code>{x | x>0 -> -x}</code></td>
+    <td><code>{`x>0 -> -x}</code></td>
+    <td><code>{`x | x>0 -> -x}</code></td>
   </tr>
   <tr>
-    <td><code>[a∈Str, b∈Str]</code></td>
-    <td><code>[a | a∈Str, b | b∈Str]</code></td>
+    <td><code>[`a∈Str, `b∈Str]</code></td>
+    <td><code>[`a | a∈Str, `b | b∈Str]</code></td>
   </tr>
   <tr>
     <td><code>(∈Str |)</code></td>
-    <td><code>(x | x∈Str |)</code></td>
+    <td><code>(`x | x∈Str |)</code></td>
   </tr>
 </table>
 

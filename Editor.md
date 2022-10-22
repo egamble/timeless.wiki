@@ -2,7 +2,7 @@
 
 A list of some useful features of a Timeless editor, such as a Timeless mode for Emacs.
 
-- Accidental use of a bound name, when a free name is intended, can be avoided if free names are colored differently from bound names.
+- Free names could be colored differently from bound names.
 
 - A fixed-width ligature font such as https://github.com/tonsky/FiraCode would be useful, so that the arrows `->`, `-->`, `=>` and `~>` appear as single glyphs.
 
