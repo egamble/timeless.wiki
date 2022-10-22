@@ -446,9 +446,9 @@ If `x∈{}` is asserted, then `x` has no values.
 
 ### Order of multiple values
 
-The values of an expression are theoretically unordered, but in practice, when multiple values are produced individually they are produced in a deterministic order. For example, the three values of `{s++_ -> s} "ab"` will always be produced in the order `""`, `"a"`, `"ab"`.
+The values of an expression are theoretically unordered, but in practice, when multiple values are produced individually they are produced in a deterministic order. For example, the three values of ``{`s++_ -> s} "ab"`` will always be produced in the order `""`, `"a"`, `"ab"`.
 
-If an outer expression produces multiple values for each value of an inner expression, all the outer values for each inner value are produced before the outer values for the next inner value. E.g., if `x∈{"ab","cd"}`, then the values of `{s++_ -> s} x` will be produced in the order `""`, `"a"`, `"ab"`, `""`, `"c"`, `"cd"`. Note that `""` is produced twice, despite the values theoretically forming a set. In many cases it would be inefficient or prohibitively difficult to avoid producing duplicate values.
+If an outer expression produces multiple values for each value of an inner expression, all the outer values for each inner value are produced before the outer values for the next inner value. E.g., if `x∈{"ab","cd"}`, then the values of ``{`s++_ -> s} x`` will be produced in the order `""`, `"a"`, `"ab"`, `""`, `"c"`, `"cd"`. Note that `""` is produced twice, despite the values theoretically forming a set. In many cases it would be inefficient or prohibitively difficult to avoid producing duplicate values.
 
 ## Bindings
 
@@ -464,9 +464,9 @@ The group of free names in the current context is bound to every combination of 
 
 ### Marking a name as free
 
-To be considered free in the current context, one of the occurences of the name must be marked as free by preceding the name with a backquote, `` ` ``. It is an error to mark multiple occurences of the same name in the same context with a backquote. It is an error for a name to appear in the current context that is not marked as free somewhere in the current context and is not bound in an outer context and is not predefined.
+To be considered free in the current context, one of the occurences of the name must be marked as free by preceding the name with a backquote, `` ` ``. It is an error to mark multiple occurences of the same name in the same context with a backquote. It is an error for a name to appear in the current context that is not marked as free in either the current context or an outer context, or is predefined.
 
-The occurence of a name that is marked as free should be where the name is primarily defined, because the interpreter will assume that occurence is the starting point for defining the name.
+The occurence of a name that is marked as free should be where the name is most generally defined, because the interpreter will assume that occurence is the starting point for defining the name. An example is ``{`x | x∈Int}``, where in this case it is the first occurence of `x` that should be marked as free.
 
 An operator treated as a [prefix function](#using-operators-as-prefix-functions) by surrounding the operator with parentheses can be marked as free by preceding the left parenthesis with a backquote, e.g. `` `(+) ``.
 
