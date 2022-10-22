@@ -211,7 +211,7 @@ The operator `;;` creates a set of tags from an existing set.
 #opr 16 ;;
 
 | `(;;) =
-{`type ∈Sym -> `S∈Set -> {type;s | `s∈S}}
+{`type ∈Sym -> `S∈Set -> {type;`s | s∈S}}
 ```
 
 ## Prefix functions
