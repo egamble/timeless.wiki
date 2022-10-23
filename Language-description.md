@@ -464,7 +464,7 @@ The group of free names in the current context is bound to every combination of 
 
 To be considered free in the current context, at least one of the occurences of the name must be marked as free by preceding the name with a backquote `` ` ``. It is not an error to mark multiple occurences of the same name in the same context as free, but for clarity it is probably better to mark only one occurence.
 
-Also for clarity it is often best to mark only the left-most occurence of a name in the context, as the left-most parts can be abbreviated in subsequent clauses so that the name would be marked only once for multiple clauses. Nonetheless, there are situations where marking a different occurence than the left-most would more intuitive.
+Also for clarity it is often best to mark only the left-most occurence of a name in the context, as the left-most parts can be abbreviated in subsequent clauses so that the name would be marked only once for multiple clauses. Nonetheless, there are situations where marking a different occurence than the left-most would be more intuitive.
 
 It is an error for a name to appear in the current context that is not marked as free in either the current context or an outer context, or is predefined.
 
