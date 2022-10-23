@@ -264,7 +264,7 @@ Some applications of `Dm` and `Im` to objects with complicated definitions won't
 `flip` is predefined, but could have been defined as:
 
 ```
-| `flip = {`f -> {`a -> `b -> f b a}}
+|`flip = {`f -> {`a -> `b -> f b a}}
 ```
 
 # ASCII and non-ASCII equivalents

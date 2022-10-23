@@ -270,7 +270,7 @@ The predefined _prefix functions_, i.e. functions that are not defined as operat
 
 Functions have only one argument. Higher arity functions are represented by functions returning functions (i.e. currying). A curried function is often referred to as a higher arity function, but this is only a shorthand way of saying the function is curried.
 
-Functions in Timeless may be multivalued, i.e. a function may map an object in its domain to more than one object in its image. An example of a multivalued function is: `{ s ++ _ -> s}`.
+Functions in Timeless may be multivalued, i.e. a function may map an object in its domain to more than one object in its image. An example of a multivalued function is: ``{`s ++ _ -> s}``.
 
 The domain and image sets of a function are unions of the domain and image sets of its constituate arrows. The domain and image sets of the empty set are the empty set.
 
@@ -462,9 +462,11 @@ The group of free names in the current context is bound to every combination of 
 
 ### Marking a name as free
 
-To be considered free in the current context, one of the occurences of the name must be marked as free by preceding the name with a backquote `` ` ``. It is an error to mark multiple occurences of the same name in the same context with a backquote. It is an error for a name to appear in the current context that is not marked as free in either the current context or an outer context, or is predefined.
+To be considered free in the current context, at least one of the occurences of the name must be marked as free by preceding the name with a backquote `` ` ``. It is not an error to mark multiple occurences of the same name in the same context as free, but for clarity it is probably better to mark only one occurence.
 
-The occurence of a name that is marked as free should be where the name is most generally defined, because the interpreter will assume that occurence is the starting point for defining the name. An example is ``{`x | x∈Int}``, where in this case it is the first occurence of `x` that should be marked as free.
+Also for clarity it is often best to mark only the left-most occurence of a name in the context, as the left-most parts can be abbreviated in subsequent clauses so that the name would be marked only once for multiple clauses. Nonetheless, there are situations where marking a different occurence than the left-most would more intuitive.
+
+It is an error for a name to appear in the current context that is not marked as free in either the current context or an outer context, or is predefined.
 
 An operator treated as a [prefix function](#using-operators-as-prefix-functions) by surrounding the operator with parentheses can be marked as free by preceding the left parenthesis with a backquote, e.g. `` `(+) ``.
 
@@ -631,7 +633,7 @@ An embedded assertion of the form `E1 <op> E2` is evaluated as if it were `(E1 |
 Embedded assertions are just syntactic sugar, because an embedded assertion can always be written as its expansion instead.
 
 Examples of comparison operations that are not embedded assertions:
-* The equality operation in `a | a = b` is not an _embedded_ assertion. (But it is an assertion).
+* The equality operation in `` `a | a = b`` is not an _embedded_ assertion. (But it is an assertion).
 * In `(a ∈ S) | foo a`, `(a ∈ S)` is a boolean-valued expression, not an embedded assertion.
 * In `(∈ S) | foo a`, `(∈ S)` is a right section, not an embedded assertion.
 
@@ -659,8 +661,8 @@ Examples:
     <td><code>{`n | n∈Int | n≥0}</code></td>
   </tr>
   <tr>
-    <td><code>{x -> `x∈S}</code></td>
-    <td><code>{x -> `x | x∈S}</code></td>
+    <td><code>{`x -> x∈S}</code></td>
+    <td><code>{`x -> x | x∈S}</code></td>
   </tr>
   <tr>
     <td><code>{`x>0 -> -x}</code></td>
