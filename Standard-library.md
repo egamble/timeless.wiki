@@ -98,7 +98,7 @@ Boolean operations apply only to booleans, otherwise have no values.
  false -> true  -> false,
  false -> false -> false,
  false -> null  -> false,
- null  -> false -> false
+ null  -> false -> false,
 }
 ```
 
@@ -109,7 +109,7 @@ Boolean operations apply only to booleans, otherwise have no values.
  false -> true  -> true,
  false -> false -> false,
  true  -> null  -> true,
- null  -> true  -> true
+ null  -> true  -> true,
 }
 ```
 
@@ -128,7 +128,7 @@ This definition of `∨` allows `x ⊂ T ∨ x = 0`, when `x = 0`, to be true ra
  false -> true  -> true,
  false -> false -> true,
  false -> null  -> true,
- null  -> true  -> true
+ null  -> true  -> true,
 }
 ```
 
@@ -149,7 +149,7 @@ These definitions of `∧`, `∨` and `-->` are consistent with each other by De
 {true -> then -> else -> then,
  true -> then -> null -> then,
  false -> then -> else -> else,
- false -> null -> else -> else
+ false -> null -> else -> else,
 }
 ```
 
