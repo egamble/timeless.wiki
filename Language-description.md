@@ -466,7 +466,7 @@ To be considered free in the current context, at least one of the occurences of 
 
 Also for clarity it is often best to mark only the left-most occurence of a name in the context, as the left-most parts can be abbreviated in subsequent clauses so that the name would be marked only once for multiple clauses. Nonetheless, there are situations where marking a different occurence than the left-most would be more intuitive.
 
-It is an error for a name to appear in the current context that is not marked as free in either the current context or an outer context, or is predefined.
+It is an error for a name to appear in the current context that is not marked as free in either the current context or an outer context, and is not predefined.
 
 An operator treated as a [prefix function](#using-operators-as-prefix-functions) by surrounding the operator with parentheses can be marked as free by preceding the left parenthesis with a backquote, e.g. `` `(+) ``.
 
