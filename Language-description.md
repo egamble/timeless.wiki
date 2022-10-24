@@ -456,13 +456,15 @@ A _binding context_ is either the top level expression or a clause within a set 
 
 A _free name_ of the current context is a name that appears in the current context (not only in an inner context) that is [marked as free](#marking-a-name-as-free) in the current context. A _bound name_ of the current context is a name that appears in an outer context and is not marked as free in the current context.
 
+Names in the top level context are considered to be free names without needing to be marked as such.
+
 [Predefined names](Predefined-names) are considered to appear in some outer context and are thus bound names in the current context, unless [marked as free](#marking-a-name-as-free) in the current context.
 
 The group of free names in the current context is bound to every combination of values (for each free name) such that the current context's expression has one or more values. If there is no combination of values for the free names that makes the current context's expression have a value, the expression has no values.
 
 ### Marking a name as free
 
-To be considered free in the current context, at least one of the occurences of the name must be marked as free by preceding the name with a backquote `` ` ``. It is not an error to mark multiple occurences of the same name in the same context as free, but for clarity it is probably better to mark only one occurence.
+To be considered free in any context other than the top level context, at least one of the occurences of the name must be marked as free by preceding the name with a backquote `` ` ``. It is not an error to mark multiple occurences of the same name in the same context as free, but for clarity it is probably better to mark only one occurence.
 
 Also for clarity it is often best to mark only the left-most occurence of a name in the context, as the left-most parts can be abbreviated in subsequent clauses so that the name would be marked only once for multiple clauses. Nonetheless, there are situations where marking a different occurence than the left-most would be more intuitive.
 

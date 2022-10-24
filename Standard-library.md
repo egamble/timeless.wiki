@@ -31,9 +31,9 @@ These are useful definitions of sets and functions that are collected into a sta
 ### Sets of integers
 
 ```
-|`Nat    = {`n∈Int | n>=0}
-|`PosInt = {`n∈Int | n>0}
-|`NegInt = {`n∈Int | n<0}
+| Nat    = {`n∈Int | n>=0}
+| PosInt = {`n∈Int | n>0}
+| NegInt = {`n∈Int | n<0}
 ```
 
 ### Sets of sets
@@ -46,17 +46,17 @@ These are useful definitions of sets and functions that are collected into a sta
 Some equivalent definitions of `SetOf`:
 
 ```
-|`SetOf =
-{`S∈Set -> {⊂ S}}
+| SetOf =
+{ S∈Set -> {⊂ S}}
 
-|`SetOf = Set=>Set ∩
+| SetOf = Set=>Set ∩
 {`S -> {⊂ S}}
 ```
 
 Normally a domain failure in an inner context is not propagated to an outer context, but this definition of `SetOf` propagates to the outer context a domain failure of the `⊂` operation in the inner context, via inequality with the empty set:
 
 ```
-|`SetOf =
+| SetOf =
 {`S -> {⊂ S} ≠ {}}
 ```
 
@@ -67,15 +67,15 @@ Normally a domain failure in an inner context is not propagated to an outer cont
 Some equivalent definitions of `SeqOf`:
 
 ```
-|`SeqOf = {`S∈Set -> {`s ∈ Seq | Im s ⊂ S}}
+| SeqOf = {`S∈Set -> {`s ∈ Seq | Im s ⊂ S}}
 
-|`SeqOf = {`S∈Set -> {∈ Seq ∩ Int=>S}}
+| SeqOf = {`S∈Set -> {∈ Seq ∩ Int=>S}}
 ```
 
 Normally a domain failure in an inner context is not propagated to an outer context, but this definition of `SeqOf` propagates to the outer context a domain failure of the `=>` operation in the inner context, via inequality with the empty set:
 
 ```
-|`SeqOf = {`S -> {∈ Seq ∩ Int=>S} ≠ {}}
+| SeqOf = {`S -> {∈ Seq ∩ Int=>S} ≠ {}}
 ```
 
 ## Operators
@@ -92,7 +92,7 @@ Boolean operations apply only to booleans, otherwise have no values.
 #opl 6 ∧ &&
 #opl 5 ∨ ||
 
-|`(∧) = `(&&) =
+| (∧) = (&&) =
 {true  -> true  -> true,
  true  -> false -> false,
  false -> true  -> false,
@@ -103,7 +103,7 @@ Boolean operations apply only to booleans, otherwise have no values.
 ```
 
 ```
-|`(∨) = `(||) =
+| (∨) = (||) =
 {true  -> true  -> true,
  true  -> false -> true,
  false -> true  -> true,
@@ -122,7 +122,7 @@ This definition of `∨` allows `x ⊂ T ∨ x = 0`, when `x = 0`, to be true ra
 ```
 #opr 4 --> ⟶
 
-|`(-->) = `(⟶) =
+| (-->) = (⟶) =
 {true  -> true  -> true,
  true  -> false -> false,
  false -> true  -> true,
@@ -145,7 +145,7 @@ These definitions of `∧`, `∨` and `-->` are consistent with each other by De
 ```
 #op 3 ?
 
-|`(?) =
+| (?) =
 {true -> then -> else -> then,
  true -> then -> null -> then,
  false -> then -> else -> else,
@@ -166,7 +166,7 @@ One way to express the image of a set `S` under a function `f` is `Im(f ∩ S=>A
 ```
 #opl 13 => ⇒
 
-|`(=>) = `(⇒) =
+| (=>) = (⇒) =
 {`S∈Set -> `T∈Set -> {∈S -> ∈T}}
 ```
 
@@ -177,7 +177,7 @@ One way to express the image of a set `S` under a function `f` is `Im(f ∩ S=>A
 ```
 #opl 14 \
 
-|`(\) = Set=>Set=>Set ∩
+| (\) = Set=>Set=>Set ∩
 {`A -> `B -> {`x∈A | x∉B}}
 ```
 
@@ -190,7 +190,7 @@ One way to express the image of a set `S` under a function `f` is `Im(f ∩ S=>A
 ```
 #opr 19 ∘ .
 
-|`(∘) = `(.) = {`f -> `g -> `x -> f (g x)}
+| (∘) = `(.) = {`f -> `g -> `x -> f (g x)}
 ```
 
 ### Application operator
@@ -200,7 +200,7 @@ One way to express the image of a set `S` under a function `f` is `Im(f ∩ S=>A
 ```
 #opr 2 $
 
-|`($) = {`f -> `x -> f x}
+| ($) = {`f -> `x -> f x}
 ```
 
 ### Sets of tags
@@ -210,7 +210,7 @@ The operator `;;` creates a set of tags from an existing set.
 ```
 #opr 16 ;;
 
-|`(;;) =
+| (;;) =
 {`type ∈Sym -> `S∈Set -> {type;`s | s∈S}}
 ```
 
@@ -222,62 +222,62 @@ The operator `;;` creates a set of tags from an existing set.
 
 ```
 #name ¬ !
-|`! = `¬ = {true -> false, false -> true}
+| ! = ¬ = {true -> false, false -> true}
 ```
 
 ### Conditional
 
 ```
-|`if = (?)
+| if = (?)
 ```
 
 ### Identity
 
 ```
-|`id = {`x -> x}
+| id = {`x -> x}
 ```
 
 ### Constant function
 
 ```
-|`const = {`x -> {_ -> x}}
+| const = {`x -> {_ -> x}}
 ```
 
 ### Increment and decrement
 
 ```
-|`inc = {`x -> x+1}
-|`dec = {`x -> x-1}
+| inc = {`x -> x+1}
+| dec = {`x -> x-1}
 ```
 
 ### Sequence extraction
 
 ```
-|`first = {`x:_ -> x}
+| first = {`x:_ -> x}
 ```
 
 ```
-|`rest = {_:`xs -> xs}
+| rest = {_:`xs -> xs}
 ```
 
 Three equivalent definitions of `second`:
 
 ```
-|`second = {_:`x:_ -> x}
+| second = {_:`x:_ -> x}
 ```
 
 ```
-|`second = {`s -> first(rest s) | len s≥2}
+| second = {`s -> first(rest s) | len s≥2}
 ```
 
 The `| len s≥2` can be omitted, because `first(rest s)` will return no values if the length of `s` is zero or one:
 
 ```
-|`second = {`s->first(rest s)}
+| second = {`s->first(rest s)}
 ```
 
 ```
-|`take = Nat=>Seq=>Seq ∩
+| take = Nat=>Seq=>Seq ∩
 {0  -> _      -> [],
  `n -> `x:`xs -> x: take(dec n)xs
 }
@@ -288,42 +288,42 @@ The `| len s≥2` can be omitted, because `first(rest s)` will return no values 
 `map` applies a generalized function to each element of a sequence to form another sequence.
 
 ```
-|`map = Any=>Seq=>Seq ∩
+| map = Any=>Seq=>Seq ∩
 {_  -> []     -> [],
  `f -> `x:`xs -> f x : map f xs
 }
 ```
 
 ```
-|`filter = Set=>Seq=>Seq ∩
+| filter = Set=>Seq=>Seq ∩
 {_  -> []     -> [],
  `S -> `x:`xs -> x∈S ? x:r $ r |`r=filter S xs
 }
 ```
 
 ```
-| `remove = Set=>Seq=>Seq ∩
+| remove = Set=>Seq=>Seq ∩
 {_  -> []     -> [],
  `S -> `x:`xs -> x∈S ? r $ x:r |`r=remove S xs
 }
 ```
 
 ```
-|`reduce = `foldl = SetOf(Any=>Any=>Any)=>Any=>Seq=>Any ∩
+| reduce = foldl = SetOf(Any=>Any=>Any)=>Any=>Seq=>Any ∩
 {_  -> `z -> []     -> z,
  `f -> `z -> `x:`xs -> foldl f (f z x) xs
 }
 ```
 
 ```
-|`foldr = SetOf(Any=>Any=>Any)=>Any=>Seq=>Any ∩
+| foldr = SetOf(Any=>Any=>Any)=>Any=>Seq=>Any ∩
 {_  -> `z -> []     -> z,
  `f -> `z -> `x:`xs -> f x (foldr f z xs)
 }
 ```
 
 ```
-|`mapcat = SetOf(Any=>Seq)=>Seq=>Seq ∩
+| mapcat = SetOf(Any=>Seq)=>Seq=>Seq ∩
 {`f -> `s -> reduce(++) [] (map f s)}
 ```
 
@@ -334,7 +334,7 @@ Several definitions of `zip` are given, illustrating various approaches to [type
 The first two definitions use simple type assertions that cover all cases.
 
 ```
-|`zip =
+| zip =
 {`a∈Seq -> `b∈Seq
   -> [] | a=[] ∨ b=[],
   -> [x,y]: zip xs ys
@@ -344,7 +344,7 @@ The first two definitions use simple type assertions that cover all cases.
 ```
 
 ```
-|`zip = Seq=>Seq=>Seq ∩
+| zip = Seq=>Seq=>Seq ∩
 {[]     -> _      -> [],
  _      -> []     -> [],
  `x:`xs -> `y:`ys -> [x,y]: zip xs ys
@@ -354,7 +354,7 @@ The first two definitions use simple type assertions that cover all cases.
 The next definition is an example of declaring a type only for the cases that aren't implicitly typed, where the function has an overall non-dependent type.
 
 ```
-|`zip =
+| zip =
 {[]     -> ∈Seq   -> [],
  ∈Seq   -> []     -> [],
  `x:`xs -> `y:`ys -> [x,y]: zip xs ys
@@ -364,7 +364,7 @@ The next definition is an example of declaring a type only for the cases that ar
 The last definition has no explicit type assertions, thereby allowing one argument to be a non-sequence when the other argument is `[]`, which means the function has a dependent type.
 
 ```
-|`zip =
+| zip =
 {[]   -> _    -> [],
  _    -> []   -> [],
  `x:`xs -> `y:`ys -> [x,y]: zip xs ys
@@ -380,10 +380,10 @@ A simple way to coerce a set `S` into a function is to intersect `S` with `Arr` 
 `toArr` coerces an object to multivalued arrows. `toFn` coerces an object to a function by wrapping the arrows generated by `toArr` in a set.
 
 ```
-|`toFn =
+| toFn =
 {`x -> toArr x}
 
-|`toArr =
+| toArr =
 {`a∈Arr -> a,
  _;`x   -> toArr x,
  `S∈Set -> toArr x |`x ∈ S
@@ -393,7 +393,7 @@ A simple way to coerce a set `S` into a function is to intersect `S` with `Arr` 
 ### Tag accessors
 
 ```
-|`tagType = {`t;_ -> t} 
+| tagType = {`t;_ -> t} 
 
-|`tagValue = {_;`v -> v} 
+| tagValue = {_;`v -> v} 
 ```
