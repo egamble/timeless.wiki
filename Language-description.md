@@ -502,9 +502,11 @@ Expressions in the following list are called _destructuring expressions_. The in
 * `:`, `++`, `->`, `;`, `+`, `-`, `*`, and `/` operations on destructuring expressions
 * sequence literals of destructuring expressions
 * function literals composed of arrow operations whose left sides are atomic literals and right sides are destructuring expressions
-* function literals can include a clause that is just `_`
+* function literals can include a clause that is just `_ -> _` to allow destructuring values from only a subset of a function's keys
 * unary `-` whose argument is a destructuring expression
 * any expression that contains no free names
+
+_Atomic literals_ are literal numbers, symbols, booleans or strings.
 
 A `++` destructuring operation can have multiple values.
 
