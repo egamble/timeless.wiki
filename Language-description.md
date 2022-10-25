@@ -592,13 +592,13 @@ If the abbreviated clause starts with `|`, the corresponding `|` in the previous
 In the following examples, part of the first clause is implicitly copied and prepended to the second clause:
 
 ```
-| `f =
+| f =
 {`n | n∈Int | n=0 -> 0,
             | n>0 -> 1}
 ```
 
 ```
-| `f =
+| f =
 {`s∈Str -> `t∈Str -> s ++ "." | t = "",
                   -> s ++ t   | t ≠ ""}
 ```
