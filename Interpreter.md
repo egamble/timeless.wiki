@@ -14,11 +14,15 @@ A TLS expression is one of:
 - a Clojure list, representing application, or
 - a Clojure vector of the form <code>[ &lt;<i>keyword</i>&gt; <i>[</i>&lt;<i>metadata</i>&gt;<i>]</i> &lt;<i>expr</i>&gt;* ]</code>.
 
-<code>&lt;<i>keyword</i>&gt;</code> is one of: `:include`, `:bind`, `:name`, `:vals`, `:vals*`, `:in`, `:set`, `:set*`, `:seq`, `:seq*`, `:missing`, `:range`, `:apply`, `:num`, `:str`, `:neg`, `:and`, `:union`, `:inter`, `:setof`, `:seqof`. `:quote` and `:unquote`.
+<code>&lt;<i>keyword</i>&gt;</code> is one of: `:include`, `:bind-top`, `:bind`, `:name`, `:vals`, `:vals*`, `:in`, `:set`, `:set*`, `:seq`, `:seq*`, `:missing`, `:range`, `:apply`, `:num`, `:str`, `:neg`, `:and`, `:union`, `:inter`, `:setof`, `:seqof`. `:quote` and `:unquote`.
 
 <code>&lt;<i>metadata</i>&gt;</code> is an optional Clojure map of the form <code>{:l &lt;<i>line number</i>&gt; :c &lt;<i>column number</i>&gt; }</code>, containing the line and column numbers of the place in the original source file corresponding to the TLS expression, for use in debugging and runtime error reporting.
 
 In the descriptions of TLS expressions below, the optional metadata argument is omitted for brevity.
+
+### TLS file
+
+A TLS file consists of `:include` expressions, `:bind-top` expressions, and boolean-valued expressions called _top-level assertions_.
 
 ### Included files
 
@@ -34,11 +38,13 @@ TLS makes no distinction between Timeless operators and prefix functions. A pred
 
 ### Binding context
 
+A `:bind-top` expression has the form <code>[:bind-top &lt;<i>name</i>&gt;+]</code>, where each <code>&lt;<i>name</i>&gt;</code> has the syntax of a literal Clojure string. A TLS file may contain multiple `:bind-top` expressions. The collection of names in all the `:bind-top` expressions, including those in included files, constitute the top-level binding context. The top-level names have all the combinations of values that make every top-level assertion true.
+
 A `:bind` expression has the form <code>[:bind [&lt;<i>name</i>&gt;+] &lt;<i>expr</i>&gt;]</code>, where each <code>&lt;<i>name</i>&gt;</code> has the syntax of a literal Clojure string. A `:bind` expression has all the values of its `expr` argument, given that the names listed after the `:bind` keyword are bound to every combination of values that gives the `expr` argument a value.
 
-Any name that appears in a TLS expression that is not listed in a surrounding `:bind` expression is assumed to be a top-level name. The top-level names have all the combinations of values that make every top-level assertion true.
+Every name that appears in a TLS expression must either be listed in a surrounding `:bind` expression, or in a `:bind-top` expression in the current file or an included file, or be predefined.
 
-Unlike Timeless, TLS names can shadow names from an outer context.
+Unlike Timeless, TLS names can shadow names from an outer context. Predefined names may not be shadowed.
 
 ### Name
 
