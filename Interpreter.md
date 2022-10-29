@@ -38,7 +38,7 @@ TLS makes no distinction between Timeless operators and prefix functions. A pred
 
 ### Binding context
 
-A `:bind-top` expression has the form <code>[:bind-top &lt;<i>name</i>&gt;+]</code>, where each <code>&lt;<i>name</i>&gt;</code> has the syntax of a literal Clojure string. A TLS file may contain multiple `:bind-top` expressions. The collection of names in all the `:bind-top` expressions, including those in included files, constitute the top-level binding context. The top-level names have all the combinations of values that make every top-level assertion true.
+A `:bind-top` expression has the form <code>[:bind-top &lt;<i>name</i>&gt;+]</code>, where each <code>&lt;<i>name</i>&gt;</code> has the syntax of a literal Clojure string. A TLS file may contain multiple `:bind-top` expressions. The collection of names in all the `:bind-top` expressions, including those in included files, constitutes the top-level binding context. The top-level names have all the combinations of values that make every top-level assertion true.
 
 A `:bind` expression has the form <code>[:bind [&lt;<i>name</i>&gt;+] &lt;<i>expr</i>&gt;]</code>, where each <code>&lt;<i>name</i>&gt;</code> has the syntax of a literal Clojure string. A `:bind` expression has all the values of its `expr` argument, given that the names listed after the `:bind` keyword are bound to every combination of values that gives the `expr` argument a value.
 
