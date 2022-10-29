@@ -454,11 +454,11 @@ The top level of a program is considered to be a single expression, which is com
 
 A _binding context_ is either the top level expression or a clause within a set literal, both of which consist of a single expression. When discussing a given binding context, i.e. the _current context_, the term _inner context_ means a binding context (a clause of a set literal) within the current context, and the term _outer context_ means a binding context surrounding the current context.
 
-A _free name_ of the current context is a name that appears in the current context (not only in an inner context) that is [marked as free](#marking-a-name-as-free) in the current context. A _bound name_ of the current context is a name that appears in an outer context and is not overriden (i.e. marked as free) in the current context.
+A _free name_ of the current context is a name that appears in the current context (not only in an inner context) that is [marked as free](#marking-a-name-as-free) in the current context. A _bound name_ of the current context is either predefined name or a name that appears in an outer context and is not overriden (i.e. marked as free) in the current context.
 
 [Predefined names](Predefined-names) are considered to be bound names in the current context. Predefined names may not be overridden (i.e. marked as free) in any context.
 
-Names in the top level context are considered to be free without needing to be marked as such, and in fact may not be so marked, to avoid confusion.
+Names in the top level context are considered to be free without needing to be marked as free, and in fact may not be so marked, to avoid confusion.
 
 The group of free names in the current context is bound to every combination of values (for each free name) such that the current context's expression has one or more values. If there is no combination of values for the free names that makes the current context's expression have a value, the expression has no values.
 
