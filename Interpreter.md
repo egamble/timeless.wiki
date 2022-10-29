@@ -20,7 +20,7 @@ A TLS expression is one of:
 
 In the descriptions of TLS expressions below, the optional metadata argument is omitted for brevity.
 
-### TLS file
+### TLS files
 
 A TLS file consists of `:include` expressions, `:bind-top` expressions, and boolean-valued expressions called _top-level assertions_.
 
