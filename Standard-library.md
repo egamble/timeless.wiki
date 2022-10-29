@@ -1,31 +1,5 @@
 These are useful definitions of sets and functions that are collected into a standard library file.
 
-## Table of Contents
-
-* [Sets and set-producing functions](#sets-and-set-producing-functions)
-  * [Sets of integers](#sets-of-integers)
-  * [Sets of sets](#sets-of-sets)
-  * [Sets of sequences](#sets-of-sequences)
-* [Operators](#operators)
-  * [Boolean operators](#boolean-operators)
-  * [Ternary conditional](#ternary-conditional)
-  * [Restriction operator](#restriction-operator)
-  * [Set difference](#set-difference)
-  * [Function composition](#function-composition)
-  * [Application operator](#application-operator)
-  * [Sets of tags](#sets-of-tags)
-* [Prefix functions](#prefix-functions)
-  * [Boolean negation](#boolean-negation)
-  * [Conditional](#conditional)
-  * [Identity](#identity)
-  * [Constant function](#constant-function)
-  * [Increment and decrement](#increment-and-decrement)
-  * [Sequence extraction](#sequence-extraction)
-  * [Higher order sequence functions](#higher-order-sequence-functions)
-  * [Zip](#zip)
-  * [Coerce to function](#coerce-to-function)
-  * [Tag accessors](#tag-accessors)
-
 ## Sets and set-producing functions
 
 ### Sets of integers

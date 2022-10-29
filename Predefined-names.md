@@ -1,28 +1,3 @@
-# Table of contents
-
-* [Table of contents](#table-of-contents)
-* [Predefined names](#predefined-names)
-  * [Predefined sets](#predefined-sets)
-  * [Predefined operators](#predefined-operators)
-    * [Precedence and associativity](#precedence-and-associativity)
-    * [Guard operator](#guard-operator)
-    * [Cons operator](#cons-operator)
-    * [Concatenation operator](#concatenation-operator)
-    * [Union and intersection operators](#union-and-intersection-operators)
-      * [Function restriction](#function-restriction)
-      * [Function expansion](#function-expansion)
-    * [Arrow operator](#arrow-operator)
-    * [Tag operator](#tag-operator)
-    * [Comparison operators](#comparison-operators)
-      * [Equality operator](#equality-operator)
-      * [Set comparison](#set-comparison)
-  * [Predefined prefix functions](#predefined-prefix-functions)
-    * [Numeric negation](#numeric-negation)
-    * [Domain and image sets](#domain-and-image-sets)
-    * [Cardinality](#cardinality)
-    * [Flip](#flip)
-* [ASCII and non-ASCII equivalents](#ascii-and-non-ascii-equivalents)
-
 # Predefined names
 
 Predefined names are built in to the Timeless language, i.e. they are not themselves written in Timeless. Some names are predefined for efficiency and some because they can't be defined as Timeless code.
