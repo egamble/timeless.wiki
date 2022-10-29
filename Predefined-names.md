@@ -1,5 +1,3 @@
-# Predefined names
-
 Predefined names are built in to the Timeless language, i.e. they are not themselves written in Timeless. Some names are predefined for efficiency and some because they can't be defined as Timeless code.
 
 Some predefined functions and operators in Timeless have both [ASCII and non-ASCII names](#ascii-and-non-ascii-equivalents).
