@@ -22,7 +22,7 @@ In the descriptions of TLS expressions below, the optional metadata argument is 
 
 ### TLS files
 
-A TLS file consists of `:include` expressions, `:bind-top` expressions, and boolean-valued expressions called _top-level assertions_.
+TLS files consist of `:include` expressions, `:bind-top` expressions, and boolean-valued expressions called _top-level assertions_.
 
 ### Included files
 
