@@ -551,6 +551,8 @@ In the following examples, parts of the first clause are implicitly copied into 
 
 For efficiency, the compiler may not actually copy part of the previous clause, but rather generate code that is shared by both the abbreviated clause and the previous clause.
 
+An earlier version of this language description defined abbreviated clauses as omitting all `->` and `|` operators up to the operator just to the left of the first non-missing expression. This proved to be overly dependent on strict indentation rules in order for users to quickly comprehend which part of the preceding clause was being copied.
+
 ## Comparison operators
 
 _Comparison operators_ are non-associative operators that produce boolean values.
