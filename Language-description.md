@@ -535,7 +535,7 @@ The subclause immediately to the right of the right-most missing subclause, or t
 
 If there are brackets of any type, i.e. `()[]{}`, surrounding `->` or `|` operations in a clause, the abbreviation rules described above do not apply within the brackets.
 
-In the following examples, parts of the first clause are implicitly copied into the correspond missing parts of the second clause:
+In the following examples, parts of the first clause are implicitly copied into the corresponding missing parts of the second clause:
 
 ```
 | f =
