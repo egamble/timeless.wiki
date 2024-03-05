@@ -332,7 +332,7 @@ There is no literal syntax for individual characters that are not in strings, pa
 
 ### Formatted string literals
 
-Within a string literal delimited by double quotes, pairs of braces `{ }`, each pair surrounding an expression, may be inserted. A pair of braces and the expression within the braces are not part of the string literal, but the value of the expression is substituted in the resulting string in place of the braces and the expression. The braces constitute syntactic sugar for corresponding `++` operations, thus for such a string literal to have a defined value, the expression must evaluate to a string or a character.
+Within a string literal delimited by double quotes, pairs of braces `{ }`, each pair surrounding an expression, may be inserted. A pair of braces and the expression within the braces are not part of the string literal, but the value of the expression is substituted in the resulting string in place of the braces and the expression. The braces constitute syntactic sugar for corresponding `++` operations, thus for such a string literal to have a defined value, the expressions must evaluate to strings or characters.
 
 For example, `"foo {bar} baz" = "foo" ++ bar ++ "baz"`.
 
