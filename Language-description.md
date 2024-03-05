@@ -529,11 +529,11 @@ Some examples:
 
 As coding convenience, a clause in a set literal that starts with `|` or `->` is not a right section, but rather indicates that some expressions are missing from the left side of the clause and will be implicitly copied from the previous clause. Such a clause is called an _abbreviated clause_.
 
-We can define the _subclauses_ of a clause as the expressions between `->` operators in the clause. A clause without `->` operators is composed of a single subclause. If one or more of the left-most subclauses are missing, but the `->` operators between them are still there, then those subclauses are implicitly copied from the corresponding subclauses of the previous clause. It is an error if the previous clause doesn't have enough subclauses to copy from. It is also an error if there is a missing subclause to the right of a subclause that is not missing.
+We can define the _subclauses_ of a clause as the expressions between `->` operators in the clause. (A clause without `->` operators is composed of a single subclause.) If one or more of the left-most subclauses are missing, but the `->` operators between them are still there, then those subclauses are implicitly copied from the corresponding subclauses of the previous clause. It is an error if the previous clause doesn't have enough subclauses to copy from. It is also an error if there is a missing subclause to the right of a subclause that is not missing.
 
 The subclause immediately to the right of the right-most missing subclause, or the whole clause if there is only one subclause, we'll refer to as the _active_ subclause. The active subclause is composed of one or more guard expressions separated by `|` operators. One or more of the left-most of these guard expressions may be missing, with the `|` operators still there, in which case the missing expressions are copied from the corresponding expressions within the corresponding subclause of the previous clause. It is an error if there no corresponding guard expressions in the previous clause. It is also an error if there is a missing guard expression to the right of a non-missing guard expression.
 
-If there are any type of brackets, i.e. `()[]{}`, surrounding `->` or `|` operations in a clause, the abbreviation rules described above do not apply within the brackets.
+If there are brackets of any type, i.e. `()[]{}`, surrounding `->` or `|` operations in a clause, the abbreviation rules described above do not apply within the brackets.
 
 In the following examples, parts of the first clause are implicitly copied into the correspond missing parts of the second clause:
 
@@ -545,8 +545,8 @@ In the following examples, parts of the first clause are implicitly copied into 
 
 ```
 | f =
-{`s∈Str -> `t∈Str -> c∈Alpha | "{c} {s} ."    | t = "",
-        ->        ->         | "{c} {s} {t}"  | t ≠ ""}
+{`s∈Str -> `t∈Str -> `c∈Alpha | "{c} {s} ."    | t = "",
+        ->        ->          | "{c} {s} {t}"  | t ≠ ""}
 ```
 
 For efficiency, the compiler may not actually copy part of the previous clause, but rather generate code that is shared by both the abbreviated clause and the previous clause.
