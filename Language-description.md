@@ -398,21 +398,23 @@ The top level of a program is considered to be a single expression, which is com
 
 A _binding context_ is either the top level expression or a clause within a set literal, both of which consist of a single expression. When discussing a given binding context, i.e. the _current context_, the term _inner context_ means a binding context (a clause of a set literal) within the current context, and the term _outer context_ means a binding context surrounding the current context.
 
-For a current context other than the top level, a _free name_ is a name that appears in the current context (not only in an inner context) that is [marked as free](#marking-a-name-as-free) in the current context. A _bound name_ of the current context is either a [predefined name](Predefined-names) or a name that appears in an outer context and is not overriden (i.e. marked as free) in the current context.
+For a current context other than the top level, a _free name_ is a name that appears in the current context (not only in an inner context) that is not a [predefined name](Predefined-names) and doesn't appear in an outer context, or is [marked as free](#marking-a-name-as-free) in the current context. A _bound name_ of the current context is either a [predefined name](Predefined-names) or a name that appears in an outer context and is not overridden (i.e. marked as free) in the current context.
 
-Names in the top level context other than predefined names are considered to be free without needing to be marked as free, and in fact may not be so marked, to avoid confusion.
+Names in the top level context other than predefined names are considered to be free. Such names may not be marked as free, to avoid confusion.
 
-Predefined names may not be overridden (i.e. marked as free) in any context.
+Predefined names may not be marked as free in any context.
 
 The group of free names in the current context is bound to every combination of values (for each free name) such that the current context's expression has one or more values. If there is no combination of values for the free names that makes the current context's expression have a value, the expression has no values.
 
 ### Marking a name as free
 
-To be considered free in any context other than the top level, at least one of the occurences of the name must be marked as free by preceding the name with a backquote `` ` ``. It is not an error to mark multiple occurences of the same name in the same context as free, but for clarity it is probably better to mark only one occurence.
+A name other than a predefined name, in a context other than the top level context, may be marked as free by preceding at least one of the occurences of the name with a backquote `` ` ``. It is not an error to mark multiple occurences of the same name in the same context as free, but for clarity it is probably better to mark only one occurence.
 
 Also for clarity it is often best to mark only the left-most occurence of a name in the context, as the left-most parts can be [abbreviated](#abbreviated-clauses) in subsequent clauses so that the name would be marked only once for multiple clauses. Nonetheless, there are situations where marking a different occurence than the left-most would be more intuitive.
 
-It is an error for a name to appear in the current context that is not predefined and not marked as free in either the current context or an outer context.
+A name that is already free, because it is not predefined and not used in an outer context, does not have to marked as free, but it is not an error to do so. There may be a reason to mark a name as free even when not necessary. For example, it may not be immediately obvious to someone reading the code that a particular name is free, so marking the name as free is an aid to comprehension.
+
+When a name that is not free is marked as free in the current context, the name is said to _override_ or _shadow_ the same name in an outer context. It is as if the name has been renamed in the current context. Predefined names may not be overridden.
 
 An operator treated as a [prefix function](#using-operators-as-prefix-functions) by surrounding the operator with parentheses can be marked as free by preceding the left parenthesis with a backquote, e.g. `` `(+) ``.
 
