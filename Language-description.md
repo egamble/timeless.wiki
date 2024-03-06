@@ -336,7 +336,7 @@ Within a string literal delimited by double quotes, pairs of braces `{ }`, each 
 
 For example, `"foo {bar} baz" = "foo" ++ bar ++ "baz"`.
 
-Note that a left brace character may be included in a string literal by doubling the left brace, e.g. `"foo {{bar}"` contains exactly those characters rather than being syntactic sugar for `++` operations.
+Note that a left brace character may be included in a string literal by doubling the left brace. E.g., `"foo {{bar}"` is not syntactic sugar for `++` operations, but rather contains exactly the characters in the string literal, except that the double left brace is replaced by a single left brace.
 
 # Application
 
