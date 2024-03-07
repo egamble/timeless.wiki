@@ -412,7 +412,7 @@ A name other than a predefined name, in a context other than the top level conte
 
 Also for clarity it is often best to mark only the left-most occurence of a name in the context, as the left-most parts can be [abbreviated](#abbreviated-clauses) in subsequent clauses so that the name would be marked only once for multiple clauses. Nonetheless, there may be situations where marking a different occurence than the left-most would be more intuitive.
 
-A name that is already free, because it is not predefined and not used in an outer context, does not have to marked as free, but it is not an error to do so. There may be a reason to mark a name as free even when not necessary. For example, it may not be immediately obvious to someone reading the code that a particular name is free, so marking the name as free is an aid to comprehension.
+A name that is already free, because it is not predefined and not used in an outer context, does not have to marked as free, but it is not an error to do so. There may be a reason to mark a name as free even when not necessary. For example, it may not be immediately obvious to someone reading the code that a particular name is free, so marking the name as free would be an aid to comprehension.
 
 When a name that is not free is marked as free in the current context, the name _overrides_ or _shadows_ the same name in an outer context, as if the name were changed in the current context. Predefined names may not be overridden.
 
