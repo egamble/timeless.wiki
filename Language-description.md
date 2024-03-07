@@ -414,7 +414,7 @@ Also for clarity it is often best to mark only the left-most occurence of a name
 
 A name that is already free, because it is not predefined and not used in an outer context, does not have to marked as free, but it is not an error to do so. There may be a reason to mark a name as free even when not necessary. For example, it may not be immediately obvious to someone reading the code that a particular name is free, so marking the name as free is an aid to comprehension.
 
-When a name that is not free is marked as free in the current context, the name _overrides_ or _shadows_ the same name in an outer context. It is as if the name were changed in the current context. Predefined names may not be overridden.
+When a name that is not free is marked as free in the current context, the name _overrides_ or _shadows_ the same name in an outer context, as if the name were changed in the current context. Predefined names may not be overridden.
 
 An operator treated as a [prefix function](#using-operators-as-prefix-functions) by surrounding the operator with parentheses can be marked as free by preceding the left parenthesis with a backquote, e.g. `` `(+) ``.
 
