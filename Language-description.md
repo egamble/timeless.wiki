@@ -539,7 +539,7 @@ Any unbracketed `->` operators in the abbreviated part must be retained, and any
 
 It is an error if the `->` and `|` operators in the abbreviated part of a clause do not match the pattern of unbracketed `->` and `|` operators in the previous clause.
 
-An earlier version of this language description defined abbreviated clauses as omitting all unbracketed `->` and `|` operators up to the one just to the left of the non-abbreviated part of the clause. This proved to be overly dependent on strict indentation rules in order for users to quickly comprehend which part of the preceding clause was being copied.
+An earlier version of this language description defined abbreviated clauses as omitting everything up to the unbracketed operator just to the left of the non-abbreviated part of the clause. This proved to be overly dependent on strict indentation rules in order for users to quickly comprehend which part of the preceding clause was being copied.
 
 For efficiency, the compiler may not actually copy part of the previous clause, but rather generate code that is shared by both the abbreviated clause and the previous clause.
 
