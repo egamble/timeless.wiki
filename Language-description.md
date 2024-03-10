@@ -531,11 +531,17 @@ Some examples:
 
 As coding convenience, a clause in a set literal that starts with `|` or `->` is not a right section, but rather indicates that some expressions are missing from the left side of the clause and will be implicitly copied from the previous clause. Such a clause is called an _abbreviated clause_.
 
-We can define the _subclauses_ of a clause as the expressions between `->` operators in the clause. (A clause without `->` operators is composed of a single subclause.) If one or more of the left-most subclauses are missing, but the `->` operators between them are still there, then those subclauses are implicitly copied from the corresponding subclauses of the previous clause. It is an error if the previous clause doesn't have enough subclauses to copy from. It is also an error if there is a missing subclause to the right of a subclause that is not missing.
+We define an _unbracketed_ operator as one that is at the top level of a clause, i.e. not surrounded by any type of bracket (`()[]{}`) within the clause.
 
-The subclause immediately to the right of the right-most missing subclause, or the whole clause if there is only one subclause, we'll refer to as the _active_ subclause. The active subclause is composed of one or more expressions separated by `|` operators. One or more of the left-most of these expressions may be missing, with the `|` operators still there, in which case the missing expressions are copied from the corresponding expressions within the corresponding subclause of the previous clause. It is an error if there no corresponding expressions in the previous clause. It is also an error if there is a missing expression to the right of a non-missing expression.
+If a left-most part of a clause, up to an unbracketed `|` or `->`, would be identical to a prefix of the previous clause, that left-most part may be mostly dropped. However, some of the unbracketed operators within the abbreviated (dropped) part must be retained.
 
-If there are brackets of any type, i.e. `()[]{}`, surrounding `->` or `|` operations in a clause, the abbreviation rules described above do not apply within the brackets.
+Any unbracketed `->` operators in the abbreviated part must be retained, and any unbracketed `|` operators in the abbreviated part that are to the right of all unbracketed `->` operators in the abbreviated part must also be retained. Thus, an abbreviated clause will consist of zero or more `->` operators, followed by zero or more `|` operators, followed by the unabbreviated part of the clause.
+
+It is an error if the `->` and `|` operators in the abbreviated part of a clause do not match the pattern of unbracketed `->` and `|` operators in the previous clause.
+
+An earlier version of this language description defined abbreviated clauses as omitting all unbracketed `->` and `|` operators up to the one just to the left of the non-abbreviated part of the clause. This proved to be overly dependent on strict indentation rules in order for users to quickly comprehend which part of the preceding clause was being copied.
+
+For efficiency, the compiler may not actually copy part of the previous clause, but rather generate code that is shared by both the abbreviated clause and the previous clause.
 
 In the following examples, parts of the first clause are implicitly copied into the corresponding missing parts of the second clause:
 
@@ -550,10 +556,6 @@ In the following examples, parts of the first clause are implicitly copied into 
 {`s∈Str -> `t∈Str -> `c∈Alpha | "{c} {s} ."    | t = "",
         ->        ->          | "{c} {s} {t}"  | t ≠ ""}
 ```
-
-For efficiency, the compiler may not actually copy part of the previous clause, but rather generate code that is shared by both the abbreviated clause and the previous clause.
-
-An earlier version of this language description defined abbreviated clauses as omitting all `->` and `|` operators up to the operator just to the left of the first non-missing expression. This proved to be overly dependent on strict indentation rules in order for users to quickly comprehend which part of the preceding clause was being copied.
 
 ## Comparison operators
 
