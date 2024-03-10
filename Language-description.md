@@ -531,7 +531,7 @@ Some examples:
 
 As coding convenience, a clause in a set literal that starts with `|` or `->` is not a right section, but rather indicates that some expressions are missing from the left side of the clause and will be implicitly copied from the previous clause. Such a clause is called an _abbreviated clause_.
 
-We define an _unbracketed_ operator as one that is at the top level of a clause, i.e. not surrounded by any type of bracket (`()[]{}`) within the clause.
+We define an _unbracketed_ operator as one that is at the top level of a clause, i.e. is not surrounded by any type of bracket (`()[]{}`) within the clause.
 
 If a left-most part of a clause, up to an unbracketed `|` or `->`, would be identical to a prefix of the previous clause, that left-most part may be mostly dropped. However, some of the unbracketed operators within the abbreviated (dropped) part must be retained.
 
