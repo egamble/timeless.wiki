@@ -535,7 +535,7 @@ We define an _unbracketed_ operator as one that is at the top level of a clause,
 
 If a left-most part of a clause, up to an unbracketed `|` or `->`, would be identical to a prefix of the previous clause, that left-most part may be mostly dropped. However, some of the unbracketed operators within the abbreviated (dropped) part must be retained.
 
-Any unbracketed `->` operators in the abbreviated part must be retained, and any unbracketed `|` operators in the abbreviated part that are to the right of all unbracketed `->` operators in the abbreviated part must also be retained. Thus, an abbreviated clause will consist of zero or more `->` operators, followed by zero or more `|` operators, followed by the unabbreviated part of the clause.
+Any unbracketed `->` operators in the abbreviated part must be retained, and any unbracketed `|` operators in the abbreviated part that are to the right of all unbracketed `->` operators must also be retained. Thus, an abbreviated clause will consist of zero or more `->` operators, followed by zero or more `|` operators, followed by the unabbreviated part of the clause.
 
 It is an error if the `->` and `|` operators in the abbreviated part of a clause do not match the pattern of unbracketed `->` and `|` operators in the previous clause.
 
