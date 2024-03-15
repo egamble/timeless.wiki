@@ -150,17 +150,17 @@ A non-string sequence can be concat'ed with a string, producing a string, as lon
 
 #### Function restriction
 
-`∩` can be used to restrict the domain and image sets of a function. As an example of restricting a domain set, ``{∈Int->∈Any} ∩ {`n->foo n}`` is equivalent to ``{`n∈Int->foo n}``.
+`∩` can be used to restrict the domain and image sets of a function. As an example of restricting a domain set, `{∈Int->∈Any} ∩ {n->foo n}` is equivalent to `{n∈Int->foo n}`.
 
 When the domain set of a function is explicitly restricted, the image set might be implicitly restricted, and vice versa.
 
-`∩` can also be used to restrict a multi-argument, curried function. For example, ``{`n ∈Int -> `p ∈Bool -> (foo n p) ∈Int}`` is equivalent to ``{∈Int->∈Bool->∈Int} ∩ {`n -> `p -> foo n p}``.
+`∩` can also be used to restrict a multi-argument, curried function. For example, `{n ∈Int -> p ∈Bool -> (foo n p) ∈Int}` is equivalent to `{∈Int->∈Bool->∈Int} ∩ {n -> p -> foo n p}`.
 
 #### Function expansion
 
-`∪` can be used to expand a function. For example, `reciprocal`, where ``reciprocal = {`n≠0 -> 1/n}`` could be expanded to include zero in its domain set with `reciprocal ∪ {0 -> infinity}`.
+`∪` can be used to expand a function. For example, `reciprocal`, where `reciprocal = {n≠0 -> 1/n}` could be expanded to include zero in its domain set with `reciprocal ∪ {0 -> infinity}`.
 
-A union of set literals is exactly equivalent to a single set literal with the clauses of all the set literals in the union. The order of the clauses is irrelevant. For example, ``{`n≠0 -> 1/n} ∪ {0 -> infinity}`` is exactly equivalent to ``{`n≠0 -> 1/n, 0 -> infinity}`` and to ``{0 -> infinity, `n≠0 -> 1/n}``
+A union of set literals is exactly equivalent to a single set literal with the clauses of all the set literals in the union. The order of the clauses is irrelevant. For example, `{n≠0 -> 1/n} ∪ {0 -> infinity}` is exactly equivalent to `{n≠0 -> 1/n, 0 -> infinity}` and to `{0 -> infinity, n≠0 -> 1/n}`.
 
 ### Arrow operator
 
@@ -237,7 +237,7 @@ Some applications of `Dm` and `Im` to objects with complicated definitions won't
 `flip` is predefined, but could have been defined as:
 
 ```
-| flip = {`f -> {`a -> `b -> f b a}}
+| flip = {f -> {a -> b -> f b a}}
 ```
 
 # ASCII and non-ASCII equivalents
