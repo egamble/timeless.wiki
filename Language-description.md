@@ -206,7 +206,7 @@ The predefined _prefix functions_, i.e. functions that are not defined as operat
 
 Functions have only one argument. Higher arity functions are represented by functions returning functions (i.e. currying). A curried function is often referred to as a higher arity function, but this is only a shorthand way of saying the function is curried.
 
-Functions in Timeless may be multivalued, i.e. a function may map an object in its domain to more than one object in its image. An example of a multivalued function is: ``{`s ++ _ -> s}``.
+Functions in Timeless may be multivalued, i.e. a function may map an object in its domain to more than one object in its image. An example of a multivalued function is: `{s ++ _ -> s}`.
 
 The domain and image sets of a function are unions of the domain and image sets of its constituate arrows. The domain and image sets of the empty set are the empty set.
 
@@ -260,9 +260,9 @@ A partial of an arrow-valued function is not a function, rather it's an arrow or
 
 By contrast, a partial of a function-valued function is a function, rather than arrow values.
 
-An example of a partial of an arrow-valued function is `f a`, where `f` is defined as ``{`x -> `y -> h x y}``. `f a` has the values of `y -> h a y`, for every object `y`. `f a` can be converted to a function by surrounding it with a set literal: `{f a}`.
+An example of a partial of an arrow-valued function is `f a`, where `f` is defined as `{x -> y -> h x y}`. `f a` has the values of `y -> h a y`, for every object `y`. `f a` can be converted to a function by surrounding it with a set literal: `{f a}`.
 
-An example of a partial of a function-valued function is `g a`, where `g` is defined as ``{`x -> {`y -> h x y}}``. In this case, ``(g a) = {`y -> h a y}`` is already a function.
+An example of a partial of a function-valued function is `g a`, where `g` is defined as `{x -> {y -> h x y}}`. In this case, `(g a) = {y -> h a y}` is already a function.
 
 Even though the functions `f` and `g` in the above examples have unequal partials `f a` and `g a`, the effect of applying those partials to a value `b` is the same because of the semantics of [application](#application-semantics) of generalized functions. So, `f a b` has the same values as `g a b`.
 
@@ -280,7 +280,7 @@ The right section of an operator is identical to a partial of the [`flip`](Stand
 
 In contrast, [sequence sections](#sequence-sections) are functions, not multivalued arrows. If more than one element is missing from a sequence section, the section is an arrow-valued function.
 
-Example: `[,a,]` is equivalent to ``{`x -> `y -> [x, a, y]}``.
+Example: `[,a,]` is equivalent to `{x -> y -> [x, a, y]}`.
 
 ## Sequences
 
@@ -296,7 +296,7 @@ The literal syntax for sequences, other than ranges, is <code>[ &lt;<i>expr</i>&
 
 If any of the element expressions in a sequence literal have no values in the current context, the sequence literal has no values.
 
-There is no sequence comprehension syntax equivalent to Haskell's list comprehension, but set literals can be used to create sequences in a somewhat similar way. For example, ``{`i | 0 ≤ i < k -> foo i}`` creates a sequence of length `k`.
+There is no sequence comprehension syntax equivalent to Haskell's list comprehension, but set literals can be used to create sequences in a somewhat similar way. For example, `{i | 0 ≤ i < k -> foo i}` creates a sequence of length `k`.
 
 ### Range syntax
 
@@ -388,9 +388,9 @@ If `x∈{}` is asserted, then `x` has no values.
 
 ### Order of multiple values
 
-The values of an expression are theoretically unordered, but in practice, when multiple values are produced individually they are produced in a deterministic order. For example, the three values of ``{`s++_ -> s} "ab"`` will always be produced in the order `""`, `"a"`, `"ab"`.
+The values of an expression are theoretically unordered, but in practice, when multiple values are produced individually they are produced in a deterministic order. For example, the three values of `{s++_ -> s} "ab"` will always be produced in the order `""`, `"a"`, `"ab"`.
 
-If an outer expression produces multiple values for each value of an inner expression, all the outer values for each inner value are produced before the outer values for the next inner value. E.g., if `x∈{"ab","cd"}`, then the values of ``{`s++_ -> s} x`` will be produced in the order `""`, `"a"`, `"ab"`, `""`, `"c"`, `"cd"`. Note that `""` is produced twice, despite the values theoretically forming a set. In many cases it would be inefficient or prohibitively difficult to avoid producing duplicate values.
+If an outer expression produces multiple values for each value of an inner expression, all the outer values for each inner value are produced before the outer values for the next inner value. E.g., if `x∈{"ab","cd"}`, then the values of `{s++_ -> s} x` will be produced in the order `""`, `"a"`, `"ab"`, `""`, `"c"`, `"cd"`. Note that `""` is produced twice, despite the values theoretically forming a set. In many cases it would be inefficient or prohibitively difficult to avoid producing duplicate values.
 
 ## Bindings
 
@@ -547,14 +547,14 @@ In the following examples, parts of the first clause are implicitly copied into 
 
 ```
 | f =
-{`n | n∈Int | n=0 -> 0,
-    |       | n>0 -> 1}
+{n | n∈Int | n=0 -> 0,
+   |       | n>0 -> 1}
 ```
 
 ```
 | f =
-{`s∈Str -> `t∈Str -> `c∈Alpha | "{c} {s} ."    | t = "",
-        ->        ->          | "{c} {s} {t}"  | t ≠ ""}
+{s∈Str -> t∈Str -> c∈Alpha | "{c} {s} ."    | t = "",
+       ->       ->         | "{c} {s} {t}"  | t ≠ ""}
 ```
 
 ## Comparison operators
@@ -587,7 +587,7 @@ An embedded assertion of the form `E1 <op> E2` is evaluated as if it were `(E1 |
 Embedded assertions are just syntactic sugar, because an embedded assertion can always be written as its expansion instead.
 
 Examples of comparison operations that are not embedded assertions:
-* The equality operation in `` `a | a = b`` is not an _embedded_ assertion. (But it is an assertion).
+* The equality operation in `a | a = b` is not an _embedded_ assertion. (But it is an assertion).
 * In `(a ∈ S) | foo a`, `(a ∈ S)` is a boolean-valued expression, not an embedded assertion.
 * In `(∈ S) | foo a`, `(∈ S)` is a right section, not an embedded assertion.
 
@@ -600,35 +600,35 @@ Examples:
   </tr>
   <tr>
     <td><code>{∈Int}</code></td>
-    <td><code>{`x | x∈Int}</code></td>
+    <td><code>{x | x∈Int}</code></td>
   </tr>
   <tr>
     <td><code>{_∈Int}</code></td>
-    <td><code>{`x | x∈Int}</code></td>
+    <td><code>{x | x∈Int}</code></td>
   </tr>
   <tr>
-    <td><code>{`n∈Int -> inc n}</code></td>
-    <td><code>{`n | n∈Int -> inc n}</code></td>
+    <td><code>{n∈Int -> inc n}</code></td>
+    <td><code>{n | n∈Int -> inc n}</code></td>
   </tr>
   <tr>
-    <td><code>{`n∈Int | n≥0}</code></td>
-    <td><code>{`n | n∈Int | n≥0}</code></td>
+    <td><code>{n∈Int | n≥0}</code></td>
+    <td><code>{n | n∈Int | n≥0}</code></td>
   </tr>
   <tr>
-    <td><code>{`x -> x∈S}</code></td>
-    <td><code>{`x -> x | x∈S}</code></td>
+    <td><code>{x -> x∈S}</code></td>
+    <td><code>{x -> x | x∈S}</code></td>
   </tr>
   <tr>
-    <td><code>{`x>0 -> -x}</code></td>
-    <td><code>{`x | x>0 -> -x}</code></td>
+    <td><code>{x>0 -> -x}</code></td>
+    <td><code>{x | x>0 -> -x}</code></td>
   </tr>
   <tr>
-    <td><code>[`a∈Str, `b∈Str]</code></td>
-    <td><code>[`a | a∈Str, `b | b∈Str]</code></td>
+    <td><code>[a∈Str, b∈Str]</code></td>
+    <td><code>[a | a∈Str, b | b∈Str]</code></td>
   </tr>
   <tr>
     <td><code>(∈Str |)</code></td>
-    <td><code>(`x | x∈Str |)</code></td>
+    <td><code>(x | x∈Str |)</code></td>
   </tr>
 </table>
 
